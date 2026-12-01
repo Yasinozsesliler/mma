@@ -76,6 +76,9 @@ export const GYMS: Gym[] = [
   g('az', 'xezer', L("Xəzər Döyüş Klubu"), L("Elnur Qasımov"), 4, 'gures', L("Serbest güreş ve sambo geleneği.")),
   g('az', 'baku', L("Bakü Elit MMA"), L("Rüstəm Məmmədov"), 5, 'vurus', L("Genç ve iddialı bir takım.")),
   g('az', 'kend', L("Kənd Güleş"), L("Əli Baba"), 2, 'kondisyon', L("Köy güreşi, dağ koşuları.")),
+  g('th', 'kiatsongrit', L("Sor Kiatsongrit Muay Thai"), L("Kru Somsak"), 6, 'vurus', L("Bangkok’un efsane Muay Thai kampı. Dirsek, diz ve clinch ustaları.")),
+  g('th', 'phuket', L("Phuket Kafes Takımı"), L("Kru Anucha"), 5, 'kondisyon', L("Sıcakta günde iki antrenman ve kumda koşu.")),
+  g('th', 'koy', L("Köy Ringi"), L("Lung Prasert"), 2, 'cene', L("Tapınak bahçesinde kurulmuş eski bir ring.")),
   // Dünya çapında elit salonlar (kariyer ortasında)
   g('elit', 'summit', L("Summit Combat Center"), L("Rico Valdez"), 8, 'kondisyon', L("Dünyanın en iyi performans laboratuvarlarından.")),
   g('elit', 'kaspiyelit', L("Kaspiy Elite (Mahaçkale)"), L("Abdurakhman Gadzhiev"), 9, 'gures', L("Şampiyon güreşçilerin fabrikası.")),

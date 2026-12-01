@@ -9,7 +9,9 @@ import type { GameState, Opponent, Stats } from './types';
 /** Seçeneklerden birini memleket maçına çevirir (profesyonelde, en az 6 maç arayla). */
 export function maybeHometown(s: GameState, opts: Opponent[]) {
   if (s.stage === 'amator' || !opts.length || !s.fighter.memleket) return;
-  if (s.gecmis.length - (s.memleketSon ?? -99) < 6 || !chance(0.12)) return;
+  // Türkiye Kafes Ligi'ndeki Türk dövüşçü memleketinde daha sık dövüşür.
+  const yerli = s.contract?.org === 'tkl' && s.fighter.uyruk === 'tr';
+  if (s.gecmis.length - (s.memleketSon ?? -99) < (yerli ? 4 : 6) || !chance(yerli ? 0.3 : 0.12)) return;
   const o = opts[0];
   o.memleket = true;
   o.etiket = tL("🏠 MEMLEKETTE ANA MAÇ · {0}", [s.fighter.memleket.toLocaleUpperCase(LOC)]);

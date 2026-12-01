@@ -57,7 +57,10 @@ export const CITIES: City[] = [
   c('prag', L("Prag"), 'cz', 'avrupa', 50.1, 14.4, ['oktagon']),
   c('bratislava', 'Bratislava', 'sk', 'avrupa', 48.1, 17.1, ['oktagon']),
   c('varsova', L("Varşova"), 'pl', 'avrupa', 52.2, 21, ['oktagon', 'ufc']),
-  c('istanbul', L("İstanbul"), 'tr', 'avrupa', 41, 29, ['ufc', 'oktagon']),
+  c('istanbul', L("İstanbul"), 'tr', 'avrupa', 41, 29, ['ufc', 'oktagon', 'tkl']),
+  c('ankara', L("Ankara"), 'tr', 'avrupa', 39.9, 32.9, ['tkl']),
+  c('izmir', L("İzmir"), 'tr', 'avrupa', 38.4, 27.1, ['tkl']),
+  c('antalya', L("Antalya"), 'tr', 'avrupa', 36.9, 30.7, ['tkl']),
   c('stockholm', 'Stockholm', 'se', 'avrupa', 59.3, 18.1, ['ufc']),
   c('amsterdam', 'Amsterdam', 'nl', 'avrupa', 52.4, 4.9, ['oktagon']),
   c('moskova', L("Moskova"), 'ru', 'avrupa', 55.8, 37.6, ['oktagon']),
@@ -103,6 +106,7 @@ const HOME: Record<string, { lat: number; lon: number; kita: Kita }> = {
   ng: { lat: 9, lon: 8, kita: 'afrika' },
   au: { lat: -25, lon: 134, kita: 'okyanusya' },
   az: { lat: 40.3, lon: 47.7, kita: 'asya' },
+  th: { lat: 15, lon: 101, kita: 'asya' },
 };
 
 export const HOME_ID = 'ev';

@@ -30,7 +30,7 @@ export type Background =
   | 'sokak';
 
 export type WeightClass = 'sinek' | 'horoz' | 'tuy' | 'hafif' | 'welter' | 'orta' | 'yariagir' | 'agir';
-export type OrgId = 'amator' | 'cfc' | 'oktagon' | 'pfl' | 'one' | 'mvp' | 'dwcs' | 'ufc';
+export type OrgId = 'amator' | 'cfc' | 'oktagon' | 'tkl' | 'pfl' | 'one' | 'mvp' | 'dwcs' | 'ufc';
 export type Stage = 'amator' | 'bolgesel' | 'buyuk' | 'ufc';
 
 export interface Appearance {

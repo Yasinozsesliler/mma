@@ -790,6 +790,7 @@ export function ufcTier(s: GameState) {
 const CLAUSES: Partial<Record<OrgId, string[]>> = {
   cfc: [tL("Bölgesel TV yayını garantisi"), tL("Kazanırsan unvan eleminatörü önceliği")],
   oktagon: [tL("Stadyum kartında yer alma garantisi"), tL("Avrupa turnuvasına katılım hakkı")],
+  tkl: [tL("Ulusal TV’de canlı yayın garantisi"), tL("İstanbul’daki büyük gecede ana kart önceliği")],
   pfl: [tL("Sezon playoff’una katılım hakkı, finalde büyük ödül"), tL("Sezon içi sponsorluk hakkı PFC’de")],
   one: [tL("Asya’da yayın ve reklam kampanyası"), tL("Kick boks/Muay Thai süper maçlarına çıkma hakkı")],
   mvp: [tL("PPV gelir payı %2"), tL("Sosyal medya içerik zorunluluğu")],
@@ -847,6 +848,7 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
     if (s.contract && org !== 'amator') offers.push(makeOffer(s, org, 3, 1.4, tL("Mevcut organizasyonun seni bırakmak istemiyor.")));
   } else if (kind === 'profesyonel') {
     offers.push(makeOffer(s, 'cfc', 3), makeOffer(s, 'oktagon', 3));
+    if (tklOffered(s)) offers.push(makeOffer(s, 'tkl', 3));
   } else if (kind === 'ufcGiris') {
     offers.push(makeOffer(s, 'ufc', 4, 1, tL("Rüya gerçek oldu. Dünyanın en büyük sahnesi.")));
   } else if (kind === 'kovuldu' || kind === 'serbest') {
@@ -854,6 +856,7 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
       pickN(bigOrgs, 2).forEach((o) => offers.push(makeOffer(s, o, 3, 0.9)));
     } else {
       offers.push(makeOffer(s, 'cfc', 3, 0.95), makeOffer(s, 'oktagon', 3, 0.95));
+      if (tklOffered(s)) offers.push(makeOffer(s, 'tkl', 3, 0.95));
     }
   } else if (kind === 'yenileme') {
     if (s.stage === 'bolgesel') {
@@ -881,6 +884,9 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
   s.pending.teklifMetni = metin;
   s.phase = 'teklifler';
 }
+
+/** Türkiye Kafes Ligi: Türk ve Azerbaycanlı dövüşçülere hep, diğerlerine ara sıra teklif verir. */
+const tklOffered = (s: GameState) => s.fighter.uyruk === 'tr' || s.fighter.uyruk === 'az' || chance(0.35);
 
 function pickN<T>(arr: T[], n: number): T[] {
   const a = [...arr];

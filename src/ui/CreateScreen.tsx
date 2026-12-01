@@ -110,6 +110,7 @@ export function CreateScreen({
     ng: ['Lagos', 'Ibadan', 'Kano'],
     au: ['Brisbane', 'Melbourne', 'Adelaide'],
     az: [L("Gence"), L("Sumgayıt"), L("Şeki")],
+    th: ['Bangkok', 'Chiang Mai', 'Pattaya', 'Khon Kaen'],
   };
   const quickStart = () => {
     const name = randomName(inp.uyruk, !!inp.kadin);
