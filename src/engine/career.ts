@@ -60,6 +60,7 @@ import { pressAfterFight } from './pressConf';
 import { homelandTick } from './homeland';
 import { bondAfterFight } from './coachBond';
 import { storyRival } from './stories';
+import { maybeTklSpecial, tklAfter, tklLeave, tklWelcome } from './tkl';
 import { generateOpponent } from './opponents';
 import { STAT_LABELS, type GameState, type Offer, type Opponent, type OrgId, type StatKey, type WeightClass } from './types';
 
@@ -111,7 +112,10 @@ export function findNextFight(s: GameState) {
     s.pending.secenekler = [o];
     s.pending.dayatma = true;
   }
-  if (!gpOpp) maybeHometown(s, s.pending.secenekler);
+  if (!gpOpp) {
+    maybeHometown(s, s.pending.secenekler);
+    maybeTklSpecial(s, s.pending.secenekler);
+  }
   // Hikâye maçı: bir hikâyenin kötü adamı rakip listesine girer (unvan maçının yerini almaz).
   const hr = !gpOpp ? storyRival(s) : null;
   if (hr) {
@@ -291,6 +295,7 @@ export function finishFight(s: GameState) {
     kazanc += purse;
     lines.push(tL("💵 Ücret: {0}{1}", [money(purse), won && s.contract.bonus ? tL(" (galibiyet bonusu dahil)") : '']));
     lines.push(...hometownAfter(s, opp, won && !caught, purse));
+    lines.push(...tklAfter(s, opp, won && !caught, draw, purse));
     lines.push(...ppvPayout(s, opp, kamp.hype));
     lines.push(...merchSales(s, won && !caught));
     lines.push(...familyCosts(s));
@@ -911,6 +916,7 @@ export function acceptOffer(s: GameState, id: string) {
   const sameOrg = prevOrg === o.org;
   s.contract = { org: o.org, kalan: o.dovus, ucret: o.ucret, bonus: o.bonus, munhasir: o.munhasir, ozel: o.ozel };
   if (!sameOrg) {
+    if (prevOrg === 'tkl') tklLeave(s);
     vacateOrg(s, prevOrg);
     if (o.org === 'ufc') s.ufcKademe = 0;
     s.stage = ORGS[o.org].stage;
@@ -931,6 +937,7 @@ export function acceptOffer(s: GameState, id: string) {
   s.phase = 'hub';
   legendCheck(s);
   if (s.kisaHaber) findNextFight(s);
+  else tklWelcome(s);
 }
 
 export function negotiateOffer(s: GameState, id: string): string {

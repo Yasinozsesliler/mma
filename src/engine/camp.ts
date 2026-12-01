@@ -36,6 +36,8 @@ import { mediaFatigue } from './media';
 import { fatigue, growthAt } from './fatigue';
 import { answerDuel, autoAnswer, createDuel, duelOutcome, type DuelAnswer } from './trashTalk';
 import { isFarewellFight } from './farewell';
+import { tklMods } from './tkl';
+import { waiKru } from './thailand';
 import type {
   GameState,
   Injury,
@@ -99,7 +101,8 @@ export function campCost(s: GameState, weeks: number) {
 
 /** Kariyer aşamasına göre açık kamp yerleri. */
 export function availableSites(s: GameState): CampSite[] {
-  return CAMP_SITES.filter((x) => !x.minStage || STAGE_ORDER.indexOf(s.stage) >= STAGE_ORDER.indexOf(x.minStage));
+  // Taylandlı dövüşçü için Tayland kampı evinin yanı başında: amatörde de açık.
+  return CAMP_SITES.filter((x) => !x.minStage || STAGE_ORDER.indexOf(s.stage) >= STAGE_ORDER.indexOf(x.minStage) || (x.id === 'tayland' && s.fighter.uyruk === 'th'));
 }
 
 /** Kariyerin ilk kampı mı? (Hiç amatör maç yapılmadı.) */
@@ -626,6 +629,8 @@ function beginFight(s: GameState) {
   k.oppMods = { ...k.oppMods };
   applyWalkout(s, mods, k.oppMods);
   hometownMods(s, opp, mods);
+  tklMods(s, opp, mods);
+  waiKru(s, mods);
   familyMods(s, mods);
   coachMods(s, mods);
   rivalNewsMods(s, mods, k.oppMods);
