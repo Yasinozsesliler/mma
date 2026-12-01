@@ -19,6 +19,7 @@ export interface TklState {
   derbiSon?: number;
   /** Türkiye vs Avrupa süper maçı */
   superMac?: 'bekliyor' | 'bitti';
+  superKazandi?: boolean;
 }
 
 export interface TklRival {
@@ -223,6 +224,7 @@ export function tklAfter(s: GameState, opp: Opponent, won: boolean, draw: boolea
   } else if (opp.ozelMac === 'super') {
     t.superMac = 'bitti';
     if (won) {
+      t.superKazandi = true;
       s.para += 15000;
       pop(s, 8);
       const d = addFollowers(s, followers(s) * 0.12);

@@ -79,6 +79,7 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'sort_kralice', slot: 'sort', ad: L("Kol Kilidi"), renk: ['#ff4d8d', '#111111'], nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Rhonda Rousseau']), (c) => c.ozel.includes('sort_kralice')) },
   { id: 'sort_orumcek', slot: 'sort', ad: L("Örümcek Ağı"), renk: ['#111111', '#00a859'], desen: 'yildiz', desenRenk: '#ffd400', nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Andre Silvano']), (c) => c.ozel.includes('sort_orumcek')) },
   { id: 'sort_imparator', slot: 'sort', ad: L("Son İmparator"), renk: ['#f4f8ff', '#c1121f'], desen: 'simsek', desenRenk: '#9ad1ff', nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Fyodor Yemelyanov']), (c) => c.ozel.includes('sort_imparator')) },
+  { id: 'sort_pehlivan', slot: 'sort', ad: L("Kispet"), renk: ['#2b1a0e', '#e30a17'], desen: 'yildiz', desenRenk: '#ffffff', nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Yusuf Yiğit']), (c) => c.ozel.includes('sort_pehlivan')) },
   { id: 'sort_balkabagi', slot: 'sort', ad: L("Balkabağı"), renk: ['#f77f00', '#111111'], kaynak: basari(L("Korku Gecesi etkinliği (sınırlı süre)"), (c) => c.ozel.includes('sort_balkabagi')) },
   // Eldiven
   { id: 'eld_klasik', slot: 'eldiven', ad: L("Kırmızı"), renk: ['#b8121f'], kaynak: hazir },
