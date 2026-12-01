@@ -8,7 +8,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { finishFight } from '../engine/career';
 import { currentOrg, fullName } from '../engine/character';
 import { ORGS } from '../engine/data';
-import { applyLiveRound, chooseTactic, cornerBreath, cornerCut, nextRound, resolveCritical, resolveDecision, startLiveRound } from '../engine/fight';
+import { applyLiveRound, chooseTactic, cornerBreath, cornerCut, nextRound, resolveCritical, resolveDecision, startLiveRound, YAKIN_RAUNT } from '../engine/fight';
 import { setLive, useLive } from '../livePref';
 import { LiveFight, SPECIAL_NAMES, type Special } from './LiveFight';
 import { SPECIAL_FOR } from '../engine/liveFight';
@@ -95,7 +95,7 @@ function Scoreboard({ fs, org, pUyruk }: { fs: FightState; org: string; pUyruk: 
       <View style={sb.dots}>
         {Array.from({ length: fs.maxRaunt }, (_, i) => {
           const d = fs.rauntFarklari[i];
-          const col = d == null ? C.border : d > 0 ? C.red : d < 0 ? C.blue : C.dim;
+          const col = d == null ? C.border : d >= YAKIN_RAUNT ? C.red : d <= -YAKIN_RAUNT ? C.blue : C.dim;
           return <View key={i} style={[sb.dot, { backgroundColor: col }]} />;
         })}
       </View>

@@ -1215,12 +1215,16 @@ export function nextRound(prev: FightState, t?: Tactic): FightState {
   return t ? chooseTactic(fs, t) : fs;
 }
 
+/** Bu farkın altındaki rauntlar başa baş sayılır: ekranda gri görünür, hakemler bölünebilir. */
+export const YAKIN_RAUNT = 0.5;
+
 function decision(fs: FightState) {
   const judges = [0, 1, 2].map(() => {
     let p = 0;
     let o = 0;
     fs.rauntFarklari.forEach((d) => {
-      const seen = d + noise(1);
+      // Net rauntlarda hakemler ekranda gösterilen kazananı verir; yalnızca başa baş rauntlarda yorum farkı olur.
+      const seen = Math.abs(d) >= YAKIN_RAUNT ? d : d + noise(YAKIN_RAUNT);
       if (Math.abs(seen) < 0.05) {
         p += 10;
         o += 10;

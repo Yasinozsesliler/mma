@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import type { FightState } from '../engine/types';
+import { YAKIN_RAUNT } from '../engine/fight';
 import { L, LOC } from '../i18n';
 import { lowPerf } from '../perfPref';
 import { SLANT } from './components';
@@ -47,7 +48,7 @@ export function BroadcastBar({ fs, org }: { fs: FightState; org: string }) {
         <Text style={b.title}>{L("{0}. RAUNT SONU", [fs.raunt])}</Text>
         <View style={b.rounds}>
           {fs.rauntFarklari.map((d, i) => (
-            <View key={i} style={[b.chip, { backgroundColor: d > 0 ? C.red : d < 0 ? C.blue : '#3a3d45' }]}>
+            <View key={i} style={[b.chip, { backgroundColor: d >= YAKIN_RAUNT ? C.red : d <= -YAKIN_RAUNT ? C.blue : '#3a3d45' }]}>
               <Text style={b.chipText}>{`R${i + 1}`}</Text>
             </View>
           ))}
