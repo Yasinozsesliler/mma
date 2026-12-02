@@ -3,7 +3,7 @@
 import { L } from '../i18n';
 import type { Walkout } from '../audio/types';
 import type { CosmeticSku } from '../monetization/skus';
-import { BUNDLE_SKU, PREMIUM_SKU } from '../monetization/skus';
+import { ANADOLU_SKU, BUNDLE_SKU, PREMIUM_SKU } from '../monetization/skus';
 import type { DailyStore } from './daily';
 import { nemesisBeaten } from './nemesis';
 import type { GameState } from './types';
@@ -31,6 +31,8 @@ type Source =
   | { tur: 'basari'; aciklama: string; kosul: (c: UnlockCtx) => boolean }
   | { tur: 'paket'; sku: CosmeticSku }
   | { tur: 'sampiyon' }
+  /** Anadolu Efsaneleri paketi (yalnızca o paketle; başka paket açmaz) */
+  | { tur: 'anadolu' }
   /** Sezon Kemeri ödülü (season.ts): alınınca açılanlar listesine eklenir */
   | { tur: 'sezon'; sezon: number; basamak: number; pro: boolean };
 
@@ -49,6 +51,8 @@ export type Cosmetic = {
   /** Belirtilmezse kaynağa göre: hazır sıradan, başarı nadir, paket epik */
   nadir?: Rarity;
   kaynak: Source;
+  /** Bölgesel paket içeriği: paket o bölgede satılmıyorsa dolapta gösterilmez */
+  bolge?: 'anadolu';
 };
 
 export const rarityOf = (x: Cosmetic): Rarity => x.nadir ?? (x.kaynak.tur === 'hazir' ? 'siradan' : x.kaynak.tur === 'basari' ? 'nadir' : 'epik');
@@ -79,7 +83,16 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'sort_kralice', slot: 'sort', ad: L("Kol Kilidi"), renk: ['#ff4d8d', '#111111'], nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Rhonda Rousseau']), (c) => c.ozel.includes('sort_kralice')) },
   { id: 'sort_orumcek', slot: 'sort', ad: L("Örümcek Ağı"), renk: ['#111111', '#00a859'], desen: 'yildiz', desenRenk: '#ffd400', nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Andre Silvano']), (c) => c.ozel.includes('sort_orumcek')) },
   { id: 'sort_imparator', slot: 'sort', ad: L("Son İmparator"), renk: ['#f4f8ff', '#c1121f'], desen: 'simsek', desenRenk: '#9ad1ff', nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Fyodor Yemelyanov']), (c) => c.ozel.includes('sort_imparator')) },
-  { id: 'sort_pehlivan', slot: 'sort', ad: L("Kispet"), renk: ['#2b1a0e', '#e30a17'], desen: 'yildiz', desenRenk: '#ffffff', nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Yusuf Yiğit']), (c) => c.ozel.includes('sort_pehlivan')) },
+  // Anadolu Efsaneleri (bölgesel paket)
+  { id: 'sort_kirmizibeyaz', slot: 'sort', ad: L("Kırmızı-Beyaz"), renk: ['#e30a17', '#ffffff'], nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
+  { id: 'eld_ayyildiz', slot: 'eldiven', ad: L("Ay Yıldız"), renk: ['#e30a17'], nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
+  { id: 'gir_davulzurna', slot: 'giris', ad: L("Davul & Zurna"), renk: [], giris: 'davulzurna', nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
+  { id: 'cer_anadolu', slot: 'cerceve', ad: L("Anadolu"), renk: ['#e30a17'], nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
+  { id: 'sort_pehlivan', slot: 'sort', ad: L("Kispet"), renk: ['#3b2414', '#e30a17'], desen: 'yildiz', desenRenk: '#f4f1ea', nadir: 'efsane', bolge: 'anadolu', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Yusuf Yiğit']), (c) => c.ozel.includes('sort_pehlivan')) },
+  { id: 'sort_kartal', slot: 'sort', ad: L("Kartal"), renk: ['#f4f4f2', '#e30a17'], desen: 'alev', desenRenk: '#e30a17', nadir: 'efsane', bolge: 'anadolu', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Elif Demir']), (c) => c.ozel.includes('sort_kartal')) },
+  { id: 'sort_gurbetci', slot: 'sort', ad: L("Gurbetçi"), renk: ['#141414', '#c9a227'], desen: 'simsek', desenRenk: '#e30a17', nadir: 'efsane', bolge: 'anadolu', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Kerem Aslan']), (c) => c.ozel.includes('sort_gurbetci')) },
+  { id: 'sort_firtina', slot: 'sort', ad: L("Fırtına"), renk: ['#0b6e4f', '#0a2342'], desen: 'simsek', desenRenk: '#ffffff', nadir: 'efsane', bolge: 'anadolu', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Ömer Kalkan']), (c) => c.ozel.includes('sort_firtina')) },
+  { id: 'sort_bogaz', slot: 'sort', ad: L("Boğaz"), renk: ['#0a2342', '#2ec4b6'], desen: 'kaplan', desenRenk: '#2ec4b6', nadir: 'efsane', bolge: 'anadolu', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Deniz Aydın']), (c) => c.ozel.includes('sort_bogaz')) },
   { id: 'sort_balkabagi', slot: 'sort', ad: L("Balkabağı"), renk: ['#f77f00', '#111111'], kaynak: basari(L("Korku Gecesi etkinliği (sınırlı süre)"), (c) => c.ozel.includes('sort_balkabagi')) },
   // Eldiven
   { id: 'eld_klasik', slot: 'eldiven', ad: L("Kırmızı"), renk: ['#b8121f'], kaynak: hazir },
@@ -205,6 +218,7 @@ export function isUnlocked(x: Cosmetic, earned: ReadonlySet<string>, owned: Read
   if (k.tur === 'hazir') return true;
   if (k.tur === 'basari' || k.tur === 'sezon') return earned.has(x.id);
   if (k.tur === 'sampiyon') return owned.has(PREMIUM_SKU);
+  if (k.tur === 'anadolu') return owned.has(ANADOLU_SKU);
   return packOwned(owned, k.sku);
 }
 

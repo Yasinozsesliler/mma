@@ -40,4 +40,9 @@ export const DEAL_SKU = 'tam_paket_firsat';
 /** Tam Paket'e Yükseltme: yalnızca Şampiyon Paketi sahibine sunulur, Tam Paket'in kalanını verir. Önerilen 2,99 $. */
 export const UPGRADE_SKU = 'tam_paket_yukseltme';
 
-export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU];
+/** Anadolu Efsaneleri: 5 kurgusal Türk efsanesinin hikâyesi + Kırmızı-Beyaz şort, Ay Yıldız eldiveni ve çerçevesi.
+ *  Yalnızca Türkiye ve gurbetçi ülkelerinde satılır (mağazada bölge seçimi: TR, DE, NL, AT, BE, AZ, CY).
+ *  Tam Paket, Şampiyon Paketi ve Efsaneler Paketi'ne DAHİL DEĞİLDİR. Önerilen ≈ 2,99 $ (bütün ülkelerde aynı). */
+export const ANADOLU_SKU = 'anadolu_efsaneleri';
+
+export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU];
