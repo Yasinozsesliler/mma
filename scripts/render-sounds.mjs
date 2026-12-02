@@ -51,15 +51,18 @@ const JOBS = [
   ['giris_rock', { tur: 'giris', id: 'rock' }, 6, MUS],
   ['giris_trap', { tur: 'giris', id: 'trap' }, 6, MUS],
   ['giris_epik', { tur: 'giris', id: 'epik' }, 8, MUS],
+  ['giris_davulzurna', { tur: 'giris', id: 'davulzurna' }, 7, MUS],
 ];
 
-const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
+// CHROME: Chrome'un yolu (varsayılan Windows). Ek argümanlar: yalnızca o adlı sesler üretilir (ör. giris_davulzurna).
+const only = process.argv.slice(2);
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setContent('<html><body></body></html>');
 await page.addScriptTag({ content: bundle });
 
 let total = 0;
-for (const [name, job, dur0, sr, loop] of JOBS) {
+for (const [name, job, dur0, sr, loop] of JOBS.filter(([n]) => !only.length || only.includes(n))) {
   const b64 = await page.evaluate(
     async (job, dur0, sr, loop) => {
       const S = window.YolSes;

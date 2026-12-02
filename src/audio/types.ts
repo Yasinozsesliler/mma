@@ -24,6 +24,6 @@ export type Sfx =
   | 'swell';
 
 /** Kafese giriş müzikleri (kozmetik). */
-export type Walkout = 'mehter' | 'rock' | 'trap' | 'epik';
+export type Walkout = 'mehter' | 'rock' | 'trap' | 'epik' | 'davulzurna';
 
 export type SoundSettings = { muzik: boolean; efekt: boolean };

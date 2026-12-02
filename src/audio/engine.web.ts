@@ -286,6 +286,41 @@ function flash(c: AC, t: number) {
   }
 }
 
+/** Zurna: genizden gelen keskin kamışlı ses. Testere + kare dalga, dar bant geçiren, vibrato ve nota başında kayma. */
+function zurna(c: AC, out: AudioNode, t: number, m: number, dur: number, peak: number) {
+  const fr = mtof(m);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(peak, t + 0.02);
+  g.gain.setValueAtTime(peak, t + dur * 0.75);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  const bp = filt(c, 'bandpass', 1700, 1.6);
+  const lp = filt(c, 'lowpass', 4200, 0.8);
+  const lfo = c.createOscillator();
+  lfo.frequency.value = 6;
+  const depth = c.createGain();
+  depth.gain.setValueAtTime(0, t);
+  depth.gain.linearRampToValueAtTime(fr * 0.012, t + Math.min(0.25, dur * 0.5));
+  lfo.connect(depth);
+  (['sawtooth', 'square'] as OscillatorType[]).forEach((type, i) => {
+    const o = c.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(fr * 0.94, t);
+    o.frequency.exponentialRampToValueAtTime(fr, t + 0.05);
+    o.detune.value = i ? 4 : -4;
+    depth.connect(o.frequency);
+    o.connect(bp);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  });
+  bp.connect(lp).connect(g).connect(out);
+  const r = c.createGain();
+  r.gain.value = 0.25;
+  g.connect(r).connect(reverbSend);
+  lfo.start(t);
+  lfo.stop(t + dur + 0.05);
+}
+
 function brass(c: AC, out: AudioNode, t: number, notes: number[], dur: number, peak: number) {
   notes.forEach((m) => {
     [-6, 6].forEach((det) => {
@@ -643,7 +678,7 @@ export function pushScene(s: Scene) {
 
 // ---------- Kafese giriş müzikleri ----------
 
-type WalkTheme = Theme & { lead: number[]; leadWave: OscillatorType | 'brass'; leadCut: number };
+type WalkTheme = Theme & { lead: number[]; leadWave: OscillatorType | 'brass' | 'zurna'; leadCut: number };
 
 // Her biri iki ölçülük kısa bir tema: davul + bas + akor + öne çıkan bir melodi (0 = es).
 const WALKOUTS: Record<Walkout, WalkTheme> = {
@@ -697,6 +732,23 @@ const WALKOUTS: Record<Walkout, WalkTheme> = {
     leadWave: 'triangle',
     leadCut: 6000,
   },
+  // Davul & Zurna: halay temposunda düm-tek davul, Hüseyni makamında süslemeli zurna (Anadolu Efsaneleri).
+  davulzurna: {
+    bpm: 128,
+    chords: [
+      [50, 57],
+      [48, 55],
+    ],
+    bass: [38, 36],
+    kick: '................',
+    snare: '...x..x....x..x.',
+    hat: '................',
+    taiko: 'x..x..x.x..x..x.',
+    padCut: 500,
+    lead: [81, 0, 79, 81, 82, 0, 81, 79, 77, 0, 79, 0, 81, 0, 0, 0, 79, 0, 77, 79, 81, 0, 79, 77, 76, 0, 77, 76, 74, 0, 0, 0],
+    leadWave: 'zurna',
+    leadCut: 4200,
+  },
   // Epik: taiko davulları ve bakır nefesliler.
   epik: {
     bpm: 84,
@@ -735,6 +787,7 @@ function renderWalkout(c: AC, id: Walkout, t0: number, out: GainNode) {
     const t = t0 + i * sp;
     const dur = sp * len * 0.95 + (i + len >= th.lead.length ? 0.8 : 0);
     if (th.leadWave === 'brass') return brass(c, out, t, [m], dur, 0.5);
+    if (th.leadWave === 'zurna') return zurna(c, out, t, m, dur, 0.16);
     const o = c.createOscillator();
     o.type = th.leadWave;
     o.frequency.value = mtof(m);

@@ -10948,5 +10948,6 @@ export const EN: Record<string, string> = {
   "Unvan maçında ilk raunt yere götür ve pozisyon al; bitirişi acele etme.": "In the title fight, take it down in round one and secure position; don't rush the finish.",
   "🌊 Kemeri Kadıköy’deki akademinin duvarına astın. Çocuklar sırada bekliyor.": "🌊 You hung the belt on the wall of the Kadıköy academy. The kids are lining up.",
   "ANADOLU EFSANELERİ": "ANATOLIAN LEGENDS",
-  "{0} Türk efsanesi, {1} bölüm, her birine özel şort. Pakette ayrıca Kırmızı-Beyaz şort, Ay Yıldız eldiveni ve Anadolu çerçevesi var.": "{0} Turkish legends, {1} chapters and a unique pair of shorts for each. The pack also includes the Red-White shorts, Ay Yıldız gloves and the Anatolia frame.",
+  "{0} Türk efsanesi, {1} bölüm, her birine özel şort. Pakette ayrıca Kırmızı-Beyaz şort, Ay Yıldız eldiveni, Anadolu çerçevesi ve davul-zurnalı giriş var.": "{0} Turkish legends, {1} chapters and a unique pair of shorts for each. The pack also includes the Red-White shorts, Ay Yıldız gloves, the Anatolia frame and a drum-and-zurna walkout.",
+  "Davul & Zurna": "Drum & Zurna",
 };

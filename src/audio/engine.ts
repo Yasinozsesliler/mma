@@ -61,6 +61,7 @@ const FILES = {
   giris_rock: require('../../assets/sounds/giris_rock.wav'),
   giris_trap: require('../../assets/sounds/giris_trap.wav'),
   giris_epik: require('../../assets/sounds/giris_epik.wav'),
+  giris_davulzurna: require('../../assets/sounds/giris_davulzurna.wav'),
 } as const;
 type FileKey = keyof typeof FILES;
 
@@ -188,7 +189,7 @@ export function pushScene(s: Scene) {
 
 // ---------- Kafese giriş müzikleri ----------
 
-const WALK_SECONDS: Record<Walkout, number> = { mehter: 6.3, rock: 5, trap: 5.1, epik: 6.9 };
+const WALK_SECONDS: Record<Walkout, number> = { mehter: 6.3, rock: 5, trap: 5.1, epik: 6.9, davulzurna: 5.5 };
 export const walkoutSeconds = (id: Walkout) => WALK_SECONDS[id];
 
 export function playWalkout(id: Walkout) {

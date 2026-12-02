@@ -86,6 +86,7 @@ export const COSMETICS: Cosmetic[] = [
   // Anadolu Efsaneleri (bölgesel paket)
   { id: 'sort_kirmizibeyaz', slot: 'sort', ad: L("Kırmızı-Beyaz"), renk: ['#e30a17', '#ffffff'], nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
   { id: 'eld_ayyildiz', slot: 'eldiven', ad: L("Ay Yıldız"), renk: ['#e30a17'], nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
+  { id: 'gir_davulzurna', slot: 'giris', ad: L("Davul & Zurna"), renk: [], giris: 'davulzurna', nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
   { id: 'cer_anadolu', slot: 'cerceve', ad: L("Anadolu"), renk: ['#e30a17'], nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
   { id: 'sort_pehlivan', slot: 'sort', ad: L("Kispet"), renk: ['#3b2414', '#e30a17'], desen: 'yildiz', desenRenk: '#f4f1ea', nadir: 'efsane', bolge: 'anadolu', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Yusuf Yiğit']), (c) => c.ozel.includes('sort_pehlivan')) },
   { id: 'sort_kartal', slot: 'sort', ad: L("Kartal"), renk: ['#f4f4f2', '#e30a17'], desen: 'alev', desenRenk: '#e30a17', nadir: 'efsane', bolge: 'anadolu', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Elif Demir']), (c) => c.ozel.includes('sort_kartal')) },

@@ -40,7 +40,7 @@ export function AnadoluPack({ compact, lead }: { compact?: boolean; lead?: strin
       {!compact ? <Text style={st.kicker}>{L("ANADOLU EFSANELERİ")}</Text> : null}
       {lead ? <Text style={[st.text, { fontFamily: F.bold, color: '#ff8a8a' }]}>{lead}</Text> : null}
       <Text style={st.text}>
-        {L("{0} Türk efsanesi, {1} bölüm, her birine özel şort. Pakette ayrıca Kırmızı-Beyaz şort, Ay Yıldız eldiveni ve Anadolu çerçevesi var.", [ANADOLU_IDS.length, chapters])}
+        {L("{0} Türk efsanesi, {1} bölüm, her birine özel şort. Pakette ayrıca Kırmızı-Beyaz şort, Ay Yıldız eldiveni, Anadolu çerçevesi ve davul-zurnalı giriş var.", [ANADOLU_IDS.length, chapters])}
       </Text>
       <Button label={price ? L("Paketi al · {0}", [price]) : L("Paketi al")} icon="star-crescent" tone="gold" disabled={busy} onPress={purchase} />
       {!compact ? (
