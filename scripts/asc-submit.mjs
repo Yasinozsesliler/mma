@@ -245,6 +245,8 @@ for (let i = 0; ; i++) {
     break;
   } catch (e) {
     if (e.status !== 409) throw e;
+    // Reddedilen gönderim (UNRESOLVED_ISSUES) yeni öğe kabul etmez: sürüm zaten içinde, olduğu gibi yeniden gönderilir
+    if (/does not allow adding more items/.test(e.message)) { console.log('Gönderim zaten bu sürümü içeriyor (reddedilen gönderim), yeniden gönderiliyor'); break; }
     if (!/STATE_ERROR/.test(e.message)) { console.log('Sürüm zaten gönderimde: ' + e.message.slice(0, 300)); break; }
     if (i === 0) console.log(e.message);
     if (i >= 12) throw e;
