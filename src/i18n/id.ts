@@ -11243,4 +11243,8 @@ export const ID: Record<string, string> = {
   "Zayıf": "Lemah",
   "BAŞLANGIÇ GÜCÜN (ZAR ±3)": "KEKUATAN AWAL (DADU ±3)",
   "ZORLUK": "TINGKAT KESULITAN",
+  "GNL": "TOT",
+  "BONUS": "BONUS",
+  "EN İYİ SALON": "SASANA TERBAIK",
+  "${0}/hafta": "${0}/minggu",
 };

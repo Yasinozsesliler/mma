@@ -11558,4 +11558,8 @@ export const RU: Record<string, string> = {
   "Zayıf": "Слабо",
   "BAŞLANGIÇ GÜCÜN (ZAR ±3)": "СТАРТОВАЯ СИЛА (КУБИК ±3)",
   "ZORLUK": "СЛОЖНОСТЬ",
+  "GNL": "ОБЩ",
+  "BONUS": "БОНУС",
+  "EN İYİ SALON": "ЛУЧШИЙ ЗАЛ",
+  "${0}/hafta": "${0}/нед.",
 };

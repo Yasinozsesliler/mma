@@ -11648,4 +11648,8 @@ export const DE: Record<string, string> = {
   "Zayıf": "Schwach",
   "BAŞLANGIÇ GÜCÜN (ZAR ±3)": "STARTSTÄRKE (WÜRFEL ±3)",
   "ZORLUK": "SCHWIERIGKEIT",
+  "GNL": "GES",
+  "BONUS": "BONUS",
+  "EN İYİ SALON": "BESTES GYM",
+  "${0}/hafta": "${0}/Woche",
 };

@@ -11523,4 +11523,8 @@ export const ES: Record<string, string> = {
   "Zayıf": "Débil",
   "BAŞLANGIÇ GÜCÜN (ZAR ±3)": "PODER INICIAL (DADO ±3)",
   "ZORLUK": "DIFICULTAD",
+  "GNL": "MED",
+  "BONUS": "BONO",
+  "EN İYİ SALON": "MEJOR GIMNASIO",
+  "${0}/hafta": "${0}/semana",
 };

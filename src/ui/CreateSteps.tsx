@@ -1,22 +1,29 @@
-// Dövüşçü oluşturmanın seçim adımları: kimlik kartı (ad), ülke, salon ve dövüş geçmişi.
-// Uzun liste yerine: üstte seçilenin büyük kartı, altında hızlıca taranan ızgara.
+// Dövüşçü oluşturmanın seçim adımları: dövüşçü kartı (ad), ülke, salon ve dövüş geçmişi.
+// Premium görünüm: metalik altın çerçeveler, kart oyunu tarzı genel güç (GNL), bayraklı kutular, hoca portreli salon kartları,
+// branş için radar grafiği. Uzun liste yerine üstte seçilenin büyük kartı, altında hızlı taranan ızgara.
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import Svg, { Circle, Defs, Line as SvgLine, Polygon, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
+import { sfx } from '../audio';
 import { rollStartingStats, type NewFighterInput } from '../engine/character';
-import { BACKGROUNDS, COUNTRIES } from '../engine/data';
+import { BACKGROUNDS, COUNTRIES, WEIGHT_CLASSES } from '../engine/data';
 import { gymsFor, type Gym } from '../engine/gyms';
 import { lookFor } from '../engine/tale';
-import type { Background, StatKey } from '../engine/types';
+import type { Background, StatKey, Stats } from '../engine/types';
 import { STAT_KEYS, STAT_LABELS } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { AvatarHD } from './avatarHD';
 import { Icon, SLANT, type IconName } from './components';
 import { DEFAULT_LOOK } from './FighterAvatar';
-import { sfx } from '../audio';
 import { C, F } from './theme';
 
 /** ISO kodundan bayrak emojisi (COUNTRIES anahtarları ISO kodudur). */
 export const flagEmoji = (k: string) => String.fromCodePoint(...[...k.toUpperCase()].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+
+/** Metalik altın: açık-koyu-açık bantlar parlama hissi verir. */
+const GOLD = ['#fff1c1', '#e7b94e', '#8a5f17', '#f3cf6b', '#a8761f'] as const;
+const STEEL = ['#4a505c', '#262a32', '#3a3f4a', '#1b1e24'] as const;
 
 const STAT_ICON: Record<StatKey, IconName> = {
   vurus: 'boxing-glove',
@@ -28,57 +35,99 @@ const STAT_ICON: Record<StatKey, IconName> = {
   iq: 'brain',
 };
 
+/** Radar ve küçük kutular için kısa etiket: çevrilmiş adın ilk 3 harfi (VUR, GÜR, KON…). */
+const short = (k: StatKey) => STAT_LABELS[k].toLocaleUpperCase(LOC).slice(0, 3);
+
 const tap = (f: () => void) => () => {
   sfx('click');
   f();
 };
 
-/** 10 parçalı ölçek (antrenman, taraftar, salon kalitesi). */
-function Meter({ label, v, color, icon }: { label: string; v: number; color: string; icon: IconName }) {
+const ovr = (st: Stats) => Math.round(STAT_KEYS.reduce((a, k) => a + st[k], 0) / STAT_KEYS.length);
+
+/** Degrade çerçeve: seçiliyse altın (ya da verilen renk), değilse koyu çelik. İçerik koyu zeminde. */
+function Frame({ on, children, style, inner, radius = 14, color }: { on?: boolean; children: ReactNode; style?: ViewStyle; inner?: ViewStyle; radius?: number; color?: string }) {
+  const colors = on ? (color ? ([color, color + '66', color] as const) : GOLD) : STEEL;
   return (
-    <View style={s.meter}>
-      <View style={s.meterHead}>
-        <Icon name={icon} size={13} color={color} />
-        <Text style={s.meterLabel}>{label.toLocaleUpperCase(LOC)}</Text>
-        <Text style={[s.meterVal, { color }]}>{v}/10</Text>
+    <View style={[{ borderRadius: radius }, on && { shadowColor: color ?? '#e7b94e', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 0 }, elevation: 8 }, style]}>
+      <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: radius, padding: on ? 2 : 1 }}>
+        <View style={[{ borderRadius: radius - 1.5, overflow: 'hidden', backgroundColor: '#0a0b0e' }, inner]}>{children}</View>
+      </LinearGradient>
+    </View>
+  );
+}
+
+/** Kartın üstünden geçen ince parlama. */
+const Sheen = () => (
+  <LinearGradient
+    colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0)', 'rgba(255,255,255,0)']}
+    locations={[0, 0.35, 1]}
+    start={{ x: 0, y: 0 }}
+    end={{ x: 0.6, y: 1 }}
+    style={StyleSheet.absoluteFill}
+    pointerEvents="none"
+  />
+);
+
+const Kicker = ({ children }: { children: string }) => (
+  <View style={s.kickRow}>
+    <View style={s.kickBar} />
+    <Text style={s.kick}>{children}</Text>
+    <View style={[s.kickBar, { flex: 1, opacity: 0.25 }]} />
+  </View>
+);
+
+/** Yuvarlak puan rozeti (kart oyunlarındaki gibi). */
+function Rating({ v, label, color = C.gold, size = 58 }: { v: number | string; label: string; color?: string; size?: number }) {
+  return (
+    <View style={{ alignItems: 'center', gap: 5 }}>
+      <View style={[s.rating, { width: size, height: size, borderRadius: size / 2, borderColor: color }]}>
+        <LinearGradient colors={[color + '33', '#0000']} style={StyleSheet.absoluteFill} />
+        <Text style={[s.ratingV, { color, fontSize: size * 0.42, lineHeight: size * 0.5 }]}>{v}</Text>
       </View>
-      <View style={s.segs}>
-        {Array.from({ length: 10 }, (_, i) => (
-          <View key={i} style={[s.seg, i < v && { backgroundColor: color }]} />
-        ))}
-      </View>
+      <Text style={s.ratingL} numberOfLines={1}>
+        {label}
+      </Text>
     </View>
   );
 }
 
 /* ---------------- 1. Kimlik ---------------- */
 
-/** Seçimler değiştikçe güncellenen dövüşçü kartı. */
+/** Kart oyunu tarzı dövüşçü kartı: seçimler değiştikçe güncellenir. */
 export function IdCard({ inp }: { inp: NewFighterInput }) {
   const c = COUNTRIES[inp.uyruk];
   const ad = inp.ad.trim() || L("Adın");
   const soyad = inp.soyad.trim() || L("Soyadın");
+  const g = ovr(rollStartingStats(inp, false));
   return (
-    <View style={s.idCard}>
-      <LinearGradient colors={['#3a0a12', '#120406', '#050506']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View style={s.idStripe} />
-      <View>
-        <AvatarHD look={inp.gorunum ?? DEFAULT_LOOK} size={92} />
+    <Frame on style={{ marginBottom: 16 }}>
+      <LinearGradient colors={['#4a0c15', '#16060a', '#070708']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
+      <Text style={s.idWatermark}>{flagEmoji(inp.uyruk)}</Text>
+      <Sheen />
+      <View style={s.idBody}>
+        <View style={s.idLeft}>
+          <Text style={s.idOvr}>{g}</Text>
+          <Text style={s.idOvrL}>{L("GNL")}</Text>
+          <View style={s.idDivider} />
+          <Text style={s.idFlag}>{flagEmoji(inp.uyruk)}</Text>
+          <Text style={s.idMini}>{WEIGHT_CLASSES[inp.siklet]?.ad.toLocaleUpperCase(LOC)}</Text>
+        </View>
+        <View>
+          <AvatarHD look={inp.gorunum ?? DEFAULT_LOOK} size={132} ring="#e7b94e" bg="#140507" />
+        </View>
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={s.idKicker}>
-          {flagEmoji(inp.uyruk)} {c?.ad.toLocaleUpperCase(LOC)} · {L("AMATÖR")}
-        </Text>
+      <LinearGradient colors={['#8a5f17', '#f3cf6b', '#8a5f17']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.idPlateLine} />
+      <View style={s.idPlate}>
         <Text style={[s.idName, SLANT]} numberOfLines={1} adjustsFontSizeToFit>
-          {ad.toLocaleUpperCase(LOC)}
+          {ad.toLocaleUpperCase(LOC)} <Text style={{ color: '#f3cf6b' }}>{soyad.toLocaleUpperCase(LOC)}</Text>
         </Text>
-        {inp.lakap.trim() ? <Text style={s.idNick} numberOfLines={1}>“{inp.lakap.trim()}”</Text> : null}
-        <Text style={[s.idName, SLANT, { color: C.red }]} numberOfLines={1} adjustsFontSizeToFit>
-          {soyad.toLocaleUpperCase(LOC)}
+        <Text style={s.idSub} numberOfLines={1}>
+          {inp.lakap.trim() ? `“${inp.lakap.trim().toLocaleUpperCase(LOC)}” · ` : ''}
+          {c?.ad.toLocaleUpperCase(LOC)} · {L("AMATÖR")} · 0-0-0
         </Text>
-        <Text style={s.idRec}>0-0-0</Text>
       </View>
-    </View>
+    </Frame>
   );
 }
 
@@ -98,24 +147,34 @@ function Input({ label, value, onChange, placeholder }: { label: string; value: 
   return (
     <View style={{ flex: 1, marginBottom: 10 }}>
       <Text style={s.inLabel}>{label.toLocaleUpperCase(LOC)}</Text>
-      <TextInput style={s.input} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.faint} maxLength={22} />
+      <View style={s.inputWrap}>
+        <TextInput style={s.input} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.faint} maxLength={22} />
+      </View>
     </View>
   );
 }
 
-/** Seçeneklerden biri: eşit genişlikte, eğik, seçili olan dolu. */
-export function Segmented<T extends string>({ items, value, onPick, color = C.gold }: { items: { key: T; ad: string; icon?: IconName; color?: string }[]; value: T; onPick: (k: T) => void; color?: string }) {
+/** Eşit genişlikte seçenekler; seçili olan metalik altın (ya da kendi rengi). */
+export function Segmented<T extends string>({ items, value, onPick }: { items: { key: T; ad: string; icon?: IconName; color?: string }[]; value: T; onPick: (k: T) => void }) {
   return (
     <View style={s.segRow}>
       {items.map((it) => {
         const on = it.key === value;
-        const col = it.color ?? color;
+        const col = it.color;
+        const fg = on ? (col ? '#fff' : '#1a1205') : (col ?? C.dim);
         return (
-          <Pressable key={it.key} onPress={tap(() => onPick(it.key))} style={[s.segBtn, { borderColor: on ? col : C.border }, on && { backgroundColor: col }]}>
-            {it.icon ? <Icon name={it.icon} size={15} color={on ? '#000' : col === C.gold ? C.dim : col} /> : null}
-            <Text style={[s.segText, { color: on ? '#000' : col === C.gold ? C.dim : col }]} numberOfLines={1} adjustsFontSizeToFit>
-              {it.ad.toLocaleUpperCase(LOC)}
-            </Text>
+          <Pressable key={it.key} onPress={tap(() => onPick(it.key))} style={({ pressed }) => [{ flex: 1 }, pressed && { transform: [{ scale: 0.97 }] }]}>
+            <LinearGradient
+              colors={on ? (col ? [col, col + 'aa'] : ['#fbe3a0', '#e3ad3f', '#b07d24']) : ['#16181d', '#0c0d10']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={[s.segBtn, { borderColor: on ? (col ?? '#f3cf6b') : col ? col + '66' : '#262a33' }]}
+            >
+              {it.icon ? <Icon name={it.icon} size={15} color={fg} /> : null}
+              <Text style={[s.segText, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>
+                {it.ad.toLocaleUpperCase(LOC)}
+              </Text>
+            </LinearGradient>
           </Pressable>
         );
       })}
@@ -132,70 +191,76 @@ export function CountryStep({ inp, set }: { inp: NewFighterInput; set: (p: Parti
   const mods = Object.entries(c.mods ?? {}).filter(([, v]) => v) as [StatKey, number][];
   return (
     <>
-      <View style={s.hero}>
-        <LinearGradient colors={['#1f2430', '#0d0f13']} style={StyleSheet.absoluteFill} />
+      <Frame on style={{ marginBottom: 16 }}>
+        <LinearGradient colors={['#1b1f28', '#08090b']} style={StyleSheet.absoluteFill} />
         <Text style={s.heroFlagBg}>{flagEmoji(k)}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Text style={s.heroFlag}>{flagEmoji(k)}</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={s.heroKicker}>{L("UYRUĞUN")}</Text>
+        <LinearGradient colors={['rgba(8,9,11,0.15)', 'rgba(8,9,11,0.94)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Sheen />
+        <View style={{ padding: 16 }}>
+          <Text style={s.heroKicker}>{L("UYRUĞUN")}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Text style={s.heroFlag}>{flagEmoji(k)}</Text>
             <Text style={[s.heroTitle, SLANT]} numberOfLines={1} adjustsFontSizeToFit>
               {c.ad.toLocaleUpperCase(LOC)}
             </Text>
           </View>
+          <View style={s.ratingRow}>
+            <Rating v={c.egitim} label={L("ANTRENMAN")} color={C.green} size={56} />
+            <Rating v={c.taraftar} label={L("TARAFTAR")} color={C.red} size={56} />
+            <Rating v={`+${Math.round(c.egitim * 0.6)}`} label={L("BONUS")} color="#f3cf6b" size={56} />
+            <Rating v={gyms.length} label={L("SALON")} color="#9fb3d1" size={56} />
+          </View>
+          {mods.length ? (
+            <View style={s.factRow}>
+              {mods.map(([sk, v]) => (
+                <View key={sk} style={s.fact}>
+                  <Icon name={STAT_ICON[sk]} size={13} color={v > 0 ? C.green : C.red} />
+                  <Text style={[s.factText, { color: v > 0 ? C.green : C.red }]}>{`${v > 0 ? '+' : ''}${v} ${STAT_LABELS[sk]}`}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
         </View>
-        <View style={{ gap: 8, marginTop: 12 }}>
-          <Meter label={L("Antrenman")} v={c.egitim} color={C.green} icon="dumbbell" />
-          <Meter label={L("Taraftar")} v={c.taraftar} color={C.red} icon="account-group" />
-        </View>
-        <View style={s.factRow}>
-          <Fact icon="chart-line" text={L("+{0} istatistik", [Math.round(c.egitim * 0.6)])} />
-          <Fact icon="fire" text={L("{0} popülerlik", [Math.round(c.taraftar * 1.2)])} />
-          <Fact icon="whistle" text={L("{0} salon", [gyms.length])} />
-          {mods.map(([sk, v]) => (
-            <Fact key={sk} icon={STAT_ICON[sk]} text={`${v > 0 ? '+' : ''}${v} ${STAT_LABELS[sk]}`} color={v > 0 ? C.green : C.red} />
-          ))}
-        </View>
-      </View>
+      </Frame>
 
       <Input label={L("Memleket (şehir)")} value={inp.memleket} onChange={(memleket) => set({ memleket })} placeholder={L("örn. Erzurum")} />
 
-      <Text style={s.gridHead}>{L("ÜLKE SEÇ")}</Text>
+      <Kicker>{L("ÜLKE SEÇ")}</Kicker>
       <View style={s.grid}>
         {Object.entries(COUNTRIES).map(([id, cc]) => {
           const on = id === k;
           return (
-            <Pressable key={id} onPress={tap(() => set({ uyruk: id, salonId: gymsFor(id)[0]?.id }))} style={({ pressed }) => [s.tile, on && s.tileOn, pressed && { transform: [{ scale: 0.96 }] }]}>
-              <Text style={s.tileFlag}>{flagEmoji(id)}</Text>
-              <Text style={[s.tileName, on && { color: C.text }]} numberOfLines={1} adjustsFontSizeToFit>
-                {cc.ad.replace(/\s*\(.*\)/, '')}
-              </Text>
-              <View style={s.tileBars}>
-                <View style={[s.tileBar, { width: `${cc.egitim * 10}%`, backgroundColor: C.green }]} />
-              </View>
-              <View style={s.tileBars}>
-                <View style={[s.tileBar, { width: `${cc.taraftar * 10}%`, backgroundColor: C.red }]} />
-              </View>
+            <Pressable key={id} onPress={tap(() => set({ uyruk: id, salonId: gymsFor(id)[0]?.id }))} style={({ pressed }) => [s.tileOuter, pressed && { transform: [{ scale: 0.95 }] }]}>
+              <Frame on={on} radius={12} inner={s.tile}>
+                <Text style={s.tileFlagBg}>{flagEmoji(id)}</Text>
+                <LinearGradient colors={['rgba(10,11,14,0.1)', 'rgba(10,11,14,0.96)']} locations={[0.1, 0.72]} style={StyleSheet.absoluteFill} />
+                <Sheen />
+                <Text style={s.tileFlag}>{flagEmoji(id)}</Text>
+                <Text style={[s.tileName, { color: on ? '#fff3d0' : '#c9ccd3' }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {cc.ad.replace(/\s*\(.*\)/, '').toLocaleUpperCase(LOC)}
+                </Text>
+                <View style={s.tileNums}>
+                  <Text style={[s.tileNum, { color: C.green }]}>{cc.egitim}</Text>
+                  <View style={s.tileDot} />
+                  <Text style={[s.tileNum, { color: C.red }]}>{cc.taraftar}</Text>
+                </View>
+                {on ? (
+                  <View style={s.tileCheck}>
+                    <Icon name="check-bold" size={11} color="#1a1205" />
+                  </View>
+                ) : null}
+              </Frame>
             </Pressable>
           );
         })}
       </View>
       <View style={s.legend}>
-        <View style={[s.legendDot, { backgroundColor: C.green }]} />
+        <Text style={[s.legendText, { color: C.green }]}>■</Text>
         <Text style={s.legendText}>{L("Antrenman")}</Text>
-        <View style={[s.legendDot, { backgroundColor: C.red, marginLeft: 12 }]} />
+        <Text style={[s.legendText, { color: C.red, marginLeft: 12 }]}>■</Text>
         <Text style={s.legendText}>{L("Taraftar")}</Text>
       </View>
     </>
-  );
-}
-
-function Fact({ icon, text, color = C.dim }: { icon: IconName; text: string; color?: string }) {
-  return (
-    <View style={s.fact}>
-      <Icon name={icon} size={13} color={color} />
-      <Text style={[s.factText, { color }]}>{text}</Text>
-    </View>
   );
 }
 
@@ -203,52 +268,70 @@ function Fact({ icon, text, color = C.dim }: { icon: IconName; text: string; col
 
 export function GymStep({ inp, set }: { inp: NewFighterInput; set: (p: Partial<NewFighterInput>) => void }) {
   const gyms = gymsFor(inp.uyruk);
+  const best = gyms.reduce((a, g) => (g.kalite > a.kalite ? g : a), gyms[0]);
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12 }}>
       {gyms.map((g) => (
-        <GymCard key={g.id} g={g} on={inp.salonId === g.id} onPress={() => set({ salonId: g.id })} />
+        <GymCard key={g.id} g={g} on={inp.salonId === g.id} top={g.id === best?.id && gyms.length > 1} onPress={() => set({ salonId: g.id })} />
       ))}
     </View>
   );
 }
 
-function GymCard({ g, on, onPress }: { g: Gym; on: boolean; onPress: () => void }) {
-  const col = on ? C.red : C.dim;
+function Stars({ v }: { v: number }) {
+  // kalite 1-10 → 5 yıldız (yarım yıldızlı)
+  const n = v / 2;
+  return (
+    <View style={{ flexDirection: 'row', gap: 1 }}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Icon key={i} name={n >= i + 1 ? 'star' : n >= i + 0.5 ? 'star-half-full' : 'star-outline'} size={15} color={n > i ? '#f3cf6b' : '#4a4f5a'} />
+      ))}
+    </View>
+  );
+}
+
+function GymCard({ g, on, top, onPress }: { g: Gym; on: boolean; top: boolean; onPress: () => void }) {
   const coach = lookFor({ id: `hoca-${g.id}`, uyruk: COUNTRIES[g.ulke]?.ad ?? g.ulke });
   return (
-    <Pressable onPress={tap(onPress)} style={({ pressed }) => [s.gym, { borderColor: on ? C.red : C.border }, pressed && { transform: [{ scale: 0.985 }] }]}>
-      <LinearGradient colors={on ? ['#3a0a12', '#100306'] : ['#15171c', '#0a0b0d']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <AvatarHD look={coach} size={on ? 74 : 58} ring={on ? C.red : '#3a3f4a'} />
-        <View style={{ flex: 1 }}>
-          <Text style={[s.gymName, SLANT, { color: on ? C.text : '#d5d8de' }]} numberOfLines={2}>
+    <Pressable onPress={tap(onPress)} style={({ pressed }) => [pressed && { transform: [{ scale: 0.985 }] }]}>
+      <Frame on={on}>
+        <LinearGradient colors={on ? ['#2b2008', '#120c03', '#07070a'] : ['#17191e', '#0a0b0d']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Sheen />
+        <View style={s.gymCoachWrap}>
+          <AvatarHD look={coach} size={on ? 104 : 80} ring={on ? '#e7b94e' : '#3a3f4a'} bg={on ? '#1a1205' : '#101216'} />
+        </View>
+        <View style={[s.gymBody, { paddingRight: on ? 124 : 100, minHeight: on ? 120 : 96 }]}>
+          {top ? (
+            <View style={s.gymBadge}>
+              <Icon name="crown" size={11} color="#1a1205" />
+              <Text style={s.gymBadgeText}>{L("EN İYİ SALON")}</Text>
+            </View>
+          ) : null}
+          <Text style={[s.gymName, SLANT, { color: on ? '#fff3d0' : '#e1e3e8' }]} numberOfLines={2}>
             {g.salon.toLocaleUpperCase(LOC)}
           </Text>
-          <Text style={s.gymCoach}>
-            <Icon name="whistle" size={12} color={C.faint} /> {g.antrenor}
+          <Text style={s.gymCoach} numberOfLines={1}>
+            {L("Hoca")}: <Text style={{ color: on ? '#f3cf6b' : C.text }}>{g.antrenor}</Text>
           </Text>
-        </View>
-        <Icon name={on ? 'check-circle' : 'circle-outline'} size={24} color={col} />
-      </View>
-      <View style={s.gymStats}>
-        <View style={s.gymStat}>
-          <Text style={s.gymStatLabel}>{L("KALİTE")}</Text>
-          <View style={s.segs}>
-            {Array.from({ length: 10 }, (_, i) => (
-              <View key={i} style={[s.seg, i < g.kalite && { backgroundColor: g.kalite >= 7 ? C.gold : g.kalite >= 4 ? C.green : C.dim }]} />
-            ))}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
+            <Stars v={g.kalite} />
+            <Text style={s.gymQ}>{g.kalite}/10</Text>
           </View>
         </View>
-        <View style={s.gymChip}>
-          <Icon name={STAT_ICON[g.uzmanlik]} size={14} color={C.gold} />
-          <Text style={s.gymChipText}>{STAT_LABELS[g.uzmanlik]}</Text>
+        <View style={s.gymFoot}>
+          <View style={s.gymChip}>
+            <Icon name={STAT_ICON[g.uzmanlik]} size={14} color="#f3cf6b" />
+            <Text style={s.gymChipText}>{STAT_LABELS[g.uzmanlik]}</Text>
+          </View>
+          <View style={s.gymChip}>
+            <Icon name="cash" size={14} color={C.dim} />
+            <Text style={[s.gymChipText, { color: C.dim }]}>{L("${0}/hafta", [(g.kalite * 40).toLocaleString(LOC)])}</Text>
+          </View>
+          <View style={{ flex: 1 }} />
+          <Icon name={on ? 'check-decagram' : 'circle-outline'} size={24} color={on ? '#f3cf6b' : '#4a4f5a'} />
         </View>
-        <View style={s.gymChip}>
-          <Icon name="cash" size={14} color={C.dim} />
-          <Text style={[s.gymChipText, { color: C.dim }]}>${(g.kalite * 40).toLocaleString(LOC)}</Text>
-        </View>
-      </View>
-      {on ? <Text style={s.gymDesc}>{g.aciklama}</Text> : null}
+        {on ? <Text style={s.gymDesc}>“{g.aciklama}”</Text> : null}
+      </Frame>
     </Pressable>
   );
 }
@@ -269,6 +352,51 @@ export const BRANCH_THEME: Record<Background, { color: string; icon: IconName }>
 
 const diffColor = (z: string) => (z === L("Kolay") ? C.green : z === L("Orta") ? C.gold : C.red);
 
+/** 7 özellik için radar grafiği. */
+function Radar({ st, color, size = 172 }: { st: Stats; color: string; size?: number }) {
+  const cx = size / 2;
+  const cy = size / 2;
+  const R = size / 2 - 22;
+  const pt = (i: number, r: number) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / STAT_KEYS.length;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  };
+  const ring = (f: number) => STAT_KEYS.map((_, i) => pt(i, R * f).join(',')).join(' ');
+  const val = (k: StatKey) => (R * Math.max(4, Math.min(80, st[k]))) / 80;
+  const poly = STAT_KEYS.map((k, i) => pt(i, val(k)).join(',')).join(' ');
+  return (
+    <Svg width={size} height={size}>
+      <Defs>
+        <RadialGradient id="rdrBg" cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor={color} stopOpacity="0.16" />
+          <Stop offset="1" stopColor={color} stopOpacity="0" />
+        </RadialGradient>
+      </Defs>
+      <Circle cx={cx} cy={cy} r={R} fill="url(#rdrBg)" />
+      {[0.25, 0.5, 0.75, 1].map((f) => (
+        <Polygon key={f} points={ring(f)} fill="none" stroke="#ffffff" strokeOpacity={f === 1 ? 0.22 : 0.08} strokeWidth={1} />
+      ))}
+      {STAT_KEYS.map((_, i) => {
+        const [x, y] = pt(i, R);
+        return <SvgLine key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#ffffff" strokeOpacity={0.08} />;
+      })}
+      <Polygon points={poly} fill={color} fillOpacity={0.32} stroke={color} strokeWidth={2} strokeLinejoin="round" />
+      {STAT_KEYS.map((k, i) => {
+        const [x, y] = pt(i, val(k));
+        return <Circle key={k} cx={x} cy={y} r={2.6} fill="#fff" />;
+      })}
+      {STAT_KEYS.map((k, i) => {
+        const [x, y] = pt(i, R + 12);
+        return (
+          <SvgText key={k} x={x} y={y + 3.5} fill="#a3a9b5" fontSize={10} fontFamily={F.semi} fontWeight="600" textAnchor="middle">
+            {short(k)}
+          </SvgText>
+        );
+      })}
+    </Svg>
+  );
+}
+
 export function BackgroundStep({ inp, set }: { inp: NewFighterInput; set: (p: Partial<NewFighterInput>) => void }) {
   const b = inp.gecmis;
   const info = BACKGROUNDS[b];
@@ -281,64 +409,77 @@ export function BackgroundStep({ inp, set }: { inp: NewFighterInput; set: (p: Pa
           const t = BRANCH_THEME[k];
           const on = k === b;
           return (
-            <Pressable
-              key={k}
-              onPress={tap(() => set({ gecmis: k }))}
-              style={({ pressed }) => [s.bTile, { borderColor: on ? t.color : C.border }, on && { backgroundColor: t.color + '26' }, pressed && { transform: [{ scale: 0.96 }] }]}
-            >
-              <Icon name={t.icon} size={26} color={on ? t.color : t.color + 'bb'} />
-              <Text style={[s.bTileName, { color: on ? C.text : C.dim }]} numberOfLines={2}>
-                {BACKGROUNDS[k].ad.toLocaleUpperCase(LOC)}
-              </Text>
-              <View style={[s.bDiff, { backgroundColor: diffColor(BACKGROUNDS[k].zorluk) }]} />
+            <Pressable key={k} onPress={tap(() => set({ gecmis: k }))} style={({ pressed }) => [s.tileOuter, pressed && { transform: [{ scale: 0.95 }] }]}>
+              <Frame on={on} radius={12} color={t.color} inner={s.bTile}>
+                <LinearGradient colors={[t.color + (on ? '55' : '1e'), '#0a0b0e']} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
+                <View style={s.bWater}>
+                  <Icon name={t.icon} size={66} color={t.color + (on ? '33' : '1a')} />
+                </View>
+                <Sheen />
+                <Icon name={t.icon} size={28} color={on ? '#fff' : t.color} />
+                <Text style={[s.bTileName, { color: on ? '#fff' : '#c9ccd3' }]} numberOfLines={2}>
+                  {BACKGROUNDS[k].ad.toLocaleUpperCase(LOC)}
+                </Text>
+                <View style={[s.bDiff, { backgroundColor: diffColor(BACKGROUNDS[k].zorluk) }]} />
+              </Frame>
             </Pressable>
           );
         })}
       </View>
 
-      <View style={[s.bPanel, { borderColor: th.color }]}>
-        <LinearGradient colors={[th.color + '38', '#0c0d10']} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.5 }} style={StyleSheet.absoluteFill} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={[s.bIcon, { borderColor: th.color, backgroundColor: th.color + '22' }]}>
-            <Icon name={th.icon} size={28} color={th.color} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[s.bTitle, SLANT, { color: th.color }]}>{info.ad.toLocaleUpperCase(LOC)}</Text>
-            <Text style={s.bSub}>{info.aciklama}</Text>
-          </View>
-          <View style={[s.bDiffPill, { borderColor: diffColor(info.zorluk) }]}>
-            <Text style={[s.bDiffText, { color: diffColor(info.zorluk) }]}>{info.zorluk.toLocaleUpperCase(LOC)}</Text>
-          </View>
-        </View>
-
-        <View style={{ gap: 6, marginTop: 12 }}>
-          <Line icon="arrow-up-bold-circle" color={C.green} label={L("Güçlü")} text={info.guclu} />
-          <Line icon="alert-octagon" color={C.red} label={L("Zayıf")} text={info.zayif} />
-          <Line icon="target" color={th.color} label={L("Plan")} text={info.plan} />
-        </View>
-
-        <Text style={s.bStatsHead}>{L("BAŞLANGIÇ GÜCÜN (ZAR ±3)")}</Text>
-        {STAT_KEYS.map((sk) => {
-          const m = info.mods[sk] ?? 0;
-          return (
-            <View key={sk} style={s.bStat}>
-              <Icon name={STAT_ICON[sk]} size={14} color={C.faint} />
-              <Text style={s.bStatLabel}>{STAT_LABELS[sk]}</Text>
-              <View style={s.bBar}>
-                <View style={[s.bFill, { width: `${preview[sk]}%`, backgroundColor: th.color }]} />
-              </View>
-              <Text style={s.bStatVal}>{preview[sk]}</Text>
-              <Text style={[s.bMod, { color: m > 0 ? C.green : m < 0 ? C.red : C.faint }]}>{m ? `${m > 0 ? '+' : ''}${m}` : '·'}</Text>
+      <Frame on color={th.color} style={{ marginTop: 6, marginBottom: 6 }}>
+        <LinearGradient colors={[th.color + '40', '#0d0e12', '#08090b']} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Sheen />
+        <View style={{ padding: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <LinearGradient colors={[th.color, th.color + '66']} style={s.bIcon}>
+              <Icon name={th.icon} size={28} color="#fff" />
+            </LinearGradient>
+            <View style={{ flex: 1 }}>
+              <Text style={[s.bTitle, SLANT]}>{info.ad.toLocaleUpperCase(LOC)}</Text>
+              <Text style={s.bSub}>{info.aciklama}</Text>
             </View>
-          );
-        })}
-        <Text style={s.bDetail}>{info.detay}</Text>
-      </View>
+          </View>
+
+          <View style={s.bMid}>
+            <Radar st={preview} color={th.color} />
+            <View style={{ flex: 1, gap: 10, alignItems: 'center' }}>
+              <Rating v={ovr(preview)} label={L("GNL")} color="#f3cf6b" size={74} />
+              <View style={[s.bDiffPill, { borderColor: diffColor(info.zorluk) }]}>
+                <Text style={[s.bDiffText, { color: diffColor(info.zorluk) }]}>{info.zorluk.toLocaleUpperCase(LOC)}</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={{ gap: 7 }}>
+            <Row icon="arrow-up-bold-circle" color={C.green} label={L("Güçlü")} text={info.guclu} />
+            <Row icon="alert-octagon" color={C.red} label={L("Zayıf")} text={info.zayif} />
+            <Row icon="target" color={th.color} label={L("Plan")} text={info.plan} />
+          </View>
+
+          <Kicker>{L("BAŞLANGIÇ GÜCÜN (ZAR ±3)")}</Kicker>
+          <View style={s.bStats}>
+            {STAT_KEYS.map((sk) => {
+              const m = info.mods[sk] ?? 0;
+              return (
+                <View key={sk} style={s.bStat}>
+                  <Text style={s.bStatVal}>{preview[sk]}</Text>
+                  <Text style={s.bStatLabel} numberOfLines={1} adjustsFontSizeToFit>
+                    {short(sk)}
+                  </Text>
+                  <Text style={[s.bMod, { color: m > 0 ? C.green : m < 0 ? C.red : C.faint }]}>{m ? `${m > 0 ? '▲' : '▼'}${Math.abs(m)}` : '—'}</Text>
+                </View>
+              );
+            })}
+          </View>
+          <Text style={s.bDetail}>{info.detay}</Text>
+        </View>
+      </Frame>
     </>
   );
 }
 
-function Line({ icon, color, label, text }: { icon: IconName; color: string; label: string; text: string }) {
+function Row({ icon, color, label, text }: { icon: IconName; color: string; label: string; text: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
       <Icon name={icon} size={16} color={color} />
@@ -351,71 +492,80 @@ function Line({ icon, color, label, text }: { icon: IconName; color: string; lab
 }
 
 const s = StyleSheet.create({
-  // Kimlik kartı
-  idCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, paddingLeft: 18, borderRadius: 12, borderWidth: 1, borderColor: '#5a1520', overflow: 'hidden', marginBottom: 14 },
-  idStripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: C.red },
-  idKicker: { color: C.dim, fontFamily: F.semi, fontSize: 11, letterSpacing: 1.2 },
-  idName: { color: C.text, fontFamily: F.display, fontSize: 28, lineHeight: 32 },
-  idNick: { color: C.gold, fontFamily: F.displayMed, fontSize: 14 },
-  idRec: { color: C.faint, fontFamily: F.display, fontSize: 12, letterSpacing: 2, marginTop: 2 },
-  inLabel: { color: C.faint, fontFamily: F.semi, fontSize: 10.5, letterSpacing: 1.4, marginBottom: 5 },
-  input: { backgroundColor: '#0f1115', borderRadius: 8, borderWidth: 1, borderColor: '#262a33', color: C.text, paddingHorizontal: 12, paddingVertical: 11, fontFamily: F.semi, fontSize: 16 },
+  kickRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, marginBottom: 10 },
+  kickBar: { width: 14, height: 2, backgroundColor: '#e7b94e' },
+  kick: { color: '#e7b94e', fontFamily: F.semi, fontSize: 10.5, letterSpacing: 2 },
+  rating: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, overflow: 'hidden', paddingHorizontal: 4 },
+  ratingV: { fontFamily: F.display },
+  ratingL: { color: C.dim, fontFamily: F.semi, fontSize: 9.5, letterSpacing: 1 },
+  // Dövüşçü kartı
+  idWatermark: { position: 'absolute', right: -24, top: -36, fontSize: 170, opacity: 0.09 },
+  idBody: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 22, paddingTop: 16, paddingBottom: 6 },
+  idLeft: { alignItems: 'center', width: 76, paddingBottom: 8 },
+  idOvr: { color: '#f3cf6b', fontFamily: F.display, fontSize: 56, lineHeight: 60, textShadowColor: 'rgba(231,185,78,0.55)', textShadowRadius: 14 },
+  idOvrL: { color: '#e7b94e', fontFamily: F.semi, fontSize: 10, letterSpacing: 2.4, marginTop: -4 },
+  idDivider: { width: 36, height: 1, backgroundColor: '#e7b94e66', marginVertical: 8 },
+  idFlag: { fontSize: 28, lineHeight: 34 },
+  idMini: { color: C.dim, fontFamily: F.display, fontSize: 11, letterSpacing: 1, marginTop: 2 },
+  idPlateLine: { height: 2 },
+  idPlate: { paddingHorizontal: 16, paddingVertical: 10, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center' },
+  idName: { color: '#fff', fontFamily: F.display, fontSize: 26, lineHeight: 31, letterSpacing: 0.5 },
+  idSub: { color: C.dim, fontFamily: F.semi, fontSize: 11, letterSpacing: 1.2, marginTop: 2 },
+  inLabel: { color: C.faint, fontFamily: F.semi, fontSize: 10.5, letterSpacing: 1.6, marginBottom: 5 },
+  inputWrap: { borderRadius: 8, borderWidth: 1, borderColor: '#2a2e37', borderTopColor: '#353a45', backgroundColor: '#111318', overflow: 'hidden' },
+  input: { color: C.text, paddingHorizontal: 12, paddingVertical: 11, fontFamily: F.semi, fontSize: 16 },
   segRow: { flexDirection: 'row', gap: 6, marginBottom: 8 },
-  segBtn: { flex: 1, flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 4, borderRadius: 6, borderWidth: 1, backgroundColor: '#0f1115', transform: [{ skewX: '-8deg' }] },
+  segBtn: { flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 4, borderRadius: 6, borderWidth: 1, transform: [{ skewX: '-8deg' }] },
   segText: { fontFamily: F.display, fontSize: 14, letterSpacing: 0.8 },
   // Ülke
-  hero: { borderRadius: 12, borderWidth: 1, borderColor: '#2b303b', padding: 14, overflow: 'hidden', marginBottom: 14 },
-  heroFlagBg: { position: 'absolute', right: -20, top: -30, fontSize: 150, opacity: 0.12 },
-  heroFlag: { fontSize: 52, lineHeight: 62 },
-  heroKicker: { color: C.faint, fontFamily: F.semi, fontSize: 10.5, letterSpacing: 1.6 },
-  heroTitle: { color: C.text, fontFamily: F.display, fontSize: 30, lineHeight: 36 },
-  meter: { gap: 4 },
-  meterHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meterLabel: { flex: 1, color: C.dim, fontFamily: F.semi, fontSize: 11, letterSpacing: 1.2 },
-  meterVal: { fontFamily: F.display, fontSize: 13 },
-  segs: { flexDirection: 'row', gap: 3 },
-  seg: { flex: 1, height: 7, borderRadius: 2, backgroundColor: '#242832' },
+  heroFlagBg: { position: 'absolute', right: -30, top: -50, fontSize: 230, opacity: 0.35 },
+  heroKicker: { color: '#e7b94e', fontFamily: F.semi, fontSize: 10.5, letterSpacing: 2 },
+  heroFlag: { fontSize: 44, lineHeight: 54 },
+  heroTitle: { flex: 1, color: '#fff', fontFamily: F.display, fontSize: 34, lineHeight: 42 },
+  ratingRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 },
   factRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#ffffff0d', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#ffffff10', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
   factText: { fontFamily: F.semi, fontSize: 11.5 },
-  gridHead: { color: C.faint, fontFamily: F.semi, fontSize: 10.5, letterSpacing: 1.6, marginTop: 4, marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
-  tile: { width: '31.5%', alignItems: 'center', gap: 4, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 10, borderWidth: 1, borderColor: C.border, backgroundColor: '#0f1115' },
-  tileOn: { borderColor: C.red, borderWidth: 2, backgroundColor: '#2a0a0f' },
+  tileOuter: { width: '31.6%' },
+  tile: { alignItems: 'center', gap: 3, paddingTop: 10, paddingBottom: 9, paddingHorizontal: 6, minHeight: 96 },
+  tileFlagBg: { position: 'absolute', top: -20, left: -10, right: -10, textAlign: 'center', fontSize: 96, opacity: 0.3 },
   tileFlag: { fontSize: 30, lineHeight: 36 },
-  tileName: { color: C.dim, fontFamily: F.display, fontSize: 13, letterSpacing: 0.4 },
-  tileBars: { alignSelf: 'stretch', height: 3, borderRadius: 2, backgroundColor: '#20232b', overflow: 'hidden' },
-  tileBar: { height: 3, borderRadius: 2 },
+  tileName: { fontFamily: F.display, fontSize: 12.5, letterSpacing: 0.6 },
+  tileNums: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tileNum: { fontFamily: F.display, fontSize: 12 },
+  tileDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#4a4f5a' },
+  tileCheck: { position: 'absolute', top: 6, right: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: '#f3cf6b', alignItems: 'center', justifyContent: 'center' },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 5, justifyContent: 'center', marginBottom: 6 },
-  legendDot: { width: 8, height: 3, borderRadius: 2 },
   legendText: { color: C.faint, fontFamily: F.body, fontSize: 11 },
   // Salon
-  gym: { borderRadius: 12, borderWidth: 1.5, padding: 12, overflow: 'hidden' },
-  gymName: { fontFamily: F.display, fontSize: 19, lineHeight: 23 },
-  gymCoach: { color: C.dim, fontFamily: F.medium, fontSize: 13, marginTop: 2 },
-  gymStats: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
-  gymStat: { flex: 1, gap: 4 },
-  gymStatLabel: { color: C.faint, fontFamily: F.semi, fontSize: 10, letterSpacing: 1.4 },
-  gymChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#2b303b', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5 },
-  gymChipText: { color: C.gold, fontFamily: F.semi, fontSize: 12 },
-  gymDesc: { color: '#c9ccd3', fontFamily: F.body, fontSize: 13, lineHeight: 19, marginTop: 10, fontStyle: 'italic' },
+  gymCoachWrap: { position: 'absolute', right: 12, top: 12 },
+  gymBody: { padding: 14, paddingBottom: 4 },
+  gymBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: '#f3cf6b', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, marginBottom: 6 },
+  gymBadgeText: { color: '#1a1205', fontFamily: F.black, fontSize: 9.5, letterSpacing: 1 },
+  gymName: { fontFamily: F.display, fontSize: 21, lineHeight: 25 },
+  gymCoach: { color: C.dim, fontFamily: F.medium, fontSize: 13, marginTop: 3 },
+  gymQ: { color: C.dim, fontFamily: F.display, fontSize: 13 },
+  gymFoot: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingBottom: 12, paddingTop: 8 },
+  gymChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#2f333d', backgroundColor: '#ffffff08', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5 },
+  gymChipText: { color: '#f3cf6b', fontFamily: F.semi, fontSize: 12 },
+  gymDesc: { color: '#d9c79c', fontFamily: F.body, fontSize: 13, lineHeight: 19, paddingHorizontal: 14, paddingBottom: 14, fontStyle: 'italic' },
   // Dövüş geçmişi
-  bTile: { width: '31.5%', alignItems: 'center', gap: 6, paddingTop: 12, paddingBottom: 10, borderRadius: 10, borderWidth: 1.5, backgroundColor: '#0f1115' },
+  bTile: { alignItems: 'center', gap: 6, paddingTop: 14, paddingBottom: 10, minHeight: 104 },
+  bWater: { position: 'absolute', right: -12, bottom: -12 },
   bTileName: { fontFamily: F.display, fontSize: 13, lineHeight: 16, letterSpacing: 0.6, paddingHorizontal: 4, textAlign: 'center' },
   bDiff: { width: 18, height: 3, borderRadius: 2 },
-  bPanel: { borderRadius: 12, borderWidth: 1.5, padding: 14, overflow: 'hidden', marginBottom: 6 },
-  bIcon: { width: 50, height: 50, borderRadius: 10, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  bTitle: { fontFamily: F.display, fontSize: 26, lineHeight: 30 },
+  bIcon: { width: 52, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  bTitle: { color: '#fff', fontFamily: F.display, fontSize: 28, lineHeight: 32 },
   bSub: { color: C.dim, fontFamily: F.body, fontSize: 12.5, lineHeight: 17 },
-  bDiffPill: { borderWidth: 1, borderRadius: 5, paddingHorizontal: 7, paddingVertical: 2, alignSelf: 'flex-start' },
+  bMid: { flexDirection: 'row', alignItems: 'center', marginVertical: 8 },
+  bDiffPill: { borderWidth: 1, borderRadius: 5, paddingHorizontal: 8, paddingVertical: 2 },
   bDiffText: { fontFamily: F.display, fontSize: 11, letterSpacing: 1 },
   lineText: { flex: 1, color: '#d5d8de', fontFamily: F.body, fontSize: 13, lineHeight: 18 },
-  bStatsHead: { color: C.faint, fontFamily: F.semi, fontSize: 10.5, letterSpacing: 1.6, marginTop: 14, marginBottom: 6 },
-  bStat: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 3 },
-  bStatLabel: { width: 72, color: C.dim, fontFamily: F.medium, fontSize: 12.5 },
-  bBar: { flex: 1, height: 8, borderRadius: 4, backgroundColor: '#1d2027', overflow: 'hidden' },
-  bFill: { height: 8, borderRadius: 4 },
-  bStatVal: { width: 26, textAlign: 'right', color: C.text, fontFamily: F.display, fontSize: 14 },
-  bMod: { width: 28, textAlign: 'right', fontFamily: F.semi, fontSize: 11 },
-  bDetail: { color: C.dim, fontFamily: F.body, fontSize: 12.5, lineHeight: 18, marginTop: 12 },
+  bStats: { flexDirection: 'row', justifyContent: 'space-between' },
+  bStat: { alignItems: 'center', width: '13.4%', paddingVertical: 8, borderRadius: 8, backgroundColor: '#ffffff08', borderWidth: 1, borderColor: '#ffffff12' },
+  bStatVal: { color: '#fff', fontFamily: F.display, fontSize: 19, lineHeight: 22 },
+  bStatLabel: { color: C.faint, fontFamily: F.semi, fontSize: 9, letterSpacing: 0.4 },
+  bMod: { fontFamily: F.semi, fontSize: 9.5, marginTop: 2 },
+  bDetail: { color: C.dim, fontFamily: F.body, fontSize: 12.5, lineHeight: 18, marginTop: 14 },
 });

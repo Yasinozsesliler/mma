@@ -11512,4 +11512,8 @@ export const FR: Record<string, string> = {
   "Zayıf": "Faible",
   "BAŞLANGIÇ GÜCÜN (ZAR ±3)": "PUISSANCE DE DÉPART (DÉ ±3)",
   "ZORLUK": "DIFFICULTÉ",
+  "GNL": "GÉN",
+  "BONUS": "BONUS",
+  "EN İYİ SALON": "MEILLEURE SALLE",
+  "${0}/hafta": "${0}/sem.",
 };
