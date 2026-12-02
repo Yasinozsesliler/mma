@@ -853,7 +853,8 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
     if (s.contract && org !== 'amator') offers.push(makeOffer(s, org, 3, 1.4, tL("Mevcut organizasyonun seni bırakmak istemiyor.")));
   } else if (kind === 'profesyonel') {
     offers.push(makeOffer(s, 'cfc', 3), makeOffer(s, 'oktagon', 3));
-    if (tklOffered(s)) offers.push(makeOffer(s, 'tkl', 3));
+    if (s.efsane?.id === 'pehlivan') offers.unshift(makeOffer(s, 'tkl', 3, 1.6, tL("Selim Karahan Edirne’den beri seni izliyor: “Başpehlivan bizim ligimizde dövüşmeli.”")));
+    else if (tklOffered(s)) offers.push(makeOffer(s, 'tkl', 3));
   } else if (kind === 'ufcGiris') {
     offers.push(makeOffer(s, 'ufc', 4, 1, tL("Rüya gerçek oldu. Dünyanın en büyük sahnesi.")));
   } else if (kind === 'kovuldu' || kind === 'serbest') {
@@ -865,7 +866,9 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
     }
   } else if (kind === 'yenileme') {
     if (s.stage === 'bolgesel') {
-      if (s.sampiyon || (s.rank != null && s.rank <= 2) || (winsInOrg >= 5 && s.populerlik >= 22) || s.seri >= 6) {
+      // Başpehlivan hikâyesi: TKL kemeri alınmadan büyük organizasyonlar kapıyı çalmaz.
+      const pehlivanBekle = s.efsane?.id === 'pehlivan' && org === 'tkl' && !(s.kemerler ?? []).some((b) => b.org === 'tkl');
+      if (!pehlivanBekle && (s.sampiyon || (s.rank != null && s.rank <= 2) || (winsInOrg >= 5 && s.populerlik >= 22) || s.seri >= 6)) {
         pickN(bigOrgs, 2).forEach((o) => offers.push(makeOffer(s, o, 4)));
         metin += tL(" Büyük organizasyonlar kapıda!");
       }

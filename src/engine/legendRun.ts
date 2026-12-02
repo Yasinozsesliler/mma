@@ -16,6 +16,7 @@ import { YENILMEZ } from './legendYenilmez';
 import { KRALICE } from './legendKralice';
 import { ORUMCEK } from './legendOrumcek';
 import { IMPARATOR } from './legendImparator';
+import { PEHLIVAN } from './legendPehlivan';
 import { clamp } from './rng';
 import type { GameState, Opponent, StatKey } from './types';
 
@@ -217,6 +218,35 @@ export const LEGENDS: Record<LegendId, LegendDef> = {
     bolumler: IMPARATOR,
     odulKozmetik: 'sort_imparator',
     final: () => L("Demir şehrin sessiz çocuğundan tarihin en büyük ağır sıkletlerinden birine. Tahtı kimse elinden almadı; kendin indin."),
+  },
+  pehlivan: {
+    // Tamamen kurgusal karakter (gerçek bir kişiye dayanmaz).
+    id: 'pehlivan',
+    ad: 'Yusuf',
+    soyad: 'Yiğit',
+    lakap: () => L("Başpehlivan"),
+    uyruk: 'tr',
+    memleket: () => L("Edirne"),
+    bayrak: '🇹🇷',
+    renk: '#e30a17',
+    ozet: () => L("Edirne’de altın kemer kazanan bir yağlı güreş başpehlivanı. Kispetini çıkarıp kafese giriyor: Türkiye Kafes Ligi’nden UCC kemerine."),
+    etiketler: () => [L("Yağlı güreş"), L("Türkiye Kafes Ligi"), L("Kispetten kafese")],
+    oynanabilir: true,
+    ucretsiz: false,
+    yas: 21,
+    siklet: 'yariagir',
+    gecmis: 'gures',
+    boy: 186,
+    // Kısa siyah saç, gür bıyık, güreşçi kulağı, iri yapı
+    gorunum: { ten: 2, sac: 'kisa', sacRenk: 0, goz: 0, sakal: 'biyik', yara: false, dovme: false, yuz: 2, kas: 2, burun: 2, kulak: 1 },
+    statMod: { gures: 6, cene: 3, kondisyon: 3, vurus: -3, yer: -2 },
+    para: 150,
+    populerlik: 8,
+    hoca: () => L("Cazgır Hasan Dayı"),
+    salon: () => L("Sarayiçi Güreş Kulübü"),
+    bolumler: PEHLIVAN,
+    odulKozmetik: 'sort_pehlivan',
+    final: () => L("Edirne’deki er meydanından Las Vegas’taki kafese. Kispeti de şortu da onurla giydin; iki kemer artık yan yana."),
   },
 };
 

@@ -7,7 +7,7 @@ import { uid } from './rng';
 import type { Appearance, Background, GameState, Method, OrgId, StatKey, WeightClass } from './types';
 import type { NewFighterInput } from './character';
 
-export type LegendId = 'kral' | 'dahi' | 'profesor' | 'yenilmez' | 'kralice' | 'orumcek' | 'imparator';
+export type LegendId = 'kral' | 'dahi' | 'profesor' | 'yenilmez' | 'kralice' | 'orumcek' | 'imparator' | 'pehlivan';
 
 export interface LegendRun {
   id: LegendId;
