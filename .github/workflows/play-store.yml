@@ -60,14 +60,15 @@ jobs:
         if: contains(steps.ay.outputs.isler, 'aab')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ steps.ay.outputs.aab_run_id }}
         run: |
-          # Android derlemesi AAB'yi Releases'a koyar: sürüme uyan en yeni android-<sürüm>-* etiketini indir
-          VER=$(node -p "require('./app.json').expo.version")
-          TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName --jq "[.[] | select(.tagName | startswith(\"android-$VER-\"))][0].tagName")
-          echo "AAB sürümü: $TAG"
-          mkdir -p aab
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.aab' --dir aab
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow android-build.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          echo "Android derlemesi: $RUN_ID"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name YOL-android-aab --dir aab
           ls -la aab
+
       - name: Play'e yükle
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
