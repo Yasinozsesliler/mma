@@ -17,7 +17,7 @@ import { campPoints } from './progression';
 import { autoFreeWeek, autoFreeWeeks, campLengthsFor, campWeek, CAMP_LENGTH_INFO, freeWeek, setCampLength } from './calendar';
 import { techLevels } from './techniques';
 import { addFollowers, fmtDelta, followers, trashTalkFollowers } from './fame';
-import { socialCampStart } from './social';
+import { socialCampStart, socialFaceOff } from './social';
 import { dopingActive, DOPING_MODS } from './doping';
 import { prAdjust, staffCampHealth, staffCampPoints, staffCutman, staffFreeCut, staffGrowth } from './staff';
 import { petRunner } from './pets';
@@ -37,6 +37,7 @@ import { fatigue, growthAt } from './fatigue';
 import { answerDuel, autoAnswer, createDuel, duelOutcome, type DuelAnswer } from './trashTalk';
 import { isFarewellFight } from './farewell';
 import { tklMods } from './tkl';
+import { faceIntro, playerLine, rivalOpenLine, rivalReply } from './faceTalk';
 import { waiKru } from './thailand';
 import type {
   GameState,
@@ -334,6 +335,8 @@ export function campChoose(s: GameState, value: string | number) {
       } else {
         k.step = 'yuzyuze';
         k.rakipHamle = planRivalMove(s);
+        k.yuzyuzeDiyalog = [faceIntro(s, s.pending.rakip!)];
+        if (k.rakipHamle) k.yuzyuzeDiyalog.push(rivalOpenLine(s, s.pending.rakip!, k.rakipHamle));
       }
       return;
     case 'yuzyuze':
@@ -669,6 +672,7 @@ export const FACEOFF = [
   { key: 'alin', ad: L("Alın alına ver"), aciklama: L("Gerilimi tırmandır. Kim geri adım atacak?"), ikon: 'head-alert' },
   { key: 'bagir', ad: L("Gözdağı ver"), aciklama: L("Yüzüne bağır. Ya korkar ya da gülünç duruma düşersin."), ikon: 'bullhorn' },
   { key: 'laf', ad: L("Kulağına fısılda"), aciklama: L("Kafasına gir… ya da senin kafan karışsın."), ikon: 'message-text' },
+  { key: 'espri', ad: L("Espri patlat"), aciklama: L("Salonu güldür. Ya rakip bozulur ya da espri yere düşer."), ikon: 'emoticon-lol-outline' },
   { key: 'el', ad: L("Elini uzat"), aciklama: L("Sportmenlik göster. Kabul eder mi?"), ikon: 'handshake' },
 ] as const;
 
@@ -767,6 +771,15 @@ function faceOff(s: GameState, key: string) {
       add(k.mods, 'iq', -1);
       r = { anim: 'whisperBack', kazanan: 'o', baslik: L("CEVABI YAPIŞTIRDI"), metin: L("Fısıldadın ama {0} gülüp daha ağır bir cevap verdi. Bu kez kafası karışan sensin.", [o.soyad]), etkiler: [L("Senin IQ -1")] };
     }
+  } else if (key === 'espri') {
+    if (win(trashy ? 0.45 : 0.55)) {
+      pop(2);
+      add(k.oppMods, 'iq', -1);
+      r = { anim: 'joke', kazanan: 'p', baslik: L("SALON KAHKAHAYA BOĞULDU"), metin: L("Lafını yapıştırdın, salon güldü. {0} ne diyeceğini bilemedi.", [o.soyad]), etkiler: [L("Popülerlik +2"), L("Rakip IQ -1")] };
+    } else {
+      pop(-1);
+      r = { anim: 'jokeFlop', kazanan: 'o', baslik: L("ESPRİ YERE DÜŞTÜ"), metin: L("Kimse gülmedi. {0} omuz silkti, salondan bir “yuh” yükseldi.", [o.soyad]), etkiler: [L("Popülerlik -1")] };
+    }
   } else if (trashy && chance(0.6)) {
     if (chance(0.5)) {
       pop(2);
@@ -782,12 +795,14 @@ function faceOff(s: GameState, key: string) {
   }
   const pre = hamle ? `${RIVAL_MOVES[hamle].metin(o.soyad)} ` : '';
   r.metin += ' ' + pick(FACE_SOZ[r.kazanan ?? 'n'])(o.soyad);
+  k.yuzyuzeDiyalog = [...(k.yuzyuzeDiyalog ?? [faceIntro(s, o)]), playerLine(s, o, key), rivalReply(s, o, r.kazanan)];
   addHype(s, r.anim === 'brawl' ? 15 : r.kazanan === 'p' ? 6 : r.kazanan === 'o' ? 3 : 1, L("Face to face"));
   const ilk = k.yuzyuzeIlk;
   // İlk tur: kavga ya da tokalaşma olmadıysa rakip çoğu zaman karşılık verir, ikinci tur gelir
   if (!ilk && r.anim !== 'brawl' && r.anim !== 'handshake' && chance(0.75)) {
     k.yuzyuzeIlk = { metin: `${pre}${r.metin}`, baslik: r.baslik, kazanan: r.kazanan, etkiler: r.etkiler, anim: r.anim };
     k.rakipHamle = r.kazanan === 'p' ? pick(['it', 'parmak', 'laf']) : pick(['sirit', 'alkis']);
+    k.yuzyuzeDiyalog.push(rivalOpenLine(s, o, k.rakipHamle));
     return;
   }
   // Sonuç iki turun toplamı: biri kazandı biri kaybettiyse kimse geri adım atmamış sayılır
@@ -796,4 +811,6 @@ function faceOff(s: GameState, key: string) {
   const kazanan = ilk ? (top > 0 ? 'p' : top < 0 ? 'o' : null) : r.kazanan;
   k.yuzyuze = ilk ? `${ilk.metin} ${pre}${r.metin}` : `${pre}${r.metin}`;
   k.yuzyuzeSonuc = { anim: r.anim, kazanan, baslik: r.baslik, etkiler: [...(ilk?.etkiler ?? []), ...r.etkiler] };
+  const son = k.yuzyuzeDiyalog.filter((l) => l.kim === 'o').pop()?.soz;
+  socialFaceOff(s, o, kazanan, r.anim, son?.replace(/[“”]/g, ''));
 }
