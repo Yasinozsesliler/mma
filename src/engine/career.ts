@@ -5,7 +5,7 @@ import { dmAfterFight } from './dm';
 import { ppvPayout } from './hype';
 import { challengeCheck, challengeOnRetire, diffOf } from './challenges';
 import { noteEvren } from './universe';
-import { legendCheck, legendHoldsUcc, legendOffer, legendRivals } from './legendRun';
+import { isAnadolu, legendCheck, legendHoldsUcc, legendInTkl, legendOffer, legendRivals } from './legendRun';
 import { offerAppeal } from './appeal';
 import { maybeCrossover } from './crossover';
 import { signatureFinish } from './signature';
@@ -853,7 +853,7 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
     if (s.contract && org !== 'amator') offers.push(makeOffer(s, org, 3, 1.4, tL("Mevcut organizasyonun seni bırakmak istemiyor.")));
   } else if (kind === 'profesyonel') {
     offers.push(makeOffer(s, 'cfc', 3), makeOffer(s, 'oktagon', 3));
-    if (s.efsane?.id === 'pehlivan') offers.unshift(makeOffer(s, 'tkl', 3, 1.6, tL("Selim Karahan Edirne’den beri seni izliyor: “Başpehlivan bizim ligimizde dövüşmeli.”")));
+    if (s.efsane && isAnadolu(s.efsane.id)) offers.unshift(makeOffer(s, 'tkl', 3, 1.6, s.efsane.id === 'pehlivan' ? tL("Selim Karahan Edirne’den beri seni izliyor: “Başpehlivan bizim ligimizde dövüşmeli.”") : tL("Selim Karahan seni izliyor: “Bu ligin yeni yüzü sen olabilirsin.”")));
     else if (tklOffered(s)) offers.push(makeOffer(s, 'tkl', 3));
   } else if (kind === 'ufcGiris') {
     offers.push(makeOffer(s, 'ufc', 4, 1, tL("Rüya gerçek oldu. Dünyanın en büyük sahnesi.")));
@@ -866,9 +866,10 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
     }
   } else if (kind === 'yenileme') {
     if (s.stage === 'bolgesel') {
-      // Başpehlivan hikâyesi: TKL kemeri alınmadan büyük organizasyonlar kapıyı çalmaz.
-      const pehlivanBekle = s.efsane?.id === 'pehlivan' && org === 'tkl' && !(s.kemerler ?? []).some((b) => b.org === 'tkl');
-      if (!pehlivanBekle && (s.sampiyon || (s.rank != null && s.rank <= 2) || (winsInOrg >= 5 && s.populerlik >= 22) || s.seri >= 6)) {
+      // Efsane hikâyesi TKL bölümündeyken büyük organizasyonlar kapıyı çalmaz; başka ligdeyse TKL teklif eder.
+      const tklBolum = legendInTkl(s);
+      if (tklBolum && org !== 'tkl') offers.push(makeOffer(s, 'tkl', 3, 1.3, tL("Selim Karahan seni izliyor: “Bu ligin yeni yüzü sen olabilirsin.”")));
+      if (!(tklBolum && org === 'tkl') && (s.sampiyon || (s.rank != null && s.rank <= 2) || (winsInOrg >= 5 && s.populerlik >= 22) || s.seri >= 6)) {
         pickN(bigOrgs, 2).forEach((o) => offers.push(makeOffer(s, o, 4)));
         metin += tL(" Büyük organizasyonlar kapıda!");
       }

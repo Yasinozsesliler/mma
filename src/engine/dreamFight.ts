@@ -4,7 +4,7 @@ import { L } from '../i18n';
 import { createGame } from './character';
 import { baseStatsFor, COUNTRIES } from './data';
 import { PLANS, startFight } from './fight';
-import { LEGEND_IDS, LEGENDS, legendName, type LegendId } from './legendRun';
+import { CORE_LEGEND_IDS, LEGENDS, legendName, type LegendId } from './legendRun';
 import { weakest } from './opponents';
 import { clamp, pick, setSeed } from './rng';
 import type { Appearance, Background, GameState, Opponent, PlanKey, Stats, WeightClass } from './types';
@@ -23,7 +23,7 @@ function hash(s: string) {
 
 /** Bütün eşleşmeler (kadın ve erkek efsaneler kendi aralarında). Anahtar sıralı: "a-b". */
 export function dreamPairs(): [LegendId, LegendId][] {
-  const ids = LEGEND_IDS;
+  const ids = CORE_LEGEND_IDS;
   const out: [LegendId, LegendId][] = [];
   for (let i = 0; i < ids.length; i++)
     for (let j = i + 1; j < ids.length; j++) if (!!LEGENDS[ids[i]].gorunum.kadin === !!LEGENDS[ids[j]].gorunum.kadin) out.push([ids[i], ids[j]]);

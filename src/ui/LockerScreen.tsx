@@ -7,6 +7,7 @@ import Svg, { Defs, Ellipse, G, LinearGradient as SvgLinear, Polygon, Stop } fro
 import { playWalkout, pushScene, sfx, walkoutSeconds } from '../audio';
 import { clearNew, equip, useCosmetics, useUnlocked } from '../cosmetics';
 import { COSMETICS, packOwned, PACKS, RARITY, rarityOf, type Cosmetic, type CosSlot, type FxKind, type Rarity } from '../engine/cosmetics';
+import { useAnadoluVisible } from './AnadoluPack';
 import type { Appearance } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { buyErrorText, buy, MONETIZATION, openShop, PACK_STORE, PURCHASES, restorePurchases, useOwned, usePrice } from '../monetization';
@@ -39,6 +40,7 @@ function lockText(x: Cosmetic) {
   const k = x.kaynak;
   if (k.tur === 'basari') return k.aciklama;
   if (k.tur === 'sampiyon') return L("Şampiyon Paketi ile gelir");
+  if (k.tur === 'anadolu') return L("Anadolu Efsaneleri paketi ile gelir");
   if (k.tur === 'paket') return PACK_STORE ? L("{0} paketinde", [PACK_NAME[k.sku]]) : L("Tam Paket'te");
   if (k.tur === 'sezon') return k.pro ? L("Sezon Kemeri · {0}. basamak (Şampiyon)", [k.basamak]) : L("Sezon Kemeri · {0}. basamak", [k.basamak]);
   return '';
@@ -199,7 +201,9 @@ export function LockerScreen({ look = DEFAULT_LOOK, onExit }: { look?: Appearanc
   const fx = show('efekt').fx;
 
   // Sezon ödülleri: yalnızca bu sezonunkiler ve sahip olunanlar (geçmiş sezonlar dolabı kalabalıklaştırmasın)
-  const visible = (x: Cosmetic) => (x.id !== 'eld_karacuma' && (x.kaynak.tur !== 'sezon' || x.kaynak.sezon === seasonIndex())) || unlocked(x);
+  // Bölgesel paket içerikleri yalnızca paketin satıldığı ülkelerde (ya da sahibine) görünür
+  const anadoluVisible = useAnadoluVisible();
+  const visible = (x: Cosmetic) => (x.id !== 'eld_karacuma' && (x.kaynak.tur !== 'sezon' || x.kaynak.sezon === seasonIndex()) && (!x.bolge || anadoluVisible)) || unlocked(x);
   const sayilan = COSMETICS.filter((x) => visible(x) && (PACK_STORE || (x.kaynak.tur !== 'paket' && x.kaynak.tur !== 'sampiyon') || unlocked(x)));
   const total = sayilan.length;
   const have = sayilan.filter(unlocked).length;

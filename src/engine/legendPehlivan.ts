@@ -49,6 +49,7 @@ export const PEHLIVAN: Chapter[] = [
     tamam: (s) => tklWins(s) >= 3,
     atla: (s) => s.stage === 'buyuk' || s.stage === 'ufc',
     uccKapali: true,
+    tkl: true,
     yildizlar: [
       { ad: () => L("Yerli yıldız maddesini imzala"), kontrol: (s) => s.tkl?.madde != null, sonda: true },
       { ad: () => L("Bir maçı 1. rauntta bitir"), kontrol: (_s, _f, r) => count(r, 'r1') >= 1 },
@@ -78,6 +79,7 @@ export const PEHLIVAN: Chapter[] = [
     tamam: (s) => tklBelt(s) || nonUccBelt(s),
     atla: (s) => s.stage === 'buyuk' || s.stage === 'ufc',
     uccKapali: true,
+    tkl: true,
     yildizlar: [
       { ad: () => L("Kemer maçını bitirişle kazan"), kontrol: (_s, f) => !!f && f.won && f.unvan && finish(f.yontem) },
       { ad: () => L("Türkiye vs Avrupa süper maçını kazan"), kontrol: (s) => !!s.tkl?.superKazandi },

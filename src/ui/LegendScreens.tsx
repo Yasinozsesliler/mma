@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cosmeticById } from '../engine/cosmetics';
-import { bonusAvailable, bonusChapter, currentChapter, dismissLegendIntro, inBonus, LEGEND_IDS, LEGENDS, legendMaxStars, legendName, legendStars, noteOpen, openNote, startBonus, unlockLegendRun, type Chapter, type LegendId, type LegendRun } from '../engine/legendRun';
+import { ANADOLU_IDS, bonusAvailable, bonusChapter, CORE_LEGEND_IDS, currentChapter, dismissLegendIntro, inBonus, isAnadolu, LEGENDS, legendMaxStars, legendName, legendStars, noteOpen, openNote, startBonus, unlockLegendRun, type Chapter, type LegendId, type LegendRun } from '../engine/legendRun';
 import { buyErrorText, buy, LEGENDS_STORE, MONETIZATION, PURCHASES, restorePurchases, useOwned, usePremium, usePrice } from '../monetization';
 import { BuyPremium } from './PremiumCard';
 import { LEGENDS_SKU, PREMIUM_SKU } from '../monetization/skus';
@@ -19,6 +19,7 @@ import { getPref, setPref } from '../prefs';
 import { Button, Icon, SLANT, upName } from './components';
 import { FighterAvatar } from './FighterAvatar';
 import { FullPackLink } from './ShopSheet';
+import { AnadoluPack, useAnadoluOwned, useAnadoluVisible } from './AnadoluPack';
 import { C, F, R } from './theme';
 
 type Act = (fn: (s: GameState) => void) => void;
@@ -42,22 +43,37 @@ function Stars({ n, max = 3, size = 14 }: { n: number; max?: number; size?: numb
  *  Kilitli efsanelerin 1. bölümü yine de deneme olarak oynanır. */
 export function useLegendUnlocked() {
   const owned = useOwned();
-  return (id: LegendId) => LEGENDS[id].ucretsiz || !PURCHASES || owned.has(LEGENDS_SKU) || owned.has(PREMIUM_SKU);
+  const anadolu = useAnadoluOwned();
+  return (id: LegendId) => (isAnadolu(id) ? anadolu : LEGENDS[id].ucretsiz || !PURCHASES || owned.has(LEGENDS_SKU) || owned.has(PREMIUM_SKU));
+}
+
+/** Oyuncunun gördüğü efsaneler: bölgesel paket satılmıyorsa onun efsaneleri listelenmez. */
+export function useVisibleLegends(): LegendId[] {
+  const anadolu = useAnadoluVisible();
+  return anadolu ? [...CORE_LEGEND_IDS, ...ANADOLU_IDS] : CORE_LEGEND_IDS;
+}
+
+/** Efsanenin kendi paketi: Anadolu efsaneleri için Anadolu Efsaneleri, diğerleri için Efsaneler Paketi. */
+export function PackFor({ id, compact, lead }: { id: LegendId; compact?: boolean; lead?: string }) {
+  return isAnadolu(id) ? <AnadoluPack compact={compact} lead={lead} /> : <LegendPack compact={compact} lead={lead} />;
 }
 
 export function LegendList({ canStart, initial, onStart }: { canStart: boolean; initial?: LegendId; onStart: (id: LegendId, isim: LegendName, deneme: boolean) => void }) {
   const best = useLegendBest();
   const [open, setOpen] = useState<LegendId | null>(initial ?? null);
   const unlocked = useLegendUnlocked();
-  const anyLocked = LEGEND_IDS.some((id) => !unlocked(id));
+  const ids = useVisibleLegends();
+  const anyLocked = CORE_LEGEND_IDS.some((id) => !unlocked(id));
+  const anadoluLocked = ids.some((id) => isAnadolu(id) && !unlocked(id));
   return (
     <>
       {anyLocked ? <LegendPack /> : null}
+      {anadoluLocked ? <AnadoluPack /> : null}
       <LinearGradient colors={['#1d1606', '#0c0d10']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.hero}>
         <Text style={st.heroKicker}>{L("HİKÂYE MODU")}</Text>
         <Text style={st.heroText}>{L("Kafesin en büyük hikâyelerini yeniden yaz. Her bölüm efsanenin hayatından bir dönem; yıldızlar tarihe ne kadar sadık kaldığını gösterir.")}</Text>
       </LinearGradient>
-      {LEGEND_IDS.map((id) => {
+      {ids.map((id) => {
         const d = LEGENDS[id];
         const b = best[id];
         const isOpen = open === id;
@@ -74,7 +90,7 @@ export function LegendList({ canStart, initial, onStart }: { canStart: boolean; 
                     d.ucretsiz ? (
                       <Text style={[st.badge, { color: C.green, borderColor: C.green + '88' }]}>{L("ÜCRETSİZ")}</Text>
                     ) : !unlocked(id) ? (
-                      <Text style={[st.badge, { color: C.gold, borderColor: C.gold + '88' }]}>{LEGENDS_STORE ? L("1. BÖLÜM ÜCRETSİZ") : L("👑 TAM SÜRÜM")}</Text>
+                      <Text style={[st.badge, { color: C.gold, borderColor: C.gold + '88' }]}>{LEGENDS_STORE || isAnadolu(id) ? L("1. BÖLÜM ÜCRETSİZ") : L("👑 TAM SÜRÜM")}</Text>
                     ) : null
                   ) : (
                     <Text style={[st.badge, { color: C.faint, borderColor: C.faint }]}>{L("YAKINDA")}</Text>
@@ -119,7 +135,7 @@ export function LegendPack({ compact, lead }: { compact?: boolean; lead?: string
 
 /** Android: efsaneler ayrı satılmaz, tam sürümün (Şampiyon Paketi) parçası. */
 function FullVersionPack({ compact, lead }: { compact?: boolean; lead?: string }) {
-  const paid = LEGEND_IDS.filter((id) => !LEGENDS[id].ucretsiz).length;
+  const paid = CORE_LEGEND_IDS.filter((id) => !LEGENDS[id].ucretsiz).length;
   return (
     <LinearGradient colors={['#2a1d05', '#100c04']} style={[st.pack, compact && { marginBottom: 0 }]}>
       {!compact ? <Text style={st.packKicker}>{L("👑 TAM SÜRÜM")}</Text> : null}
@@ -134,8 +150,8 @@ function LegendPackStore({ compact, lead }: { compact?: boolean; lead?: string }
   const price = usePrice(LEGENDS_SKU);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
-  const paid = LEGEND_IDS.filter((id) => !LEGENDS[id].ucretsiz).length;
-  const chapters = LEGEND_IDS.filter((id) => !LEGENDS[id].ucretsiz).reduce((n, id) => n + LEGENDS[id].bolumler.length, 0);
+  const paid = CORE_LEGEND_IDS.filter((id) => !LEGENDS[id].ucretsiz).length;
+  const chapters = CORE_LEGEND_IDS.filter((id) => !LEGENDS[id].ucretsiz).reduce((n, id) => n + LEGENDS[id].bolumler.length, 0);
   const purchase = async () => {
     if (busy) return;
     setBusy(true);
@@ -184,12 +200,12 @@ function LegendDetail({ id, canStart, locked, onStart }: { id: LegendId; canStar
       </View>
       <TextInput style={st.input} value={isim.lakap} onChangeText={(lakap) => setIsim({ ...isim, lakap })} placeholder={L("Lakap")} placeholderTextColor={C.faint} maxLength={18} />
       {!canStart ? <Text style={st.warn}>{L("Efsane yolunu başlatmak için boş bir kariyer yuvası gerekli.")}</Text> : null}
-      {locked && !LEGENDS_STORE ? null : (
+      {locked && !LEGENDS_STORE && !isAnadolu(id) ? null : (
         <Button label={locked ? L("1. bölümü ücretsiz oyna") : L("Hikâyeyi başlat")} icon="book-open-variant" tone="gold" disabled={!canStart} onPress={() => onStart(isim)} />
       )}
       {locked ? (
         <View style={{ marginTop: 10 }}>
-          <LegendPack compact lead={LEGENDS_STORE ? L("Bütün hikâye için:") : undefined} />
+          <PackFor id={id} compact lead={LEGENDS_STORE || isAnadolu(id) ? L("Bütün hikâye için:") : undefined} />
         </View>
       ) : null}
     </View>
@@ -306,7 +322,7 @@ function TrialEnd({ r }: { r: LegendRun }) {
         </Text>
       ) : null}
       <View style={{ marginTop: 10 }}>
-        <LegendPack compact lead={L("{0} hikâyesine kaldığın yerden devam et:", [legendName(d)])} />
+        <PackFor id={d.id} compact lead={L("{0} hikâyesine kaldığın yerden devam et:", [legendName(d)])} />
       </View>
       <Text style={[st.hint, { marginTop: 8 }]}>{L("Paket almadan da bu kariyere normal devam edebilirsin; yalnızca bölüm hedefleri ilerlemez.")}</Text>
     </LinearGradient>
@@ -349,7 +365,7 @@ function BonusOffer({ s, act }: { s: GameState; act: Act }) {
 /** Efsane bitince: paket yoksa sıradaki efsaneyi göster. */
 function NextLegend({ from }: { from: LegendId }) {
   const unlocked = useLegendUnlocked();
-  const next = LEGEND_IDS.find((id) => id !== from && !unlocked(id));
+  const next = CORE_LEGEND_IDS.find((id) => id !== from && !unlocked(id));
   if (!next) return null;
   const d = LEGENDS[next];
   return (
