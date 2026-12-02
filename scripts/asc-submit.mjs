@@ -254,5 +254,15 @@ for (let i = 0; ; i++) {
     await sleep(60_000);
   }
 }
-await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } });
+for (let i = 0; ; i++) {
+  try {
+    await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } });
+    break;
+  } catch (e) {
+    // Metin değişikliğinden hemen sonra Apple sürümü bir süre "henüz hazır değil" sayabilir
+    if (e.status !== 409 || !/not ready to be submitted/.test(e.message) || i >= 15) throw e;
+    console.log(`Gönderim henüz kabul edilmiyor, 1 dk sonra yeniden (${i + 1}/15)`);
+    await sleep(60_000);
+  }
+}
 console.log(`✅ ${VERSION} (derleme ${build.attributes.version}) App Store incelemesine gönderildi`);
