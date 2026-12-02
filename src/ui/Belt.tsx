@@ -14,6 +14,7 @@ const PALETTE: Record<OrgId, [string, string, string, string, string]> = {
   mvp: ['#ffd98a', '#9c6d1c', '#14110b', '#2ec4b6', '#0f8a80'],
   cfc: ['#e8ebf0', '#7d8591', '#2a080c', '#e63946', '#e63946'],
   oktagon: ['#ffe08a', '#b8862b', '#0a1a3a', '#e63946', '#e63946'],
+  tkl: ['#f4f6f9', '#9aa3ad', '#3a0508', '#e30a17', '#e30a17'],
   dwcs: ['#ffe9a8', '#b8862b', '#0b0b0c', '#d7263d', '#d20a0a'],
   amator: ['#d9d9d9', '#8a8a8a', '#222', '#e63946', '#e63946'],
 };

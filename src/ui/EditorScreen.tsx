@@ -15,7 +15,7 @@ import { Button, CageBg, Card, Icon, Screen, SLANT } from './components';
 import { C, F, R } from './theme';
 
 type Tab = 'org' | 'ucc' | 'kariyer' | 'paylas';
-const ORG_IDS: OrgId[] = ['amator', 'cfc', 'oktagon', 'pfl', 'one', 'mvp', 'dwcs', 'ufc'];
+const ORG_IDS: OrgId[] = ['amator', 'cfc', 'oktagon', 'tkl', 'pfl', 'one', 'mvp', 'dwcs', 'ufc'];
 
 export function EditorScreen({ saves, onSave, onExit }: { saves: (GameState | null)[]; onSave: (slot: Slot, g: GameState) => void; onExit: () => void }) {
   const data = useEditor();

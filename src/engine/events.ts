@@ -6,6 +6,8 @@ import { AGENTS, JOURNALISTS } from './data';
 import { gymsFor } from './gyms';
 import { applyGym } from './team';
 import { OWNER_EVENTS } from './owners';
+import { TKL_EVENTS } from './tkl';
+import { THAI_EVENTS } from './thailand';
 import { chooseStory, storyEvent } from './stories';
 import { chooseFamily, familyMoment } from './family';
 import { chooseCoach, coachScene } from './coachBond';
@@ -479,7 +481,7 @@ const EVENTS: Record<string, EventDef> = {
 };
 
 // Patron olayları da aynı sistemde çalışır (ağırlığı 0 olanlar yalnızca dövüş sonrası tetiklenir).
-Object.assign(EVENTS, OWNER_EVENTS);
+Object.assign(EVENTS, OWNER_EVENTS, TKL_EVENTS, THAI_EVENTS);
 
 export function maybeEvent(s: GameState) {
   // Kariyer hikâyesi (zamanı gelen adım ya da yeni başlayan hikâye) rastgele olaylardan önce gelir.

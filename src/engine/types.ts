@@ -30,7 +30,7 @@ export type Background =
   | 'sokak';
 
 export type WeightClass = 'sinek' | 'horoz' | 'tuy' | 'hafif' | 'welter' | 'orta' | 'yariagir' | 'agir';
-export type OrgId = 'amator' | 'cfc' | 'oktagon' | 'pfl' | 'one' | 'mvp' | 'dwcs' | 'ufc';
+export type OrgId = 'amator' | 'cfc' | 'oktagon' | 'tkl' | 'pfl' | 'one' | 'mvp' | 'dwcs' | 'ufc';
 export type Stage = 'amator' | 'bolgesel' | 'buyuk' | 'ufc';
 
 export interface Appearance {
@@ -126,6 +126,9 @@ export interface Opponent {
   sonSonuc?: 'G' | 'M' | 'B'; // oyuncunun bakış açısından
   etiket?: string;
   riskMetni?: string;
+  /** Türkiye Kafes Ligi özel maçı (tkl.ts) */
+  ozelMac?: 'derbi' | 'super' | 'rakip';
+  derbiSehir?: string;
   zorluk?: -1 | 0 | 1;
   /** Maçın kaç hafta sonra olacağı (teklif anında) */
   macHafta?: number;
@@ -835,6 +838,10 @@ export interface GameState {
   boksYapildi?: boolean;
   /** Karara itiraz hakkı (appeal.ts) */
   itiraz?: import('./appeal').Appeal;
+  /** Türkiye Kafes Ligi hikâyesi (tkl.ts) */
+  tkl?: import('./tkl').TklState;
+  /** Tayland: stadyum maçları (thailand.ts) */
+  tayland?: import('./thailand').ThaiState;
   /** Canlı yayın (stream.ts) */
   yayin?: import('./stream').Stream;
   yayinSon?: number;

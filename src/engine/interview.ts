@@ -266,6 +266,11 @@ const LINES: Line[] = [
     apply: (c, s) => L("PFC yayını seni sezon favorileri arasına aldı.") + mot(s, 1) + pop(s, 2),
   },
   {
+    id: 'tkl', ozel: true, when: (c) => c.won && c.org === 'tkl',
+    text: [L("Bu salon benim evim! Türkiye, bu kemer sizin için!")],
+    apply: (c, s) => L("Salon ayağa kalktı, maç ulusal haberlere çıktı.") + pop(s, 3),
+  },
+  {
     id: 'oktagon', ozel: true, when: (c) => c.won && c.org === 'oktagon',
     text: [L("Bu stadyum inanılmaz! Avrupa, adımı ezberle!")],
     apply: (c, s) => L("Stadyum adını tezahürat yaptı. Avrupa medyası seni konuşuyor.") + pop(s, 3),

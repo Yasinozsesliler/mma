@@ -60,6 +60,7 @@ import { pressAfterFight } from './pressConf';
 import { homelandTick } from './homeland';
 import { bondAfterFight } from './coachBond';
 import { storyRival } from './stories';
+import { maybeTklSpecial, tklAfter, tklLeave, tklWelcome } from './tkl';
 import { generateOpponent } from './opponents';
 import { STAT_LABELS, type GameState, type Offer, type Opponent, type OrgId, type StatKey, type WeightClass } from './types';
 
@@ -111,7 +112,10 @@ export function findNextFight(s: GameState) {
     s.pending.secenekler = [o];
     s.pending.dayatma = true;
   }
-  if (!gpOpp) maybeHometown(s, s.pending.secenekler);
+  if (!gpOpp) {
+    maybeHometown(s, s.pending.secenekler);
+    maybeTklSpecial(s, s.pending.secenekler);
+  }
   // Hikâye maçı: bir hikâyenin kötü adamı rakip listesine girer (unvan maçının yerini almaz).
   const hr = !gpOpp ? storyRival(s) : null;
   if (hr) {
@@ -291,6 +295,7 @@ export function finishFight(s: GameState) {
     kazanc += purse;
     lines.push(tL("💵 Ücret: {0}{1}", [money(purse), won && s.contract.bonus ? tL(" (galibiyet bonusu dahil)") : '']));
     lines.push(...hometownAfter(s, opp, won && !caught, purse));
+    lines.push(...tklAfter(s, opp, won && !caught, draw, purse));
     lines.push(...ppvPayout(s, opp, kamp.hype));
     lines.push(...merchSales(s, won && !caught));
     lines.push(...familyCosts(s));
@@ -790,6 +795,7 @@ export function ufcTier(s: GameState) {
 const CLAUSES: Partial<Record<OrgId, string[]>> = {
   cfc: [tL("Bölgesel TV yayını garantisi"), tL("Kazanırsan unvan eleminatörü önceliği")],
   oktagon: [tL("Stadyum kartında yer alma garantisi"), tL("Avrupa turnuvasına katılım hakkı")],
+  tkl: [tL("Ulusal TV’de canlı yayın garantisi"), tL("İstanbul’daki büyük gecede ana kart önceliği")],
   pfl: [tL("Sezon playoff’una katılım hakkı, finalde büyük ödül"), tL("Sezon içi sponsorluk hakkı PFC’de")],
   one: [tL("Asya’da yayın ve reklam kampanyası"), tL("Kick boks/Muay Thai süper maçlarına çıkma hakkı")],
   mvp: [tL("PPV gelir payı %2"), tL("Sosyal medya içerik zorunluluğu")],
@@ -847,6 +853,7 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
     if (s.contract && org !== 'amator') offers.push(makeOffer(s, org, 3, 1.4, tL("Mevcut organizasyonun seni bırakmak istemiyor.")));
   } else if (kind === 'profesyonel') {
     offers.push(makeOffer(s, 'cfc', 3), makeOffer(s, 'oktagon', 3));
+    if (tklOffered(s)) offers.push(makeOffer(s, 'tkl', 3));
   } else if (kind === 'ufcGiris') {
     offers.push(makeOffer(s, 'ufc', 4, 1, tL("Rüya gerçek oldu. Dünyanın en büyük sahnesi.")));
   } else if (kind === 'kovuldu' || kind === 'serbest') {
@@ -854,6 +861,7 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
       pickN(bigOrgs, 2).forEach((o) => offers.push(makeOffer(s, o, 3, 0.9)));
     } else {
       offers.push(makeOffer(s, 'cfc', 3, 0.95), makeOffer(s, 'oktagon', 3, 0.95));
+      if (tklOffered(s)) offers.push(makeOffer(s, 'tkl', 3, 0.95));
     }
   } else if (kind === 'yenileme') {
     if (s.stage === 'bolgesel') {
@@ -882,6 +890,9 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
   s.phase = 'teklifler';
 }
 
+/** Türkiye Kafes Ligi: Türk ve Azerbaycanlı dövüşçülere hep, diğerlerine ara sıra teklif verir. */
+const tklOffered = (s: GameState) => s.fighter.uyruk === 'tr' || s.fighter.uyruk === 'az' || chance(0.35);
+
 function pickN<T>(arr: T[], n: number): T[] {
   const a = [...arr];
   const out: T[] = [];
@@ -905,6 +916,7 @@ export function acceptOffer(s: GameState, id: string) {
   const sameOrg = prevOrg === o.org;
   s.contract = { org: o.org, kalan: o.dovus, ucret: o.ucret, bonus: o.bonus, munhasir: o.munhasir, ozel: o.ozel };
   if (!sameOrg) {
+    if (prevOrg === 'tkl') tklLeave(s);
     vacateOrg(s, prevOrg);
     if (o.org === 'ufc') s.ufcKademe = 0;
     s.stage = ORGS[o.org].stage;
@@ -925,6 +937,7 @@ export function acceptOffer(s: GameState, id: string) {
   s.phase = 'hub';
   legendCheck(s);
   if (s.kisaHaber) findNextFight(s);
+  else tklWelcome(s);
 }
 
 export function negotiateOffer(s: GameState, id: string): string {

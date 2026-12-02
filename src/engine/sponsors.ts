@@ -2,7 +2,8 @@
 import { perkIncome } from './perks';
 import { L, LOC } from '../i18n';
 import { chance, clamp, pick, rand, randInt, shuffle, uid } from './rng';
-import type { GameState, Stage } from './types';
+import type { GameState, OrgId, Stage } from './types';
+import { currentOrg } from './character';
 
 const $ = (n: number) => `$${Math.round(n).toLocaleString(LOC)}`;
 const STAGE_ORDER: Stage[] = ['amator', 'bolgesel', 'buyuk', 'ufc'];
@@ -19,6 +20,8 @@ export interface Brand {
   bitiris: number; // KO/SUB primi
   imaj: boolean; // skandal/doping olursa iptal
   bahis?: boolean; // imzalayınca popülerlik bedeli
+  /** Yalnızca bu organizasyondayken teklif edilir */
+  org?: OrgId;
   aciklama: string;
 }
 
@@ -48,6 +51,9 @@ export const BRANDS: Brand[] = [
   { id: 'airtr', ad: L("Hilal Havayolları"), kategori: L("Havayolu"), ikon: 'airplane', minPop: 75, minStage: 'ufc', dovusBasi: 120000, galibiyet: 30000, bitiris: 15000, imaj: true, aciklama: L("Ulusal havayolu. Ülkenin yüzü olursun.") },
   { id: 'luxmoda', ad: L("Maison Lumière"), kategori: L("Moda"), ikon: 'diamond-stone', minPop: 85, minStage: 'ufc', dovusBasi: 180000, galibiyet: 40000, bitiris: 20000, imaj: true, aciklama: L("Paris moda evi. Sadece süperstarlar.") },
   { id: 'gym24', ad: L("Gym24 Zinciri"), kategori: L("Fitness"), ikon: 'weight-lifter', minPop: 28, minStage: 'bolgesel', dovusBasi: 2500, galibiyet: 1000, bitiris: 500, imaj: false, aciklama: L("Spor salonu zinciri. Kampanya yüzü ol.") },
+  { id: 'rizecay', ad: L("Rize Kafes Çayı"), kategori: L("TKL sponsoru"), ikon: 'tea', minPop: 0, minStage: 'bolgesel', org: 'tkl', dovusBasi: 900, galibiyet: 400, bitiris: 200, imaj: true, aciklama: L("Karadeniz’in çayı. Maç sonrası röportajda bardak elinde olacak.") },
+  { id: 'ocakbasi', ad: L("Anadolu Ocakbaşı"), kategori: L("TKL sponsoru"), ikon: 'grill', minPop: 6, minStage: 'bolgesel', org: 'tkl', dovusBasi: 1100, galibiyet: 500, bitiris: 300, imaj: false, aciklama: L("Ligin yayınlarında reklamı dönen kebap zinciri. Kilo vermek zorlaşabilir.") },
+  { id: 'bogazici', ad: L("Boğaziçi Enerji"), kategori: L("TKL sponsoru"), ikon: 'lightning-bolt-outline', minPop: 12, minStage: 'bolgesel', org: 'tkl', dovusBasi: 1500, galibiyet: 700, bitiris: 600, imaj: true, aciklama: L("İstanbul’un enerji içeceği. Nakavtlara ekstra prim.") },
   { id: 'energo', ad: L("Energo Elektrik"), kategori: L("Enerji"), ikon: 'flash', minPop: 45, minStage: 'buyuk', dovusBasi: 16000, galibiyet: 6000, bitiris: 3000, imaj: true, aciklama: L("Enerji şirketi. Kurumsal ve cömert.") },
 ];
 
@@ -98,7 +104,7 @@ export function eligibleBrands(s: GameState) {
   const active = new Set((s.sponsorlar ?? []).map((d) => brandById(d.marka)?.kategori));
   const offered = new Set((s.sponsorTeklif ?? []).map((d) => d.marka));
   return BRANDS.filter(
-    (b) => s.populerlik >= b.minPop && STAGE_ORDER.indexOf(s.stage) >= STAGE_ORDER.indexOf(b.minStage) && !active.has(b.kategori) && !offered.has(b.id),
+    (b) => (!b.org || currentOrg(s) === b.org) && s.populerlik >= b.minPop && STAGE_ORDER.indexOf(s.stage) >= STAGE_ORDER.indexOf(b.minStage) && !active.has(b.kategori) && !offered.has(b.id),
   );
 }
 
