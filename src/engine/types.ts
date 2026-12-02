@@ -307,6 +307,8 @@ export interface CampState {
   yuzyuzeSonuc?: { anim: string; kazanan: 'p' | 'o' | null; baslik: string; etkiler: string[] };
   /** İki turlu face-off: ilk turun sonucu (rakip karşılık verince ikinci tur gelir) */
   yuzyuzeIlk?: { metin: string; baslik: string; kazanan: 'p' | 'o' | null; etkiler: string[]; anim: string };
+  /** Face to face'te söylenenler: spiker, rakip, sen (faceTalk.ts) */
+  yuzyuzeDiyalog?: import('./faceTalk').FaceLine[];
   yer?: string;
   hafta: number;
   focus?: StatKey;
