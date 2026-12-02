@@ -156,7 +156,7 @@ export function RefereeScreen({ onExit }: { onExit: () => void }) {
 
 // ---------- Başlangıç: hakemini oluştur ----------
 
-const REF_COUNTRIES = ['tr', 'us', 'br', 'ru', 'pl', 'gb', 'ie', 'mx', 'jp', 'kz', 'az', 'ge'];
+const REF_COUNTRIES = ['tr', 'us', 'br', 'ru', 'pl', 'gb', 'ie', 'mx', 'jp', 'kz', 'az', 'ge', 'th'];
 const countryName = (k?: string) => (k && COUNTRIES[k] ? COUNTRIES[k].ad : k ?? '');
 
 const REF_STAND_KIT = { shorts: '#15161a', trim: '#fff', glove: '#000', ref: true } as const;

@@ -15,9 +15,10 @@ export interface WorldEntry {
 
 /** Organizasyon merdiveni: imza atınca bir üst basamağa çıkar. */
 const UP: Partial<Record<OrgId, OrgId[]>> = {
-  amator: ['cfc', 'oktagon'],
+  amator: ['cfc', 'oktagon', 'tkl'],
   cfc: ['pfl', 'one', 'mvp'],
   oktagon: ['pfl', 'one'],
+  tkl: ['pfl', 'one'],
   pfl: ['ufc'],
   one: ['ufc'],
   mvp: ['ufc'],

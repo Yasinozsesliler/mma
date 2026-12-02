@@ -18,7 +18,7 @@ export const M_TIER_NAME: Record<MTier, () => string> = {
   buyuk: () => L("Büyük lig"),
   ucc: () => L("UCC"),
 };
-const TIER_ORGS: Record<MTier, OrgId[]> = { amator: ['amator'], bolgesel: ['cfc', 'oktagon'], buyuk: ['pfl', 'one', 'mvp'], ucc: ['ufc'] };
+const TIER_ORGS: Record<MTier, OrgId[]> = { amator: ['amator'], bolgesel: ['cfc', 'oktagon', 'tkl'], buyuk: ['pfl', 'one', 'mvp'], ucc: ['ufc'] };
 /** Maç başı taban ücret (sıralama ve şampiyonlukla artar) */
 const TIER_PAY: Record<MTier, number> = { amator: 900, bolgesel: 4000, buyuk: 15000, ucc: 32000 };
 /** Rakiplerin ortalama gücü */
@@ -1655,7 +1655,7 @@ function marketTick(r: MgrRun, rapor: string[]) {
     }
   }
   if (!chance(0.025)) return;
-  const adaylar = (['cfc', 'oktagon', 'pfl', 'one', 'mvp'] as OrgId[]).filter((o) => !r.pazar[o]);
+  const adaylar = (['cfc', 'oktagon', 'tkl', 'pfl', 'one', 'mvp'] as OrgId[]).filter((o) => !r.pazar[o]);
   if (!adaylar.length) return;
   const o = pick(adaylar);
   const kind = weighted<'batis' | 'zengin' | 'tv'>([

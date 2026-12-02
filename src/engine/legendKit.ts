@@ -7,7 +7,7 @@ import { uid } from './rng';
 import type { Appearance, Background, GameState, Method, OrgId, StatKey, WeightClass } from './types';
 import type { NewFighterInput } from './character';
 
-export type LegendId = 'kral' | 'dahi' | 'profesor' | 'yenilmez' | 'kralice' | 'orumcek' | 'imparator';
+export type LegendId = 'kral' | 'dahi' | 'profesor' | 'yenilmez' | 'kralice' | 'orumcek' | 'imparator' | 'pehlivan' | 'kartal' | 'gurbetci' | 'firtina' | 'bogaz';
 
 export interface LegendRun {
   id: LegendId;
@@ -95,6 +95,8 @@ export interface Chapter {
   uccKapali?: boolean;
   /** Bu bölümde bir galibiyetten sonra UCC teklifi doğrudan gelir */
   uccKapi?: boolean;
+  /** Bu bölüm Türkiye Kafes Ligi'nde geçer: sözleşme yenilemede TKL teklifi gelir, büyük organizasyonlar araya girmez */
+  tkl?: boolean;
   rakip?: ChapterRival;
   basin?: () => LegendPress;
   /** Hocanın notu: yıldızlar için ayrıntılı taktik (reklamla açılır) */
@@ -117,6 +119,8 @@ export interface LegendDef {
   oynanabilir: boolean;
   /** Ücretsiz mi (sonra paket ürününe bağlanacak) */
   ucretsiz: boolean;
+  /** Ayrı bölgesel paket: yalnızca o paketle açılır, Efsaneler/Şampiyon Paketi'ne dahil değildir */
+  paket?: 'anadolu';
   yas: number;
   siklet: WeightClass;
   gecmis: NewFighterInput['gecmis'];

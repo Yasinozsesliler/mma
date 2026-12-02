@@ -6,7 +6,7 @@ import { useSoundScene } from '../audio';
 import { finishFight } from '../engine/career';
 import { WEIGHT_CLASSES } from '../engine/data';
 import { endDreamFight, heavierClass, legendFighter, studioGame, WEIGHT_ORDER, type DreamFighter } from '../engine/dreamFight';
-import { LEGEND_IDS } from '../engine/legendRun';
+import { CORE_LEGEND_IDS } from '../engine/legendRun';
 import type { GameState, PlanKey, WeightClass } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { PURCHASES, usePremium } from '../monetization';
@@ -35,7 +35,7 @@ export function StudioScreen({ onBack }: { onBack: () => void }) {
   const [game, setGame] = useState<GameState | null>(null);
   const [son, setSon] = useState<{ sonuc: 'G' | 'M' | 'B'; yontem: string; raunt: number } | null>(null);
   const gRef = useRef<GameState | null>(null);
-  const all: DreamFighter[] = [...mine, ...LEGEND_IDS.map(legendFighter)];
+  const all: DreamFighter[] = [...mine, ...CORE_LEGEND_IDS.map(legendFighter)];
 
   const act = (fn: (s: GameState) => void) => {
     const cur = gRef.current;

@@ -10,6 +10,7 @@ export const ORG_RENK: Record<OrgId, string> = {
   amator: '#8a8f99',
   cfc: '#e63946',
   oktagon: '#f08a3c',
+  tkl: '#e30a17',
   pfl: '#3a86ff',
   one: '#e8b84a',
   mvp: '#b57bff',

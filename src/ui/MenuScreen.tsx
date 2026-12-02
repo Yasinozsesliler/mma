@@ -1,13 +1,13 @@
 import { L, LOC } from '../i18n';
 import { ChallengeList } from './ChallengeList';
-import { LegendList, useLegendUnlocked, type LegendName } from './LegendScreens';
+import { LegendList, useLegendUnlocked, useVisibleLegends, type LegendName } from './LegendScreens';
 import { takeLegendRequest } from '../legendNav';
 import { MyLegendLink } from './StudioScreen';
 import { SeasonBanner } from './SeasonScreen';
 import { loadDream } from './DreamScreen';
 import { pendingGhost, useGhosts } from '../ghost';
 import { albumProgress, triesLeft } from '../engine/dreamFight';
-import { LEGEND_IDS, LEGENDS, type LegendId } from '../engine/legendRun';
+import { isAnadolu, LEGENDS, type LegendId } from '../engine/legendRun';
 import { useLegendBest } from '../legendPrefs';
 import type { ChallengeId } from '../engine/challenges';
 import { useCosmetics, useFrame } from '../cosmetics';
@@ -196,18 +196,19 @@ function LegendShowcase({ onOpen }: { onOpen: (id?: LegendId) => void }) {
   const best = useLegendBest();
   const unlocked = useLegendUnlocked();
   const total = Object.values(best).reduce((a, b) => a + b.yildiz, 0);
-  const chapters = LEGEND_IDS.reduce((n, id) => n + LEGENDS[id].bolumler.length, 0);
+  const ids = useVisibleLegends();
+  const chapters = ids.reduce((n, id) => n + LEGENDS[id].bolumler.length, 0);
   return (
     <View style={ms.show}>
       <Pressable onPress={() => onOpen()} style={ms.showHead} hitSlop={6}>
         <Icon name="book-open-variant" size={16} color={C.gold} />
         <Text style={[ms.showTitle, SLANT]}>{L("Efsane Yolları").toLocaleUpperCase(LOC)}</Text>
-        <Text style={ms.showMeta}>{L("{0} hikâye · {1} bölüm", [LEGEND_IDS.length, chapters])}</Text>
+        <Text style={ms.showMeta}>{L("{0} hikâye · {1} bölüm", [ids.length, chapters])}</Text>
         {total ? <Text style={ms.showStars}>{total}★</Text> : null}
         <Icon name="chevron-right" size={18} color={C.faint} />
       </Pressable>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={ms.showRow}>
-        {LEGEND_IDS.map((id) => {
+        {ids.map((id) => {
           const d = LEGENDS[id];
           const b = best[id];
           const open = unlocked(id);
@@ -226,7 +227,7 @@ function LegendShowcase({ onOpen }: { onOpen: (id?: LegendId) => void }) {
                 ) : d.ucretsiz ? (
                   <Text style={[ms.lgBadge, { color: C.green }]}>{L("ÜCRETSİZ")}</Text>
                 ) : !open ? (
-                  <Text style={ms.lgBadge}>{LEGENDS_STORE ? L("2 BÖLÜM ÜCRETSİZ") : L("👑 TAM SÜRÜM")}</Text>
+                  <Text style={ms.lgBadge}>{LEGENDS_STORE || isAnadolu(id) ? L("2 BÖLÜM ÜCRETSİZ") : L("👑 TAM SÜRÜM")}</Text>
                 ) : (
                   <Text style={ms.lgBadge}>{L("{0} bölüm", [d.bolumler.length])}</Text>
                 )}

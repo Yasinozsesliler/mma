@@ -19,7 +19,7 @@ import { C, F, R, statColor } from './theme';
 
 export const FLAGS: Record<string, string> = {
   tr: '🇹🇷', us: '🇺🇸', br: '🇧🇷', ru: '🇷🇺', gb: '🇬🇧', ie: '🇮🇪', fr: '🇫🇷', de: '🇩🇪', pl: '🇵🇱',
-  cz: '🇨🇿', ge: '🇬🇪', kz: '🇰🇿', mx: '🇲🇽', jp: '🇯🇵', ng: '🇳🇬', au: '🇦🇺', az: '🇦🇿',
+  cz: '🇨🇿', ge: '🇬🇪', kz: '🇰🇿', mx: '🇲🇽', jp: '🇯🇵', ng: '🇳🇬', au: '🇦🇺', az: '🇦🇿', th: '🇹🇭',
 };
 
 const oct = (r: number) => octPoints(r);

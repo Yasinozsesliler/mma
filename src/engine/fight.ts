@@ -1343,6 +1343,9 @@ export function nextRound(prev: FightState, t?: Tactic): FightState {
   return t ? chooseTactic(fs, t) : fs;
 }
 
+/** Bu farkın altındaki rauntlar başa baş sayılır: ekranda gri görünür, hakemler bölünebilir. */
+export const YAKIN_RAUNT = 0.5;
+
 function decision(fs: FightState) {
   // Boks ve Muay Thai: her knockdown o raundu bir puan daha düşürür (10-8, 10-7)
   const kdRule = fs.mods.kural === 'boks' || fs.mods.kural === 'muaythai';
@@ -1350,7 +1353,8 @@ function decision(fs: FightState) {
     let p = 0;
     let o = 0;
     fs.rauntFarklari.forEach((d, i) => {
-      const seen = d + noise(1);
+      // Net rauntlarda hakemler ekranda gösterilen kazananı verir; yalnızca başa baş rauntlarda yorum farkı olur.
+      const seen = Math.abs(d) >= YAKIN_RAUNT ? d : d + noise(YAKIN_RAUNT);
       let rp: number;
       let ro: number;
       if (Math.abs(seen) < 0.05) {

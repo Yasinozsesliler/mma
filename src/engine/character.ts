@@ -42,7 +42,7 @@ export function rollStartingStats(input: Pick<NewFighterInput, 'uyruk' | 'yas' |
   const wm = WEIGHT_MODS[input.siklet];
   const hm: Partial<Stats> = input.boy ? heightMods(input.boy, input.siklet) : {};
   STAT_KEYS.forEach((k) => {
-    stats[k] = Math.round(clamp(stats[k] + (wm[k] ?? 0) + (hm[k] ?? 0) + (withNoise ? noise(3) : 0), 10, 68));
+    stats[k] = Math.round(clamp(stats[k] + (wm[k] ?? 0) + (hm[k] ?? 0) + (country.mods?.[k] ?? 0) + (withNoise ? noise(3) : 0), 10, 68));
   });
   return stats;
 }

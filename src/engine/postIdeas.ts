@@ -141,6 +141,23 @@ function resultIdeas(s: GameState): string[] {
   return [L("Beraberlik kimseyi mutlu etmez. Rövanş olmalı!"), L("{0} ile işimiz bitmedi.", [g.rakip])];
 }
 
+/** Yaklaşan özel maça (derbi, Türkiye vs Avrupa, ezeli rakip) ve face to face'e göre öneriler. */
+function specialIdeas(s: GameState, kat: IdeaKat): string[] {
+  const o = s.pending.rakip;
+  if (!o) return [];
+  const out: string[] = [];
+  const k = s.pending.kamp;
+  if (k?.yuzyuzeSonuc && (kat === 'trash' || kat === 'kamp')) {
+    if (k.yuzyuzeSonuc.kazanan === 'p') out.push(L("Face to face'te gözlerini kaçırdı. Cumartesi kaçacak yeri olmayacak. 👀"));
+    else if (k.yuzyuzeSonuc.kazanan === 'o') out.push(L("Face to face'te gülümsedin, tamam. Kafeste gülemeyeceksin {rakip}."));
+    else out.push(L("Burun buruna geldik, kimse geri çekilmedi. Gerisini kafes konuşacak. ⚔️"));
+  }
+  if (o.ozelMac === 'derbi' && kat !== 'soru') out.push(L("Bu derbi sadece bir maç değil, şehrimin onuru. {memleket}, sizin için! 🔥"), L("Deplasmana gidiyoruz ama salon bizim sesimizle inleyecek. 📣"));
+  if (o.ozelMac === 'super' && kat !== 'soru') out.push(L("Avrupa bizi küçümsüyor. Cumartesi bütün ülke için dövüşeceğim. 🇹🇷"), L("Hexagon şampiyonu ya da değil, bayrağı yere düşürmem."));
+  if (o.ozelMac === 'rakip' && (kat === 'trash' || kat === 'meydan')) out.push(L("Ligde tek bir gerçek rekabet var, o da benimle {rakip} arasında. Bu sefer son kez."));
+  return out;
+}
+
 /** Yaşam tarzına göre ek cümleler (araba, ev, sevgili, evcil hayvan…). */
 function lifeIdeas(s: GameState): string[] {
   const out: string[] = [];
@@ -157,7 +174,7 @@ function lifeIdeas(s: GameState): string[] {
 
 export function postIdeas(s: GameState, kat: IdeaKat, tur: number): string[] {
   const v = contextVars(s);
-  let pool = kat === 'sonuc' ? resultIdeas(s) : kat === 'yasam' ? [...lifeIdeas(s), ...POOL.yasam] : POOL[kat];
+  let pool = kat === 'sonuc' ? resultIdeas(s) : kat === 'yasam' ? [...lifeIdeas(s), ...POOL.yasam] : [...specialIdeas(s, kat), ...POOL[kat]];
   if (kat === 'sponsor' && !(s.sponsorlar ?? []).length) pool = [L("Sponsor arıyorum: ciddi teklifler DM’den. 📩"), L("Markalar, bu enerjiyi kaçırmayın. 👀")];
   // "Yenile" ile her seferinde farklı 4 öneri
   const start = (tur * 4) % Math.max(1, pool.length);

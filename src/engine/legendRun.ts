@@ -16,6 +16,8 @@ import { YENILMEZ } from './legendYenilmez';
 import { KRALICE } from './legendKralice';
 import { ORUMCEK } from './legendOrumcek';
 import { IMPARATOR } from './legendImparator';
+import { PEHLIVAN } from './legendPehlivan';
+import { BOGAZ, FIRTINA, GURBETCI, KARTAL } from './legendAnadolu';
 import { clamp } from './rng';
 import type { GameState, Opponent, StatKey } from './types';
 
@@ -218,9 +220,163 @@ export const LEGENDS: Record<LegendId, LegendDef> = {
     odulKozmetik: 'sort_imparator',
     final: () => L("Demir şehrin sessiz çocuğundan tarihin en büyük ağır sıkletlerinden birine. Tahtı kimse elinden almadı; kendin indin."),
   },
+  pehlivan: {
+    // Tamamen kurgusal karakter (gerçek bir kişiye dayanmaz).
+    id: 'pehlivan',
+    ad: 'Yusuf',
+    soyad: 'Yiğit',
+    lakap: () => L("Başpehlivan"),
+    uyruk: 'tr',
+    memleket: () => L("Edirne"),
+    bayrak: '🇹🇷',
+    renk: '#e30a17',
+    ozet: () => L("Edirne’de altın kemer kazanan bir yağlı güreş başpehlivanı. Kispetini çıkarıp kafese giriyor: Türkiye Kafes Ligi’nden UCC kemerine."),
+    etiketler: () => [L("Yağlı güreş"), L("Türkiye Kafes Ligi"), L("Kispetten kafese")],
+    oynanabilir: true,
+    ucretsiz: false,
+    paket: 'anadolu',
+    yas: 21,
+    siklet: 'yariagir',
+    gecmis: 'gures',
+    boy: 186,
+    // Kısa siyah saç, gür bıyık, güreşçi kulağı, iri yapı
+    gorunum: { ten: 2, sac: 'kisa', sacRenk: 0, goz: 0, sakal: 'biyik', yara: false, dovme: false, yuz: 2, kas: 2, burun: 2, kulak: 1 },
+    statMod: { gures: 6, cene: 3, kondisyon: 3, vurus: -3, yer: -2 },
+    para: 150,
+    populerlik: 8,
+    hoca: () => L("Cazgır Hasan Dayı"),
+    salon: () => L("Sarayiçi Güreş Kulübü"),
+    bolumler: PEHLIVAN,
+    odulKozmetik: 'sort_pehlivan',
+    final: () => L("Edirne’deki er meydanından Las Vegas’taki kafese. Kispeti de şortu da onurla giydin; iki kemer artık yan yana."),
+  },
+  // Anadolu Efsaneleri: tamamen kurgusal karakterler (legendAnadolu.ts)
+  kartal: {
+    id: 'kartal',
+    ad: 'Elif',
+    soyad: 'Demir',
+    lakap: () => L("Kartal"),
+    uyruk: 'tr',
+    memleket: () => L("Ankara"),
+    bayrak: '🇹🇷',
+    renk: '#ff4d4d',
+    ozet: () => L("Olimpiyata bir puanla kaçan taekwondo milli sporcusu. Tekmeleriyle Türkiye Kafes Ligi’nden UCC’nin ilk Türk kadın şampiyonluğuna."),
+    etiketler: () => [L("Kafa tekmesi"), L("İlk Türk kadın şampiyon"), L("Ankara")],
+    oynanabilir: true,
+    ucretsiz: false,
+    paket: 'anadolu',
+    yas: 20,
+    siklet: 'sinek',
+    gecmis: 'kickboks',
+    boy: 166,
+    // Siyah at kuyruğu, kahve gözler
+    gorunum: { ten: 1, sac: 'atkuyrugu', sacRenk: 0, goz: 0, sakal: 'yok', yara: false, dovme: false, kadin: true, yuz: 1, kas: 1, dudak: 1 },
+    statMod: { vurus: 4, hiz: 5, iq: 2, gures: -4, yer: -2 },
+    para: 200,
+    populerlik: 8,
+    hoca: () => L("Hoca Nermin Aksoy"),
+    salon: () => L("Keçiören Dövüş Akademisi"),
+    bolumler: KARTAL,
+    odulKozmetik: 'sort_kartal',
+    final: () => L("Bir puanla kaçan olimpiyattan UCC kemerine. Kartal uçtu; arkasından bir sürü kız kafese yürüyor."),
+  },
+  gurbetci: {
+    id: 'gurbetci',
+    ad: 'Kerem',
+    soyad: 'Aslan',
+    lakap: () => L("Gurbetçi"),
+    uyruk: 'tr',
+    memleket: () => L("Berlin"),
+    bayrak: '🇹🇷',
+    renk: '#c9a227',
+    ozet: () => L("Berlin’de döner dükkânının arkasındaki ringde büyüyen bir Türk boksör. İki bayrak arasında seçim yapıyor ve kafeste kendi yolunu çiziyor."),
+    etiketler: () => [L("Boks"), L("Berlin – İstanbul"), L("İki dil, tek kemer")],
+    oynanabilir: true,
+    ucretsiz: false,
+    paket: 'anadolu',
+    yas: 20,
+    siklet: 'orta',
+    gecmis: 'boks',
+    boy: 183,
+    // Kısa siyah saç, kirli sakal, boksör burnu
+    gorunum: { ten: 1, sac: 'kisa', sacRenk: 0, goz: 0, sakal: 'kirli', yara: true, dovme: false, yuz: 1, kas: 2, burun: 3 },
+    statMod: { vurus: 6, cene: 3, hiz: 2, gures: -3, yer: -4 },
+    para: 400,
+    populerlik: 8,
+    hoca: () => L("Trainer Uwe Brandt"),
+    salon: () => L("Kreuzberg Boxclub"),
+    bolumler: GURBETCI,
+    odulKozmetik: 'sort_gurbetci',
+    final: () => L("Kreuzberg’in ringinden UCC kemerine. Ne Almancı ne Türk: ikisi birden ve şampiyon."),
+  },
+  firtina: {
+    id: 'firtina',
+    ad: 'Ömer',
+    soyad: 'Kalkan',
+    lakap: () => L("Fırtına"),
+    uyruk: 'tr',
+    memleket: () => L("Rize"),
+    bayrak: '🇹🇷',
+    renk: '#0b9e6f',
+    ozet: () => L("Sabah çay toplayıp akşam kyokushin çalışan Rizeli. Tayland’da dirsek öğreniyor, Karadeniz inadıyla UCC kemerine yürüyor."),
+    etiketler: () => [L("Kyokushin"), L("Karadeniz inadı"), L("Tayland kampı")],
+    oynanabilir: true,
+    ucretsiz: false,
+    paket: 'anadolu',
+    yas: 19,
+    siklet: 'hafif',
+    gecmis: 'kyokushin',
+    boy: 176,
+    // Kıvırcık uzun saç, gür sakal
+    gorunum: { ten: 0, sac: 'uzun', sacRenk: 1, goz: 1, sakal: 'tam', yara: false, dovme: false, yuz: 2, kas: 1, burun: 1 },
+    statMod: { vurus: 4, cene: 4, kondisyon: 3, gures: -3, yer: -3 },
+    para: 150,
+    populerlik: 6,
+    hoca: () => L("Sensei Rıza Usta"),
+    salon: () => L("Rize Kyokushin Dojosu"),
+    bolumler: FIRTINA,
+    odulKozmetik: 'sort_firtina',
+    final: () => L("Çay bahçesinden UCC kemerine. Fırtına dinmedi, sadece yön değiştirdi."),
+  },
+  bogaz: {
+    id: 'bogaz',
+    ad: 'Deniz',
+    soyad: 'Aydın',
+    lakap: () => L("Boğaz"),
+    uyruk: 'tr',
+    memleket: () => L("İstanbul"),
+    bayrak: '🇹🇷',
+    renk: '#2ec4b6',
+    ozet: () => L("Kadıköy’de bir bodrum katında jiu-jitsu öğrenen sessiz çocuk. Vurucuların liginde yerde kimsenin bilmediği bir oyunla kemere."),
+    etiketler: () => [L("Brezilya jiu-jitsu"), L("Submission ustası"), L("Kadıköy")],
+    oynanabilir: true,
+    ucretsiz: false,
+    paket: 'anadolu',
+    yas: 20,
+    siklet: 'tuy',
+    gecmis: 'bjj',
+    boy: 172,
+    // Topuz saç, kirli sakal, güreşçi kulağı
+    gorunum: { ten: 0, sac: 'topuz', sacRenk: 1, goz: 2, sakal: 'kirli', yara: false, dovme: true, dovmeler: ['kol'], yuz: 0, kas: 1, kulak: 1 },
+    statMod: { yer: 7, iq: 3, kondisyon: 2, vurus: -4, cene: -2 },
+    para: 150,
+    populerlik: 6,
+    hoca: () => L("Hoca Cem Özbek"),
+    salon: () => L("Kadıköy Jiu-Jitsu"),
+    bolumler: BOGAZ,
+    odulKozmetik: 'sort_bogaz',
+    final: () => L("Bodrum katından UCC kemerine. Herkes ayakta dövüşürken sen yerde bir ülkeye yol açtın."),
+  },
 };
 
 export const LEGEND_IDS = Object.keys(LEGENDS) as LegendId[];
+/** Efsaneler/Şampiyon Paketi'ne dahil olanlar (bölgesel paket efsaneleri hariç) */
+export const CORE_LEGEND_IDS = LEGEND_IDS.filter((id) => !LEGENDS[id].paket);
+/** Anadolu Efsaneleri paketi */
+export const ANADOLU_IDS = LEGEND_IDS.filter((id) => LEGENDS[id].paket === 'anadolu');
+export const isAnadolu = (id: LegendId) => LEGENDS[id].paket === 'anadolu';
+/** Süren bölüm Türkiye Kafes Ligi'nde mi geçiyor? */
+export const legendInTkl = (s: GameState) => !!currentChapter(s)?.tkl;
 
 /** Hikâyenin adı: efsanenin tam adı. */
 export const legendName = (d: LegendDef) => `${d.ad} ${d.soyad}`.trim() || d.lakap();

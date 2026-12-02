@@ -10,7 +10,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { finishFight } from '../engine/career';
 import { currentOrg, fullName } from '../engine/character';
 import { ORGS, WEIGHT_CLASSES } from '../engine/data';
-import { applyLiveRound, chooseTactic, cornerBreath, cornerCut, nextRound, resolveCritical, resolveDecision, startLiveRound } from '../engine/fight';
+import { applyLiveRound, chooseTactic, cornerBreath, cornerCut, nextRound, resolveCritical, resolveDecision, startLiveRound, YAKIN_RAUNT } from '../engine/fight';
 import { setLive, useLive } from '../livePref';
 import { LiveFight, SPECIAL_NAMES, type Special } from './LiveFight';
 import { SPECIAL_FOR } from '../engine/liveFight';
@@ -147,7 +147,7 @@ function Scoreboard({ fs, org, pUyruk, band }: { fs: FightState; org: string; pU
       <View style={sb.dots}>
         {Array.from({ length: fs.maxRaunt }, (_, i) => {
           const d = fs.rauntFarklari[i];
-          const col = d == null ? C.border : d > 0 ? C.red : d < 0 ? C.blue : C.dim;
+          const col = d == null ? C.border : d >= YAKIN_RAUNT ? C.red : d <= -YAKIN_RAUNT ? C.blue : C.dim;
           return <View key={i} style={[sb.dot, { backgroundColor: col }]} />;
         })}
       </View>
@@ -205,15 +205,21 @@ function Pulse({ children }: { children: ReactNode }) {
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(a, { toValue: 1, duration: 700, useNativeDriver: false }),
-        Animated.timing(a, { toValue: 0, duration: 700, useNativeDriver: false }),
+        Animated.timing(a, { toValue: 1, duration: 700, useNativeDriver: true }),
+        Animated.timing(a, { toValue: 0, duration: 700, useNativeDriver: true }),
       ]),
     );
     loop.start();
     return () => loop.stop();
   }, [a]);
-  const borderColor = a.interpolate({ inputRange: [0, 1], outputRange: [C.goldDeep, C.gold] });
-  return <Animated.View style={[sb.crit, { borderColor }]}>{children}</Animated.View>;
+  // Kenar rengi JS'te canlandırılamaz (native sürücü renk desteklemez); koyu kenarın üstüne altın kenar
+  // bindirilip yalnızca saydamlığı native olarak oynatılır. Dövüş boyunca JS thread'i meşgul edilmez.
+  return (
+    <View style={[sb.crit, { borderColor: C.goldDeep }]}>
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', top: -2, left: -2, right: -2, bottom: -2, borderWidth: 2, borderRadius: R, borderColor: C.gold, opacity: a }} />
+      {children}
+    </View>
+  );
 }
 
 /** Raundun kimde olduğunu gösteren kontrol çubuğu. */

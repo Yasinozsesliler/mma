@@ -522,6 +522,7 @@ export function createPatron(o: { ad: string; orgAd: string; kisa: string; renk:
     rakipler: [
       { id: 'cfc', itibar: 30 },
       { id: 'oktagon', itibar: 40 },
+      { id: 'tkl', itibar: 34 },
       { id: 'mvp', itibar: 48 },
       { id: 'pfl', itibar: 58 },
       { id: 'one', itibar: 66 },

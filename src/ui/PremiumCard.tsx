@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { sfx } from '../audio';
 import { L } from '../i18n';
 import { buyErrorText, buyPremium, closeNudge, closeOffer, COACH_STORE, dismissUpsell, LEGENDS_STORE, maybeStartBeltDeal, openOffer, openShop, REF_STORE, rewardedCount, useDeal, useNudge, MONETIZATION, PURCHASES, useOffer, useOwned, usePremium, usePremiumPrice, usePrice, useUpsellDue, type OfferReason } from '../monetization';
-import { LEGEND_IDS } from '../engine/legendRun';
+import { CORE_LEGEND_IDS } from '../engine/legendRun';
 import { getPref, setPref } from '../prefs';
 import { DEAL_SKU, PREMIUM_SKU, ULTIMATE_SKU } from '../monetization/skus';
 import { DealCard, FullPackLink, ShopModal } from './ShopSheet';
@@ -156,7 +156,7 @@ export function PremiumCompare() {
     [L("Geçiş reklamları"), L("Var"), L("Yok")],
     [L("Ödüllü teklifler"), L("Reklamla"), L("Anında")],
     [L("Kariyer yuvası"), '3', '5'],
-    [L("Efsane Yolları"), LEGENDS_STORE ? L("Conor + ilk 2 bölümler") : L("Conor"), L("{0} efsanenin tamamı", [LEGEND_IDS.length])],
+    [L("Efsane Yolları"), LEGENDS_STORE ? L("Conor + ilk 2 bölümler") : L("Conor"), L("{0} efsanenin tamamı", [CORE_LEGEND_IDS.length])],
     [L("Sezon Kemeri ödülleri"), L("4 / ay"), L("10 / ay")],
     [L("Hayalî Maç Stüdyosu"), '—', '✓'],
     [L("Efsanelerim"), '1', '10'],

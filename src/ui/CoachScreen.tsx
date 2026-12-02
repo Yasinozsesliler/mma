@@ -669,7 +669,7 @@ export function CoachScreen({ s, act }: { s: GameState; act: Act }) {
 
 // ---------- Menü: yeni Antrenör Modu ----------
 
-const COACH_COUNTRIES = ['tr', 'us', 'br', 'ru', 'pl', 'gb', 'ie', 'mx', 'jp', 'kz', 'az', 'ge'];
+const COACH_COUNTRIES = ['tr', 'us', 'br', 'ru', 'pl', 'gb', 'ie', 'mx', 'jp', 'kz', 'az', 'ge', 'th'];
 
 export function CoachStart({ canStart, onStart }: { canStart: boolean; onStart: (isim: { ad: string; soyad: string; lakap: string; uyruk: string; gorunum?: Appearance }, deneme: boolean) => void }) {
   const unlocked = useCoachUnlocked();

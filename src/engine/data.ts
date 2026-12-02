@@ -9,6 +9,8 @@ export interface Country {
   taraftar: number;
   salon: string;
   antrenor: string;
+  /** Ülkenin dövüş geleneğinden gelen başlangıç farkı */
+  mods?: Partial<Stats>;
 }
 
 export const COUNTRIES: Record<string, Country> = {
@@ -29,6 +31,7 @@ export const COUNTRIES: Record<string, Country> = {
   ng: { ad: L("Nijerya"), egitim: 4, taraftar: 7, salon: L("Lagos Lions Gym"), antrenor: L("Emeka Obi") },
   au: { ad: L("Avustralya"), egitim: 7, taraftar: 5, salon: L("Southern Cross MMA"), antrenor: L("Brad Kinsella") },
   az: { ad: L("Azerbaycan"), egitim: 5, taraftar: 7, salon: L("Xəzər Döyüş Klubu"), antrenor: L("Elnur Qasımov") },
+  th: { ad: L("Tayland"), egitim: 7, taraftar: 7, salon: L("Sor Kiatsongrit Muay Thai"), antrenor: L("Kru Somsak"), mods: { vurus: 4, kondisyon: 2, gures: -3 } },
 };
 
 // ---------- Sıkletler ----------
@@ -212,6 +215,16 @@ export const ORGS: Record<OrgId, OrgInfo> = {
     performansBonusu: 2000,
     merdiven: 10,
     not: L("Avrupa’nın en coşkulu kalabalığı. Stadyum şovları ve turnuvalar."),
+    rakipSecimi: true,
+  },
+  tkl: {
+    ad: L("Türkiye Kafes Ligi"),
+    kisa: 'TKL',
+    stage: 'bolgesel',
+    ucret: [2000, 3500],
+    performansBonusu: 1500,
+    merdiven: 10,
+    not: L("Türkiye’nin profesyonel MMA ligi. İstanbul’da dolu salonlar, ateşli taraftar. Kadroda çoğunlukla yerli dövüşçüler var."),
     rakipSecimi: true,
   },
   pfl: {

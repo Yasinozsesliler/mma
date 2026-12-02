@@ -18,6 +18,7 @@ export interface Owner {
 export const OWNERS: Partial<Record<OrgId, Owner>> = {
   cfc: { ad: L("Ron Castillo"), unvan: L("Cage Force FC sahibi"), uyruk: 'ABD', tarz: L("Sert ama adil. Savaşçıları sever.") },
   oktagon: { ad: L("Pavel Horák"), unvan: L("Hexagon MMA kurucusu"), uyruk: L("Çekya"), tarz: L("Şovmen. Stadyumları doldurmak ister.") },
+  tkl: { ad: L("Selim Karahan"), unvan: L("Türkiye Kafes Ligi patronu"), uyruk: L("Türkiye"), tarz: L("Yerli yıldız yaratmak ister. Seyirciyi ayağa kaldıran maçları sever.") },
   pfl: { ad: L("Richard Kessler"), unvan: L("PFC CEO’su"), uyruk: 'ABD', tarz: L("Kurumsal ve hesapçı.") },
   one: { ad: L("Kenji Takamura"), unvan: L("ZEN Championship başkanı"), uyruk: L("Japonya"), tarz: L("Saygı ve disiplin ister. Trash talk’tan hoşlanmaz.") },
   mvp: { ad: L("Logan Pierce"), unvan: L("VIP MMA kurucusu"), uyruk: 'ABD', tarz: L("Show her şeydir. Para konuşur.") },

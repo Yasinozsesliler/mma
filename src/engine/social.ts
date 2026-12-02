@@ -150,6 +150,53 @@ export function socialCampStart(s: GameState) {
     begeni: foto.begeni,
     foto,
   });
+  specialCampPosts(s, o);
+}
+
+/** Özel maçların kamp başı paylaşımları: derbi, ligin ezeli rakibi, Türkiye vs Avrupa, memleket. */
+function specialCampPosts(s: GameState, o: Opponent) {
+  const p = fullName(s.fighter);
+  const on = `${o.ad} ${o.soyad}`;
+  const ev = s.fighter.memleket || L("İstanbul");
+  if (o.ozelMac === 'derbi') {
+    addPost(s, { yazar: L("Türkiye Kafes Ligi"), kullanici: '@tkl', tur: 'organizasyon', metin: L("⚔️ DERBİ GECESİ! {0} – {1}. {2} ile {3} aynı kafeste. Biletler satışta, salon ikiye bölünecek!", [ev, o.derbiSehir ?? '', p, on]), begeni: likes(s, 1.2) });
+    addPost(s, { yazar: pick([L("Tribün Kaplanı"), L("Şehrin Sesi"), L("Derbi Delisi")]), kullanici: `@${slug(ev)}taraftar`, tur: 'taraftar', metin: fill(pick([L("Bu şehir sana emanet {p}! Derbiyi kaybetmek yok! 🔥"), L("{p} bu derbiyi alırsa bütün şehri sokağa dökeriz 📣"), L("Otobüs kaldırıyoruz, hepimiz salondayız {p}!")]), { p: s.fighter.soyad }) });
+    addPost(s, { yazar: pick([L("Karşı Tribün"), L("Deplasman Ultras")]), kullanici: `@${slug(o.derbiSehir ?? 'deplasman')}ultras`, tur: 'taraftar', metin: L("{0} bu şehrin gururunu ayaklar altına aldırmayacak. {1}, misafirsin, haddini bil! 😤", [o.soyad, s.fighter.soyad]), renk: '#e63946' });
+  } else if (o.ozelMac === 'super') {
+    addPost(s, { yazar: L("Türkiye Kafes Ligi"), kullanici: '@tkl', tur: 'organizasyon', metin: L("🇹🇷 TÜRKİYE vs AVRUPA 🇪🇺 Tarihî gece geliyor: {0}, Hexagon şampiyonu {1} karşısında!", [p, on]), begeni: likes(s, 1.6) });
+    addPost(s, { yazar: L("Avrupa MMA Haber"), kullanici: '@euromma', tur: 'medya', metin: L("Hexagon kampından açıklama: “{0} Türkiye'nin en iyisi olabilir ama Avrupa başka bir seviye.”", [o.soyad]) });
+    addPost(s, { yazar: pick([L("Ay Yıldız Ultras"), L("Milli Tribün")]), kullanici: `@milli${randInt(10, 999)}`, tur: 'taraftar', metin: L("Bütün ülke arkanda {0}! Bayraklarımızı hazırladık 🇹🇷🇹🇷", [s.fighter.soyad]) });
+  } else if (o.ozelMac === 'rakip') {
+    addPost(s, { yazar: L("MMA Kulis"), kullanici: '@mmakulis', tur: 'medya', metin: L("Ligin en sıcak rekabeti yeniden alevlendi: {0} vs {1}. Basın toplantısında masalar uçabilir!", [p, on]) });
+  } else if (o.memleket) {
+    addPost(s, { yazar: L("{0} Haber", [ev]), kullanici: `@${slug(ev)}haber`, tur: 'medya', metin: L("Şehrimizin evladı {0} memleketine dönüyor! Ana maç {1} karşısında. Salonda yer kalmadı.", [p, on]), begeni: likes(s, 0.9) });
+  }
+}
+
+/** Face to face bittiğinde: kamera görüntüsü yayılır, herkes yorum yapar. */
+export function socialFaceOff(s: GameState, o: Opponent, kazanan: 'p' | 'o' | null, anim: string, rakipSoz?: string) {
+  const p = s.fighter.soyad;
+  const r = o.soyad;
+  const haber =
+    anim === 'brawl'
+      ? L("🎥 VİDEO: Face to face'te ortalık karıştı! {0} ve {1} birbirine girdi, güvenlik zor ayırdı.", [p, r])
+      : anim === 'handshake'
+        ? L("🤝 Face to face'te saygı anı: {0} ve {1} tokalaştı. Kameralar bu kareyi sevdi.", [p, r])
+        : kazanan === 'p'
+          ? L("👀 Face to face'in galibi {0}! {1} gözlerini kaçırdı mı? Taraftarlar ikiye bölündü.", [p, r])
+          : kazanan === 'o'
+            ? L("😬 Face to face'te {0} üstün çıktı. {1} biraz bocaladı, sosyal medya bunu konuşuyor.", [r, p])
+            : L("⚡ Face to face'te kimse geri adım atmadı: {0} ve {1} burun buruna kaldı.", [p, r]);
+  addPost(s, { yazar: L("Kafes TV"), kullanici: '@kafestv', tur: 'medya', metin: haber, begeni: likes(s, anim === 'brawl' ? 2 : 1) });
+  if (rakipSoz) addPost(s, { yazar: `${o.ad} ${o.soyad}`, kullanici: oppHandle(o), tur: 'dovuscu', metin: rakipSoz.replace(/^\(.*?\)\s*/, ''), hedefId: o.id, renk: kazanan === 'o' ? '#e63946' : '#3a86ff', begeni: npcLikes(s, o) });
+  const fan =
+    kazanan === 'p'
+      ? [L("O bakış! {p} daha kafese girmeden kazandı 🔥"), L("{p}'in gözlerindeki ateşi gördünüz mü? 😤"), L("Bu face to face yılın en iyisi olabilir 👀")]
+      : kazanan === 'o'
+        ? [L("{p} biraz gergin görünüyordu ama cumartesi başka konuşuruz 🙏"), L("Face to face'i kaybetmek maçı kaybetmek değil, sakin ol {p}"), L("Rakip psikolojik savaşı kazandı gibi… 😬")]
+        : [L("Gerilim tavan! Bu maç kaçmaz 🍿"), L("İkisi de geri adım atmadı, savaş geliyor ⚔️")];
+  addPost(s, { yazar: pick([L("Kafes Aşığı"), L("MMA Ultras"), L("Tribün Kaplanı"), L("Ringside Rüya")]), kullanici: `@taraftar${randInt(10, 999)}`, tur: 'taraftar', metin: fill(pick(fan), { p }) });
+  if (anim === 'brawl' || anim === 'joke' || anim === 'jokeFlop') addPost(s, { yazar: L("MMA Mizah"), kullanici: '@mmamizah', tur: 'taraftar', metin: anim === 'jokeFlop' ? L("{0}'in face to face esprisi: 🦗🦗🦗 Komedyen olma hayalini erteleyebilir.", [p]) : anim === 'joke' ? L("{0} face to face'te stand-up yaptı, {1} hâlâ cevap arıyor 😂", [p, r]) : L("Tartıda kavga eden iki adam vs. cumartesi kafeste kavga edecek iki adam 😂"), begeni: likes(s, 1.1) });
 }
 
 /** Dövüş sonrası: basın, rakibin tepkisi, taraftarlar ve sıklette başka atışmalar. */
@@ -441,6 +488,33 @@ const FIGHTER_THANKS = [
   L("Mesajlarınızın hepsini okuyorum. Söz, sizi utandırmayacağım."),
   L("Takımıma, hocama, aileme: her şey sizin için."),
 ];
+const BEHIND = [
+  L("🎬 Kamera arkası: {a}'nın sabah 5 antrenmanı. Kimse izlemezken çalışan kazanır."),
+  L("Soyunma odasından: {a} maç öncesi ritüelini ilk kez anlattı. Sırrı ayakkabı bağcığında."),
+  L("{a} günlük vlog: diyet, uyku, spar. 12 dakika saf disiplin. 📹"),
+  L("{b} yeni salonunu tanıttı: 'Burada şampiyonlar yetişecek.'"),
+];
+const QNA = [
+  L("Soru-cevap: {a}'ya en zor rakibini sordular. Cevap: 'Aynadaki adam.'"),
+  L("{a}'ya taraftar sordu: 'En sevdiğin yemek?' Cevap: 'Kilo indirirken hepsi.' 😂"),
+  L("Canlı yayında {b}: 'Bir gün {p} ile dövüşmek istiyorum.' Sohbet alev aldı."),
+];
+const THROWBACK = [
+  L("📼 Tarihte bugün: {c} kemeri ilk kez kazandığı gece. O nakavt hâlâ konuşuluyor."),
+  L("Eski fotoğraf: {a} amatörken. Tanıyabildiniz mi? 👶🥊"),
+  L("#TBT {org}'nin efsane gecesi: üç maç, üç nakavt."),
+];
+const TKL_NEWS = [
+  L("Selim Karahan: “Bu sezon ligde yerli yıldızlar parlayacak. {p} bunlardan biri.”"),
+  L("Türkiye Kafes Ligi yeni sezon takvimini açıkladı: Ankara, İzmir ve İstanbul'da dev geceler."),
+  L("TKL'de biletler 10 dakikada tükendi. Selim Karahan: “Bu ülke MMA'yı sevdi.”"),
+  L("Ulusal kanal TKL yayınları için rekor reyting açıkladı. 📺"),
+];
+const THAI_FANS = [
+  L("Bangkok'tan selam {p}! 🇹🇭 Wai Kru'n çok güzeldi."),
+  L("Muay Thai ruhunu kafese taşıyan tek isim: {p} 🙏"),
+  L("Stadyumda dirseklerini izledik, kafeste de aynısını bekliyoruz {p}! 🇹🇭"),
+];
 const BRANDS = [L("Kuvvet Protein"), L("Arslan Enerji"), L("Kafes Giyim"), L("Titan Eldiven"), L("Demir Spor"), L("Hexagon Su"), L("Pençe Ayakkabı"), L("Bozkurt Kulaklık")];
 const STATS_TR: Record<string, string> = { vurus: L("vuruş"), gures: L("güreş"), yer: L("yer dövüşü"), kondisyon: 'kondisyon', cene: L("çene"), hiz: L("hız"), iq: L("dövüş zekâsı") };
 
@@ -484,7 +558,7 @@ export function socialTick(s: GameState, weeks = 1) {
     brand: pick(BRANDS),
     hoca: s.takim.antrenor,
   };
-  const n = Math.min(3, 1 + Math.floor(weeks / 3) + (chance(0.5) ? 1 : 0));
+  const n = Math.min(4, 1 + Math.floor(weeks / 2) + (chance(0.6) ? 1 : 0));
   const gens: (() => void)[] = [
     () => addPost(s, { yazar: L("MMA Kulis"), kullanici: '@mmakulis', tur: 'medya', metin: fresh(s, RUMOR, v) }),
     () => addPost(s, { yazar: pick(JOURNALISTS).split(' (')[0], kullanici: '@kafespostasi', tur: 'medya', metin: fresh(s, POLL, v), begeni: likes(s, 0.5) }),
@@ -505,6 +579,11 @@ export function socialTick(s: GameState, weeks = 1) {
     () => b && npcPhoto(s, b, 'taraftar', fresh(s, FIGHTER_THANKS, v)),
     () => a && s.stage !== 'amator' && addPost(s, { ...handleName(a), tur: 'dovuscu', metin: fresh(s, FIGHTER_CALLOUT, v), renk: '#e63946', hedefId: a.id, begeni: npcLikes(s, a) }),
     () => b && npcPhoto(s, b, pick(['antrenman', 'sponsor'] as const)),
+    () => a && addPost(s, { yazar: L("Kafes TV"), kullanici: '@kafestv', tur: 'medya', metin: fresh(s, BEHIND, v), begeni: likes(s, 0.7) }),
+    () => a && b && addPost(s, { yazar: L("MMA Kulis"), kullanici: '@mmakulis', tur: 'medya', metin: fresh(s, QNA, v) }),
+    () => s.stage !== 'amator' && addPost(s, { yazar: L("MMA Arşiv"), kullanici: '@mmaarsiv', tur: 'medya', metin: fresh(s, THROWBACK, v) }),
+    () => currentOrg(s) === 'tkl' && addPost(s, { yazar: L("Türkiye Kafes Ligi"), kullanici: '@tkl', tur: 'organizasyon', metin: fresh(s, TKL_NEWS, v), begeni: likes(s, 0.8) }),
+    () => s.fighter.uyruk === 'th' && addPost(s, { yazar: pick([L("Bangkok Fan"), L("Muay Thai Lover"), L("Siam Ultras")]), kullanici: `@thai${randInt(10, 999)}`, tur: 'taraftar', metin: fresh(s, THAI_FANS, v) }),
   ];
   for (let i = 0; i < n; i++) pick(gens)();
 }

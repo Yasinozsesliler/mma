@@ -1,5 +1,5 @@
 // Face to face sahnesi: rakibin hamlesi ve senin seçimin animasyonla oynar, sonra kim üstün geldiği gösterilir.
-import { L } from '../i18n';
+import { L, LOC } from '../i18n';
 import { sfx, useSoundScene } from '../audio';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
@@ -7,6 +7,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { RIVAL_MOVES } from '../engine/camp';
 import { lookFor } from '../engine/tale';
 import type { GameState } from '../engine/types';
+import type { FaceLine } from '../engine/faceTalk';
 import { Icon, SLANT, upName } from './components';
 import { FighterAvatar } from './FighterAvatar';
 import { C, F, R } from './theme';
@@ -85,6 +86,10 @@ export function FaceOffStage({ s }: { s: GameState }) {
         return seq([t(v.pX, 35, 350), pop({ emoji: '✋', side: 'o' }), par([t(v.oR, -16, 300), t(v.oX, 20, 300)])]);
       case 'pulled':
         return seq([par([t(v.pX, 35, 300), t(v.oX, -35, 300)]), t(v.pX, 55, 150), pop({ emoji: '🤬', side: 'p' }), t(v.pTint, 0.5, 300), home()]);
+      case 'joke':
+        return seq([t(v.pX, 30, 250), pop({ emoji: '😂', side: 'p' }), par([seq([t(v.pS, 1.1, 140), t(v.pS, 1, 140)]), shakeIt(2, 2)]), t(v.oTint, 0.4, 300), home()]);
+      case 'jokeFlop':
+        return seq([t(v.pX, 30, 250), pop({ emoji: '🦗', side: 'mid' }), wait(500), par([t(v.oR, 8, 250), t(v.pTint, 0.35, 300)]), home()]);
       case 'handshake':
         return seq([par([t(v.pX, 38, 400), t(v.oX, -38, 400)]), pop({ emoji: '🤝', side: 'mid' }), wait(400), home()]);
     }
@@ -154,6 +159,8 @@ export function FaceOffStage({ s }: { s: GameState }) {
         {upName(s.fighter.soyad, s.fighter.uyruk)} <Text style={{ color: C.gold }}>vs</Text> {upName(o.soyad, o.uyruk)}
       </Text>
 
+      <FaceDialog lines={k.yuzyuzeDiyalog ?? []} pAd={s.fighter.soyad} oAd={o.soyad} />
+
       {ilk && !sonuc ? (
         <View style={[fo.round, { borderColor: (ilk.kazanan === 'p' ? C.green : ilk.kazanan === 'o' ? '#ff4d5e' : C.gold) + '88' }]}>
           <Text style={[fo.roundK, { color: ilk.kazanan === 'p' ? C.green : ilk.kazanan === 'o' ? '#ff4d5e' : C.gold }]}>{L("1. TUR · {0}", [ilk.baslik])}</Text>
@@ -195,6 +202,30 @@ export function FaceOffStage({ s }: { s: GameState }) {
   );
 }
 
+/** Sahnede söylenenler: spiker ortada, sen solda, rakip sağda. */
+function FaceDialog({ lines, pAd, oAd }: { lines: FaceLine[]; pAd: string; oAd: string }) {
+  if (!lines.length) return null;
+  return (
+    <View style={fo.dialog}>
+      {lines.slice(-6).map((l, i) =>
+        l.kim === 's' ? (
+          <View key={i} style={fo.mcRow}>
+            <Icon name="microphone-variant" size={14} color={C.gold} />
+            <Text style={fo.mcText}>{l.soz}</Text>
+          </View>
+        ) : (
+          <View key={i} style={[fo.lineRow, l.kim === 'p' ? { justifyContent: 'flex-start' } : { justifyContent: 'flex-end' }]}>
+            <View style={[fo.lineBubble, l.kim === 'p' ? fo.lineP : fo.lineO]}>
+              <Text style={[fo.lineWho, { color: l.kim === 'p' ? C.red : C.blue }]}>{(l.kim === 'p' ? pAd : oAd).toLocaleUpperCase(LOC)}</Text>
+              <Text style={fo.lineText}>{l.soz}</Text>
+            </View>
+          </View>
+        ),
+      )}
+    </View>
+  );
+}
+
 /** Kalabalıktan rastgele patlayan küçük flaşlar. */
 function Flashes() {
   const dots = useRef(Array.from({ length: 6 }, (_, i) => ({ a: new Animated.Value(0), x: 6 + ((i * 37) % 88), y: 4 + ((i * 23) % 30) }))).current;
@@ -215,6 +246,15 @@ function Flashes() {
 }
 
 const fo = StyleSheet.create({
+  dialog: { gap: 6, marginBottom: 10 },
+  mcRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', paddingHorizontal: 4 },
+  mcText: { flex: 1, color: C.gold, fontFamily: F.semi, fontSize: 12, lineHeight: 17, fontStyle: 'italic' },
+  lineRow: { flexDirection: 'row' },
+  lineBubble: { maxWidth: '82%', borderRadius: 14, paddingHorizontal: 11, paddingVertical: 7, borderWidth: 1 },
+  lineP: { backgroundColor: C.red + '18', borderColor: C.red + '55', borderTopLeftRadius: 4 },
+  lineO: { backgroundColor: C.blue + '18', borderColor: C.blue + '55', borderTopRightRadius: 4 },
+  lineWho: { fontFamily: F.display, fontSize: 10, letterSpacing: 1 },
+  lineText: { color: C.text, fontFamily: F.body, fontSize: 13, lineHeight: 18 },
   flashDot: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: '#fff', shadowColor: '#fff', shadowOpacity: 1, shadowRadius: 10 },
   round: { borderWidth: 1, borderRadius: R, padding: 10, marginBottom: 8, backgroundColor: '#0f1014' },
   roundK: { fontFamily: F.display, fontSize: 12, letterSpacing: 1.5, marginBottom: 2 },

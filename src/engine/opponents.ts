@@ -13,6 +13,7 @@ const TIER_BASE: Record<OrgId, number> = {
   amator: 35,
   cfc: 45,
   oktagon: 46,
+  tkl: 44,
   pfl: 61,
   one: 60,
   mvp: 59,
@@ -145,10 +146,13 @@ export function generateOpponent(
   // Kadın kariyerinde bütün rakipler kadın dövüşçüler.
   const kadin = !!s.fighter.kadin;
   const nameOf = (p: (typeof NAME_POOLS)[number]) => ({ ad: pick(kadin ? p.kadin : p.ad), soyad: kadin && p.slav ? femSurname(pick(p.soyad)) : pick(p.soyad) });
-  let pool = pick(NAME_POOLS);
+  // Türkiye Kafes Ligi'nde rakiplerin çoğu yerli.
+  const trPool = NAME_POOLS.find((p) => p.ulke === L("Türkiye"));
+  const pickPool = () => (org === 'tkl' && trPool && chance(0.7) ? trPool : pick(NAME_POOLS));
+  let pool = pickPool();
   let { ad, soyad } = nameOf(pool);
   for (let i = 0; i < 60 && (used.names.has(`${ad} ${soyad}`) || (i < 40 && used.surnames.has(soyad))); i++) {
-    pool = pick(NAME_POOLS);
+    pool = pickPool();
     ({ ad, soyad } = nameOf(pool));
   }
   let lakap = pick(NICKNAMES);

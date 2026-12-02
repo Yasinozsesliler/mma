@@ -8,7 +8,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { sfx } from '../audio';
 import { COSMETICS } from '../engine/cosmetics';
-import { LEGEND_IDS } from '../engine/legendRun';
+import { CORE_LEGEND_IDS } from '../engine/legendRun';
 import { L, LOC } from '../i18n';
 import {
   buy,
@@ -92,7 +92,7 @@ const FULL_ITEMS = (): [IconName, string][] => [
   ['clipboard-account', L("Antrenör Modu: kendi salonun, kendi şampiyonların")],
   ['crown', L("Patron Modu: kendi organizasyonun, kendi kemerlerin")],
   ['briefcase', L("Menajer Modu: kendi ajansın, kendi şampiyonların")],
-  ['star-circle', L("{0} efsanenin bütün hikâyeleri (gelecek efsaneler dahil)", [LEGEND_IDS.length])],
+  ['star-circle', L("{0} efsanenin bütün hikâyeleri (gelecek efsaneler dahil)", [CORE_LEGEND_IDS.length])],
   ['tshirt-crew', L("6 kozmetik paket: {0} şort, eldiven, kemer, çerçeve ve giriş", [COSMETICS.filter((c) => c.kaynak.tur === 'paket').length])],
 ];
 

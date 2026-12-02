@@ -83,15 +83,15 @@ export const ease = (cur: number, d: number) => (d > 0 ? Math.max(d > 0 ? 1 : 0,
 
 // ---------- Organizasyonlar ----------
 
-export type RefOrg = 'amator' | 'kulup' | 'genc' | 'cfc' | 'oktagon' | 'pfl' | 'one' | 'mvp' | 'dwcs' | 'ufc';
+export type RefOrg = 'amator' | 'kulup' | 'genc' | 'cfc' | 'oktagon' | 'tkl' | 'pfl' | 'one' | 'mvp' | 'dwcs' | 'ufc';
 export const TIER_ORGS: Record<RefTier, RefOrg[]> = {
   amator: ['amator', 'kulup', 'genc'],
-  bolgesel: ['cfc', 'oktagon'],
+  bolgesel: ['cfc', 'oktagon', 'tkl'],
   buyuk: ['pfl', 'one', 'mvp', 'dwcs'],
   ucc: ['ufc'],
 };
 /** Organizasyonun sevdiği hakem tarzı */
-export const ORG_TARZ: Record<RefOrg, Tarz> = { amator: 'koruyucu', kulup: 'dengeli', genc: 'koruyucu', cfc: 'dengeli', oktagon: 'serbest', pfl: 'dengeli', one: 'serbest', mvp: 'serbest', dwcs: 'dengeli', ufc: 'dengeli' };
+export const ORG_TARZ: Record<RefOrg, Tarz> = { amator: 'koruyucu', kulup: 'dengeli', genc: 'koruyucu', cfc: 'dengeli', oktagon: 'serbest', tkl: 'dengeli', pfl: 'dengeli', one: 'serbest', mvp: 'serbest', dwcs: 'dengeli', ufc: 'dengeli' };
 export const iliski = (r: Pick<RefRun, 'iliski'>, o: string) => r.iliski?.[o] ?? 0;
 export function bumpOrg(r: RefRun, o: string, d: number) {
   r.iliski = { ...(r.iliski ?? {}), [o]: clamp(iliski(r, o) + d, -50, 50) };
