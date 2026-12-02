@@ -15,12 +15,13 @@ import { START_POINTS } from '../engine/progression';
 import type { Background, Stats, WeightClass } from '../engine/types';
 import { STAT_KEYS, STAT_LABELS } from '../engine/types';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Button, CageBg, Card, Choice, Icon, OctIcon, P, Pill, Screen, Section, SLANT, Title, type IconName } from './components';
+import { Button, CageBg, Card, Choice, Icon, P, Screen, Section, SLANT, Title, type IconName } from './components';
 import { BASE_BOY, heightMods, heightOptions, lookFor } from '../engine/tale';
 import { C, F, R } from './theme';
 import { useLook } from '../lookPref';
 import { playerKit, useCosmetics } from '../cosmetics';
 import { Standing } from './NewCareer';
+import { BackgroundStep, CountryStep, GymStep, IdCard, NameInputs, Segmented } from './CreateSteps';
 import { AvatarHD } from './avatarHD';
 import Svg, { Defs, RadialGradient as SvgRadial, Rect, Stop } from 'react-native-svg';
 
@@ -184,10 +185,7 @@ export function CreateScreen({
 
       {step === 1 && (
         <>
-          <Title sub={L("Salonun yaşlı sahibi gözlüğünün üstünden bakıyor: “Buralarda seni daha önce görmedim. Kimsin sen, evlat?”")}>
-            
-            {L("Adın ne?")}
-          </Title>
+          <Title sub={L("Salonun yaşlı sahibi gözlüğünün üstünden bakıyor: “Buralarda seni daha önce görmedim. Kimsin sen, evlat?”")}>{L("Adın ne?")}</Title>
           {heritage ? <HeritageBanner h={heritage} /> : null}
           {ch ? (
             <View style={cs.challenge}>
@@ -196,47 +194,35 @@ export function CreateScreen({
               <Text style={cs.challengeDesc}>{ch.aciklama()}</Text>
             </View>
           ) : null}
-          <Text style={cs.label}>{L("Zorluk")}</Text>
-          <View style={[cs.genderRow, ch?.zorluk && { opacity: 0.5 }]} pointerEvents={ch?.zorluk ? 'none' : 'auto'}>
-            {(Object.keys(DIFFICULTIES) as Difficulty[]).map((d) => {
-              const on = zorluk === d;
-              return (
-                <Pressable key={d} onPress={() => setZorluk(d)} style={[cs.gender, on && cs.genderOn, d === 'kabus' && { borderColor: C.red }, on && d === 'kabus' && { backgroundColor: C.red }]}>
-                  <Text style={[cs.genderText, on && { color: d === 'kabus' ? '#fff' : '#000' }, d === 'kabus' && !on && { color: C.red }]} numberOfLines={1} adjustsFontSizeToFit>
-                    {d === 'kabus' ? '💀 ' : ''}
-                    {DIFFICULTIES[d].ad().toLocaleUpperCase(LOC)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Text style={[cs.challengeDesc, { marginBottom: 10 }]}>{DIFFICULTIES[zorluk].aciklama()}</Text>
-          <View style={cs.genderRow}>
-            {([false, true] as const).map((k) => {
-              const on = !!inp.kadin === k;
-              return (
-                <Pressable key={String(k)} onPress={() => setGender(k)} style={[cs.gender, on && cs.genderOn]}>
-                  <Icon name={k ? 'gender-female' : 'gender-male'} size={18} color={on ? '#000' : C.dim} />
-                  <Text style={[cs.genderText, on && { color: '#000' }]}>{k ? L("KADIN") : L("ERKEK")}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Field label={L("Ad")} value={inp.ad} onChange={(ad) => set({ ad })} />
+          <IdCard inp={inp} />
+          <Segmented
+            items={[
+              { key: 'e', ad: L("ERKEK"), icon: 'gender-male' },
+              { key: 'k', ad: L("KADIN"), icon: 'gender-female' },
+            ]}
+            value={inp.kadin ? 'k' : 'e'}
+            onPick={(g) => setGender(g === 'k')}
+          />
+          <NameInputs inp={inp} set={set} lockSurname={!!heritage} />
           {heritage ? (
             <Text style={[cs.label, { marginBottom: 12 }]}>
               {L("Soyad")}: <Text style={{ color: C.gold }}>{inp.soyad}</Text>
             </Text>
           ) : (
-            <Field label={L("Soyad")} value={inp.soyad} onChange={(soyad) => set({ soyad })} />
-          )}
-          <Field label={L("Lakap (isteğe bağlı)")} value={inp.lakap} onChange={(lakap) => set({ lakap })} placeholder={L("örn. Demir Yumruk")} />
-          {!heritage ? (
-            <Pressable onPress={() => set(randomName(inp.uyruk))} style={cs.dice} hitSlop={6}>
-              <Icon name="dice-5" size={16} color={C.dim} />
+            <Pressable onPress={() => set(randomName(inp.uyruk, !!inp.kadin))} style={cs.dice} hitSlop={6}>
+              <Icon name="dice-5" size={16} color={C.gold} />
               <Text style={cs.diceText}>{L("Rastgele isim")}</Text>
             </Pressable>
-          ) : null}
+          )}
+          <Text style={cs.kicker}>{L("ZORLUK")}</Text>
+          <View style={[ch?.zorluk && { opacity: 0.5 }]} pointerEvents={ch?.zorluk ? 'none' : 'auto'}>
+            <Segmented
+              items={(Object.keys(DIFFICULTIES) as Difficulty[]).map((d) => ({ key: d, ad: (d === 'kabus' ? '💀 ' : '') + DIFFICULTIES[d].ad(), color: d === 'kabus' ? C.red : undefined }))}
+              value={zorluk}
+              onPick={setZorluk}
+            />
+          </View>
+          <Text style={[cs.challengeDesc, { marginBottom: 14 }]}>{DIFFICULTIES[zorluk].aciklama()}</Text>
           <LinearGradient colors={['#2a1d05', '#0c0d10']} style={cs.quick}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Icon name="lightning-bolt" size={20} color={C.gold} />
@@ -252,52 +238,14 @@ export function CreateScreen({
       {step === 2 && (
         <>
           <Title sub={L("Uyruğun, antrenman imkânlarını ve taraftar desteğini belirler.")}>{L("Nerelisin?")}</Title>
-          <Field label={L("Memleket (şehir)")} value={inp.memleket} onChange={(memleket) => set({ memleket })} placeholder={L("örn. Erzurum")} />
-          {Object.entries(COUNTRIES).map(([k, c]) => (
-            <Choice
-              key={k}
-              label={c.ad}
-              desc={
-                L("Antrenman {0} · Taraftar {1}", [dots(c.egitim), dots(c.taraftar)]) +
-                (inp.uyruk === k
-                  ? L("\n📊 İstatistik bonusu: +{0} · 🔥 Başlangıç popülerliği: {1}\n🥋 {2} salon seçeneği: {3}", [Math.round(c.egitim * 0.6), Math.round(c.taraftar * 1.2), gymsFor(k).length, gymsFor(k).map((g) => g.salon).join(', ')])
-                  : '')
-              }
-              selected={inp.uyruk === k}
-              tone="plain"
-              onPress={() => set({ uyruk: k, salonId: gymsFor(k)[0]?.id })}
-            />
-          ))}
+          <CountryStep inp={inp} set={set} />
         </>
       )}
 
       {step === 3 && (
         <>
-          <Title sub={L("{0}’deki salonlar. Kaliteli salon daha hızlı geliştirir ama kamp ücretleri de yüksektir. Antrenörün uzmanlık alanına odaklanan kamplar %35 daha verimlidir.", [COUNTRIES[inp.uyruk].ad])}>
-            
-            {L("Salonunu seç")}
-          </Title>
-          {gymsFor(inp.uyruk).map((g) => {
-            const sel = inp.salonId === g.id;
-            return (
-              <Pressable key={g.id} onPress={() => set({ salonId: g.id })} style={({ pressed }) => [cs.branch, { borderColor: sel ? C.red : C.border, transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
-                <View style={[cs.branchStripe, { backgroundColor: sel ? C.red : C.border }]} />
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <OctIcon name="whistle" color={sel ? C.red : C.dim} size={48} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={[cs.branchTitle, SLANT, { fontSize: 18, color: sel ? C.red : C.text }]}>{g.salon.toLocaleUpperCase(LOC)}</Text>
-                    <Text style={cs.branchDesc}>{g.antrenor}</Text>
-                  </View>
-                </View>
-                <Text style={[cs.branchDesc, { marginTop: 8 }]}>{g.aciklama}</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                  <Pill text={L("Uzmanlık: {0}", [STAT_LABELS[g.uzmanlik]])} icon="target" color={C.gold} />
-                  <Pill text={L("Kalite {0}/10", [g.kalite])} icon="star-four-points" color={g.kalite >= 5 ? C.green : C.dim} />
-                  <Pill text={L("Profesyonel kamp: ${0}/hafta", [(g.kalite * 40).toLocaleString(LOC)])} icon="cash" color={C.dim} />
-                </View>
-              </Pressable>
-            );
-          })}
+          <Title sub={L("{0}’deki salonlar. Kaliteli salon daha hızlı geliştirir ama kamp ücretleri de yüksektir. Antrenörün uzmanlık alanına odaklanan kamplar %35 daha verimlidir.", [COUNTRIES[inp.uyruk].ad])}>{L("Salonunu seç")}</Title>
+          <GymStep inp={inp} set={set} />
         </>
       )}
 
@@ -371,9 +319,7 @@ export function CreateScreen({
       {step === 6 && (
         <>
           <Title sub={L("Güçlü ve zayıf yönlerini bu belirler.")}>{L("Dövüş geçmişin ne?")}</Title>
-          {(Object.keys(BACKGROUNDS) as Background[]).map((b) => (
-            <BranchCard key={b} b={b} selected={inp.gecmis === b} inp={inp} onPress={() => set({ gecmis: b })} />
-          ))}
+          <BackgroundStep inp={inp} set={set} />
         </>
       )}
 
@@ -452,8 +398,6 @@ export function CreateScreen({
   );
 }
 
-const dots = (v: number) => '●'.repeat(Math.round(v / 2)) + '○'.repeat(5 - Math.round(v / 2));
-
 function modText(mods: Partial<Stats>) {
   return (Object.entries(mods) as [keyof Stats, number][])
     .filter(([, v]) => v)
@@ -462,81 +406,7 @@ function modText(mods: Partial<Stats>) {
     .join(' · ');
 }
 
-function ModChips({ mods }: { mods: Partial<Stats> }) {
-  const list = (Object.entries(mods) as [keyof Stats, number][]).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
-  return (
-    <View style={cs.chips}>
-      {list.map(([k, v]) => (
-        <View key={k} style={[cs.chip, { borderColor: v > 0 ? C.green : C.red }]}>
-          <Text style={[cs.chipText, { color: v > 0 ? C.green : C.red }]}>
-            {v > 0 ? '+' : ''}
-            {v} {STAT_LABELS[k]}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** Her branşın kendi renk kimliği ve ikonu. */
-export const BRANCH_THEME: Record<Background, { color: string; icon: IconName }> = {
-  boks: { color: '#e63946', icon: 'boxing-glove' },
-  muaythai: { color: '#ff7b25', icon: 'fire' },
-  kickboks: { color: '#ffd23f', icon: 'flash' },
-  gures: { color: '#3a86ff', icon: 'arm-flex' },
-  judo: { color: '#e9ecf5', icon: 'karate' },
-  bjj: { color: '#9b5de5', icon: 'lock' },
-  sambo: { color: '#c1121f', icon: 'paw' },
-  kyokushin: { color: '#2ec4b6', icon: 'hand-back-right' },
-  sokak: { color: '#8d99ae', icon: 'city-variant-outline' },
-};
-
-function BranchCard({ b, selected, inp, onPress }: { b: Background; selected: boolean; inp: NewFighterInput; onPress: () => void }) {
-  const info = BACKGROUNDS[b];
-  const th = BRANCH_THEME[b];
-  const preview = selected ? rollStartingStats({ ...inp, gecmis: b }, false) : null;
-  const zc = info.zorluk === L("Kolay") ? C.green : info.zorluk === L("Orta") ? C.gold : C.red;
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => [cs.branch, { borderColor: selected ? th.color : C.border, transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
-      <LinearGradient
-        colors={[th.color + (selected ? '40' : '1c'), 'rgba(20,22,27,0)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={[cs.branchStripe, { backgroundColor: th.color }]} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <OctIcon name={th.icon} color={th.color} size={52} />
-        <View style={{ flex: 1 }}>
-          <Text style={[cs.branchTitle, SLANT, { color: selected ? th.color : C.text }]}>{info.ad.toLocaleUpperCase(LOC)}</Text>
-          <Text style={cs.branchDesc}>{info.aciklama}</Text>
-        </View>
-        <Pill text={info.zorluk} color={zc} />
-      </View>
-      <ModChips mods={info.mods} />
-      {selected && preview ? (
-        <View style={cs.branchMore}>
-          <Text style={[cs.branchDesc, { color: C.text }]}>{info.detay}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-            <Pill text={L("Güçlü: {0}", [info.guclu])} icon="arrow-up-bold-circle" color={C.green} />
-            <Pill text={L("Zayıf: {0}", [info.zayif])} icon="alert-octagon" color={C.red} />
-            <Pill text={`Plan: ${info.plan}`} icon="target" color={th.color} />
-          </View>
-          <Text style={[cs.label, { marginTop: 12 }]}>{L("SEÇİMLERİNLE BEKLENEN BAŞLANGIÇ (ZAR ±3)")}</Text>
-          {STAT_KEYS.map((k) => (
-            <View key={k} style={cs.statRow}>
-              <Text style={[cs.statLabel, { width: 70, fontSize: 13 }]}>{STAT_LABELS[k]}</Text>
-              <View style={cs.statBar}>
-                <View style={[cs.statFill, { width: `${preview[k]}%`, backgroundColor: th.color }]} />
-              </View>
-              <Text style={cs.statVal}>{preview[k]}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-    </Pressable>
-  );
-}
+export { BRANCH_THEME } from './CreateSteps';
 
 function Swatches({ colors, value, onPick }: { colors: string[]; value: number; onPick: (i: number) => void }) {
   return (
@@ -838,15 +708,6 @@ const nl = StyleSheet.create({
   randomText: { color: C.text, fontFamily: F.display, fontSize: 15, letterSpacing: 1.5 },
 });
 
-function Field({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
-  return (
-    <View style={{ marginBottom: 12 }}>
-      <Text style={cs.label}>{label}</Text>
-      <TextInput style={cs.input} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.faint} />
-    </View>
-  );
-}
-
 const cs = StyleSheet.create({
   proNote: { color: C.faint, fontFamily: F.body, fontSize: 11, marginTop: 4 },
   challenge: { backgroundColor: '#2a0a0f', borderWidth: 1, borderColor: C.red, borderRadius: 12, padding: 12, gap: 2, marginBottom: 12 },
@@ -858,7 +719,8 @@ const cs = StyleSheet.create({
   genderOn: { backgroundColor: C.gold, borderColor: C.gold },
   genderText: { color: C.dim, fontFamily: F.display, fontSize: 15, letterSpacing: 1 },
   dice: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4, marginTop: -4, marginBottom: 14 },
-  diceText: { color: C.dim, fontFamily: F.semi, fontSize: 13, textDecorationLine: 'underline' },
+  diceText: { color: C.gold, fontFamily: F.semi, fontSize: 13 },
+  kicker: { color: C.faint, fontFamily: F.semi, fontSize: 10.5, letterSpacing: 1.6, marginBottom: 6 },
   quick: { borderWidth: 1, borderColor: C.goldDeep, borderRadius: 14, padding: 14, gap: 8 },
   quickTitle: { color: C.gold, fontFamily: F.display, fontSize: 18, letterSpacing: 1 },
   quickText: { color: C.dim, fontFamily: F.body, fontSize: 13, lineHeight: 19 },
