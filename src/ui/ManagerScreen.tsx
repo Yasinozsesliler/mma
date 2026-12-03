@@ -1,4 +1,5 @@
 // Menajer Modu ekranı: telefon (mesajlar ve kararlar), kadro, teklifler + yetenek avı, ajans.
+import { useTrial } from '../modeTrial';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -89,7 +90,8 @@ const look = mLook;
 
 export function useMgrUnlocked() {
   const owned = useOwned();
-  return !PURCHASES || owned.has(MGR_SKU) || owned.has(ULTIMATE_SKU);
+  const deneme = useTrial('menajer').active;
+  return !PURCHASES || owned.has(MGR_SKU) || owned.has(ULTIMATE_SKU) || deneme;
 }
 
 /** Menajer Modu satın alma kutusu */

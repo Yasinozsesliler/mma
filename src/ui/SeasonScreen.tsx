@@ -6,13 +6,15 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sfx } from '../audio';
 import { cosmeticById, RARITY, rarityOf } from '../engine/cosmetics';
+import type { SeasonReward } from '../engine/season';
+import { trialLeftText, useTrial, type TrialMode } from '../modeTrial';
 import { SEASON_TIERS, SEASON_XP, seasonDaysLeft, seasonName, seasonRewards, seasonTheme, TIER_XP, tierOf } from '../engine/season';
 import type { Appearance } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { buy, buyErrorText, PURCHASES, useOwned, usePremium, usePrice } from '../monetization';
 import { SEASON_PASS_SKUS } from '../monetization/skus';
 import { canClaim, claimableCount, claimAll, claimReward, useSeason } from '../season';
-import { Button, Icon, Screen, SLANT } from './components';
+import { Button, Icon, Screen, SLANT, type IconName } from './components';
 import { DEFAULT_LOOK } from './FighterAvatar';
 import { Swatch } from './LockerScreen';
 import { BuyPremium } from './PremiumCard';
@@ -53,6 +55,7 @@ function SeasonPassCard({ look }: { look: Appearance }) {
   const pros = seasonRewards(s.idx).filter((r) => r.pro);
   const SIRA = ['sort', 'kemer', 'efekt', 'kafes', 'cerceve', 'giris', 'eldiven'];
   const vitrin = pros
+    .filter((r) => !r.deneme)
     .map((r) => cosmeticById(r.id)!)
     .filter((x) => SIRA.includes(x.slot))
     .sort((a, b) => SIRA.indexOf(a.slot) - SIRA.indexOf(b.slot) || rarityRank(b) - rarityRank(a))
@@ -196,6 +199,7 @@ export function SeasonScreen({ look, onExit }: { look?: Appearance; onExit: () =
 
 
       {rewards.map((r) => {
+        if (r.deneme) return <TrialRow key={r.id} r={r} got={s.alinan.includes(r.id)} ok={canClaim(s, r, pro)} reached={tier >= r.basamak} pro={pro} stepColor={t.b} />;
         const x = cosmeticById(r.id)!;
         const got = s.alinan.includes(r.id);
         const ok = canClaim(s, r, pro);
@@ -238,6 +242,57 @@ export function SeasonScreen({ look, onExit }: { look?: Appearance; onExit: () =
       })}
       <Text style={st.foot}>{L("Her ay yeni sezon, yeni tema. Sezon bitince alınmayan ödüller kaybolur; aldıkların dolabında kalır.")}</Text>
     </Screen>
+  );
+}
+
+const TRIAL: Record<TrialMode, { ad: () => string; icon: IconName; renk: string }> = {
+  hakem: { ad: () => L("Hakem Modu"), icon: 'whistle', renk: '#ffd23f' },
+  patron: { ad: () => L("Patron Modu"), icon: 'crown', renk: '#f3cf6b' },
+  menajer: { ad: () => L("Menajer Modu"), icon: 'briefcase', renk: '#3aa8ff' },
+  antrenor: { ad: () => L("Antrenör Modu"), icon: 'clipboard-account', renk: '#2ec4b6' },
+};
+
+/** Mod denemesi ödülü: ücretli bir modu birkaç saat açar. */
+function TrialRow({ r, got, ok, reached, pro, stepColor }: { r: SeasonReward; got: boolean; ok: boolean; reached: boolean; pro: boolean; stepColor: string }) {
+  const d = r.deneme!;
+  const m = TRIAL[d.mod];
+  const tr = useTrial(d.mod);
+  return (
+    <View style={[st.row, { borderColor: got ? C.green + '66' : reached ? m.renk + '88' : C.border }, !reached && { opacity: 0.7 }]}>
+      <View style={[st.step, reached && { backgroundColor: stepColor, borderColor: stepColor }]}>
+        <Text style={[st.stepText, reached && { color: '#111' }]}>{r.basamak}</Text>
+      </View>
+      <View style={st.swatch}>
+        <View style={[st.trialIcon, { borderColor: m.renk + '88', backgroundColor: m.renk + '1f' }]}>
+          <Icon name={m.icon} size={28} color={m.renk} />
+          <Text style={[st.trialHours, { color: m.renk }]}>{L("{0} SA", [d.saat])}</Text>
+        </View>
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={[st.track, { color: r.pro ? C.gold : C.dim }]}>{r.pro ? L("👑 SEZON KARTI") : L("ÜCRETSİZ")}</Text>
+        <Text style={st.name} numberOfLines={2}>
+          {L("{0} saat {1}", [d.saat, m.ad()])}
+        </Text>
+        <Text style={[st.rarity, { color: tr.active ? C.green : m.renk }]}>{tr.active ? L("Açık · {0} kaldı", [trialLeftText(tr.endsAt)]) : L("Mod denemesi")}</Text>
+      </View>
+      {got ? (
+        <Icon name="check-circle" size={24} color={C.green} />
+      ) : ok ? (
+        <Pressable
+          onPress={() => {
+            claimReward(r, pro);
+            sfx('chime');
+          }}
+          style={st.claim}
+        >
+          <Text style={st.claimText}>{L("AL")}</Text>
+        </Pressable>
+      ) : r.pro && !pro ? (
+        <Text style={st.lock}>👑</Text>
+      ) : (
+        <Icon name="lock-outline" size={20} color={C.faint} />
+      )}
+    </View>
   );
 }
 
@@ -291,6 +346,8 @@ const st = StyleSheet.create({
   fill: { height: '100%', borderRadius: 4 },
   barText: { color: C.dim, fontFamily: F.semi, fontSize: 11, marginTop: 4 },
   how: { color: C.dim, fontFamily: F.body, fontSize: 11.5, lineHeight: 16, marginTop: 10 },
+  trialIcon: { width: 64, height: 64, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  trialHours: { fontFamily: F.display, fontSize: 11, letterSpacing: 0.5 },
   passFrame: { borderRadius: 16, padding: 2, marginBottom: 12, shadowColor: '#e7b94e', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
   passIn: { borderRadius: 14, padding: 14, gap: 10, overflow: 'hidden' },
   passWater: { position: 'absolute', right: -36, top: -36 },

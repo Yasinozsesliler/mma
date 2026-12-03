@@ -11535,4 +11535,10 @@ export const ES: Record<string, string> = {
   "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "Compra única solo para esta temporada. Con el Pack Campeón ya está incluido cada temporada.",
   "👑 SEZON KARTI": "👑 PASE DE TEMPORADA",
   "Kış Savaşları": "Guerras de Invierno",
+  "{0} SA": "{0} H",
+  "{0} saat {1}": "{1} durante {0} h",
+  "Açık · {0} kaldı": "Activo · quedan {0}",
+  "Mod denemesi": "Prueba de modo",
+  "{0} sa {1} dk": "{0} h {1} min",
+  "{0} dk": "{0} min",
 };

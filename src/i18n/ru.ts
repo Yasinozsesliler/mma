@@ -11583,4 +11583,10 @@ export const RU: Record<string, string> = {
   "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "Разовая покупка только на этот сезон. С набором «Чемпион» уже открыт каждый сезон.",
   "👑 SEZON KARTI": "👑 СЕЗОННЫЙ ПРОПУСК",
   "Kış Savaşları": "Зимние войны",
+  "{0} SA": "{0} Ч",
+  "{0} saat {1}": "{1} на {0} ч",
+  "Açık · {0} kaldı": "Открыт · осталось {0}",
+  "Mod denemesi": "Пробный режим",
+  "{0} sa {1} dk": "{0} ч {1} мин",
+  "{0} dk": "{0} мин",
 };

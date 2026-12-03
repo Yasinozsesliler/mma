@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { grantCosmetic } from './cosmetics';
 import { gorevlerOf, SEASON_TIERS, SEASON_XP, seasonIndex, seasonRewards, tierOf, type GorevKind, type SeasonReward } from './engine/season';
 import { weekNumber } from './engine/weeklyEvent';
+import { grantTrial } from './modeTrial';
 import { getPref, setPref } from './prefs';
 
 const KEY = 'yol_sezon';
@@ -87,10 +88,13 @@ export function claimWeeklyTask(i: number) {
 /** Ödül alınabilir mi: basamağa ulaşıldı, daha önce alınmadı, Şampiyon sırası için paket var. */
 export const canClaim = (s: SeasonState, r: SeasonReward, pro: boolean) => tierOf(s.xp) >= r.basamak && !s.alinan.includes(r.id) && (!r.pro || pro);
 
+/** Ödülü ver: kozmetik dolaba, mod denemesi saate. */
+const give = (r: SeasonReward) => (r.deneme ? grantTrial(r.deneme.mod, r.deneme.saat) : grantCosmetic(r.id));
+
 export function claimReward(r: SeasonReward, pro: boolean) {
   const s = current();
   if (!canClaim(s, r, pro)) return;
-  grantCosmetic(r.id);
+  give(r);
   commit({ ...s, alinan: [...s.alinan, r.id] });
 }
 
@@ -98,7 +102,7 @@ export function claimReward(r: SeasonReward, pro: boolean) {
 export function claimAll(pro: boolean) {
   const s = current();
   const list = seasonRewards(s.idx).filter((r) => canClaim(s, r, pro));
-  list.forEach((r) => grantCosmetic(r.id));
+  list.forEach(give);
   if (list.length) commit({ ...s, alinan: [...s.alinan, ...list.map((r) => r.id)] });
   return list.length;
 }

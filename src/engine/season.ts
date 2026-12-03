@@ -45,7 +45,23 @@ const THEMES: Theme[] = [
 export const seasonTheme = (idx: number) => THEMES[(((idx - 2) % 12) + 12) % 12];
 export const seasonName = (idx: number) => seasonTheme(idx).ad();
 
-export type SeasonReward = { basamak: number; pro: boolean; id: string };
+/** Mod denemesi ödülü: ücretli bir modu birkaç saat ücretsiz açar (modeTrial.ts). */
+export type TrialReward = { mod: 'hakem' | 'patron' | 'menajer' | 'antrenor'; saat: number };
+export type SeasonReward = { basamak: number; pro: boolean; id: string; deneme?: TrialReward };
+
+/** Kozmetik olmayan basamaklar: mod denemeleri (kimlik: szd{sezon}_{basamak}). Modların sırası her sezon döner. */
+export function seasonTrials(idx: number): SeasonReward[] {
+  const mods: TrialReward['mod'][] = ['hakem', 'patron', 'menajer', 'antrenor'];
+  const m = (i: number) => mods[(((idx + i) % 4) + 4) % 4];
+  const plan: [number, boolean, number][] = [
+    [2, false, 1],
+    [4, true, 2],
+    [8, false, 1],
+    [15, true, 3],
+    [18, false, 2],
+  ];
+  return plan.map(([basamak, pro, saat], i) => ({ basamak, pro, id: `szd${idx}_${basamak}`, deneme: { mod: m(i), saat } }));
+}
 
 /** Bir sezonun ödül kozmetikleri (kimlik: sz{sezon}_{basamak}). */
 export function seasonCosmetics(idx: number): Cosmetic[] {
@@ -73,10 +89,13 @@ export function seasonCosmetics(idx: number): Cosmetic[] {
 }
 
 export const seasonRewards = (idx: number): SeasonReward[] =>
-  seasonCosmetics(idx).map((x) => {
-    const k = x.kaynak as { basamak: number; pro: boolean };
-    return { basamak: k.basamak, pro: k.pro, id: x.id };
-  });
+  [
+    ...seasonCosmetics(idx).map((x) => {
+      const k = x.kaynak as { basamak: number; pro: boolean };
+      return { basamak: k.basamak, pro: k.pro, id: x.id };
+    }),
+    ...seasonTrials(idx),
+  ].sort((a, b) => a.basamak - b.basamak);
 
 /** Dolapta tanımlı olması gereken bütün sezonlar: ilk sezondan bir sonrakine kadar (geçmiş ödüller sahibinde kalır). */
 export function allSeasonCosmetics(now = new Date()): Cosmetic[] {

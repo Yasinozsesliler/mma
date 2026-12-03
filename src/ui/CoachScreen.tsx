@@ -1,6 +1,7 @@
 // Antrenör Modu: dövüşçü kariyeri gibi sekmeli bir merkez (Salon · Öğrenciler · Gelişim · Hayat · Profil).
 // Hoca karakteri, salonun durumu, maç günü (kafeste köşe), öğrenci profilleri, beceriler, sosyal medya,
 // Yılın Antrenörü töreni. Menüden yeni Antrenör Modu kariyeri de buradan başlatılır.
+import { useTrial } from '../modeTrial';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -48,7 +49,8 @@ import { AdOffer } from './AdOffer';
 /** Antrenör Modu açık mı: paket sahibi ya da satın almanın olmadığı web. */
 export function useCoachUnlocked() {
   const owned = useOwned();
-  return !PURCHASES || owned.has(COACH_SKU) || owned.has(ULTIMATE_SKU);
+  const deneme = useTrial('antrenor').active;
+  return !PURCHASES || owned.has(COACH_SKU) || owned.has(ULTIMATE_SKU) || deneme;
 }
 
 /** Antrenör Modu paketi satın alma kutusu (menüde ve deneme sonunda). */

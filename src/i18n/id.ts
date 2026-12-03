@@ -11255,4 +11255,10 @@ export const ID: Record<string, string> = {
   "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "Pembelian sekali hanya untuk musim ini. Sudah termasuk tiap musim dengan Paket Juara.",
   "👑 SEZON KARTI": "👑 TIKET MUSIM",
   "Kış Savaşları": "Perang Musim Dingin",
+  "{0} SA": "{0} JAM",
+  "{0} saat {1}": "{1} selama {0} jam",
+  "Açık · {0} kaldı": "Aktif · sisa {0}",
+  "Mod denemesi": "Uji coba mode",
+  "{0} sa {1} dk": "{0} jam {1} mnt",
+  "{0} dk": "{0} mnt",
 };

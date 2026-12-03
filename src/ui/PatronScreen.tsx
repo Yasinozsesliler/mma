@@ -1,4 +1,5 @@
 // Patron Modu ekranı: ofis (haftalık rapor ve kararlar), kart planlayıcı, kadro ve serbest piyasa, Kafesgram, şirket.
+import { useTrial } from '../modeTrial';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -118,7 +119,8 @@ const fmtK = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` :
 
 export function usePatronUnlocked() {
   const owned = useOwned();
-  return !PURCHASES || owned.has(PATRON_SKU) || owned.has(ULTIMATE_SKU);
+  const deneme = useTrial('patron').active;
+  return !PURCHASES || owned.has(PATRON_SKU) || owned.has(ULTIMATE_SKU) || deneme;
 }
 
 // ---------- Ortak parçalar ----------

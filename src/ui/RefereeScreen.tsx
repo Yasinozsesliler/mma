@@ -1,6 +1,7 @@
 // Hakem Modu ekranları: başlangıç (karakter + ad + ülke + deneme/paket), sekmeli kariyer merkezi
 // (Kariyer · Gelişim · Hayat · Profil), kafes sahnesinde maç (akış, karar anı kartı, raunt sonu puan kartı)
 // ve Yılın Hakemi töreni.
+import { useTrial } from '../modeTrial';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -103,7 +104,8 @@ import { Standing } from './NewCareer';
 
 export function useRefUnlocked() {
   const owned = useOwned();
-  return !PURCHASES || owned.has(REF_SKU) || owned.has(ULTIMATE_SKU);
+  const deneme = useTrial('hakem').active;
+  return !PURCHASES || owned.has(REF_SKU) || owned.has(ULTIMATE_SKU) || deneme;
 }
 
 /** Hakem Modu satın alma kutusu. */
