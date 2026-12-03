@@ -8,7 +8,7 @@ import { currentOrg } from '../engine/character';
 import { ORGS, WEIGHT_CLASSES } from '../engine/data';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
-import { Belt } from './Belt';
+import { BeltShowcase } from './BeltShowcase';
 import { Icon, type IconName } from './components';
 import { CoverImage } from './CoverImage';
 import { Box, CREAM, GOLD, Inner, LINE, Panel, pk } from './PanelKit';
@@ -38,18 +38,17 @@ export function SeasonSummary({ s, act, yil, yas, won }: { s: GameState; act: Ac
     <Panel title={L("SEZON SONU ÖZETİ")}>
       <Text style={ss.sub}>{L("YIL {0} · SEZON SONU", [yil])}</Text>
       <Box>
-        <View style={ss.scene}>
-          <CoverImage source={require('../../assets/art/arena_gold.jpg')} iw={900} ih={300} />
-          <LinearGradient colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.75)']} style={StyleSheet.absoluteFill} />
-          {s.sampiyon ? (
-            <View style={ss.belt}>
-              <Belt org={org} siklet={s.fighter.siklet} width={200} />
+        {(s.kemerler ?? []).length ? (
+          <BeltShowcase s={s} />
+        ) : (
+          <View style={ss.scene}>
+            <CoverImage source={require('../../assets/art/arena_gold.jpg')} iw={900} ih={300} />
+            <LinearGradient colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.75)']} style={StyleSheet.absoluteFill} />
+            <View style={{ alignItems: 'center' }}>
+              <PlayerFigure s={s} h={200} pose={r.g > r.m ? 'winHeld' : 'stance'} />
             </View>
-          ) : null}
-          <View style={{ alignItems: 'center' }}>
-            <PlayerFigure s={s} h={185} pose={s.sampiyon ? 'win' : 'winHeld'} />
           </View>
-        </View>
+        )}
         <View style={ss.cap}>
           <Text style={ss.score}>{L("SEZON SKORU: {0}-{1}{2}", [r.g, r.m, r.b ? `-${r.b}` : ''])}</Text>
           <Text style={ss.title}>{unvan}</Text>
@@ -113,8 +112,7 @@ export function SeasonSummary({ s, act, yil, yas, won }: { s: GameState; act: Ac
 
 const ss = StyleSheet.create({
   sub: { color: '#cfc4ae', fontFamily: F.semi, fontSize: 12, textAlign: 'center', marginTop: -4 },
-  scene: { height: 290, borderRadius: 4, overflow: 'hidden', borderWidth: 1, borderColor: LINE, justifyContent: 'flex-end' },
-  belt: { position: 'absolute', top: 6, alignSelf: 'center' },
+  scene: { height: 240, borderRadius: 4, overflow: 'hidden', borderWidth: 1, borderColor: LINE, justifyContent: 'flex-end' },
   cap: { alignItems: 'center', gap: 2, paddingVertical: 8, borderTopWidth: 1, borderTopColor: LINE },
   score: { color: '#fff', fontFamily: F.display, fontSize: 22, letterSpacing: 0.5 },
   title: { color: GOLD, fontFamily: F.display, fontSize: 16, letterSpacing: 0.5 },
