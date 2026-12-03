@@ -23,7 +23,7 @@ const LINE = '#5a4626';
 const TILE = ['#3a2f22', '#241d15'] as const;
 const BEIGE = '#e8d9bd';
 
-function Radar({ s, size }: { s: GameState; size: number }) {
+export function Radar({ s, size }: { s: GameState; size: number }) {
   const { base, boost } = radarValues(s);
   const c = size / 2;
   const R = size * 0.3;

@@ -345,6 +345,7 @@ export function campChoose(s: GameState, value: string | number) {
     case 'yuzyuze':
       if (!k.yuzyuze) faceOff(s, String(value));
       else if (typeof value === 'string' && value.startsWith('giris:')) k.giris = value.slice(6);
+      else if (value === 'hazir') k.macOncesi = true;
       else beginFight(s);
       return;
   }

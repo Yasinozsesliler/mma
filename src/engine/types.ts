@@ -321,6 +321,8 @@ export interface CampState {
   /** Antrenman ortağıyla karar anı (kamp başına en fazla bir) */
   kankaAn?: import('./partner').PartnerMoment;
   kankaBitti?: boolean;
+  /** Maç girişi ekranı açıldı (yüz yüze ve yürüyüş seçiminden sonra) */
+  macOncesi?: boolean;
   /** Toparlanma merkezi: son kullanıldığı hafta ve yöntem sayıları (campCare.ts) */
   bakim?: { hafta: number; dinlenme: number; fizyo: number; buz: number; masaj: number };
   /** Oyun planı kurucusu: katman başına tarz ve ana katman (gameplan.ts) */

@@ -1,4 +1,5 @@
 import { ScoutNote } from './ScoutNote';
+import { MainEventScreen } from './MainEventScreen';
 import { L, LOC } from '../i18n';
 import { AdOffer } from './AdOffer';
 import { ScoutReportCard } from './ScoutReportCard';
@@ -943,9 +944,10 @@ export function CampScreen({ s, act }: { s: GameState; act: Act }) {
         <CampChoice icon="medical-bag" label={L("Maçtan çekil")} desc={L("Ücret yok, popülerlik -3. Ama sağlığın önemli.")} tone="plain" onPress={() => choose(1)} />
       </Screen>
     );
+  if (k.step === 'yuzyuze' && k.yuzyuze && k.macOncesi) return <MainEventScreen s={s} onEnter={() => choose(0)} />;
   if (k.step === 'yuzyuze')
     return (
-      <Screen footer={k.yuzyuze ? <Button label={L("Dövüş gecesi")} icon="bell-ring" tone="gold" onPress={() => choose(0)} /> : undefined}>
+      <Screen footer={k.yuzyuze ? <Button label={L("Dövüş gecesi")} icon="bell-ring" tone="gold" onPress={() => choose('hazir')} /> : undefined}>
         <Title kicker={L("TARTI SAHNESİ")} sub={L("Kameralar flaş patlatıyor. Güvenlik görevlileri hazırda bekliyor.")}>
           
           {L("Face to Face")}
