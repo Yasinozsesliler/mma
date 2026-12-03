@@ -11717,4 +11717,7 @@ export const ID: Record<string, string> = {
   "Hype maça henüz etki edecek seviyede değil (70+ gerekir).": "Hype belum memengaruhi laga (butuh 70+).",
   "Ücret şansı %{0}": "Peluang bayaran {0}%",
   "PPV şansı %{0}": "Peluang PPV {0}%",
+  "Sosyal medyayı aç": "Buka media sosial",
+  "SOSYAL MEDYAYI AÇ": "BUKA MEDIA SOSIAL",
+  "Akış · DM · fotoğraf": "Feed · DM · foto",
 };

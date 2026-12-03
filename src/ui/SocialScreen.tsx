@@ -217,7 +217,8 @@ export function SocialScreen({ s, act }: { s: GameState; act: Act }) {
     act((x) => {
       // Sonuçlanmış kriz bu ekranda görüldü: çıkarken kapanır, ana sayfada tekrar çıkmaz
       closeCrisis(x);
-      x.phase = 'hub';
+      x.phase = x.pending.sosyalGeri ?? 'hub';
+      x.pending.sosyalGeri = undefined;
     });
   const navBtn = (on: boolean, onPress: () => void, node: React.ReactNode, label: string) => (
     <Pressable onPress={onPress} hitSlop={6} style={so.navBtn} accessibilityLabel={label}>

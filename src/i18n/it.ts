@@ -11716,4 +11716,7 @@ export const IT: Record<string, string> = {
   "Hype maça henüz etki edecek seviyede değil (70+ gerekir).": "L'hype non influisce ancora (servono 70+).",
   "Ücret şansı %{0}": "Prob. borsa {0}%",
   "PPV şansı %{0}": "Prob. PPV {0}%",
+  "Sosyal medyayı aç": "Apri i social",
+  "SOSYAL MEDYAYI AÇ": "APRI I SOCIAL",
+  "Akış · DM · fotoğraf": "Feed · DM · foto",
 };

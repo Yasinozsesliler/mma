@@ -943,6 +943,8 @@ export interface GameState {
     teklifMetni?: string;
     olay?: GameEventState;
     sonrakiFaz?: Phase;
+    /** Sosyal medyadan çıkınca dönülecek ekran (kamp sırasında açıldıysa) */
+    sosyalGeri?: Phase;
     /** Kariyer maçının dövüş gecesi (fightNight.ts) */
     gece?: FightNight;
   };

@@ -12045,4 +12045,7 @@ export const RU: Record<string, string> = {
   "Hype maça henüz etki edecek seviyede değil (70+ gerekir).": "Хайп пока не влияет на бой (нужно 70+).",
   "Ücret şansı %{0}": "Шанс по гонорару {0}%",
   "PPV şansı %{0}": "Шанс по PPV {0}%",
+  "Sosyal medyayı aç": "Открыть соцсети",
+  "SOSYAL MEDYAYI AÇ": "ОТКРЫТЬ СОЦСЕТИ",
+  "Akış · DM · fotoğraf": "Лента · ЛС · фото",
 };

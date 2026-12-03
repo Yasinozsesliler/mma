@@ -178,6 +178,22 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
       </Box>
 
       <Box title={L("SOSYAL MEDYA VE BASIN")}>
+        {act ? (
+          <Pressable
+            accessibilityLabel={L("Sosyal medyayı aç")}
+            onPress={() =>
+              act((g) => {
+                g.pending.sosyalGeri = g.phase;
+                g.phase = 'sosyal';
+              })
+            }
+            style={mb.openSocial}
+          >
+            <Icon name="cellphone-message" size={18} color="#1a1206" />
+            <Text style={mb.openSocialT}>{L("SOSYAL MEDYAYI AÇ")}</Text>
+            <Text style={mb.openSocialS}>{L("Akış · DM · fotoğraf")}</Text>
+          </Pressable>
+        ) : null}
         <StoryRings s={s} act={act} />
         <View style={{ flexDirection: 'row', gap: 6 }}>
           <Inner title={L("REKABET AKIŞI")} style={{ flex: 1.5 }}>
@@ -334,4 +350,7 @@ const mb = StyleSheet.create({
   placeT: { color: GOLD, fontFamily: F.display, fontSize: 12.5, letterSpacing: 0.4 },
   placeBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: GOLD, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 3 },
   placeBtnT: { color: '#1a1206', fontFamily: F.display, fontSize: 12 },
+  openSocial: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: GOLD, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 4 },
+  openSocialT: { color: '#1a1206', fontFamily: F.display, fontSize: 14, letterSpacing: 0.5, flex: 1 },
+  openSocialS: { color: '#3a2a0c', fontFamily: F.semi, fontSize: 11 },
 });
