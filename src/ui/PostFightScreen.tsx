@@ -1,4 +1,7 @@
 import { L, LOC } from '../i18n';
+import { AvatarHD } from './avatarHD';
+import { CoverImage } from './CoverImage';
+import { spikerQuestion } from '../engine/fightPrep';
 import { PostFightAnalytics } from './PostFightAnalytics';
 import { askReview } from '../review';
 import { maybeInterstitial, maybeStartWelcome, noteInterstitialShown, usePrice } from '../monetization';
@@ -250,15 +253,23 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
         </LinearGradient>
       ) : (
         <LinearGradient colors={['#17130a', '#0c0d10']} style={pf.micCard}>
-          <View style={pf.micHead}>
-            <View style={[pf.micIcon, { borderColor: t.ana }]}>
-              <Icon name="microphone-variant" size={18} color={t.ana} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={pf.micTitle}>{L("KAFES İÇİ RÖPORTAJ")}</Text>
-              <Text style={pf.micHint}>{L("Mikrofon sana uzatıldı. Ne diyeceksin?")}</Text>
+          <Text style={pf.micBand}>{L("MAÇ SONU RÖPORTAJ")}</Text>
+          <View style={pf.micScene}>
+            <CoverImage source={require('../../assets/art/arena_t3.jpg')} iw={900} ih={300} />
+            <LinearGradient colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.65)']} style={StyleSheet.absoluteFill} />
+            <View style={pf.micFaces}>
+              <View style={pf.spiker}>
+                <Icon name="microphone-variant" size={34} color={C.gold} />
+                <Text style={pf.spikerT}>{L("SPİKER")}</Text>
+              </View>
+              <AvatarHD look={s.fighter.gorunum} size={110} ring="transparent" bg="transparent" frame="kare" />
             </View>
           </View>
+          <Text style={pf.spikerQ}>
+            <Text style={{ color: C.gold, fontFamily: F.bold }}>{L("SPİKER:")} </Text>
+            {spikerQuestion(s)}
+          </Text>
+          <Text style={pf.micHint}>{L("Mikrofon sana uzatıldı. Cevabını seç:")}</Text>
           {ps.roportajSecenekleri.map((q, i) => (
             <Pressable key={i} onPress={() => act((x) => interview(x, i))} style={({ pressed }) => [pf.quote, pressed && { borderColor: t.ana, backgroundColor: '#1b1c22' }]}>
               <Text style={[pf.quoteMark, { color: t.ana }]}>“</Text>
@@ -363,6 +374,12 @@ const pf = StyleSheet.create({
   tileLabel: { color: C.faint, fontFamily: F.display, fontSize: 9, letterSpacing: 1.2 },
   tileVal: { fontFamily: F.display, fontSize: 19, marginTop: 4, alignSelf: 'stretch', textAlign: 'center' },
   tileSub: { color: C.faint, fontFamily: F.body, fontSize: 10, marginTop: 1 },
+  micBand: { color: '#f3e8d2', fontFamily: F.display, fontSize: 17, textAlign: 'center', letterSpacing: 1, marginBottom: 8 },
+  micScene: { height: 150, borderRadius: 6, overflow: 'hidden', borderWidth: 1, borderColor: '#3a332c', justifyContent: 'flex-end', marginBottom: 10 },
+  micFaces: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 30 },
+  spiker: { alignItems: 'center', paddingBottom: 18, gap: 4 },
+  spikerT: { color: '#fff', fontFamily: F.display, fontSize: 12, letterSpacing: 1 },
+  spikerQ: { color: '#efe4cd', fontFamily: F.medium, fontSize: 14, lineHeight: 20, marginBottom: 6 },
   micCard: { borderRadius: R, borderWidth: 1, borderColor: C.goldDeep, padding: 12, gap: 8, marginBottom: 12 },
   micHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2 },
   micIcon: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

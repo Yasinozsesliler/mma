@@ -54,3 +54,19 @@ export function finalCoachWords(s: GameState) {
   if (g === 'C') return L("“Zor bir kamptı, {0}. Bu gece kafanla dövüşmen gerek.”", [ad]);
   return L("“Hiçbir şey yolunda gitmedi, {0}. Ama kafeste her şey sıfırlanır. Kalbinle dövüş.”", [ad]);
 }
+
+/** Kafes içi röportajda spikerin sorusu: sonuca, yönteme, oyun planına ve sakatlığa göre. */
+export function spikerQuestion(s: GameState): string {
+  const ps = s.pending.sonrasi;
+  const ad = s.fighter.ad;
+  if (!ps) return '';
+  const kod = ps.ozet?.kod ?? '';
+  const k = s.pending.kamp;
+  const plan = k?.strateji && gameplanSync(s) >= 80 ? L(" Oyun planın kusursuz işledi.") : '';
+  const sakat = s.sakatliklar.length ? L(" Hem de sakatlığına rağmen.") : '';
+  if (ps.berabere) return L("{0}, ne savaştı ama! Hakemler kazanan çıkaramadı. Rövanş ister misin?", [ad]);
+  if (!ps.kazandi) return L("Zor bir gece, {0}. Kafeste ne oldu, neyi farklı yapardın?", [ad]);
+  if (kod === 'KO' || kod === 'TKO') return L("{0}, inanılmaz bir nakavt!{1}{2} Ne hissediyorsun?", [ad, plan, sakat]);
+  if (kod === 'SUB') return L("{0}, ne submission ama!{1}{2} O anı anlat bize.", [ad, plan, sakat]);
+  return L("{0}, raunt raunt savaştın ve hakemler seni seçti!{1}{2} Ne söylemek istersin?", [ad, plan, sakat]);
+}
