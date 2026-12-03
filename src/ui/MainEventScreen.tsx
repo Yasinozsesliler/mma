@@ -8,7 +8,9 @@ import { currentOrg } from '../engine/character';
 import { campGrade, finalCoachWords, fightInjuryRisk, gradeColor, moneyline, onWeight, overallCondition } from '../engine/fightPrep';
 import { simulatePlan } from '../engine/fightSim';
 import { gameplanSync, LAYER_INFO, strategyOf } from '../engine/gameplan';
-import type { GameState } from '../engine/types';
+import { STAT_LABELS, type GameState } from '../engine/types';
+import { fanHype, fanHypeLabel } from '../engine/campBiz';
+import { hypeEffects } from '../engine/hypeFight';
 import { L, LOC } from '../i18n';
 import { Icon } from './components';
 import { CoverImage } from './CoverImage';
@@ -37,6 +39,8 @@ export function MainEventScreen({ s, onEnter }: { s: GameState; onEnter: () => v
   const kondAd = kond >= 90 ? L("ZİRVE") : kond >= 70 ? L("İYİ") : kond >= 50 ? L("ORTA") : L("KÖTÜ");
   const riskAd = risk <= 10 ? L("MİNİMAL") : risk <= 30 ? L("DÜŞÜK") : risk <= 55 ? L("ORTA") : L("YÜKSEK");
   const syncAd = sync >= 85 ? L("OPTİMAL") : sync >= 65 ? L("İYİ") : sync >= 45 ? L("ORTA") : L("ZAYIF");
+  const hype = fanHype(s);
+  const hfx = hypeEffects(s);
   const kg = (n: number) => `${n.toLocaleString(LOC, { maximumFractionDigits: 1 })} kg`;
 
   return (
@@ -72,6 +76,44 @@ export function MainEventScreen({ s, onEnter }: { s: GameState; onEnter: () => v
           <Text style={me.grade}>
             {L("KAMP BAŞARI NOTU:")} <Text style={{ color: gradeColor(grade.harf) }}>{L("{0} SEVİYE", [grade.harf])}</Text>
           </Text>
+        </Box>
+
+        <Box title={L("TARTI VE FACE-OFF")}>
+          <View style={me.wRow}>
+            <View style={me.wCell}>
+              <Icon name="scale-bathroom" size={20} color={GOLD} />
+              <Text style={me.wK}>{L("TARTI")}</Text>
+              <Text style={[me.wV, { color: w.tamam ? C.green : '#ff5a5a' }]}>{kg(w.kilo)}</Text>
+            </View>
+            <View style={me.wCell}>
+              <Icon name="account-switch" size={20} color={GOLD} />
+              <Text style={me.wK}>{L("FACE-OFF")}</Text>
+              <Text style={[me.wV, { color: k.yuzyuzeSonuc?.kazanan === 'p' ? C.green : k.yuzyuzeSonuc?.kazanan === 'o' ? '#ff5a5a' : CREAM }]} numberOfLines={2}>
+                {k.yuzyuzeSonuc?.baslik ?? L("Sakin")}
+              </Text>
+            </View>
+            <View style={me.wCell}>
+              <Icon name="fire" size={20} color={GOLD} />
+              <Text style={me.wK}>{L("HYPE")}</Text>
+              <Text style={me.wV}>{`${hype}`}</Text>
+            </View>
+          </View>
+          <Text style={me.hypeL}>{fanHypeLabel(hype)}</Text>
+          {(k.yuzyuzeSonuc?.etkiler ?? []).length ? <Text style={me.fxSmall}>{(k.yuzyuzeSonuc?.etkiler ?? []).join(' · ')}</Text> : null}
+          {hfx.length ? (
+            hfx.map((f) => {
+              const good = f.rakip ? f.v < 0 : f.v > 0;
+              return (
+                <View key={f.ad} style={me.fxRow}>
+                  <Icon name={good ? 'arrow-up-bold' : 'arrow-down-bold'} size={14} color={good ? C.green : '#ff5a5a'} />
+                  <Text style={me.fxT}>{f.ad}</Text>
+                  <Text style={[me.fxV, { color: good ? C.green : '#ff5a5a' }]}>{`${f.rakip ? L("Rakip") + ' ' : ''}${STAT_LABELS[f.stat]} ${f.v > 0 ? '+' : ''}${f.v}`}</Text>
+                </View>
+              );
+            })
+          ) : (
+            <Text style={me.fxSmall}>{L("Hype maça henüz etki edecek seviyede değil (70+ gerekir).")}</Text>
+          )}
         </Box>
 
         <Box title={L("OYUN PLANI ONAYI")}>
@@ -138,4 +180,13 @@ const me = StyleSheet.create({
   coachBadge: { alignItems: 'center', paddingBottom: 12, gap: 4, width: 110 },
   coachName: { color: CREAM, fontFamily: F.bold, fontSize: 11 },
   odds: { color: CREAM, fontFamily: F.display, fontSize: 15, textAlign: 'center' },
+  wRow: { flexDirection: 'row', gap: 6 },
+  wCell: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 8, paddingHorizontal: 4, backgroundColor: '#14110c', borderWidth: 1, borderColor: LINE, borderRadius: 4 },
+  wK: { color: '#8a8478', fontFamily: F.semi, fontSize: 10.5, letterSpacing: 0.5 },
+  wV: { color: CREAM, fontFamily: F.display, fontSize: 14, textAlign: 'center' },
+  hypeL: { color: GOLD, fontFamily: F.display, fontSize: 14, textAlign: 'center', letterSpacing: 0.5 },
+  fxRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  fxT: { flex: 1, color: CREAM, fontFamily: F.semi, fontSize: 12 },
+  fxV: { fontFamily: F.display, fontSize: 12 },
+  fxSmall: { color: '#a59e90', fontFamily: F.semi, fontSize: 11.5, textAlign: 'center' },
 });

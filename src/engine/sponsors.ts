@@ -67,6 +67,8 @@ export interface SponsorDeal {
   galibiyet: number;
   bitiris: number;
   pazarlik?: boolean;
+  /** Kamp paylaşımıyla gelen özel görev (sponsorPlacement.ts) */
+  gorev?: { tur: 'bitiris' | 'galibiyet'; odul: number };
   /** Süren pazarlık (masadayken) */
   pz?: Haggle;
 }
@@ -232,6 +234,13 @@ export function paySponsors(s: GameState, won: boolean, finish: boolean): { topl
     toplam += para;
     d.dovus--;
     satirlar.push(`💼 ${b.ad}: +${$(para)}`);
+    const g = d.gorev;
+    d.gorev = undefined;
+    const odul = g && won && (g.tur === 'galibiyet' || finish) ? g.odul : 0;
+    if (odul) {
+      toplam += odul;
+      satirlar.push(L("🎯 {0} görevi tamamlandı: +{1}", [b.ad, $(odul)]));
+    } else if (g) satirlar.push(L("🎯 {0} görevi kaçtı.", [b.ad]));
     if (d.dovus <= 0) s.haberler.unshift(L("💼 {0} sponsorluğu sona erdi.", [b.ad]));
   });
   s.sponsorlar = (s.sponsorlar ?? []).filter((d) => d.dovus > 0);

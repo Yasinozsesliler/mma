@@ -19,6 +19,7 @@ import { GameplanBoard } from './GameplanBoard';
 import { hydration } from '../engine/campCare';
 import { RecoveryBoard } from './RecoveryBoard';
 import { MediaBoard } from './MediaBoard';
+import { TeamBoard } from './TeamBoard';
 import { WeightCutBoard } from './WeightCutBoard';
 import { CoverImage } from './CoverImage';
 import { CAMP_ART } from './NewCamp';
@@ -382,6 +383,7 @@ export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPla
               {t}
             </Text>
           ))}
+          <TeamBoard s={s} act={act} />
         </View>
       ) : (
         <View style={st.tabBody}>

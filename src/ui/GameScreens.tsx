@@ -54,6 +54,8 @@ import { NewsFeed, RestPicker } from './HubParts';
 import { cityPin, visitedCount, visitedKitalar } from '../engine/worldMap';
 import { ActionGrid, ActionTile, FightCTA, HubHero, Notice } from './HubHome';
 import { CareerStage } from './NewCareer';
+import { CareerDashboard } from './CareerDashboard';
+import { OfferDesk } from './OfferDesk';
 import { NewGrowth } from './NewGrowth';
 import { NewOpponentScreen } from './NewOpponent';
 import { CampMatchCard, CampSiteBand, CampStages } from './NewCamp';
@@ -390,6 +392,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
           <ChampionHourCard />
           <LeagueCard s={s} compact />
           <RecordChase s={s} />
+          <CareerDashboard s={s} />
           <LegacyPath s={s} />
           <FirstStepsCard s={s} act={act} />
           {featureOpen(s, 'etkinlik') ? <SpecialEventCard s={s} act={act} /> : null}
@@ -669,6 +672,7 @@ export function OpponentScreen({ s, act }: { s: GameState; act: Act }) {
           <OpponentCard o={o} me={me} />
           <FightDate o={o} s={s} />
         </Card>
+        <OfferDesk s={s} idx={0} act={act} />
         {s.reddedilen > 0 ? <P style={{ color: C.orange }}>{L("⚠️ Bu")}{' '}{s.reddedilen + 1}{L(". reddedişin olur. Üçüncüde kontratın feshedilir.")}</P> : null}
       </Screen>
     );
@@ -684,6 +688,9 @@ export function OpponentScreen({ s, act }: { s: GameState; act: Act }) {
         <Card key={o.id} accent={o.zorluk === 1 ? C.red : o.zorluk === -1 ? C.green : C.gold}>
           <OpponentCard o={o} me={me} />
           <FightDate o={o} s={s} />
+          <View style={{ marginTop: 10 }}>
+            <OfferDesk s={s} idx={i} act={act} />
+          </View>
           <View style={{ marginTop: 12 }}>
             <Button label={L("Bu rakibi seç")} icon="sword-cross" tone={i === 1 ? 'red' : 'ghost'} onPress={() => act((x) => pickOpponent(x, i))} />
           </View>

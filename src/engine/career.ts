@@ -4,6 +4,7 @@ import { noteStyle } from './scouting';
 import { fatigue, fatigueAfterFight } from './fatigue';
 import { dmAfterFight } from './dm';
 import { ppvPayout } from './hype';
+import { offerMult } from './fightOffer';
 import { challengeCheck, challengeOnRetire, diffOf } from './challenges';
 import { noteEvren } from './universe';
 import { isAnadolu, legendCheck, legendHoldsUcc, legendInTkl, legendOffer, legendRivals } from './legendRun';
@@ -283,7 +284,7 @@ export function finishFight(s: GameState) {
   // Para
   let kazanc = 0;
   if (pro && s.contract) {
-    let purse = (s.contract.ucret + (won && !caught ? s.contract.bonus : 0)) * diffOf(s).ucret;
+    let purse = (s.contract.ucret * offerMult(s, opp) + (won && !caught ? s.contract.bonus : 0)) * diffOf(s).ucret;
     if (caught) {
       purse *= 0.7;
       lines.push(tL("🚫 Doping cezası: ücretin %30’u kesildi."));

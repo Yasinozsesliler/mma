@@ -43,7 +43,7 @@ export function hireStaff(s: GameState, r: StaffRole, lvl: number): string {
   if (s.para < fee) return L("İmza ücreti ${0}. Paran yetmiyor.", [fee.toLocaleString(LOC)]);
   s.para -= fee;
   const ad = `${pick(FIRST)} ${pick(LAST)}`;
-  s.kadro = [...(s.kadro ?? []).filter((x) => x.rol !== r), { rol: r, seviye: lvl, ad }];
+  s.kadro = [...(s.kadro ?? []).filter((x) => x.rol !== r), { rol: r, seviye: lvl, ad, basla: s.hafta }];
   s.haberler.unshift(L("🧑‍⚕️ Kadro: {0} ({1} {2}) takıma katıldı.", [ad, TIER_NAMES[lvl - 1], STAFF[r].ad]));
   return L("{0} artık {1}n. Haftalık maaş ${2}.", [ad, STAFF[r].ad.toLocaleLowerCase(LOC), STAFF[r].maas[lvl - 1].toLocaleString(LOC)]);
 }

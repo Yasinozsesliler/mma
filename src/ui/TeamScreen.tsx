@@ -1,3 +1,4 @@
+import { TeamBoard } from './TeamBoard';
 import { L, LOC } from '../i18n';
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -150,7 +151,10 @@ export function TeamScreen({ s, act }: { s: GameState; act: Act }) {
       </View>
 
       {tab === 'kadro' ? (
-        <StaffPanel s={s} act={act} onMsg={setMsg} />
+        <>
+          <TeamBoard s={s} />
+          <StaffPanel s={s} act={act} onMsg={setMsg} />
+        </>
       ) : tab === 'sponsor' ? (
         <>
           <Section>{L("AKTİF SPONSORLAR · {0}/{1} SLOT", [(s.sponsorlar ?? []).length, sponsorSlots(s)])}</Section>

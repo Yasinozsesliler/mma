@@ -132,6 +132,8 @@ export interface Opponent {
   zorluk?: -1 | 0 | 1;
   /** Maçın kaç hafta sonra olacağı (teklif anında) */
   macHafta?: number;
+  /** Teklif masasında yapılan pazarlık (fightOffer.ts) */
+  pazarlik?: { ucret?: number; ppv?: number; denendi?: ('ucret' | 'ppv')[] };
 }
 
 export interface Record3 {
@@ -277,6 +279,12 @@ export type WeightCut = 'kademeli' | 'normal' | 'sert';
 export type PressChoice = 'saygili' | 'trash' | 'sessiz';
 
 export interface CampState {
+  /** Bu kampta ekip yemeği verildi (teamChem.ts) */
+  ekipYemegi?: boolean;
+  /** Bu haftanın sponsorlu kamp paylaşımı (sponsorPlacement.ts) */
+  sponsorPaylasim?: { hafta: number; marka: string };
+  /** İzlenen rakip story'leri (rivalStories.ts) */
+  storyIzlenen?: import('./rivalStories').StoryKind[];
   /** Kampa girerkenki yorgunluk (fatigue.ts) */
   yorgunBas?: number;
   /** Ödüllü detaylı keşif raporu açıldı mı */
@@ -691,7 +699,7 @@ export interface GameState {
   doping?: { kalan: number };
   dopingSayisi?: number;
   ceza?: { bitis: number; sebep: string };
-  kadro?: { rol: string; seviye: number; ad: string }[];
+  kadro?: { rol: string; seviye: number; ad: string; basla?: number }[];
   hayvanlar?: Pet[];
   gece?: { risk: number; ziyaret: number };
   hastalik?: { ad: string; hafta: number; tedaviBitis?: number };

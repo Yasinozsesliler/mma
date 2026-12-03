@@ -5,11 +5,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { replyRival, answerCampPress, buyFacility, currentPressQ, FACILITIES, facilityCost, facilityLevel, fanHype, fanHypeLabel, pressAnsweredThisWeek, reputation, reputationLabel } from '../engine/campBiz';
 import { brandById, BRANDS } from '../engine/sponsors';
+import { missionText, placeSponsor, placedBrand, placedThisWeek, placementFee } from '../engine/sponsorPlacement';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { AvatarHD } from './avatarHD';
 import { Icon, type IconName } from './components';
 import { CoverImage } from './CoverImage';
+import { StoryRings } from './StoryRings';
 import { CAMP_ART } from './NewCamp';
 import { Box, CREAM, GOLD, Inner, LINE, Meter, Panel } from './PanelKit';
 import { C, F } from './theme';
@@ -58,6 +60,7 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
   const posts = (s.sosyal ?? []).filter((p) => p.tur !== 'oyuncu').slice(0, 3);
   const rivalPost = (s.sosyal ?? []).find((p) => !!o && p.hedefId === o.id && !p.yanitlandi);
   const [rmsg, setRmsg] = useState('');
+  const [smsg, setSmsg] = useState('');
   const others = BRANDS.filter((b) => !deals.some((d) => d.marka === b.id) && b.minStage === s.stage).slice(0, 3);
 
   return (
@@ -82,6 +85,7 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
                       {b.kategori.toLocaleUpperCase(LOC)}
                     </Text>
                     <Text style={mb.dealPay}>{L("MAÇ BAŞI: {0}", [money(d.dovusBasi)])}</Text>
+                    {missionText(d) ? <Text style={mb.mission}>{missionText(d)}</Text> : null}
                   </View>
                 );
               })}
@@ -90,6 +94,32 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
             <Text style={mb.empty}>{L("Henüz sponsorun yok. Galibiyet ve popülerlik teklif getirir.")}</Text>
           )}
           <Text style={mb.total}>{L("MAÇ BAŞI SPONSOR GELİRİ: {0}", [money(toplam)])}</Text>
+          {deals.length && act && s.pending.kamp ? (
+            <View style={mb.place}>
+              <Text style={mb.placeT}>{placedThisWeek(s) ? L("Bu haftanın sponsorlu karesi paylaşıldı: {0}", [brandById(placedBrand(s) ?? '')?.ad ?? '']) : L("KAMP KARESİ PAYLAŞ · ürünü etiketle")}</Text>
+              {placedThisWeek(s) ? null : (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {deals.slice(0, 4).map((d) => (
+                    <Pressable
+                      key={d.id}
+                      onPress={() => {
+                        let out = '';
+                        act((g) => {
+                          out = placeSponsor(g, d.id);
+                        });
+                        setSmsg(out);
+                      }}
+                      style={mb.placeBtn}
+                    >
+                      <Icon name="camera" size={14} color="#1a1206" />
+                      <Text style={mb.placeBtnT}>{`${brandById(d.marka)?.ad ?? ''} · +${money(placementFee(d))}`}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+              {smsg ? <Text style={mb.msg}>{smsg}</Text> : null}
+            </View>
+          ) : null}
           {others.length ? (
             <Text style={mb.others} numberOfLines={1}>
               {L("İLGİLENEN MARKALAR:")} {others.map((b) => b.ad).join(' · ')}
@@ -148,6 +178,7 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
       </Box>
 
       <Box title={L("SOSYAL MEDYA VE BASIN")}>
+        <StoryRings s={s} act={act} />
         <View style={{ flexDirection: 'row', gap: 6 }}>
           <Inner title={L("REKABET AKIŞI")} style={{ flex: 1.5 }}>
             {posts.length ? (
@@ -298,4 +329,9 @@ const mb = StyleSheet.create({
   ansSel: { backgroundColor: '#5a4321', borderColor: '#e8b85a' },
   ansL: { color: GOLD, fontFamily: F.display, fontSize: 16, width: 16 },
   ansT: { flex: 1, color: '#efe4cd', fontFamily: F.medium, fontSize: 13 },
+  mission: { color: '#ffb84d', fontFamily: F.semi, fontSize: 10.5, textAlign: 'center', marginTop: 3 },
+  place: { marginTop: 8, gap: 6, padding: 8, borderRadius: 4, borderWidth: 1, borderColor: '#5a4626', backgroundColor: '#17120a' },
+  placeT: { color: GOLD, fontFamily: F.display, fontSize: 12.5, letterSpacing: 0.4 },
+  placeBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: GOLD, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 3 },
+  placeBtnT: { color: '#1a1206', fontFamily: F.display, fontSize: 12 },
 });

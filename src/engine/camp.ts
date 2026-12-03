@@ -1,5 +1,6 @@
 import { applyWeekPlan } from './weekPlan';
 import { gameplanSync, strategyRiskMods, supportPlans } from './gameplan';
+import { chemGrowth } from './teamChem';
 import { careGrowth, careRisk, CUT_METHODS } from './campCare';
 import { brainMods } from './brain';
 import { diffOf } from './challenges';
@@ -34,6 +35,8 @@ import { buildNight } from './fightNight';
 import { coachMods } from './coachBond';
 import { campMomentOpen, chooseCampMoment, closeCampMoment } from './campMoments';
 import { answerPress, pressDone, startPress, type PressStyle } from './pressConf';
+import { rivalStoryMods } from './rivalStories';
+import { hypeFightMods } from './hypeFight';
 import { chooseRivalNews, closeRivalNews, rivalNewsMods, rivalNewsOpen } from './rivalCamp';
 import { mediaFatigue } from './media';
 import { fatigue, growthAt } from './fatigue';
@@ -411,6 +414,7 @@ function runCamp(s: GameState) {
       medya *
       yorgun *
       careGrowth(s) *
+      chemGrowth(s) *
       (1 + (k.anEtki?.gelisim ?? 0));
     // Kamp odak alanı en kötü +2 gelişir; iyi koşullarda +5'e kadar.
     const d = addStat(f.stats, k.focus, clamp(Math.round(g), 2, 5), 2);
@@ -652,6 +656,8 @@ function beginFight(s: GameState) {
   familyMods(s, mods);
   coachMods(s, mods);
   rivalNewsMods(s, mods, k.oppMods);
+  rivalStoryMods(s, mods, k.oppMods);
+  hypeFightMods(s, mods, k.oppMods);
   scoutMods(s, k.oppMods);
   perkFightMods(s, mods);
   brainMods(s, mods);

@@ -59,7 +59,7 @@ function questions(s: GameState): CampPressQ[] {
   ];
 }
 
-const campWeekIdx = (s: GameState) => (s.pending.kamp?.takvimIdx ?? 0) + (s.pending.kamp?.kampIdx ?? 0);
+export const campWeekIdx = (s: GameState) => (s.pending.kamp?.takvimIdx ?? 0) + (s.pending.kamp?.kampIdx ?? 0);
 
 /** Bu haftanın basın sorusu (her hafta bir tane). */
 export function currentPressQ(s: GameState): CampPressQ | null {
