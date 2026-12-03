@@ -1,4 +1,5 @@
 import { applyWeekPlan } from './weekPlan';
+import { gameplanSync, supportPlans } from './gameplan';
 import { brainMods } from './brain';
 import { diffOf } from './challenges';
 import { scoutMods, scoutRival } from './scouting';
@@ -435,7 +436,7 @@ function runCamp(s: GameState) {
 
   // Plan uyumu
   const weak = weakest(opp);
-  const planUyum = !!k.plan && PLANS[k.plan].hedef.includes(weak);
+  const planUyum = (!!k.plan && PLANS[k.plan].hedef.includes(weak)) || (!!k.strateji && gameplanSync(s) >= 80);
   if (k.plan)
     k.ozet.push(
       planUyum
@@ -659,7 +660,7 @@ function beginFight(s: GameState) {
     pAd: s.fighter.lakap || s.fighter.soyad,
     koseAdi: s.takim.antrenor,
     opp,
-    mods: { stats: mods, plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: staffCutman(s), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
+    mods: { stats: mods, plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: staffCutman(s), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
     maxRaunt: unvan || anaMac ? 5 : 3,
     unvanMaci: unvan,
     anaMac,

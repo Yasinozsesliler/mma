@@ -79,8 +79,12 @@ export const PLANS: Record<PlanKey, PlanDef> = {
 };
 
 function planBonus(mods: FightMods, t: Tactic, raunt = 1): number {
-  const m = mods.planUyum ? 2 : 1;
-  switch (mods.plan) {
+  return planBonusOne(mods.plan, mods.planUyum, t, raunt) + (mods.plan2 ?? []).reduce((a, p) => a + planBonusOne(p, false, t, raunt) * 0.4, 0);
+}
+
+function planBonusOne(plan: PlanKey, uyum: boolean, t: Tactic, raunt: number): number {
+  const m = uyum ? 2 : 1;
+  switch (plan) {
     case 'ayakta':
       return t === 'baski' || t === 'mesafe' ? 0.03 * m : 0;
     case 'kontra':

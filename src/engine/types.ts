@@ -321,6 +321,8 @@ export interface CampState {
   /** Antrenman ortağıyla karar anı (kamp başına en fazla bir) */
   kankaAn?: import('./partner').PartnerMoment;
   kankaBitti?: boolean;
+  /** Oyun planı kurucusu: katman başına tarz ve ana katman (gameplan.ts) */
+  strateji?: import('./gameplan').Strategy;
   /** Haftalık antrenman planı: 7 gün × 3 seans (weekPlan.ts) */
   haftaPlan?: (import('./weekPlan').ModuleId | null)[];
   /** Elle kilo verme (weightCut.ts) */
@@ -392,6 +394,8 @@ export interface FightMods {
   stats: Partial<Stats>;
   plan: PlanKey;
   planUyum: boolean;
+  /** Oyun planının destek katmanları (yarı etki) */
+  plan2?: PlanKey[];
   oppStats: Partial<Stats>;
   cutman?: number;
   teknik?: Record<string, number>;
