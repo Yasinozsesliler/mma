@@ -99,9 +99,9 @@ function SeasonPassCard({ look }: { look: Appearance }) {
             <Text style={st.passNowText}>{L("Ulaştığın {0} basamağın ödülü hemen açılır.", [hazir])}</Text>
           </View>
         ) : null}
-        {sku ? (
+        {sku && price ? (
           <>
-            <Button label={price ? L("Sezon Kartı al · {0}", [price]) : L("Sezon Kartı al")} icon={ic} tone="gold" disabled={busy} onPress={purchase} />
+            <Button label={L("Sezon Kartı al · {0}", [price])} icon={ic} tone="gold" disabled={busy} onPress={purchase} />
             <Text style={st.passFoot}>{L("Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.")}</Text>
           </>
         ) : (
