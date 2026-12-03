@@ -11518,12 +11518,4 @@ export const PL: Record<string, string> = {
   "Mod denemesi": "Próba trybu",
   "{0} sa {1} dk": "{0} godz. {1} min",
   "{0} dk": "{0} min",
-  "ÇÖL GECESİ": "NOC PUSTYNI",
-  "Hafta sonu dövüş gecesi: sezon puanı 2 kat, kafeste sınırlı süreli şort.": "Weekend walk: podwójne punkty sezonu i spodenki dostępne przez ograniczony czas.",
-  "Çöl Gecesi": "Noc Pustyni",
-  "Çöl Gecesi etkinliği (sınırlı süre)": "Wydarzenie Noc Pustyni (ograniczony czas)",
-  "ÇÖL GECESİ FIRSATI": "OFERTA NOCY PUSTYNI",
-  "Dövüş hafta sonuna özel: Tam Paket yalnızca Çöl Gecesi boyunca bu fiyatta.": "Tylko na weekend walk: Pakiet Pełny w tej cenie podczas Nocy Pustyni.",
-  "ÇÖL GECESİ: SEZON PUANI 2 KAT": "NOC PUSTYNI: PODWÓJNE PUNKTY",
-  "2X PUAN": "PUNKTY X2",
 };

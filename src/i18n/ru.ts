@@ -11589,12 +11589,4 @@ export const RU: Record<string, string> = {
   "Mod denemesi": "Пробный режим",
   "{0} sa {1} dk": "{0} ч {1} мин",
   "{0} dk": "{0} мин",
-  "ÇÖL GECESİ": "НОЧЬ ПУСТЫНИ",
-  "Hafta sonu dövüş gecesi: sezon puanı 2 kat, kafeste sınırlı süreli şort.": "Бойцовские выходные: двойные очки сезона и шорты на ограниченное время.",
-  "Çöl Gecesi": "Ночь пустыни",
-  "Çöl Gecesi etkinliği (sınırlı süre)": "Событие «Ночь пустыни» (ограниченное время)",
-  "ÇÖL GECESİ FIRSATI": "ПРЕДЛОЖЕНИЕ «НОЧЬ ПУСТЫНИ»",
-  "Dövüş hafta sonuna özel: Tam Paket yalnızca Çöl Gecesi boyunca bu fiyatta.": "Только на бойцовские выходные: Полный набор по этой цене во время «Ночи пустыни».",
-  "ÇÖL GECESİ: SEZON PUANI 2 KAT": "НОЧЬ ПУСТЫНИ: ДВОЙНЫЕ ОЧКИ СЕЗОНА",
-  "2X PUAN": "ОЧКИ X2",
 };

@@ -13,7 +13,7 @@ import type { Appearance } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { buy, buyErrorText, PURCHASES, useOwned, usePremium, usePrice } from '../monetization';
 import { SEASON_PASS_SKUS } from '../monetization/skus';
-import { canClaim, claimableCount, claimAll, claimReward, seasonXpBoost, useSeason } from '../season';
+import { canClaim, claimableCount, claimAll, claimReward, useSeason } from '../season';
 import { Button, Icon, Screen, SLANT, type IconName } from './components';
 import { DEFAULT_LOOK } from './FighterAvatar';
 import { Swatch } from './LockerScreen';
@@ -151,12 +151,6 @@ export function SeasonScreen({ look, onExit }: { look?: Appearance; onExit: () =
           </>
         ) : null}
         <Text style={[st.kicker, { color: t.c }]}>{L("SEZON {0} · {1} GÜN KALDI", [s.idx, seasonDaysLeft()])}</Text>
-        {seasonXpBoost() > 1 ? (
-          <View style={st.boost}>
-            <Icon name="fire" size={14} color="#1a1205" />
-            <Text style={st.boostText}>{L("ÇÖL GECESİ: SEZON PUANI 2 KAT")}</Text>
-          </View>
-        ) : null}
         <Text style={[st.title, SLANT]}>{seasonName(s.idx).toLocaleUpperCase(LOC)}</Text>
         <View style={st.tierRow}>
           <Text style={[st.tierBig, { color: t.c }]}>{tier}</Text>
@@ -325,7 +319,6 @@ export function SeasonBanner({ onPress }: { onPress: () => void }) {
           </View>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          {seasonXpBoost() > 1 ? <Text style={st.bBoost}>{L("2X PUAN")}</Text> : null}
           {n ? <Text style={st.bBadge}>{L("🎁 {0}", [n])}</Text> : null}
           <Text style={[st.bTier, { color: t.c }]}>
             {tier}
@@ -353,9 +346,6 @@ const st = StyleSheet.create({
   fill: { height: '100%', borderRadius: 4 },
   barText: { color: C.dim, fontFamily: F.semi, fontSize: 11, marginTop: 4 },
   how: { color: C.dim, fontFamily: F.body, fontSize: 11.5, lineHeight: 16, marginTop: 10 },
-  boost: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: '#f3cf6b', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6 },
-  boostText: { color: '#1a1205', fontFamily: F.display, fontSize: 12, letterSpacing: 0.8 },
-  bBoost: { color: '#1a1205', backgroundColor: '#f3cf6b', fontFamily: F.display, fontSize: 10, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, overflow: 'hidden', marginBottom: 2 },
   trialIcon: { width: 64, height: 64, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 1 },
   trialHours: { fontFamily: F.display, fontSize: 11, letterSpacing: 0.5 },
   passFrame: { borderRadius: 16, padding: 2, marginBottom: 12, shadowColor: '#e7b94e', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 0 }, elevation: 8 },

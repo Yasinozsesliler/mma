@@ -123,14 +123,12 @@ function BigBuy({ label, sub, onPress, busy, tone = 'gold' }: { label: string; s
 const DEAL_TITLE: Record<Deal['kind'], () => string> = {
   hosgeldin: () => L("HOŞ GELDİN FIRSATI"),
   karacuma: () => L("KARA CUMA FIRSATI"),
-  haftasonu: () => L("ÇÖL GECESİ FIRSATI"),
   kemer: () => L("ŞAMPİYON FIRSATI"),
   deneme: () => L("DENEME SONU FIRSATI"),
 };
 const DEAL_LEAD: Record<Deal['kind'], () => string> = {
   hosgeldin: () => L("Yeni gelenlere özel, yalnızca bir kez: oyunun her şeyi tek pakette, indirimli."),
   karacuma: () => L("Yılın en büyük indirimi: Tam Paket yalnızca Kara Cuma boyunca bu fiyatta."),
-  haftasonu: () => L("Dövüş hafta sonuna özel: Tam Paket yalnızca Çöl Gecesi boyunca bu fiyatta."),
   kemer: () => L("Kemeri kazandın. 24 saat boyunca Tam Paket şampiyonlara özel fiyatla."),
   deneme: () => L("Denemeyi bitirdin. 24 saat boyunca Tam Paket bu fiyatta: Patron, Menajer ve bütün modlar dahil."),
 };
@@ -148,7 +146,7 @@ export function DealCard({ deal, compact, onBought }: { deal: Deal; compact?: bo
   const off = fullAmt && dealAmt && fullAmt.cur === dealAmt.cur ? pct(dealAmt, fullAmt.n) : sep && dealAmt && sep.cur === dealAmt.cur ? pct(dealAmt, sep.total) : 0;
   const was = fullAmt && dealAmt && fullAmt.cur === dealAmt.cur && fullAmt.n > dealAmt.n ? fullPrice : null;
   return (
-    <LinearGradient colors={deal.kind === 'karacuma' || deal.kind === 'haftasonu' ? ['#3a2e08', '#0b0a07'] : ['#3a0a12', '#120709']} style={[s.deal, compact && { padding: 12 }]}>
+    <LinearGradient colors={deal.kind === 'karacuma' ? ['#3a2e08', '#0b0a07'] : ['#3a0a12', '#120709']} style={[s.deal, compact && { padding: 12 }]}>
       <View style={s.dealTop}>
         <Text style={s.dealKicker}>🔥 {DEAL_TITLE[deal.kind]()}</Text>
         <View style={s.timer}>

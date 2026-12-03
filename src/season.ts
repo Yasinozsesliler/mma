@@ -4,10 +4,6 @@ import { grantCosmetic } from './cosmetics';
 import { gorevlerOf, SEASON_TIERS, SEASON_XP, seasonIndex, seasonRewards, tierOf, type GorevKind, type SeasonReward } from './engine/season';
 import { weekNumber } from './engine/weeklyEvent';
 import { grantTrial } from './modeTrial';
-import { activeSpecial } from './engine/specialEvent';
-
-/** Çöl Gecesi hafta sonu: sezon puanı 2 kat (haftalık görev sayaçları değişmez). */
-export const seasonXpBoost = () => (activeSpecial()?.id === 'colgecesi' ? 2 : 1);
 import { getPref, setPref } from './prefs';
 
 const KEY = 'yol_sezon';
@@ -72,7 +68,7 @@ export function addSeasonXp(kind: keyof typeof SEASON_XP, times = 1) {
   const s = current();
   const hf = haftaOf(s);
   const next = { ...s, hf: kind === 'gorev' || kind === 'bolum' ? hf : { ...hf, say: { ...hf.say, [kind]: (hf.say[kind as GorevKind] ?? 0) + times } } };
-  commit(withXp(next, s.xp + SEASON_XP[kind] * times * seasonXpBoost()));
+  commit(withXp(next, s.xp + SEASON_XP[kind] * times));
 }
 
 /** Bu haftanın görevleri ve ilerlemesi. */

@@ -11541,12 +11541,4 @@ export const ES: Record<string, string> = {
   "Mod denemesi": "Prueba de modo",
   "{0} sa {1} dk": "{0} h {1} min",
   "{0} dk": "{0} min",
-  "ÇÖL GECESİ": "NOCHE DEL DESIERTO",
-  "Hafta sonu dövüş gecesi: sezon puanı 2 kat, kafeste sınırlı süreli şort.": "Fin de semana de peleas: puntos de temporada dobles y un pantalón por tiempo limitado.",
-  "Çöl Gecesi": "Noche del Desierto",
-  "Çöl Gecesi etkinliği (sınırlı süre)": "Evento Noche del Desierto (tiempo limitado)",
-  "ÇÖL GECESİ FIRSATI": "OFERTA NOCHE DEL DESIERTO",
-  "Dövüş hafta sonuna özel: Tam Paket yalnızca Çöl Gecesi boyunca bu fiyatta.": "Especial fin de semana de peleas: el Pack Completo a este precio solo durante la Noche del Desierto.",
-  "ÇÖL GECESİ: SEZON PUANI 2 KAT": "NOCHE DEL DESIERTO: PUNTOS DOBLES",
-  "2X PUAN": "PUNTOS X2",
 };
