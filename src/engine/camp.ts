@@ -1,3 +1,4 @@
+import { applyWeekPlan } from './weekPlan';
 import { brainMods } from './brain';
 import { diffOf } from './challenges';
 import { scoutMods, scoutRival } from './scouting';
@@ -414,6 +415,8 @@ function runCamp(s: GameState) {
     if (k.focus === site.bonusStat) k.ozet.push(L("🔥 {0} tam bu alanda uzman: gelişim arttı.", [site.ad]));
     else if (site.salonUcreti && k.focus === s.takim.uzmanlik) k.ozet.push(L("🔥 {0} bu alanın ustası: gelişim arttı.", [s.takim.antrenor]));
   }
+  const hp = applyWeekPlan(s);
+  k.ozet.push(...hp.lines);
   if (drill.ort) k.ozet.push(L("🎯 Antrenman seansları: ortalama {0} puan · gelişim +%{1}, sakatlık riski -%{2}", [drill.ort, Math.round((drill.gelisim - 1) * 100), Math.round((1 - drill.risk) * 100)]));
   s.motivasyon += campMotivation(s);
   const puan = clamp(campPoints(s, k.intensity ?? 'orta', !!k.kisaHaber) + site.puan + staffCampPoints(s), k.kisaHaber ? 1 : 2, 3);
@@ -496,7 +499,7 @@ function runCamp(s: GameState) {
   k.ozet.push(...notes);
 
   // Sakatlık zarı
-  const risk = intensity.risk * (1.3 - s.saglik / 200) * (k.kisaHaber ? 0.5 : len.risk) * injuryMultiplier(s) * site.risk * drill.risk * (1 + (k.anEtki?.risk ?? 0));
+  const risk = intensity.risk * (1.3 - s.saglik / 200) * (k.kisaHaber ? 0.5 : len.risk) * injuryMultiplier(s) * site.risk * drill.risk * (1 + (k.anEtki?.risk ?? 0)) * hp.risk;
   if (chance(risk)) {
     const inj = randomInjury(3, 8);
     s.sakatliklar.push(inj);

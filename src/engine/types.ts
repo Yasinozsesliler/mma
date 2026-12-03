@@ -321,6 +321,8 @@ export interface CampState {
   /** Antrenman ortağıyla karar anı (kamp başına en fazla bir) */
   kankaAn?: import('./partner').PartnerMoment;
   kankaBitti?: boolean;
+  /** Haftalık antrenman planı: 7 gün × 3 seans (weekPlan.ts) */
+  haftaPlan?: (import('./weekPlan').ModuleId | null)[];
   /** Elle kilo verme (weightCut.ts) */
   kesim?: import('./weightCut').ManualCut;
   /** Kafese giriş şovu (WALKOUT_STYLES) */

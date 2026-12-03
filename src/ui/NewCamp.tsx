@@ -205,7 +205,7 @@ export function CampDecision({ kicker, renk, ikon, metin, children }: { kicker: 
 }
 
 /** Kamp yerine göre çizilmiş başlık bandı (scripts/camp-art.html). Bilinmeyen yer için kendi salonu. */
-const CAMP_ART: Record<string, number> = {
+export const CAMP_ART: Record<string, number> = {
   salon: require('../../assets/art/camp_salon.jpg'),
   ev: require('../../assets/art/camp_ev.jpg'),
   tayland: require('../../assets/art/camp_tayland.jpg'),

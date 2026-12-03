@@ -11,7 +11,6 @@ import { rivalNewsOpen } from '../engine/rivalCamp';
 import { lookFor } from '../engine/tale';
 import type { GameState } from '../engine/types';
 import { L } from '../i18n';
-import { FightDateHero } from './CampCalendar';
 import { Button, Icon, Screen, type IconName } from './components';
 import { DrillGame } from './DrillGame';
 import { FighterAvatar } from './FighterAvatar';
@@ -19,7 +18,8 @@ import { PartnerMomentCard } from './PartnerMomentCard';
 import { RivalNewsCard } from './RivalNewsCard';
 import { C, F, R } from './theme';
 import { useLook } from '../lookPref';
-import { CampCalendarHero, CampDecision, CampLiveRow } from './NewCamp';
+import { CampDecision, CampLiveRow } from './NewCamp';
+import { CampHUD } from './CampHUD';
 
 type Choose = (v: string | number) => void;
 
@@ -36,7 +36,7 @@ function Decision({ kicker, renk, ikon, metin, children }: { kicker: string; ren
   );
 }
 
-export function CampRun({ s, header, choose }: { s: GameState; header: ReactNode; choose: Choose }) {
+export function CampRun({ s, header, choose, act }: { s: GameState; header: ReactNode; choose: Choose; act?: (fn: (s: GameState) => void) => void }) {
   const k = s.pending.kamp!;
   const yeni = useLook() === 'yeni';
   const Dec = yeni ? CampDecision : Decision;
@@ -84,7 +84,7 @@ export function CampRun({ s, header, choose }: { s: GameState; header: ReactNode
       }
     >
       {header}
-      {yeni ? <CampCalendarHero s={s} /> : <FightDateHero s={s} />}
+      <CampHUD s={s} act={act} onPlanning={(on) => on && setDur(true)} />
 
       {yeni ? (
         <CampLiveRow s={s} kicker={`${evre} · ${L("{0}/{1} hafta", [gecen, toplam])}`} text={karar ? L("Bir karar seni bekliyor.") : dur ? L("Duraklatıldı.") : son[0]?.t ?? L("Kamp başlıyor…")} state={karar ? 'karar' : dur ? 'dur' : 'canli'} />

@@ -817,7 +817,7 @@ export function CampScreen({ s, act }: { s: GameState; act: Act }) {
     );
   if (k.step === 'sure') return <CampLengthStep s={s} header={header} choose={choose} />;
   // Serbest haftalar ve kamp haftaları tek ekranda kendiliğinden akar; yalnızca kararlarda durur
-  if (k.step === 'takvim' || k.step === 'haftalik') return <CampRun key="kamp-akisi" s={s} header={header} choose={choose} />;
+  if (k.step === 'takvim' || k.step === 'haftalik') return <CampRun key="kamp-akisi" s={s} header={header} choose={choose} act={act} />;
   if (k.step === 'duello') return <TrashTalkDuel key={o.id} s={s} header={header} choose={choose} />;
   if (k.step === 'basinsahne') return <PressConference s={s} header={header} choose={choose} act={act} />;
   if (k.step === 'ozet') return <CampSummary s={s} act={act} choose={choose} />;
