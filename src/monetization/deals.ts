@@ -11,7 +11,7 @@ import { L } from '../i18n';
 import { getPref, setPref } from '../prefs';
 import { hasAll } from './premium';
 
-export type DealKind = 'hosgeldin' | 'karacuma' | 'kemer' | 'deneme';
+export type DealKind = 'hosgeldin' | 'karacuma' | 'haftasonu' | 'kemer' | 'deneme';
 export type Deal = { kind: DealKind; ends: number; key: string };
 
 const KEY = 'yol_firsat';
@@ -54,6 +54,7 @@ export function currentDeal(now = Date.now()): Deal | null {
   if (hasAll()) return null;
   const sp = activeSpecial(new Date(now));
   if (sp?.id === 'karacuma') return { kind: 'karacuma', ends: sp.bitis, key: `karacuma-${sp.yil}` };
+  if (sp?.id === 'colgecesi') return { kind: 'haftasonu', ends: sp.bitis, key: `colgecesi-${sp.yil}` };
   if (st.hos && now < st.hos + WELCOME_H * H) return { kind: 'hosgeldin', ends: st.hos + WELCOME_H * H, key: `hos-${st.hos}` };
   if (st.kemer && now < st.kemer + BELT_H * H) return { kind: 'kemer', ends: st.kemer + BELT_H * H, key: `kemer-${st.kemer}` };
   if (st.deneme && now < st.deneme + BELT_H * H) return { kind: 'deneme', ends: st.deneme + BELT_H * H, key: `deneme-${st.deneme}` };

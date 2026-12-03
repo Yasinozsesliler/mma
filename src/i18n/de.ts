@@ -11678,4 +11678,12 @@ export const DE: Record<string, string> = {
   "Mod denemesi": "Modus-Test",
   "{0} sa {1} dk": "{0} Std. {1} Min.",
   "{0} dk": "{0} Min.",
+  "ÇÖL GECESİ": "WÜSTENNACHT",
+  "Hafta sonu dövüş gecesi: sezon puanı 2 kat, kafeste sınırlı süreli şort.": "Kampfwochenende: doppelte Saisonpunkte und Shorts nur für kurze Zeit.",
+  "Çöl Gecesi": "Wüstennacht",
+  "Çöl Gecesi etkinliği (sınırlı süre)": "Wüstennacht-Event (begrenzte Zeit)",
+  "ÇÖL GECESİ FIRSATI": "WÜSTENNACHT-ANGEBOT",
+  "Dövüş hafta sonuna özel: Tam Paket yalnızca Çöl Gecesi boyunca bu fiyatta.": "Nur am Kampfwochenende: das Komplettpaket zu diesem Preis während der Wüstennacht.",
+  "ÇÖL GECESİ: SEZON PUANI 2 KAT": "WÜSTENNACHT: DOPPELTE SAISONPUNKTE",
+  "2X PUAN": "2X PUNKTE",
 };

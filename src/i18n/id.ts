@@ -11261,4 +11261,12 @@ export const ID: Record<string, string> = {
   "Mod denemesi": "Uji coba mode",
   "{0} sa {1} dk": "{0} jam {1} mnt",
   "{0} dk": "{0} mnt",
+  "ÇÖL GECESİ": "MALAM GURUN",
+  "Hafta sonu dövüş gecesi: sezon puanı 2 kat, kafeste sınırlı süreli şort.": "Akhir pekan pertarungan: poin musim dua kali lipat dan celana terbatas.",
+  "Çöl Gecesi": "Malam Gurun",
+  "Çöl Gecesi etkinliği (sınırlı süre)": "Acara Malam Gurun (waktu terbatas)",
+  "ÇÖL GECESİ FIRSATI": "PENAWARAN MALAM GURUN",
+  "Dövüş hafta sonuna özel: Tam Paket yalnızca Çöl Gecesi boyunca bu fiyatta.": "Khusus akhir pekan pertarungan: Paket Lengkap dengan harga ini hanya selama Malam Gurun.",
+  "ÇÖL GECESİ: SEZON PUANI 2 KAT": "MALAM GURUN: POIN MUSIM 2X",
+  "2X PUAN": "POIN 2X",
 };
