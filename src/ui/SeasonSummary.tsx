@@ -1,4 +1,5 @@
 // Sezon sonu özeti: sezon skoru, kemerle sahne, sezon başarıları, hocanın değerlendirmesi ve gelecek planları.
+import { PlayerFigure } from './SceneFighter';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,7 +8,6 @@ import { currentOrg } from '../engine/character';
 import { ORGS, WEIGHT_CLASSES } from '../engine/data';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
-import { AvatarHD } from './avatarHD';
 import { Belt } from './Belt';
 import { Icon, type IconName } from './components';
 import { CoverImage } from './CoverImage';
@@ -43,16 +43,16 @@ export function SeasonSummary({ s, act, yil, yas, won }: { s: GameState; act: Ac
           <LinearGradient colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.75)']} style={StyleSheet.absoluteFill} />
           {s.sampiyon ? (
             <View style={ss.belt}>
-              <Belt org={org} siklet={s.fighter.siklet} width={220} />
+              <Belt org={org} siklet={s.fighter.siklet} width={200} />
             </View>
           ) : null}
           <View style={{ alignItems: 'center' }}>
-            <AvatarHD look={s.fighter.gorunum} size={150} ring="transparent" bg="transparent" frame="kare" />
+            <PlayerFigure s={s} h={185} pose={s.sampiyon ? 'win' : 'winHeld'} />
           </View>
-          <View style={ss.cap}>
-            <Text style={ss.score}>{L("SEZON SKORU: {0}-{1}{2}", [r.g, r.m, r.b ? `-${r.b}` : ''])}</Text>
-            <Text style={ss.title}>{unvan}</Text>
-          </View>
+        </View>
+        <View style={ss.cap}>
+          <Text style={ss.score}>{L("SEZON SKORU: {0}-{1}{2}", [r.g, r.m, r.b ? `-${r.b}` : ''])}</Text>
+          <Text style={ss.title}>{unvan}</Text>
         </View>
       </Box>
 
@@ -113,11 +113,11 @@ export function SeasonSummary({ s, act, yil, yas, won }: { s: GameState; act: Ac
 
 const ss = StyleSheet.create({
   sub: { color: '#cfc4ae', fontFamily: F.semi, fontSize: 12, textAlign: 'center', marginTop: -4 },
-  scene: { height: 300, borderRadius: 4, overflow: 'hidden', borderWidth: 1, borderColor: LINE, justifyContent: 'flex-end' },
-  belt: { position: 'absolute', top: 14, alignSelf: 'center' },
-  cap: { position: 'absolute', bottom: 10, left: 0, right: 0, alignItems: 'center' },
-  score: { color: '#fff', fontFamily: F.display, fontSize: 20, textShadowColor: '#000', textShadowRadius: 6 },
-  title: { color: GOLD, fontFamily: F.display, fontSize: 16, textShadowColor: '#000', textShadowRadius: 6 },
+  scene: { height: 290, borderRadius: 4, overflow: 'hidden', borderWidth: 1, borderColor: LINE, justifyContent: 'flex-end' },
+  belt: { position: 'absolute', top: 6, alignSelf: 'center' },
+  cap: { alignItems: 'center', gap: 2, paddingVertical: 8, borderTopWidth: 1, borderTopColor: LINE },
+  score: { color: '#fff', fontFamily: F.display, fontSize: 22, letterSpacing: 0.5 },
+  title: { color: GOLD, fontFamily: F.display, fontSize: 16, letterSpacing: 0.5 },
   ach: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   medal: { width: 28, height: 28, borderRadius: 14, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#ffe7a6' },
   achT: { flex: 1, color: CREAM, fontFamily: F.display, fontSize: 13.5 },

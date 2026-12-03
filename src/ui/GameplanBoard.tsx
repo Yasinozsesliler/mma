@@ -1,4 +1,5 @@
 // Oyun planı ekranı: rakip keşif raporu, strateji kurucu (ayakta / klinç / yer), etki radarı, hoca notu ve uyum çubuğu.
+import { OppFigure, PlayerFigure } from './SceneFighter';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -261,13 +262,8 @@ export function GameplanBoard({ s, act }: { s: GameState; act?: Act }) {
             <CoverImage source={require('../../assets/art/arena_t2.jpg')} iw={900} ih={300} />
             <LinearGradient colors={['rgba(0,0,0,0.1)', 'rgba(0,0,0,0.55)']} style={StyleSheet.absoluteFill} />
             <View style={st.simFaces}>
-              <View style={[st.glow, { shadowColor: '#4fc37a', borderColor: '#4fc37a' }]}>
-                <AvatarHD look={s.fighter.gorunum} size={70} ring="transparent" bg="transparent" frame="kare" />
-              </View>
-              <Text style={st.simVs}>VS</Text>
-              <View style={[st.glow, { shadowColor: '#e0393e', borderColor: '#e0393e' }]}>
-                <AvatarHD look={o.gorunum} size={70} ring="transparent" bg="transparent" frame="kare" />
-              </View>
+              <PlayerFigure s={s} h={112} pose={st0.ana === 'ayakta' ? 'cross' : 'shot'} />
+              <OppFigure o={o} h={112} pose={st0.ana === 'ayakta' ? 'guardUp' : 'sprawl'} />
             </View>
           </View>
           <Text style={st.simK}>{L("SİMÜLASYON SONUCU")}</Text>
@@ -450,8 +446,8 @@ const st = StyleSheet.create({
   gaugeL: { fontFamily: F.display, fontSize: 14, marginTop: -4 },
   gaugeS: { color: '#cfc4ae', fontFamily: F.medium, fontSize: 10.5 },
   warn: { color: '#ff8a7a', fontFamily: F.medium, fontSize: 11.5 },
-  simImg: { height: 120, borderRadius: 4, overflow: 'hidden', borderWidth: 1, borderColor: LINE, justifyContent: 'center' },
-  simFaces: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 },
+  simImg: { height: 130, borderRadius: 4, overflow: 'hidden', borderWidth: 1, borderColor: LINE, justifyContent: 'center' },
+  simFaces: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 0 },
   glow: { borderWidth: 2, borderRadius: 6, overflow: 'hidden', shadowOpacity: 0.9, shadowRadius: 10, elevation: 8 },
   simVs: { color: '#fff', fontFamily: F.display, fontSize: 22 },
   simK: { color: '#efe4cd', fontFamily: F.display, fontSize: 13, textAlign: 'center', marginTop: 8 },

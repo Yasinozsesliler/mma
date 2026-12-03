@@ -1,4 +1,5 @@
 // Maç girişi: kamp tamamlandı. Son durum kontrolü, oyun planı onayı, hocanın son sözü ve bahis oranları; KAFESE GİR.
+import { PlayerFigure } from './SceneFighter';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -9,7 +10,6 @@ import { simulatePlan } from '../engine/fightSim';
 import { gameplanSync, LAYER_INFO, strategyOf } from '../engine/gameplan';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
-import { AvatarHD } from './avatarHD';
 import { Icon } from './components';
 import { CoverImage } from './CoverImage';
 import { Radar } from './GameplanBoard';
@@ -53,7 +53,7 @@ export function MainEventScreen({ s, onEnter }: { s: GameState; onEnter: () => v
         <Box title={L("DÖVÜŞÇÜNÜN SON DURUMU")}>
           <View style={{ alignItems: 'center' }}>
             <LinearGradient colors={['#2a2219', '#0d0b09']} style={me.portrait}>
-              <AvatarHD look={s.fighter.gorunum} size={170} ring="transparent" bg="transparent" frame="kare" />
+              <PlayerFigure s={s} h={190} pose="stance" />
             </LinearGradient>
           </View>
           <Text style={me.line}>
@@ -95,7 +95,7 @@ export function MainEventScreen({ s, onEnter }: { s: GameState; onEnter: () => v
             <CoverImage source={require('../../assets/art/arena_t3.jpg')} iw={900} ih={300} />
             <LinearGradient colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.7)']} style={StyleSheet.absoluteFill} />
             <View style={me.sceneRow}>
-              <AvatarHD look={s.fighter.gorunum} size={96} ring="transparent" bg="transparent" frame="kare" />
+              <PlayerFigure s={s} h={150} pose="stance" />
               <View style={me.coachBadge}>
                 <Icon name="whistle" size={30} color={GOLD} />
                 <Text style={me.coachName} numberOfLines={1}>

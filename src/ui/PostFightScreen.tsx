@@ -1,5 +1,5 @@
 import { L, LOC } from '../i18n';
-import { AvatarHD } from './avatarHD';
+import { PlayerFigure } from './SceneFighter';
 import { CoverImage } from './CoverImage';
 import { spikerQuestion } from '../engine/fightPrep';
 import { PostFightAnalytics } from './PostFightAnalytics';
@@ -262,7 +262,7 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
                 <Icon name="microphone-variant" size={34} color={C.gold} />
                 <Text style={pf.spikerT}>{L("SPİKER")}</Text>
               </View>
-              <AvatarHD look={s.fighter.gorunum} size={110} ring="transparent" bg="transparent" frame="kare" />
+              <PlayerFigure s={s} h={140} pose={ps.kazandi ? 'winHeld' : 'dejected'} />
             </View>
           </View>
           <Text style={pf.spikerQ}>

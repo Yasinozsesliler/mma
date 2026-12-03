@@ -1,11 +1,8 @@
 // Maç sonrası analiz raporu: metrik radarı (sen ve rakip), sonuç kartı ve hasar haritası.
-import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgGrad, Path, RadialGradient, Stop } from 'react-native-svg';
 import type { FightState, GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
-import { AvatarHD } from './avatarHD';
-import { CoverImage } from './CoverImage';
 import { Box, CREAM, GOLD, Inner, LINE, MiniRadar, Panel } from './PanelKit';
 import { F } from './theme';
 
@@ -49,7 +46,6 @@ const level = (v: number) => (v >= 0.66 ? L("Ağır") : v >= 0.4 ? L("Orta") : L
 
 export function PostFightAnalytics({ s, fs }: { s: GameState; fs: FightState }) {
   const o = fs.opp;
-  const r = fs.sonuc;
   const pb = fs.pBolge ?? { govde: 0, bacak: 0 };
   const ob = fs.oBolge ?? { govde: 0, bacak: 0 };
   const n = (v: number, max: number) => Math.min(1, v / max);
@@ -58,10 +54,6 @@ export function PostFightAnalytics({ s, fs }: { s: GameState; fs: FightState }) 
   const ov = [fs.oPuan, fs.pHasar, pb.govde, pb.bacak, Math.max(0, Math.round((fs.rakipTaktikGecmisi ?? []).filter((t) => t === 'takedown').length))];
   const maxes = pv.map((v, i) => Math.max(1, v, ov[i]) * 1.1);
   const deltas = pv.map((v, i) => `${Math.round(v)} / ${Math.round(ov[i])}`);
-  const bitirdi = !!r && ['KO', 'TKO', 'SUB'].includes(r.yontem);
-  const baslik = !r ? '' : r.yontem === 'KO' || r.yontem === 'TKO' ? L("NAKAVT ({0})", [r.yontem]) : r.yontem === 'SUB' ? L("SUBMISSION") : r.yontem === 'DRAW' ? L("BERABERE") : L("HAKEM KARARI");
-  const kazanan = r?.kazanan === 'p' ? s.fighter.soyad : r?.kazanan === 'o' ? o.soyad : null;
-  const yontem = r ? (['UD', 'SD', 'MD'].includes(r.yontem) ? `${L("KARAR")} (${r.yontem === 'UD' ? L("OYBİRLİĞİ") : r.yontem === 'SD' ? L("AYRIK") : L("ÇOĞUNLUK")})` : r.yontem === 'DRAW' ? L("BERABERE") : `${r.yontem} · R${r.raunt} ${r.sure}`) : '';
   const pDmg = { bas: n(fs.pHasar, 100), govde: n(pb.govde, 60), bacak: n(pb.bacak, 60) };
   const oDmg = { bas: n(fs.oHasar, 100), govde: n(ob.govde, 60), bacak: n(ob.bacak, 60) };
   const worst = (d: typeof pDmg) => (d.bas >= d.govde && d.bas >= d.bacak ? [L("Kafa"), d.bas] : d.govde >= d.bacak ? [L("Gövde"), d.govde] : [L("Bacak"), d.bacak]) as [string, number];
@@ -70,34 +62,6 @@ export function PostFightAnalytics({ s, fs }: { s: GameState; fs: FightState }) 
 
   return (
     <Panel title={L("MAÇ SONRASI ANALİZ RAPORU")}>
-      <Box>
-        <Text style={pa.final}>{L("FİNAL SONUCU: {0}", [baslik])}</Text>
-        <Text style={pa.sub}>{`${s.fighter.soyad.toLocaleUpperCase(LOC)} vs ${o.soyad.toLocaleUpperCase(LOC)} · ${fs.anaMac ? L("ANA MAÇ") : L("MAÇ")}`}</Text>
-        <View style={pa.scene}>
-          <CoverImage source={require('../../assets/art/arena_t2.jpg')} iw={900} ih={300} />
-          <LinearGradient colors={['rgba(0,0,0,0.1)', 'rgba(0,0,0,0.6)']} style={StyleSheet.absoluteFill} />
-          {r?.kartlar ? (
-            <View style={pa.cards}>
-              <Text style={pa.cardsT}>{r.kartlar}</Text>
-            </View>
-          ) : null}
-          <View style={pa.faces}>
-            {[
-              { look: s.fighter.gorunum, win: r?.kazanan === 'p' },
-              { look: o.gorunum, win: r?.kazanan === 'o' },
-            ].map((x, i) => {
-              const yerde = bitirdi && !x.win && r?.kazanan !== 'berabere';
-              return (
-                <View key={i} style={[yerde && pa.down, x.win && pa.winner]}>
-                  <AvatarHD look={x.look} size={x.win ? 104 : 84} ring="transparent" bg="transparent" frame="kare" />
-                </View>
-              );
-            })}
-          </View>
-        </View>
-        <Text style={pa.res}>{kazanan ? L("KAZANAN: {0} · {1}", [kazanan.toLocaleUpperCase(LOC), yontem]) : yontem}</Text>
-      </Box>
-
       <Box title={L("MAÇ METRİKLERİ")}>
         <Text style={pa.vs}>
           <Text style={{ color: GOLD }}>{L("SEN")}</Text> vs <Text style={{ color: '#7fb8ff' }}>{o.soyad.toLocaleUpperCase(LOC)}</Text>
