@@ -1,4 +1,5 @@
 import { L, LOC } from '../i18n';
+import { FormBars, formOf } from './TitlePicture';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -142,6 +143,11 @@ export function RankingList({ s }: { s: GameState }) {
               <Text style={rk.meta}>
                 {me ? L("Sen") : o?.uyruk} · {rec}
               </Text>
+              {o ? (
+                <View style={{ marginTop: 3 }}>
+                  <FormBars f={formOf(o.id, o.rekor.g, o.rekor.m)} />
+                </View>
+              ) : null}
             </View>
             <View style={{ alignItems: 'center' }}>
               <Text style={[rk.ovr, { color: statColor(ovr) }]}>{ovr}</Text>

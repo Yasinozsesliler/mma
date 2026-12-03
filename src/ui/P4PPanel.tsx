@@ -1,4 +1,5 @@
 // Sıralama sekmesi: kendi sıkletin ve UCC Pound for Pound listesi.
+import { TitlePicture } from './TitlePicture';
 import { L, LOC } from '../i18n';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
@@ -87,7 +88,12 @@ export function RankingsTab({ s, act }: { s: GameState; act: Act }) {
           </Pressable>
         ))}
       </View>
-      {tab === 'siklet' ? <RankingList s={s} /> : tab === 'rekor' ? (yeni ? <NewRecords s={s} /> : <RecordsList s={s} />) : <P4PList s={s} act={act} />}
+      {tab === 'siklet' ? (
+        <>
+          <TitlePicture s={s} />
+          <RankingList s={s} />
+        </>
+      ) : tab === 'rekor' ? (yeni ? <NewRecords s={s} /> : <RecordsList s={s} />) : <P4PList s={s} act={act} />}
     </>
   );
 }

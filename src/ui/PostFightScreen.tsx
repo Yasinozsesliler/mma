@@ -1,4 +1,5 @@
 import { L, LOC } from '../i18n';
+import { PostFightAnalytics } from './PostFightAnalytics';
 import { askReview } from '../review';
 import { maybeInterstitial, maybeStartWelcome, noteInterstitialShown, usePrice } from '../monetization';
 import { DEAL_SKU } from '../monetization/skus';
@@ -231,6 +232,9 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
           ))}
         </View>
       ) : null}
+
+      {/* Maç sonrası analiz raporu: metrikler, sonuç ve hasar haritası */}
+      {s.pending.dovus?.sonuc ? <PostFightAnalytics s={s} fs={s.pending.dovus} /> : null}
 
       {/* Galibiyet primi: yalnızca galibiyette, bir kez (ödüllü reklam; Şampiyon Paketi'nde anında) */}
       {canWinBonus(s) ? (
