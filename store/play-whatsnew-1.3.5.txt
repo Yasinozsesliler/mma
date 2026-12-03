@@ -1,14 +1,15 @@
 <tr-TR>
 YOL 1.3.5
+• Sezon Kartı: Kış Savaşları, mod denemeleri
 • Yenilenen dövüşçü oluşturma: dövüşçü kartı, bayraklı ülke seçimi, salon kartları ve branş radar grafiği
 • Türkiye Kafes Ligi (TKL): derbiler, ezeli rakip ve Türkiye vs Avrupa gecesi
 • Tayland: Muay Thai kökenli dövüşçüyle yeni yol
 • Anadolu Efsaneleri: 5 yeni Türk efsane hikâyesi, özel şortlar ve davul-zurnalı giriş
 • Face to face artık konuşuyor: spiker, laf atışmaları ve yeni Espri hamlesi
-• Sosyal medyada çok daha fazla paylaşım
 </tr-TR>
 <en-US>
 YOL 1.3.5
+• Season Pass: Winter Wars, mode trials
 • Redesigned fighter creation: fighter card, flag country picker, gym cards and a branch radar chart
 • Turkish Cage League (TKL): derbies, a fierce rival and a Turkey vs Europe night
 • Thailand: a new road for a Muay Thai fighter
@@ -18,24 +19,25 @@ YOL 1.3.5
 </en-US>
 <es-ES>
 YOL 1.3.5
+• Pase de Temporada: Guerras de Invierno
 • Creación de luchador renovada: tarjeta de luchador, selección de país con banderas, tarjetas de gimnasio y gráfico radar
 • Liga Turca de Jaula (TKL): derbis, un rival eterno y la noche Turquía vs Europa
 • Tailandia: un nuevo camino para un luchador de Muay Thai
 • El cara a cara ahora habla: presentador, provocaciones y el nuevo movimiento Chiste
 • Mucha más actividad en redes sociales
-• Corrección de las decisiones de los jueces y peleas más fluidas en Android
 </es-ES>
 <pt-BR>
 YOL 1.3.5
+• Passe de Temporada: Guerras de Inverno
 • Criação de lutador renovada: card do lutador, escolha de país com bandeiras, cards de academia e gráfico radar
 • Liga Turca de Octógono (TKL): clássicos, um rival eterno e a noite Turquia x Europa
 • Tailândia: um novo caminho para um lutador de Muay Thai
 • A encarada agora fala: apresentador, provocações e o novo golpe Piada
 • Muito mais movimento nas redes sociais
-• Correção na decisão dos juízes e lutas mais fluidas no Android
 </pt-BR>
 <ru-RU>
 YOL 1.3.5
+• Сезонный пропуск: «Зимние войны»
 • Новое создание бойца: карточка бойца, выбор страны с флагами, карточки залов и радар-диаграмма
 • Турецкая лига клетки (TKL): дерби, заклятый соперник и вечер «Турция против Европы»
 • Таиланд: новый путь для бойца муай-тай
@@ -45,6 +47,7 @@ YOL 1.3.5
 </ru-RU>
 <pl-PL>
 YOL 1.3.5
+• Karnet sezonowy: Zimowe Wojny
 • Nowe tworzenie zawodnika: karta zawodnika, wybór kraju z flagami, karty sal i wykres radarowy
 • Turecka Liga Klatki (TKL): derby, odwieczny rywal i noc Turcja vs Europa
 • Tajlandia: nowa droga dla zawodnika muay thai
@@ -54,15 +57,16 @@ YOL 1.3.5
 </pl-PL>
 <it-IT>
 YOL 1.3.5
+• Pass stagionale: Guerre d'inverno
 • Creazione del lottatore rinnovata: carta del lottatore, scelta del paese con bandiere, schede palestra e grafico radar
 • Lega Turca della Gabbia (TKL): derby, un rivale storico e la serata Turchia contro Europa
 • Thailandia: una nuova strada per un lottatore di Muay Thai
 • Il faccia a faccia ora parla: presentatore, botta e risposta e la nuova mossa Battuta
 • Molti più post sui social
-• Correzione delle decisioni dei giudici e combattimenti più fluidi su Android
 </it-IT>
 <id>
 YOL 1.3.5
+• Tiket Musim: Perang Musim Dingin
 • Pembuatan petarung baru: kartu petarung, pilihan negara berbendera, kartu sasana, dan grafik radar
 • Liga Kandang Turki (TKL): derbi, rival abadi, dan malam Turki vs Eropa
 • Thailand: jalan baru untuk petarung Muay Thai
