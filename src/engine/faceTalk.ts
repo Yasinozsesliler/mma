@@ -30,6 +30,20 @@ export function faceIntro(s: GameState, o: Opponent): FaceLine {
   const p = s.fighter.soyad;
   const r = o.soyad;
   const h = hikayeOf(s, o);
+  // Seri: daha önce iki ya da daha fazla kez karşılaştılarsa geçmişe gönderme yapan özel açılış
+  const seri = s.gecmis.filter((g) => g.rakipId === o.id);
+  if (seri.length >= 2) {
+    const g = seri.filter((x) => x.sonuc === 'G').length;
+    const m = seri.filter((x) => x.sonuc === 'M').length;
+    const son = seri[seri.length - 1];
+    const sozS =
+      seri.length === 2
+        ? g === m
+          ? L("ÜÇLEME GECESİ! Seri {2}-{3} berabere. Son maç {4} ile bitti. {0} ve {1}, bu gece hikâye kapanıyor!", [p, r, g, m, son.yontem])
+          : L("ÜÇLEME GECESİ! Seride {0} {2}-{3} önde. {1} için bu son şans!", [g > m ? p : r, g > m ? r : p, Math.max(g, m), Math.min(g, m)])
+        : L("{2}. KEZ KARŞI KARŞIYALAR! Seri {3}-{4}. {0} ve {1}, bu rekabetin sonu yok!", [p, r, seri.length + 1, g, m]);
+    return { kim: 's', soz: sozS };
+  }
   const soz: Record<Hikaye, () => string> = {
     super: () => L("Bayanlar baylar! Türkiye ile Avrupa bu sahnede yüz yüze: {0} ve Hexagon şampiyonu {1}!", [p, r]),
     derbi: () => L("Salonun yarısı bir şehir, yarısı öteki! Derbi gecesinin yıldızları {0} ve {1} yüz yüze!", [p, r]),

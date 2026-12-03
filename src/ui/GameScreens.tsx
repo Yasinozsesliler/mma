@@ -56,6 +56,7 @@ import { ActionGrid, ActionTile, FightCTA, HubHero, Notice } from './HubHome';
 import { CareerStage } from './NewCareer';
 import { CareerDashboard } from './CareerDashboard';
 import { OfferDesk } from './OfferDesk';
+import { chooseTurn, TURN_TEXT } from '../engine/turningPoint';
 import { NewGrowth } from './NewGrowth';
 import { NewOpponentScreen } from './NewOpponent';
 import { CampMatchCard, CampSiteBand, CampStages } from './NewCamp';
@@ -378,6 +379,18 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
             <Notice color={C.orange} icon="bullhorn" action={<Button label={L("Köşesine geç")} icon="weight-lifter" tone="gold" onPress={() => act((x) => (x.phase = 'salon'))} />}>
               {L("Öğrencilerinden {0} kişinin maçı var. Köşede sen dur!", [pendingBouts(s)])}
             </Notice>
+          ) : null}
+          {s.donum ? (
+            <Card accent={C.gold}>
+              <Text style={{ color: C.gold, fontFamily: F.display, fontSize: 13, letterSpacing: 1.5 }}>{L("KARİYER DÖNÜM NOKTASI")}</Text>
+              <P>{TURN_TEXT[s.donum.tur]()}</P>
+              <View style={{ gap: 8 }}>
+                <Button label={L("Devam et, yeniden inşa et")} icon="hammer-wrench" tone="gold" onPress={() => act((x) => { chooseTurn(x, 'devam'); })} />
+                <Button label={L("Sıklet değiştir")} icon="scale-balance" tone="ghost" onPress={() => { act((x) => { chooseTurn(x, 'siklet'); }); setWeightOpen(true); }} />
+                {s.contract ? <Button label={L("Organizasyon değiştir")} icon="swap-horizontal" tone="ghost" onPress={() => act((x) => { chooseTurn(x, 'org'); })} /> : null}
+                <Button label={L("Emekliliği düşün")} icon="flag-checkered" tone="ghost" onPress={() => { act((x) => { chooseTurn(x, 'emeklilik'); }); setConfirmRetire(true); }} />
+              </View>
+            </Card>
           ) : null}
           <LegendHubCard s={s} act={act} />
           <BeltLegendTease s={s} />

@@ -658,6 +658,7 @@ function beginFight(s: GameState) {
   rivalNewsMods(s, mods, k.oppMods);
   rivalStoryMods(s, mods, k.oppMods);
   hypeFightMods(s, mods, k.oppMods);
+  if (k.anEtki?.el) mods.vurus = (mods.vurus ?? 0) - 2;
   scoutMods(s, k.oppMods);
   perkFightMods(s, mods);
   brainMods(s, mods);
@@ -678,7 +679,7 @@ function beginFight(s: GameState) {
     pAd: s.fighter.lakap || s.fighter.soyad,
     koseAdi: s.takim.antrenor,
     opp,
-    mods: { stats: mods, plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: staffCutman(s), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
+    mods: { stats: mods, kesikRisk: (k.anEtki?.kesik ?? 0) + (k.kesikEk ?? 0), plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: staffCutman(s), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
     maxRaunt: unvan || anaMac ? 5 : 3,
     unvanMaci: unvan,
     anaMac,

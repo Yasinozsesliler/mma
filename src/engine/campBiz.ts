@@ -39,6 +39,15 @@ export function buyFacility(s: GameState): string {
 
 /** İtibar: -100 (kötü adam) … +100 (kahraman). */
 export const reputation = (s: GameState) => s.itibar ?? 0;
+
+export type MediaId = 'face' | 'heel' | 'soguk';
+/** Medya kimliği: basın ve sosyal medyadaki tepkilerden doğar. Kalabalığı ve PPV çarpanını değiştirir. */
+export const mediaIdentity = (s: GameState): MediaId => (reputation(s) >= 25 ? 'face' : reputation(s) <= -25 ? 'heel' : 'soguk');
+export const MEDIA_ID: Record<MediaId, { ad: () => string; not: () => string; ppv: number; renk: string }> = {
+  face: { ad: () => L("KAHRAMAN (FACE)"), not: () => L("Kalabalık seninle. PPV çarpanı ×1,1"), ppv: 1.1, renk: '#4fc37a' },
+  heel: { ad: () => L("KÖTÜ ADAM (HEEL)"), not: () => L("Salon seni yuhalıyor ama herkes izliyor. PPV çarpanı ×1,3"), ppv: 1.3, renk: '#ff5a5f' },
+  soguk: { ad: () => L("SOĞUKKANLI"), not: () => L("Kalabalık seni etkilemiyor. PPV çarpanı ×1,0"), ppv: 1, renk: '#7fb8ff' },
+};
 export const reputationLabel = (v: number) => (v >= 40 ? L("KAHRAMAN") : v >= 10 ? L("SEVİLEN") : v <= -40 ? L("KÖTÜ ADAM") : v <= -10 ? L("SİVRİ DİLLİ") : L("NÖTR"));
 
 export interface CampPressQ {

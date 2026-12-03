@@ -4,6 +4,7 @@ import { isComebackFight } from './comeback';
 import { isFarewellFight } from './farewell';
 import { L, LOC } from '../i18n';
 import { currentOrg } from './character';
+import { MEDIA_ID, mediaIdentity } from './campBiz';
 import { diffOf } from './challenges';
 import { followers } from './fame';
 import type { GameState, Opponent } from './types';
@@ -39,7 +40,7 @@ export function ppvPayout(s: GameState, opp: Opponent, hype: number | undefined)
   const ufc = s.stage === 'ufc';
   const buys = Math.round(((hype / 100) * Math.pow(Math.max(1000, followers(s)), 0.6) * (ufc ? 7 : 3)) / 100) * 100;
   const price = ufc ? 60 : 30;
-  const share = (s.sampiyon || opp.champion ? 0.03 : 0.015) * diffOf(s).ucret * (1 + (opp.pazarlik?.ppv ?? 0));
+  const share = (s.sampiyon || opp.champion ? 0.03 : 0.015) * diffOf(s).ucret * (1 + (opp.pazarlik?.ppv ?? 0)) * MEDIA_ID[mediaIdentity(s)].ppv;
   const pay = Math.round((buys * price * share) / 100) * 100;
   s.para += pay;
   return [L("📺 PPV: {0} satış (hype {1}). Payın: ${2}", [buys.toLocaleString(LOC), hype, pay.toLocaleString(LOC)])];

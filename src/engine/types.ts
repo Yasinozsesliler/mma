@@ -279,6 +279,8 @@ export type WeightCut = 'kademeli' | 'normal' | 'sert';
 export type PressChoice = 'saygili' | 'trash' | 'sessiz';
 
 export interface CampState {
+  /** Kilo kesimi baskısından gelen ek kesik riski (weightCut.ts) */
+  kesikEk?: number;
   /** Bu kampta ekip yemeği verildi (teamChem.ts) */
   ekipYemegi?: boolean;
   /** Bu haftanın sponsorlu kamp paylaşımı (sponsorPlacement.ts) */
@@ -406,6 +408,8 @@ export type Method = 'KO' | 'TKO' | 'SUB' | 'UD' | 'SD' | 'MD' | 'DRAW';
 
 export interface FightMods {
   stats: Partial<Stats>;
+  /** Kesik açılma riski çarpanı (kampta açılan kaş, sert kilo kesimi) */
+  kesikRisk?: number;
   plan: PlanKey;
   planUyum: boolean;
   /** Oyun planının destek katmanları (yarı etki) */
@@ -700,6 +704,10 @@ export interface GameState {
   dopingSayisi?: number;
   ceza?: { bitis: number; sebep: string };
   kadro?: { rol: string; seviye: number; ad: string; basla?: number }[];
+  /** Kemerin kaybedildiği hafta (turningPoint.ts) */
+  kemerKaybi?: number;
+  /** Bekleyen kariyer dönüm noktası kararı */
+  donum?: { tur: import('./turningPoint').TurnKind; hafta: number };
   hayvanlar?: Pet[];
   gece?: { risk: number; ziyaret: number };
   hastalik?: { ad: string; hafta: number; tedaviBitis?: number };

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { replyRival, answerCampPress, buyFacility, currentPressQ, FACILITIES, facilityCost, facilityLevel, fanHype, fanHypeLabel, pressAnsweredThisWeek, reputation, reputationLabel } from '../engine/campBiz';
+import { MEDIA_ID, mediaIdentity, replyRival, answerCampPress, buyFacility, currentPressQ, FACILITIES, facilityCost, facilityLevel, fanHype, fanHypeLabel, pressAnsweredThisWeek, reputation, reputationLabel } from '../engine/campBiz';
 import { brandById, BRANDS } from '../engine/sponsors';
 import { missionText, placeSponsor, placedBrand, placedThisWeek, placementFee } from '../engine/sponsorPlacement';
 import type { GameState } from '../engine/types';
@@ -268,6 +268,8 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
             </View>
             <Text style={[mb.meterV, { color: rep >= 10 ? '#5aa8ff' : rep <= -10 ? '#ff5a5a' : CREAM }]}>{reputationLabel(rep)}</Text>
           </View>
+          <Text style={[mb.idT, { color: MEDIA_ID[mediaIdentity(s)].renk }]}>{L("MEDYA KİMLİĞİ: {0}", [MEDIA_ID[mediaIdentity(s)].ad()])}</Text>
+          <Text style={mb.idN}>{MEDIA_ID[mediaIdentity(s)].not()}</Text>
         </Inner>
         {q ? (
           <Inner title={L("BASIN RÖPORTAJI")}>
@@ -353,4 +355,6 @@ const mb = StyleSheet.create({
   openSocial: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: GOLD, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 4 },
   openSocialT: { color: '#1a1206', fontFamily: F.display, fontSize: 14, letterSpacing: 0.5, flex: 1 },
   openSocialS: { color: '#3a2a0c', fontFamily: F.semi, fontSize: 11 },
+  idT: { fontFamily: F.display, fontSize: 13, textAlign: 'center', marginTop: 6, letterSpacing: 0.4 },
+  idN: { color: '#a59e90', fontFamily: F.semi, fontSize: 11.5, textAlign: 'center' },
 });

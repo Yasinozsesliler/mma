@@ -5,6 +5,7 @@ import { addFollowers, followers } from './fame';
 import { chance, clamp } from './rng';
 import type { GameState } from './types';
 import { fresh, oneOf } from './variety';
+import { staffLevel } from './staff';
 
 export type CampMomentId =
   | 'darbe'
@@ -20,7 +21,10 @@ export type CampMomentId =
   | 'genc'
   | 'eski_sakatlik'
   | 'aile'
-  | 'yeni_partner';
+  | 'yeni_partner'
+  | 'kas'
+  | 'el'
+  | 'catisma';
 export interface CampMoment {
   id: CampMomentId;
   metin: string;
@@ -33,6 +37,10 @@ export interface CampEffect {
   gelisim?: number;
   risk?: number;
   diyet?: boolean;
+  /** Sparda açılan kaş iyileşmeden maça gidildi: maçta kesik riski çarpanı */
+  kesik?: number;
+  /** Şiş elle maça gidildi: maçta vuruş -2 */
+  el?: boolean;
 }
 
 const fee = (s: GameState) => ({ amator: 200, bolgesel: 1_500, buyuk: 7_000, ufc: 25_000 })[s.stage];
@@ -59,6 +67,9 @@ export function maybeCampMoment(s: GameState) {
     { id: 'eski_sakatlik', ok: s.gecmis.length >= 4, metin: L("Eski bir sakatlığın sızlamaya başladı. Fizyoterapist bir hafta hafif çalışmanı öneriyor."), secenekler: [L("Hafif çalış"), L("Ağrı kesiciyle devam et")] },
     { id: 'aile', ok: true, metin: oneOf([L("Ailen kampı ziyaret etmek istiyor. Moral olur ama bir gün kaybedersin."), L("Annen bir tencere yemekle salona gelmiş. Diyetisyen dehşet içinde.")]), secenekler: [L("Kapıları aç"), L("Maçtan sonra görüşürüz")] },
     { id: 'yeni_partner', ok: pro, metin: L("Tarzı {0} ile birebir aynı olan bir spar partneri bulundu. Bir haftalığı {1}.", [rakip, $(Math.round(fee(s) * 0.6))]), secenekler: [L("Getir ({0})", [$(Math.round(fee(s) * 0.6))]), L("Kendi partnerlerimle yeter")] },
+    { id: 'kas', ok: true, metin: L("Sparring partneri çok sert girdi; dirsek kaşına denk geldi ve kaşın açıldı. Doktor iki dikiş attı."), secenekler: [L("Kampı yavaşlat, kaş iyileşsin"), L("Aynı tempoda devam (maçta kesik riski)")] },
+    { id: 'el', ok: true, metin: L("Sparda kafaya giden sert bir yumruktan sonra sağ elin şişti. Röntgen temiz ama yumruk sıkınca ağrıyor."), secenekler: [L("Eli dinlendir, güreşe ağırlık ver"), L("Bantla ve vurmaya devam et")] },
+    { id: 'catisma', ok: staffLevel(s, 'fizyo') > 0, metin: L("Fizyoterapistin yorgunluk değerlerini gösterip yükü azaltmak istiyor. {0} ise “Maça tam kondisyonla çıkacağız, tempo düşmez” diye diretiyor.", [hoca]), secenekler: [L("Fizyoterapisti dinle"), L("{0} haklı, tempo düşmesin", [hoca])] },
   ];
   const [a] = fresh(s, 'kamp_an', m.filter((x) => x.ok), 1, 9);
   if (a) k.kampAn = { id: a.id, metin: a.metin, secenekler: a.secenekler };
@@ -200,6 +211,39 @@ export function chooseCampMoment(s: GameState, i: number) {
         g(0.1);
         a.sonuc = L("Rakibinin kopyasıyla bir hafta: onun ritmine alıştın.");
       } else a.sonuc = L("Kendi partnerlerinle devam ettin.");
+      break;
+    case 'kas':
+      if (i === 0) {
+        g(-0.1);
+        sag(2);
+        a.sonuc = L("İki gün eldiven yok, sadece kondisyon. Kaş kapandı, maçta açılma riski normal.");
+      } else {
+        e.kesik = (e.kesik ?? 0) + 1.5;
+        a.sonuc = L("Kaşına vazelin, başına kask: kamp aksamadı. Ama dikiş tam kapanmadı; maçta kesik açılma riski yüksek.");
+      }
+      break;
+    case 'el':
+      if (i === 0) {
+        g(-0.06);
+        a.sonuc = L("Bir hafta eldiven yok; güreş ve kondisyon çalıştın. Elin maça iyileşmiş girecek.");
+      } else {
+        e.el = true;
+        e.risk = (e.risk ?? 0) + 0.15;
+        a.sonuc = L("Sıkı bantla devam ettin. Kamp aksamadı ama maçta yumrukların biraz daha zayıf olacak (vuruş -2).");
+      }
+      break;
+    case 'catisma':
+      if (i === 0) {
+        g(-0.07);
+        e.risk = (e.risk ?? 0) - 0.3;
+        bag(-3);
+        a.sonuc = L("Yük azaldı, vücudun toparlandı (sakatlık riski düştü). Hocan biraz bozuldu.");
+      } else {
+        g(0.08);
+        e.risk = (e.risk ?? 0) + 0.3;
+        bag(2);
+        a.sonuc = L("Tempo düşmedi, gelişim hızlandı; ama fizyoterapistin uyarısı boşuna değildi (sakatlık riski arttı).");
+      }
       break;
   }
   k.anEtki = e;

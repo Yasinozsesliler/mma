@@ -18,7 +18,7 @@ export function RivalNewsCard({ s, choose }: { s: GameState; choose: (v: string 
         <View style={{ flex: 1, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Icon name="incognito" size={14} color={C.orange} />
-            <Text style={st.kicker}>{L("RAKİP KAMPINDAN HABER")}</Text>
+            <Text style={st.kicker}>{h.id === 'degisim' ? L("RAKİP DEĞİŞİKLİĞİ") : L("RAKİP KAMPINDAN HABER")}</Text>
           </View>
           <Text style={st.name}>
             {o.ad} “{o.lakap}” {o.soyad}
@@ -29,7 +29,7 @@ export function RivalNewsCard({ s, choose }: { s: GameState; choose: (v: string 
       {h.sonuc ? (
         <>
           <Text style={st.result}>{h.sonuc}</Text>
-          <Text style={st.hint}>{L("Söylentinin doğru olup olmadığını maç gecesi göreceksin.")}</Text>
+          {h.id === 'degisim' ? null : <Text style={st.hint}>{L("Söylentinin doğru olup olmadığını maç gecesi göreceksin.")}</Text>}
           <Button label={L("Devam")} icon="arrow-right" tone="ghost" onPress={() => choose('rakipKapat')} />
         </>
       ) : (

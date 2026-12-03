@@ -5,6 +5,7 @@ import { fatigue, fatigueAfterFight } from './fatigue';
 import { dmAfterFight } from './dm';
 import { ppvPayout } from './hype';
 import { offerMult } from './fightOffer';
+import { checkTurningPoint } from './turningPoint';
 import { challengeCheck, challengeOnRetire, diffOf } from './challenges';
 import { noteEvren } from './universe';
 import { isAnadolu, legendCheck, legendHoldsUcc, legendInTkl, legendOffer, legendRivals } from './legendRun';
@@ -600,6 +601,7 @@ function updateRank(s: GameState, opp: Opponent, won: boolean, draw: boolean): s
     }
     loseBelt(s, org, s.fighter.siklet);
     s.sampiyon = false;
+    s.kemerKaybi = s.hafta;
     s.rank = randInt(1, 2);
     return tL("💔 Kemeri kaybettin. Yeni sıralaman #{0}.", [s.rank]);
   }
@@ -665,6 +667,7 @@ export function afterPostFight(s: GameState) {
   const finishMethod = ['KO', 'TKO', 'SUB'].includes(s.pending.dovus?.sonuc?.yontem ?? '');
   s.pending = {};
   s.phase = 'hub';
+  checkTurningPoint(s, won);
 
   if (s.fighter.yas >= 45 || s.meydanBitti || farewellDone(s)) {
     challengeOnRetire(s);

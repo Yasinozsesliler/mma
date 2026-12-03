@@ -16,6 +16,9 @@ export interface ManualCut {
   dilim: number;
   log: string[];
   suKesildi?: boolean;
+  /** Vücut suyu tutuyor: ilk iki eylem yarı verimli (tartı beklenen hızda düşmez) */
+  inatci?: number;
+  sauna?: number;
 }
 
 export const CUT_SLOTS = 4;
@@ -37,7 +40,8 @@ export function startManualCut(s: GameState) {
   const [a, b] = s.stage === 'amator' ? [1.2, 2] : [2.4, 3.5];
   const fazla = a + rand() * (b - a) + (k.kisaHaber ? 1.2 : 0) - cutBonus(s) * 8 - (k.anEtki?.diyet ? 0.6 : 0);
   const m = CUT_METHODS[k.kilo ?? 'normal'];
-  k.kesim = { fazla: r1(Math.max(0.4, fazla + m.tartiYuku + 0.8)), enerji: m.enerji, dilim: 0, log: [] };
+  const inatci = rand() < 0.25 ? 2 : 0;
+  k.kesim = { fazla: r1(Math.max(0.4, fazla + m.tartiYuku + 0.8)), enerji: m.enerji, dilim: 0, log: inatci ? [L("⚠️ Tartıya 48 saat kala vücut suyu tutuyor: tartı beklenen hızda düşmüyor. İlk iki adım yarı verimli olacak.")] : [], inatci };
   k.step = 'kesim';
 }
 
@@ -50,7 +54,10 @@ export function cutAction(s: GameState, a: CutAction) {
   const d = CUT_ACTIONS[a];
   // Enerjisi düşükken vücut daha az su bırakır
   const eff = c.enerji < 35 ? 0.7 : 1;
-  const kg = r1((d.kg[0] + rand() * (d.kg[1] - d.kg[0])) * (d.kg[0] > 0 ? eff : 1));
+  const stall = d.kg[0] > 0 && (c.inatci ?? 0) > 0;
+  if (stall) c.inatci = (c.inatci ?? 0) - 1;
+  const kg = r1((d.kg[0] + rand() * (d.kg[1] - d.kg[0])) * (d.kg[0] > 0 ? eff : 1) * (stall ? 0.5 : 1));
+  if (a === 'sauna') c.sauna = (c.sauna ?? 0) + 1;
   c.fazla = r1(c.fazla - kg);
   c.enerji = Math.max(0, Math.min(100, c.enerji + d.enerji));
   if (a === 'su') c.suKesildi = true;
@@ -69,12 +76,19 @@ export function manualCutResult(s: GameState, lines: string[], hidrasyon: boolea
     s.populerlik = Math.max(0, s.populerlik - 5);
     return;
   }
+  const unvan = !!(s.pending.rakip?.champion || s.sampiyon);
   if (c.fazla > 0) {
-    lines.push(L("❌ Tartıyı {0} kilo kaçırdın! Ücretinin %20’si rakibe gidiyor.", [c.fazla]));
-    k.ucretCeza = 0.2;
+    lines.push(unvan ? L("❌ Tartıyı {0} kilo kaçırdın! Maç catchweight oynanacak ve ücretinin %30’u rakibe gidiyor.", [c.fazla]) : L("❌ Tartıyı {0} kilo kaçırdın! Ücretinin %20’si rakibe gidiyor.", [c.fazla]));
+    k.ucretCeza = unvan ? 0.3 : 0.2;
     add('kondisyon', -4);
     s.populerlik = Math.max(0, s.populerlik - 2);
   } else lines.push(L("✅ Tartıdasın: limitin {0} kilo altı. Kesimi kendin yönettin.", [Math.abs(c.fazla)]));
+  // Sauna baskısı: kuruyan cilt kolay açılır, çene erken sarsılır
+  if ((c.sauna ?? 0) >= 2) {
+    add('cene', -1);
+    k.kesikEk = (k.kesikEk ?? 0) + 0.5;
+    lines.push(L("🔥 Sauna baskısı: vücut kurudu. Maçta çene -1 ve kesik açılma riski arttı."));
+  }
   // Su kesimiyle limite tam inip (fazla kurumadan) enerjini korumak: rehidrasyon sonrası kafeste rakibinden iri
   if (c.suKesildi && c.fazla <= 0 && c.fazla >= -0.5 && c.enerji >= 70) {
     add('vurus', 3);

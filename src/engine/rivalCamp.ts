@@ -3,9 +3,13 @@
 // küçük bir avantaj ya da sürpriz olarak döner; gerçek kafese çıkmadan önce ortaya çıkar.
 import { L, LOC } from '../i18n';
 import { chance, clamp, pick } from './rng';
-import type { GameState, StatKey, Stats } from './types';
+import type { GameState, Opponent, StatKey, Stats } from './types';
+import { generateOpponent } from './opponents';
+import { ensureHabits } from './habits';
+import { addHype } from './hype';
+import { BACKGROUNDS } from './data';
 
-export type RivalNewsId = 'sakat' | 'kilo' | 'hoca' | 'casus';
+export type RivalNewsId = 'sakat' | 'kilo' | 'hoca' | 'casus' | 'degisim';
 export interface RivalNews {
   id: RivalNewsId;
   /** Haber gerçekten doğru mu (oyuncu bilmez) */
@@ -17,6 +21,8 @@ export interface RivalNews {
   bedel?: number;
   stat?: StatKey;
   kapandi?: boolean;
+  /** Rakip değişikliği: organizasyonun önerdiği yeni rakip */
+  yeni?: Opponent;
 }
 
 const fee = (s: GameState) => ({ amator: 150, bolgesel: 1_200, buyuk: 6_000, ufc: 25_000 })[s.stage];
@@ -25,7 +31,9 @@ const fee = (s: GameState) => ({ amator: 150, bolgesel: 1_200, buyuk: 6_000, ufc
 export function maybeRivalNews(s: GameState) {
   const k = s.pending.kamp;
   const o = s.pending.rakip;
-  if (!k || !o || k.rakipHaber || k.kankaAn || s.stage === 'amator' || !chance(0.55)) return;
+  if (!k || !o || k.rakipHaber || k.kankaAn || s.stage === 'amator') return;
+  if (!o.champion && !s.sampiyon && !o.eleme && !(s.gp && !s.gp.bitti) && !o.ozelMac && o.ligSira == null && !o.evren && o.rivalry < 2 && k.hafta >= 4 && chance(0.12)) return opponentSwap(s);
+  if (!chance(0.55)) return;
   const id = pick<RivalNewsId>(['sakat', 'kilo', 'hoca', 'casus']);
   const ad = o.soyad;
   const stat = pick<StatKey>(['gures', 'vurus', 'kondisyon', 'yer']);
@@ -40,11 +48,41 @@ export function maybeRivalNews(s: GameState) {
     k.rakipHaber = { id, dogru: chance(0.65), bedel: fee(s) * 2, metin: L("{0} kampından eski bir sparring ortağı aradı: rakibin oyun planını satmak istiyor.", [ad]), secenekler: [L("Satın al ({0})", [`$${(fee(s) * 2).toLocaleString(LOC)}`]), L("Reddet, böyle kazanmam")] };
 }
 
+/** Kısa haber rakip değişikliği: rakip sakatlanıp çekilir, organizasyon farklı stilde bir yedek önerir. */
+function opponentSwap(s: GameState) {
+  const k = s.pending.kamp!;
+  const o = s.pending.rakip!;
+  let y = generateOpponent(s, { zorluk: o.zorluk ?? 0, rank: o.rank }, [o]);
+  for (let i = 0; i < 10 && y.stil === o.stil; i++) y = generateOpponent(s, { zorluk: o.zorluk ?? 0, rank: o.rank }, [o]);
+  y.macHafta = o.macHafta;
+  y.sehir = o.sehir;
+  y.etiket = o.etiket;
+  y.pazarlik = { ...(o.pazarlik ?? {}), ucret: (o.pazarlik?.ucret ?? 0) + 0.25 };
+  k.rakipHaber = {
+    id: 'degisim',
+    dogru: true,
+    yeni: y,
+    metin: L("{0} kampta sakatlandı ve maçtan çekildi. Organizasyon yerine {1} {2} ({3}) önerdi. Kabul edersen ücretine %25 ek ve hype gelir ama oyun planın eski rakibe göre kuruldu.", [o.soyad, y.ad, y.soyad, BACKGROUNDS[y.stil].ad]),
+    secenekler: [L("Kabul et: yeni rakip"), L("Reddet: maç iptal (popülerlik -2)")],
+  };
+}
+
 export function chooseRivalNews(s: GameState, i: number) {
   const k = s.pending.kamp;
   const h = k?.rakipHaber;
   if (!k || !h || h.karar != null) return;
   h.karar = i;
+  if (h.id === 'degisim') {
+    if (i === 0 && h.yeni) {
+      s.pending.rakip = h.yeni;
+      ensureHabits(s, h.yeni);
+      k.storyIzlenen = [];
+      k.planUyum = false;
+      addHype(s, 10, L("Son dakika rakip değişikliği"));
+      h.sonuc = L("Kabul ettin. Yeni rakip, yeni stil: planını gözden geçirmek için az zamanın var.");
+    } else h.sonuc = L("Reddettin. Organizasyon maçı karttan çıkardı.");
+    return;
+  }
   const ad = s.pending.rakip?.soyad ?? '';
   if (h.id === 'hoca' && i === 0) {
     s.para -= h.bedel ?? 0;
@@ -60,7 +98,14 @@ export function chooseRivalNews(s: GameState, i: number) {
 
 export const closeRivalNews = (s: GameState) => {
   const h = s.pending.kamp?.rakipHaber;
-  if (h?.sonuc) h.kapandi = true;
+  if (!h?.sonuc) return;
+  h.kapandi = true;
+  if (h.id === 'degisim' && h.karar === 1) {
+    s.populerlik = clamp(s.populerlik - 2, 0, 100);
+    s.haberler.unshift(L("📋 Rakibin çekildi, yedek teklifi reddettin: maç iptal edildi."));
+    s.pending = {};
+    s.phase = 'hub';
+  }
 };
 /** Karar bekleyen haber varsa kamp haftası ilerlemez. */
 export const rivalNewsOpen = (s: GameState) => {
@@ -74,6 +119,10 @@ const add = (m: Partial<Stats>, k: StatKey, d: number) => (m[k] = (m[k] ?? 0) + 
 export function rivalNewsMods(s: GameState, mods: Partial<Stats>, oppMods: Partial<Stats>) {
   const h = s.pending.kamp?.rakipHaber;
   if (!h || h.karar == null) return;
+  if (h.id === 'degisim') {
+    if (h.karar === 0) add(mods, 'iq', -1);
+    return;
+  }
   const ad = s.pending.rakip?.soyad ?? '';
   let line = '';
   if (h.id === 'sakat') {

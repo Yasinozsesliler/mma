@@ -244,7 +244,7 @@ function addDmg(fs: FightState, victim: Side, d0: number) {
   // Darbe almak nefesi de keser (özellikle gövdeye).
   if (victim === 'p') fs.pKondisyon = clamp(fs.pKondisyon - d * 0.4, 5, 100);
   else fs.oKondisyon = clamp(fs.oKondisyon - d * 0.4, 5, 100);
-  if (victim === 'p' && !fs.kesik && fs.pHasar > 35 && chance(0.06 * (1 - (fs.mods.cutman ?? 0) * 0.2))) {
+  if (victim === 'p' && !fs.kesik && fs.pHasar > 35 && chance(0.06 * (1 + (fs.mods.kesikRisk ?? 0)) * (1 - (fs.mods.cutman ?? 0) * 0.2))) {
     fs.kesik = true;
     fs.log.push(L("🩸 Kaşının üstünde kesik açıldı! Kan gözüne akıyor."));
     moment(fs, '🩸', L("Kaşın açıldı, gözüne akan kanla dövüşmeye devam ettin."), 3, false);
