@@ -1,5 +1,6 @@
 import { applyWeekPlan } from './weekPlan';
-import { gameplanSync, supportPlans } from './gameplan';
+import { gameplanSync, strategyRiskMods, supportPlans } from './gameplan';
+import { careGrowth, careRisk, CUT_METHODS } from './campCare';
 import { brainMods } from './brain';
 import { diffOf } from './challenges';
 import { scoutMods, scoutRival } from './scouting';
@@ -408,6 +409,7 @@ function runCamp(s: GameState) {
       perkCamp(s) *
       medya *
       yorgun *
+      careGrowth(s) *
       (1 + (k.anEtki?.gelisim ?? 0));
     // Kamp odak alanı en kötü +2 gelişir; iyi koşullarda +5'e kadar.
     const d = addStat(f.stats, k.focus, clamp(Math.round(g), 2, 5), 2);
@@ -418,6 +420,11 @@ function runCamp(s: GameState) {
   }
   const hp = applyWeekPlan(s);
   k.ozet.push(...hp.lines);
+  const cm = CUT_METHODS[k.kilo ?? 'normal'];
+  if (cm.saglik) {
+    s.saglik = clamp(s.saglik + cm.saglik, 0, 100);
+    k.ozet.push(L("⚖️ Kilo yöntemi ({0}): sağlık {1}.", [cm.ad(), cm.saglik]));
+  }
   if (drill.ort) k.ozet.push(L("🎯 Antrenman seansları: ortalama {0} puan · gelişim +%{1}, sakatlık riski -%{2}", [drill.ort, Math.round((drill.gelisim - 1) * 100), Math.round((1 - drill.risk) * 100)]));
   s.motivasyon += campMotivation(s);
   const puan = clamp(campPoints(s, k.intensity ?? 'orta', !!k.kisaHaber) + site.puan + staffCampPoints(s), k.kisaHaber ? 1 : 2, 3);
@@ -500,7 +507,7 @@ function runCamp(s: GameState) {
   k.ozet.push(...notes);
 
   // Sakatlık zarı
-  const risk = intensity.risk * (1.3 - s.saglik / 200) * (k.kisaHaber ? 0.5 : len.risk) * injuryMultiplier(s) * site.risk * drill.risk * (1 + (k.anEtki?.risk ?? 0)) * hp.risk;
+  const risk = intensity.risk * (1.3 - s.saglik / 200) * (k.kisaHaber ? 0.5 : len.risk) * injuryMultiplier(s) * site.risk * drill.risk * (1 + (k.anEtki?.risk ?? 0)) * hp.risk * careRisk(s);
   if (chance(risk)) {
     const inj = randomInjury(3, 8);
     s.sakatliklar.push(inj);
@@ -530,7 +537,10 @@ function weighIn(s: GameState) {
   const org = ORGS[currentOrg(s)];
   const lines: string[] = [L("⚖️ TARTI GÜNÜ")];
   const cut = k.kilo ?? 'normal';
-  if (k.kesim) manualCutResult(s, lines, !!org.hidrasyon);
+  if (k.kesim) {
+    manualCutResult(s, lines, !!org.hidrasyon);
+    if (!k.iptal) for (const [st, v] of Object.entries(CUT_METHODS[cut].mods) as [StatKey, number][]) k.mods[st] = (k.mods[st] ?? 0) + v;
+  }
   // Eski kayıtlar: elle kesim başlamadan tartıya gelindiyse hazır yöntemlerle sonuçlanır
   else if (cut === 'kademeli') {
     if (chance(0.97)) lines.push(L("Kilon tam. Taze ve güçlü hissediyorsun."));
@@ -651,6 +661,7 @@ function beginFight(s: GameState) {
     s.saglik = Math.max(5, s.saglik - 4);
   }
   s.sakatliklar.forEach((i) => (mods[i.stat] = (mods[i.stat] ?? 0) - i.ceza));
+  Object.entries(strategyRiskMods(s)).forEach(([st, v]) => (mods[st as StatKey] = (mods[st as StatKey] ?? 0) + (v ?? 0)));
   if (s.saglik < 60) STAT_KEYS.forEach((st) => (mods[st] = (mods[st] ?? 0) - Math.round((60 - s.saglik) / 10)));
   const unvan = opp.champion || s.sampiyon;
   // Veda maçı her organizasyonda gecenin ana maçıdır (5 raunt).

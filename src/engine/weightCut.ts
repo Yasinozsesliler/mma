@@ -4,6 +4,7 @@ import { L } from '../i18n';
 import { WEIGHT_CLASSES } from './data';
 import { rand } from './rng';
 import { cutBonus } from './shop';
+import { CUT_METHODS } from './campCare';
 import type { GameState } from './types';
 
 export type CutAction = 'sauna' | 'su' | 'kosu' | 'banyo' | 'dinlen';
@@ -35,7 +36,8 @@ export function startManualCut(s: GameState) {
   if (!k || k.kesim) return;
   const [a, b] = s.stage === 'amator' ? [1.2, 2] : [2.4, 3.5];
   const fazla = a + rand() * (b - a) + (k.kisaHaber ? 1.2 : 0) - cutBonus(s) * 8 - (k.anEtki?.diyet ? 0.6 : 0);
-  k.kesim = { fazla: r1(Math.max(0.6, fazla)), enerji: 100, dilim: 0, log: [] };
+  const m = CUT_METHODS[k.kilo ?? 'normal'];
+  k.kesim = { fazla: r1(Math.max(0.4, fazla + m.tartiYuku + 0.8)), enerji: m.enerji, dilim: 0, log: [] };
   k.step = 'kesim';
 }
 

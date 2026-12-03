@@ -321,6 +321,8 @@ export interface CampState {
   /** Antrenman ortağıyla karar anı (kamp başına en fazla bir) */
   kankaAn?: import('./partner').PartnerMoment;
   kankaBitti?: boolean;
+  /** Toparlanma merkezi: son kullanıldığı hafta ve yöntem sayıları (campCare.ts) */
+  bakim?: { hafta: number; dinlenme: number; fizyo: number; buz: number; masaj: number };
   /** Oyun planı kurucusu: katman başına tarz ve ana katman (gameplan.ts) */
   strateji?: import('./gameplan').Strategy;
   /** Haftalık antrenman planı: 7 gün × 3 seans (weekPlan.ts) */
