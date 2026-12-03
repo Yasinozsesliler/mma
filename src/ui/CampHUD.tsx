@@ -18,6 +18,7 @@ import { Icon, type IconName } from './components';
 import { GameplanBoard } from './GameplanBoard';
 import { hydration } from '../engine/campCare';
 import { RecoveryBoard } from './RecoveryBoard';
+import { MediaBoard } from './MediaBoard';
 import { WeightCutBoard } from './WeightCutBoard';
 import { CoverImage } from './CoverImage';
 import { CAMP_ART } from './NewCamp';
@@ -38,7 +39,7 @@ function WeightGauge({ fill, h }: { fill: number; h: number }) {
   );
 }
 
-type Tab = 'genel' | 'haftalik' | 'oyun' | 'hoca' | 'kilo' | 'saglik';
+type Tab = 'genel' | 'haftalik' | 'oyun' | 'hoca' | 'kilo' | 'saglik' | 'medya';
 type Act = (fn: (s: GameState) => void) => void;
 
 const DAYS = () => [L("PZT"), L("SAL"), L("ÇAR"), L("PER"), L("CUM"), L("CMT"), L("PAZ")];
@@ -334,18 +335,21 @@ export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPla
         </Pressable>
       </View>
 
-      {/* Sıradaki maç afişi */}
-      <LinearGradient colors={['#1a0608', '#3b0b10', '#1a0608']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={st.poster}>
-        <AvatarHD look={s.fighter.gorunum} size={44} ring={C.red} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <Text style={st.posterOrg}>{org.kisa}</Text>
-          <Text style={st.posterVs} numberOfLines={1}>
-            {s.fighter.soyad.toLocaleUpperCase(LOC)} vs {o.soyad.toLocaleUpperCase(LOC)}
-          </Text>
-          <Text style={st.posterSub}>{WEIGHT_CLASSES[s.fighter.siklet].ad.toLocaleUpperCase(LOC)}</Text>
-        </View>
-        <AvatarHD look={o.gorunum} size={44} ring={C.blue} />
-      </LinearGradient>
+      {/* Sıradaki maç afişi: dokununca sponsorluk ve medya */}
+      <Pressable onPress={() => setTab('medya')}>
+        <LinearGradient colors={['#1a0608', '#3b0b10', '#1a0608']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.poster, tab === 'medya' && st.panelOn]}>
+          <AvatarHD look={s.fighter.gorunum} size={44} ring={C.red} />
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Text style={st.posterOrg}>{org.kisa}</Text>
+            <Text style={st.posterVs} numberOfLines={1}>
+              {s.fighter.soyad.toLocaleUpperCase(LOC)} vs {o.soyad.toLocaleUpperCase(LOC)}
+            </Text>
+            <Text style={st.posterSub}>{WEIGHT_CLASSES[s.fighter.siklet].ad.toLocaleUpperCase(LOC)}</Text>
+            <Text style={st.manage}>{L("SPONSOR VE MEDYA ›")}</Text>
+          </View>
+          <AvatarHD look={o.gorunum} size={44} ring={C.blue} />
+        </LinearGradient>
+      </Pressable>
 
       {/* Sekmeler */}
       <View style={st.tabs}>
@@ -361,6 +365,8 @@ export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPla
         <WeightCutBoard s={s} act={act} width={Math.min(420, win.width) - 44} />
       ) : tab === 'saglik' ? (
         <RecoveryBoard s={s} act={act} />
+      ) : tab === 'medya' ? (
+        <MediaBoard s={s} act={act} />
       ) : tab === 'haftalik' ? (
         <WeekPlanner s={s} act={act} />
       ) : tab === 'oyun' ? (

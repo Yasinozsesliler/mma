@@ -3,6 +3,7 @@
 // 2) Kilo düşme yöntemi: kamp boyunca nasıl kilo verileceği; tartı yükünü, enerjiyi ve kafes etkilerini belirler.
 import { L } from '../i18n';
 import { INTENSITY } from './camp';
+import { facilityGrowth, facilityRisk } from './campBiz';
 import { siteById } from './gyms';
 import { clamp } from './rng';
 import { injuryMultiplier } from './shop';
@@ -64,11 +65,11 @@ export function doCare(s: GameState, id: CareId): string {
 }
 
 /** Dinlenme günleri kamp gelişimini biraz düşürür (gün başına %5). */
-export const careGrowth = (s: GameState) => 1 - (s.pending.kamp?.bakim?.dinlenme ?? 0) * 0.05;
+export const careGrowth = (s: GameState) => (1 - (s.pending.kamp?.bakim?.dinlenme ?? 0) * 0.05) * facilityGrowth(s);
 /** Fizyoterapi ve masaj kamp sonu sakatlık riskini düşürür. */
 export const careRisk = (s: GameState) => {
   const b = s.pending.kamp?.bakim;
-  return Math.max(0.55, 1 - (b?.fizyo ?? 0) * 0.12 - (b?.masaj ?? 0) * 0.05 - (b?.dinlenme ?? 0) * 0.08);
+  return Math.max(0.45, (1 - (b?.fizyo ?? 0) * 0.12 - (b?.masaj ?? 0) * 0.05 - (b?.dinlenme ?? 0) * 0.08) * facilityRisk(s));
 };
 
 /** Kamp sonu sakatlık zarının yaklaşık olasılığı (ekranda gösterilen genel risk). */

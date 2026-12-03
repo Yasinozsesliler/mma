@@ -321,6 +321,8 @@ export interface CampState {
   /** Antrenman ortağıyla karar anı (kamp başına en fazla bir) */
   kankaAn?: import('./partner').PartnerMoment;
   kankaBitti?: boolean;
+  /** Kamp röportajı: son cevaplanan hafta (campBiz.ts) */
+  basinCevap?: { hafta: number; secim: 'a' | 'b' };
   /** Maç girişi ekranı açıldı (yüz yüze ve yürüyüş seçiminden sonra) */
   macOncesi?: boolean;
   /** Toparlanma merkezi: son kullanıldığı hafta ve yöntem sayıları (campCare.ts) */
@@ -679,6 +681,10 @@ export interface GameState {
   basarimlar?: string[];
   ufcKademe?: number;
   sponsorlar?: SponsorDeal[];
+  /** Antrenman tesisi kademesi 0-3 (campBiz.ts) */
+  tesis?: number;
+  /** İtibar: -100 kötü adam … +100 kahraman (campBiz.ts) */
+  itibar?: number;
   sponsorTeklif?: SponsorDeal[];
   doping?: { kalan: number };
   dopingSayisi?: number;
