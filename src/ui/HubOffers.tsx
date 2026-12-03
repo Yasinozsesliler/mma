@@ -57,7 +57,7 @@ export function HubOffers({ s, act }: { s: GameState; act: Act }) {
           action={
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}>
-                <Button label={L("Satın al · {0}", [$(kb.fiyat)])} icon="cart" tone="gold" disabled={s.para < kb.fiyat} onPress={() => run(buyRare)} />
+                <Button label={L("Satın al")} icon="cart" tone="gold" disabled={s.para < kb.fiyat} onPress={() => run(buyRare)} />
               </View>
               <View style={{ flex: 1 }}>
                 <Button label={L("Geç")} icon="close" tone="ghost" onPress={() => act(skipRare)} />
@@ -66,6 +66,8 @@ export function HubOffers({ s, act }: { s: GameState; act: Act }) {
           }
         >
           {L("🕶️ KARABORSA: Bir tanıdık elinde {0} olduğunu söylüyor. {1} Sahte çıkma ihtimali her zaman var.", [it.ad(), it.stat ? L("Maçta küçük bir avantaj sağlar.") : L("Sadece koleksiyon değeri var.")])}
+          {'\n'}
+          <Text style={{ color: C.gold, fontFamily: F.display }}>{L("Fiyat: {0}", [$(kb.fiyat)])}</Text>
         </Notice>
       ) : null}
       {msg ? (

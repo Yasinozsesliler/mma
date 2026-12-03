@@ -12198,4 +12198,5 @@ export const RU: Record<string, string> = {
   "🕶️ KARABORSA: Bir tanıdık elinde {0} olduğunu söylüyor. {1} Sahte çıkma ihtimali her zaman var.": "🕶️ ЧЁРНЫЙ РЫНОК: Знакомый говорит, что у него есть {0}. {1} Всегда есть шанс подделки.",
   "Maçta küçük bir avantaj sağlar.": "Даёт небольшое преимущество в бою.",
   "Sadece koleksiyon değeri var.": "Только коллекционная ценность.",
+  "Fiyat: {0}": "Цена: {0}",
 };

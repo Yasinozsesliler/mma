@@ -12287,4 +12287,5 @@ export const DE: Record<string, string> = {
   "🕶️ KARABORSA: Bir tanıdık elinde {0} olduğunu söylüyor. {1} Sahte çıkma ihtimali her zaman var.": "🕶️ SCHWARZMARKT: Ein Bekannter sagt, er hat {0}. {1} Es kann immer eine Fälschung sein.",
   "Maçta küçük bir avantaj sağlar.": "Gibt im Kampf einen kleinen Vorteil.",
   "Sadece koleksiyon değeri var.": "Nur Sammlerwert.",
+  "Fiyat: {0}": "Preis: {0}",
 };

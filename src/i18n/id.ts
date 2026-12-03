@@ -11870,4 +11870,5 @@ export const ID: Record<string, string> = {
   "🕶️ KARABORSA: Bir tanıdık elinde {0} olduğunu söylüyor. {1} Sahte çıkma ihtimali her zaman var.": "🕶️ PASAR GELAP: Seorang kenalan bilang punya {0}. {1} Selalu ada kemungkinan palsu.",
   "Maçta küçük bir avantaj sağlar.": "Memberi sedikit keunggulan saat laga.",
   "Sadece koleksiyon değeri var.": "Hanya nilai koleksi.",
+  "Fiyat: {0}": "Harga: {0}",
 };
