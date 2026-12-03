@@ -102,3 +102,35 @@ export function closeAwards(s: GameState) {
 }
 
 export const awardCount = (s: GameState) => (s.oduller ?? []).length;
+
+// ---------- Sezon sonu özeti ----------
+
+/** Biten sezonun (yaşın) profesyonel karnesi. */
+export function seasonRecord(s: GameState, yas: number) {
+  const f = s.gecmis.filter((h) => h.yas === yas && h.org !== 'amator');
+  return { g: f.filter((h) => h.sonuc === 'G').length, m: f.filter((h) => h.sonuc === 'M').length, b: f.filter((h) => h.sonuc === 'B').length, ko: f.filter((h) => h.sonuc === 'G' && (h.yontem === 'KO' || h.yontem === 'TKO' || h.yontem === 'SUB')).length };
+}
+
+export type SeasonPlan = 'koru' | 'tirman' | 'siklet' | 'super';
+
+/** Gelecek sezon hedefi: kemeri koru / sıralamada tırman motivasyon verir, süper maç popülerlik getirir. */
+export function chooseSeasonPlan(s: GameState, p: SeasonPlan): string {
+  if (s.sezonHedefi?.yil === s.odulYil) return L("Bu sezonun hedefi zaten belirlendi.");
+  s.sezonHedefi = { yil: s.odulYil ?? 0, plan: p };
+  if (p === 'koru' || p === 'tirman') {
+    s.motivasyon = clamp(s.motivasyon + 1, -2, 2);
+    return p === 'koru' ? L("Hedef: kemeri korumak. Motivasyon +1, bir sonraki kamp daha verimli.") : L("Hedef: zirveye tırmanmak. Motivasyon +1, bir sonraki kamp daha verimli.");
+  }
+  if (p === 'super') {
+    s.populerlik = clamp(s.populerlik + 3, 0, 100);
+    return L("Süper maç çağrın gündem oldu. Popülerlik +3.");
+  }
+  return L("Hedef: üst sıklet. Sıklet değişimini Antrenman bölümünden yapabilirsin.");
+}
+
+export function seasonCoachNote(s: GameState, r: { g: number; m: number }) {
+  if (s.sampiyon && r.m === 0) return L("“Harika bir sezondu. Ama şampiyon olmak kolay, şampiyon kalmak zordur. Şimdi dinlenme zamanı, sonra yeni hedefler.”");
+  if (r.g > r.m) return L("“İyi bir sezon geçirdik. Doğru yoldayız; gelecek yıl daha büyük maçlar istiyorum.”");
+  if (r.g === r.m) return L("“İnişli çıkışlı bir yıl. Kampları ciddiye alırsak gelecek sezon farklı olur.”");
+  return L("“Zor bir sezondu. Ama her büyük dövüşçü dipten döndü. Baştan başlıyoruz.”");
+}

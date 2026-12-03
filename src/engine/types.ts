@@ -681,6 +681,8 @@ export interface GameState {
   basarimlar?: string[];
   ufcKademe?: number;
   sponsorlar?: SponsorDeal[];
+  /** Sezon sonu seçilen hedef (awards.ts) */
+  sezonHedefi?: { yil: number; plan: import('./awards').SeasonPlan };
   /** Antrenman tesisi kademesi 0-3 (campBiz.ts) */
   tesis?: number;
   /** İtibar: -100 kötü adam … +100 kahraman (campBiz.ts) */

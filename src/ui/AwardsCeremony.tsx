@@ -1,4 +1,5 @@
 // Yıl sonu ödül töreni: kategori kategori adaylar okunur, zarf açılır, kazanan sahneye çağrılır.
+import { SeasonSummary } from './SeasonSummary';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Modal, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -189,7 +190,7 @@ export function AwardsCeremony({ s, act }: { s: GameState; act: Act }) {
     <Screen
       footer={
         done ? (
-          <Button label={L("Törenden ayrıl")} icon="exit-run" tone="gold" onPress={() => act(closeAwards)} />
+          <Button label={L("YENİ SEZONA BAŞLA")} icon="arrow-right" tone="gold" onPress={() => act(closeAwards)} />
         ) : (
           <Button label={L("Zarfı aç")} icon="email-open" tone="gold" disabled={zarf} onPress={() => setZarf(true)} />
         )
@@ -237,6 +238,7 @@ export function AwardsCeremony({ s, act }: { s: GameState; act: Act }) {
           ) : null}
         </View>
       )}
+      {done ? <SeasonSummary s={s} act={act} yil={t.yil} yas={t.yas} won={kazanilan} /> : null}
     </Screen>
   );
 }

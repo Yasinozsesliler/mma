@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { answerCampPress, buyFacility, currentPressQ, FACILITIES, facilityCost, facilityLevel, fanHype, fanHypeLabel, pressAnsweredThisWeek, reputation, reputationLabel } from '../engine/campBiz';
+import { replyRival, answerCampPress, buyFacility, currentPressQ, FACILITIES, facilityCost, facilityLevel, fanHype, fanHypeLabel, pressAnsweredThisWeek, reputation, reputationLabel } from '../engine/campBiz';
 import { brandById, BRANDS } from '../engine/sponsors';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
@@ -56,6 +56,8 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
   const cevap = pressAnsweredThisWeek(s);
   const o = s.pending.rakip;
   const posts = (s.sosyal ?? []).filter((p) => p.tur !== 'oyuncu').slice(0, 3);
+  const rivalPost = (s.sosyal ?? []).find((p) => !!o && p.hedefId === o.id && !p.yanitlandi);
+  const [rmsg, setRmsg] = useState('');
   const others = BRANDS.filter((b) => !deals.some((d) => d.marka === b.id) && b.minStage === s.stage).slice(0, 3);
 
   return (
@@ -177,6 +179,40 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
             <Text style={[mb.hypeL, { color: hype >= 75 ? C.green : hype >= 45 ? GOLD : '#f0a030' }]}>{fanHypeLabel(hype)}</Text>
           </Inner>
         </View>
+        {rivalPost && act ? (
+          <Inner title={L("RAKİBE CEVAP VER")}>
+            <Text style={mb.ptext} numberOfLines={2}>
+              {rivalPost.kullanici}: “{rivalPost.metin}”
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
+              {(
+                [
+                  ['saygi', L("SAYGI"), '#2f7d4a', '#5ccf8a'],
+                  ['sert', L("MEYDAN OKU"), '#7a2424', '#ff6b6b'],
+                  ['espri', L("HYPE"), '#6b5220', '#f0c060'],
+                ] as const
+              ).map(([t, ad, bg, br]) => (
+                <Pressable
+                  key={t}
+                  onPress={() => {
+                    let out = '';
+                    act((g) => {
+                      out = replyRival(g, rivalPost.id, t);
+                    });
+                    setRmsg(out);
+                  }}
+                  style={[mb.reply, { backgroundColor: bg, borderColor: br }]}
+                >
+                  <Text style={mb.replyT}>{ad}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </Inner>
+        ) : rmsg ? (
+          <Inner>
+            <Text style={mb.msg}>{rmsg}</Text>
+          </Inner>
+        ) : null}
         <Inner>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={mb.meterK}>{L("İTİBAR")}</Text>
@@ -247,6 +283,8 @@ const mb = StyleSheet.create({
   postIcon: { width: 30, height: 30, borderRadius: 4, backgroundColor: '#24201a', alignItems: 'center', justifyContent: 'center' },
   handle: { color: '#d8cfbf', fontFamily: F.bold, fontSize: 11 },
   ptext: { color: '#bdb4a2', fontFamily: F.medium, fontSize: 11, lineHeight: 15 },
+  reply: { flex: 1, borderWidth: 1.5, borderRadius: 4, paddingVertical: 10, alignItems: 'center' },
+  replyT: { color: '#fff', fontFamily: F.display, fontSize: 14, letterSpacing: 0.5 },
   ringT: { color: '#fff', fontFamily: F.display, fontSize: 24 },
   hypeL: { fontFamily: F.display, fontSize: 12.5, marginTop: 6, textAlign: 'center' },
   meterK: { color: CREAM, fontFamily: F.display, fontSize: 14 },

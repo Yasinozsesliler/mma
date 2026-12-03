@@ -3,6 +3,7 @@
 import { L } from '../i18n';
 import { addHype } from './hype';
 import { clamp, pick } from './rng';
+import { replyToPost } from './social';
 import type { GameState, Stage } from './types';
 
 // ---------- Antrenman tesisi ----------
@@ -95,3 +96,16 @@ export function fanHype(s: GameState) {
   return Math.round(clamp(15 + s.populerlik * 0.5 + (o?.rivalry ?? 0) * 8 + Math.abs(reputation(s)) * 0.15, 5, 95));
 }
 export const fanHypeLabel = (h: number) => (h >= 75 ? L("YÜKSEK HEYECAN") : h >= 45 ? L("ORTA HEYECAN") : L("DÜŞÜK HEYECAN"));
+
+/** Rakibin paylaşımına cevap: saygı (+itibar), meydan okuma (-itibar, +hype), hype (+hype). */
+export function replyRival(s: GameState, postId: string, tone: 'saygi' | 'sert' | 'espri'): string {
+  const out = replyToPost(s, postId, tone);
+  if (!out) return '';
+  if (tone === 'saygi') s.itibar = clamp(reputation(s) + 3, -100, 100);
+  if (tone === 'sert') {
+    s.itibar = clamp(reputation(s) - 3, -100, 100);
+    addHype(s, 4, L("Sosyal medya"));
+  }
+  if (tone === 'espri') addHype(s, 2, L("Sosyal medya"));
+  return out;
+}
