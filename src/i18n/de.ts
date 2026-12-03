@@ -11678,4 +11678,5 @@ export const DE: Record<string, string> = {
   "Mod denemesi": "Modus-Test",
   "{0} sa {1} dk": "{0} Std. {1} Min.",
   "{0} dk": "{0} Min.",
+  "ŞAMPİYONLUK KEMERİ": "MEISTERGÜRTEL",
 };

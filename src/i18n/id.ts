@@ -11261,4 +11261,5 @@ export const ID: Record<string, string> = {
   "Mod denemesi": "Uji coba mode",
   "{0} sa {1} dk": "{0} jam {1} mnt",
   "{0} dk": "{0} mnt",
+  "ŞAMPİYONLUK KEMERİ": "SABUK JUARA",
 };

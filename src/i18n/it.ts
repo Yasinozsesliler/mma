@@ -11260,4 +11260,5 @@ export const IT: Record<string, string> = {
   "Mod denemesi": "Prova della modalità",
   "{0} sa {1} dk": "{0} h {1} min",
   "{0} dk": "{0} min",
+  "ŞAMPİYONLUK KEMERİ": "CINTURA DI CAMPIONE",
 };

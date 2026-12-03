@@ -11589,4 +11589,5 @@ export const RU: Record<string, string> = {
   "Mod denemesi": "Пробный режим",
   "{0} sa {1} dk": "{0} ч {1} мин",
   "{0} dk": "{0} мин",
+  "ŞAMPİYONLUK KEMERİ": "ЧЕМПИОНСКИЙ ПОЯС",
 };
