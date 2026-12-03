@@ -3,10 +3,11 @@
 import { L, LOC } from '../i18n';
 import { addStat } from './character';
 import { chance } from './rng';
+import { testChance } from './doping';
 import type { GameState, Injury } from './types';
 import { STAT_LABELS } from './types';
 
-export type TreatKey = 'ameliyat' | 'fizik' | 'deneysel' | 'igne';
+export type TreatKey = 'ameliyat' | 'fizik' | 'deneysel' | 'igne' | 'gri';
 
 const COST: Record<GameState['stage'], number> = { amator: 800, bolgesel: 4_000, buyuk: 15_000, ufc: 40_000 };
 
@@ -24,6 +25,9 @@ export function treatmentOptions(s: GameState) {
     { key: 'fizik' as const, ad: L("Fizik tedavi ve dinlenme"), aciklama: L("{0} hafta sürer, risk yok.", [t.hafta]), maliyet: 0, icon: 'bed' },
     { key: 'deneysel' as const, ad: L("Yurt dışında deneysel tedavi"), aciklama: L("{0} haftada dönebilirsin ama tutmayabilir.", [Math.max(1, Math.round(t.hafta * 0.35))]), maliyet: c * 2, icon: 'airplane' },
     { key: 'igne' as const, ad: L("Ağrı kesici iğneyle devam"), aciklama: L("1 haftada dönersin ama %40 ihtimalle kronik ağrı ({0} kalıcı -2).", [STAT_LABELS[t.stat]]), maliyet: 0, icon: 'needle' },
+    ...(s.stage !== 'amator' && !s.doping
+      ? [{ key: 'gri' as const, ad: L("Gri bölge: yasaklı iyileşme kürü"), aciklama: L("{0} haftada dönersin ve sonraki maçta güçlü olursun; ama maç sonrası testte yakalanma riski var (%{1}).", [Math.max(1, Math.round(t.hafta * 0.3)), Math.round(testChance(s) * 100)]), maliyet: Math.round(c * 0.75), icon: 'flask' }]
+      : []),
   ];
 }
 
@@ -50,6 +54,10 @@ export function chooseTreatment(s: GameState, key: TreatKey): string {
       inj.hafta = Math.max(1, Math.round(inj.hafta * 0.35));
       msg = L("✈️ Deneysel tedavi işe yaradı! {0} haftada dönüyorsun.", [inj.hafta]);
     } else msg = L("✈️ Deneysel tedavi tutmadı. Para gitti, iyileşme süresi aynı.");
+  } else if (key === 'gri') {
+    inj.hafta = Math.max(1, Math.round(inj.hafta * 0.3));
+    s.doping = { kalan: 1 };
+    msg = L("🧪 Kimsenin bilmediği bir klinikte kür başladı. {0} haftada döneceksin ve kendini hiç olmadığı kadar güçlü hissedeceksin. Ama sonraki maçtan sonra test var.", [inj.hafta]);
   } else {
     inj.hafta = 1;
     if (chance(0.4)) {

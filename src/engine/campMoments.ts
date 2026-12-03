@@ -6,6 +6,8 @@ import { chance, clamp } from './rng';
 import type { GameState } from './types';
 import { fresh, oneOf } from './variety';
 import { staffLevel } from './staff';
+import { RITUALS } from './ritual';
+import { addHype } from './hype';
 
 export type CampMomentId =
   | 'darbe'
@@ -24,7 +26,12 @@ export type CampMomentId =
   | 'yeni_partner'
   | 'kas'
   | 'el'
-  | 'catisma';
+  | 'catisma'
+  | 'rituel'
+  | 'gece'
+  | 'genc_taktik'
+  | 'kriz_tek'
+  | 'hizli_hazir';
 export interface CampMoment {
   id: CampMomentId;
   metin: string;
@@ -41,6 +48,8 @@ export interface CampEffect {
   kesik?: number;
   /** Şiş elle maça gidildi: maçta vuruş -2 */
   el?: boolean;
+  /** Gece hayatı: uykusuzluk, maçta hız -1 */
+  uyku?: boolean;
 }
 
 const fee = (s: GameState) => ({ amator: 200, bolgesel: 1_500, buyuk: 7_000, ufc: 25_000 })[s.stage];
@@ -70,6 +79,11 @@ export function maybeCampMoment(s: GameState) {
     { id: 'kas', ok: true, metin: L("Sparring partneri çok sert girdi; dirsek kaşına denk geldi ve kaşın açıldı. Doktor iki dikiş attı."), secenekler: [L("Kampı yavaşlat, kaş iyileşsin"), L("Aynı tempoda devam (maçta kesik riski)")] },
     { id: 'el', ok: true, metin: L("Sparda kafaya giden sert bir yumruktan sonra sağ elin şişti. Röntgen temiz ama yumruk sıkınca ağrıyor."), secenekler: [L("Eli dinlendir, güreşe ağırlık ver"), L("Bantla ve vurmaya devam et")] },
     { id: 'catisma', ok: staffLevel(s, 'fizyo') > 0, metin: L("Fizyoterapistin yorgunluk değerlerini gösterip yükü azaltmak istiyor. {0} ise “Maça tam kondisyonla çıkacağız, tempo düşmez” diye diretiyor.", [hoca]), secenekler: [L("Fizyoterapisti dinle"), L("{0} haklı, tempo düşmesin", [hoca])] },
+    { id: 'rituel', ok: !!s.rituel, metin: s.rituel ? RITUALS[s.rituel].bozul() + ' ' + L("Ritüelin bozulmak üzere.") : '', secenekler: [L("Ne pahasına olursa olsun kurtar (bir gün kaybet)"), L("Boş ver, takılma")] },
+    { id: 'gece', ok: pro, metin: L("Şehrin en popüler kulübünde bir lansman partisi var; basın ve fenomenler orada. Davetiye senin adına geldi."), secenekler: [L("Git, görün (hype, ama uykusuz kalırsın)"), L("Evde kal, erken yat")] },
+    { id: 'genc_taktik', ok: true, metin: L("Salondaki 15 yaşındaki bir çocuk yarın ilk amatör maçına çıkıyor ve senden tek bir tavsiye istiyor."), secenekler: [L("“Jab'ını bırakma”"), L("“İlk raunt sabret, kontra at”"), L("“Hemen güreşe gir”")] },
+    { id: 'kriz_tek', ok: pro, metin: L("Antrenmandan bir video yanlış kesilip yayıldı; rakibe hakaret ediyormuşsun gibi görünüyor. Tek cümleyle cevap ver."), secenekler: [L("“Kesilmiş video, tamamını izleyin.”"), L("“Söylediysem de arkasındayım.”"), L("Hiç cevap verme")] },
+    { id: 'hizli_hazir', ok: true, metin: L("Günün son seansı için {0} seçimi sana bırakıyor: buz banyosu mu, rakip videosu mu?", [hoca]), secenekler: [L("Buz banyosu"), L("Rakip videosu")] },
   ];
   const [a] = fresh(s, 'kamp_an', m.filter((x) => x.ok), 1, 9);
   if (a) k.kampAn = { id: a.id, metin: a.metin, secenekler: a.secenekler };
@@ -243,6 +257,54 @@ export function chooseCampMoment(s: GameState, i: number) {
         e.risk = (e.risk ?? 0) + 0.3;
         bag(2);
         a.sonuc = L("Tempo düşmedi, gelişim hızlandı; ama fizyoterapistin uyarısı boşuna değildi (sakatlık riski arttı).");
+      }
+      break;
+    case 'rituel':
+      if (i === 0) {
+        g(-0.05);
+        a.sonuc = L("Bütün günü buna harcadın ama ritüelin sağlam. İçin rahat.");
+      } else {
+        k.rituelBozuk = true;
+        a.sonuc = L("Takılmamaya çalıştın ama aklının bir köşesinde kaldı. Maç gecesi odağın biraz dağınık olabilir.");
+      }
+      break;
+    case 'gece':
+      if (i === 0) {
+        addHype(s, 6, L("Kulüp gecesi"));
+        s.populerlik = clamp(s.populerlik + 1, 0, 100);
+        g(-0.06);
+        e.uyku = true;
+        a.sonuc = L("Fotoğraflar her yerde (hype +6, popülerlik +1). Ama sabah 4'te yattın; ertesi seans berbattı ve reflekslerin maça kadar tam toparlanmayacak (hız -1).");
+      } else a.sonuc = L("Erken yattın. Sabah seansı jilet gibiydi.");
+      break;
+    case 'genc_taktik': {
+      const ok = chance(i === 1 ? 0.6 : 0.5);
+      if (ok) {
+        s.populerlik = clamp(s.populerlik + 1, 0, 100);
+        a.sonuc = L("Çocuk kazandı ve maçtan sonra ilk sana koştu. Video yayıldı (popülerlik +1).");
+      } else {
+        bag(1);
+        a.sonuc = L("Çocuk kaybetti ama tavsiyeni uyguladı. Hocan seni izliyordu, hoşuna gitti.");
+      }
+      break;
+    }
+    case 'kriz_tek':
+      if (i === 0) {
+        s.itibar = clamp((s.itibar ?? 0) + 4, -100, 100);
+        a.sonuc = L("Tam video yayınlandı, herkes özür diledi (itibar +4).");
+      } else if (i === 1) {
+        s.itibar = clamp((s.itibar ?? 0) - 5, -100, 100);
+        addHype(s, 5, L("Video krizi"));
+        a.sonuc = L("Ortalık karıştı: itibar -5, ama herkes maçı konuşuyor (hype +5).");
+      } else a.sonuc = L("Sustun. İki gün sonra kimse hatırlamadı.");
+      break;
+    case 'hizli_hazir':
+      if (i === 0) {
+        sag(3);
+        a.sonuc = L("Buz banyosu bacaklarını tazeledi (sağlık +3).");
+      } else {
+        g(0.03);
+        a.sonuc = L("Videoda rakibin jab'dan sonra sağa döndüğünü fark ettin (kamp gelişimi biraz arttı).");
       }
       break;
   }

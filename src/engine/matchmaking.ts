@@ -1,5 +1,6 @@
 // Eşleştirme: sıradaki dövüşün rakibini belirler. Sıralamadaki rakipler gerçek sıralama listesinden gelir.
 import { L as tL } from '../i18n';
+import { mmNoEasy, mmTitleShortcut } from './matchmakerRel';
 import { currentOrg } from './character';
 import { ORGS } from './data';
 import { divisionChampion, ensureDivision, freshenRank, rankedOpponent } from './division';
@@ -76,7 +77,7 @@ export function opponentChoices(s: GameState): Opponent[] {
     o.riskMetni = riskText(z, s.stage);
     opts.push(o);
   });
-  if (L && !s.sampiyon && r != null && (r === 1 || (r <= 2 && s.seri >= 2)) && !titleBlocked(s)) opts[2] = titleFight(s);
+  if (L && !s.sampiyon && r != null && (r === 1 || (r <= 2 && s.seri >= 2) || mmTitleShortcut(s)) && !titleBlocked(s)) opts[2] = titleFight(s);
   else {
     const special = calledOut(s);
     if (special) opts[2] = special;
@@ -90,6 +91,8 @@ export function opponentChoices(s: GameState): Opponent[] {
     const nem = maybeNemesisOffer(s, !!s.sampiyon);
     if (nem) opts[2] = nem;
   }
+  // Matchmaker'la arası kötü olana kolay maç verilmez
+  if (mmNoEasy(s) && opts.length > 2 && opts[0].zorluk === -1) opts.shift();
   return opts;
 }
 
@@ -116,12 +119,12 @@ export function imposedOpponent(s: GameState): Opponent {
       o.riskMetni = tL("Yenilgisiz, aç ve yıllardır seni izliyor. Kemerin masada.");
       return o;
     }
-    o.etiket = tL("🏆 UNVAN SAVUNMASI");
-    o.riskMetni = tL("Kemerin masada. Kaybedersen tahtın gider.");
+    o.etiket = s.gecici ? tL("🏆 BİRLEŞTİRME MAÇI") : tL("🏆 UNVAN SAVUNMASI");
+    o.riskMetni = s.gecici ? tL("Geçici şampiyonla birleştirme maçı. Kazanan tek ve gerçek şampiyon.") : tL("Kemerin masada. Kaybedersen tahtın gider.");
     return o;
   }
   // UCC: kemer maçı için önce eleme maçı (çok popüler yıldızlar hariç)
-  if (s.rank != null && (s.rank === 1 || (s.rank <= 2 && s.seri >= 3)) && !titleBlocked(s) && (!strict || s.eleme || s.populerlik >= 85)) return titleFight(s);
+  if (s.rank != null && (s.rank === 1 || (s.rank <= 2 && s.seri >= 3) || mmTitleShortcut(s)) && !titleBlocked(s) && (!strict || s.eleme || s.populerlik >= 85)) return titleFight(s);
   if (strict && s.rank != null && s.rank <= 3 && !s.eleme && !titleBlocked(s)) {
     const o = ranked(s, avoid(s, randInt(1, 3)), 1);
     o.eleme = true;

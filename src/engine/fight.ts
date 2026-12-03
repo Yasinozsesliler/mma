@@ -176,6 +176,10 @@ export function startFight(opts: {
   };
 }
 
+/** Maçın hakemi: erken durduran, bırakan ya da yer oyununu çabuk ayağa kaldıran (refProfile.ts). */
+const REF_FX = { erken: { koEsik: -8, stop: 1.3 }, birak: { koEsik: 8, stop: 0.7 }, kaldir: { koEsik: 0, stop: 1 } } as const;
+const refFx = (fs: FightState) => (fs.mods.hakem ? REF_FX[fs.mods.hakem] : { koEsik: 0, stop: 1 });
+
 /** Bölgesel hasarın etkisi: sakat bacak hızı ve takedown savunmasını, gövde kondisyonu düşürür (en fazla -10). */
 function bolgeCeza(st: Stats, b?: Bolge) {
   if (!b) return st;
@@ -351,7 +355,7 @@ function rockCheck(fs: FightState, victim: Side, dmg: number, beat: number): boo
     addPts(fs, att, 2);
   }
   // Ani nakavt: çok hasar almış dövüşçü bazen hiç kalkamaz.
-  if (vHasar > 70 && chance(0.22)) {
+  if (vHasar > 70 + refFx(fs).koEsik && chance(0.22 * refFx(fs).stop)) {
     finish(
       fs,
       att,
@@ -415,6 +419,11 @@ function groundPhase(fs: FightState, top: Side, beat: number): boolean {
   fs.log.push(groundLine(top, names(fs)));
   fs.yerde = true;
   addPts(fs, top, 1);
+  if (fs.mods.hakem === 'kaldir' && chance(0.35)) {
+    fs.yerde = false;
+    fs.log.push(L("🧍 Hakem yerde hareket görmedi ve dövüşçüleri ayağa kaldırdı."));
+    return false;
+  }
   const gnp = (3 + T.power / 20) * (0.6 + rand() * 0.8) * (top === 'p' && fs.mods.plan === 'gnp' ? (fs.mods.planUyum ? 1.45 : 1.25) : 1);
   addDmg(fs, other(top), gnp);
   let subP = clamp(0.1 + (T.grappling - B.grappling) / 110, 0.03, 0.4);
@@ -1159,7 +1168,7 @@ export function resolveCritical(prev: FightState, choice: number, q = 0.5): Figh
       if (!tdOk) {
         fs.log.push(L("{0} yere indirmek için daldı ama rakip son gücüyle savundu. Fırsat kaçtı.", [fs.pAd]));
         addPts(fs, 'p', 1);
-      } else if (chance(fp * 0.85)) {
+      } else if (chance(fp * 0.85 * refFx(fs).stop)) {
         finish(fs, 'p', 'TKO', L("🔨 {0} yerde mount aldı, ground and pound yağdırıyor, hakem durdurdu! TKO!", [fs.pAd]), b);
         return fs;
       } else if (chance(clamp(0.25 + (P.grappling - O.grappling) / 90, 0.08, 0.6))) {
@@ -1283,7 +1292,7 @@ function endRound(fs: FightState) {
     finish(fs, 'o', 'TKO', L("🩺 Ringside doktoru kesiğe bakıp başını salladı. Maç durduruldu. Doktor kararıyla TKO."), 2);
     return;
   }
-  if (fs.oHasar > 78 && chance(0.15)) {
+  if (fs.oHasar > 78 && chance(0.15 * refFx(fs).stop)) {
     finish(fs, 'p', 'TKO', L("🏳️ {0} köşesi havlu attı! Rakip raunda çıkamıyor. TKO!", [fs.oAd]), 2);
     return;
   }

@@ -279,6 +279,8 @@ export type WeightCut = 'kademeli' | 'normal' | 'sert';
 export type PressChoice = 'saygili' | 'trash' | 'sessiz';
 
 export interface CampState {
+  /** Bu kampta ritüel bozuldu (ritual.ts) */
+  rituelBozuk?: boolean;
   /** Kilo kesimi baskısından gelen ek kesik riski (weightCut.ts) */
   kesikEk?: number;
   /** Bu kampta ekip yemeği verildi (teamChem.ts) */
@@ -408,6 +410,8 @@ export type Method = 'KO' | 'TKO' | 'SUB' | 'UD' | 'SD' | 'MD' | 'DRAW';
 
 export interface FightMods {
   stats: Partial<Stats>;
+  /** Maçın hakem profili (refProfile.ts) */
+  hakem?: 'erken' | 'birak' | 'kaldir';
   /** Kesik açılma riski çarpanı (kampta açılan kaş, sert kilo kesimi) */
   kesikRisk?: number;
   plan: PlanKey;
@@ -735,6 +739,17 @@ export interface GameState {
   foto?: import('./gram').PhotoState;
   /** Son maçın haftası */
   sonMacHafta?: number;
+  /** Yeraltı dövüşü daveti (underground.ts) */
+  yeralti?: { hafta: number; odul: number; yer: string; rakip: string; guc: number };
+  /** Karaborsa teklifi ve nadir eşyalar (blackMarket.ts) */
+  karaborsa?: { id: string; hafta: number; fiyat: number };
+  nadir?: { id: string; sahte: boolean }[];
+  /** Kişisel ritüel (ritual.ts) */
+  rituel?: import('./ritual').RitualId;
+  /** Matchmaker ilişkisi 0-100 (matchmakerRel.ts) */
+  matchmaker?: number;
+  /** Geçici kemer krizi (beltCrisis.ts) */
+  gecici?: { hafta: number };
   /** Organizasyonun sıklet sıralaması (oyuncu hariç). */
   bolum: Division | null;
   /** Röportajda meydan okunan dövüşçünün id'si */

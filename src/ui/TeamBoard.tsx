@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { chemFactors, chemLabel, dinnerCost, staffRows, teamChemistry, teamDinner } from '../engine/teamChem';
 import { weeklyStaffCost } from '../engine/staff';
+import { RITUALS, setRitual, type RitualId } from '../engine/ritual';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { Icon, type IconName } from './components';
@@ -84,6 +85,21 @@ export function TeamBoard({ s, act }: { s: GameState; act?: Act }) {
         ) : null}
         {msg ? <Text style={tb.msg}>{msg}</Text> : null}
       </Inner>
+      <Inner title={L("RİTÜELİN")}>
+        <Text style={tb.role}>{L("Korunursa maçta +1 zekâ, kampta bozulursa -1. Seçmemek nötr.")}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+          {(Object.keys(RITUALS) as RitualId[]).map((id) => {
+            const on = s.rituel === id;
+            return (
+              <Pressable key={id} disabled={!act} onPress={() => act?.((g) => setRitual(g, on ? null : id))} style={[tb.chip, on && tb.chipOn]}>
+                <Icon name={RITUALS[id].ikon as IconName} size={13} color={on ? '#1a1206' : '#cfc4ae'} />
+                <Text style={[tb.chipT, on && { color: '#1a1206' }]}>{RITUALS[id].ad()}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {s.pending.kamp?.rituelBozuk ? <Text style={[tb.msg, { color: '#ff6b6b' }]}>{L("Bu kampta ritüelin bozuldu.")}</Text> : null}
+      </Inner>
     </Box>
   );
 }
@@ -107,4 +123,7 @@ const tb = StyleSheet.create({
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: GOLD, paddingVertical: 9, borderRadius: 3, marginTop: 8 },
   btnT: { color: '#1a1206', fontFamily: F.display, fontSize: 13 },
   msg: { color: GOLD, fontFamily: F.semi, fontSize: 12, textAlign: 'center', marginTop: 4 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 3, borderWidth: 1, borderColor: '#4a4030', backgroundColor: '#15120d' },
+  chipOn: { backgroundColor: GOLD, borderColor: GOLD },
+  chipT: { color: '#d6cdbb', fontFamily: F.semi, fontSize: 11.5 },
 });

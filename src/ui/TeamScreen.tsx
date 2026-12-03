@@ -152,7 +152,7 @@ export function TeamScreen({ s, act }: { s: GameState; act: Act }) {
 
       {tab === 'kadro' ? (
         <>
-          <TeamBoard s={s} />
+          <TeamBoard s={s} act={act} />
           <StaffPanel s={s} act={act} onMsg={setMsg} />
         </>
       ) : tab === 'sponsor' ? (

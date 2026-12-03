@@ -11,6 +11,7 @@ import { gameplanSync, LAYER_INFO, strategyOf } from '../engine/gameplan';
 import { STAT_LABELS, type GameState } from '../engine/types';
 import { fanHype, fanHypeLabel } from '../engine/campBiz';
 import { hypeEffects } from '../engine/hypeFight';
+import { fightReferee, REF_INFO } from '../engine/refProfile';
 import { L, LOC } from '../i18n';
 import { Icon } from './components';
 import { CoverImage } from './CoverImage';
@@ -41,6 +42,7 @@ export function MainEventScreen({ s, onEnter }: { s: GameState; onEnter: () => v
   const syncAd = sync >= 85 ? L("OPTİMAL") : sync >= 65 ? L("İYİ") : sync >= 45 ? L("ORTA") : L("ZAYIF");
   const hype = fanHype(s);
   const hfx = hypeEffects(s);
+  const ref = fightReferee(s);
   const kg = (n: number) => `${n.toLocaleString(LOC, { maximumFractionDigits: 1 })} kg`;
 
   return (
@@ -116,6 +118,19 @@ export function MainEventScreen({ s, onEnter }: { s: GameState; onEnter: () => v
           )}
         </Box>
 
+        {ref ? (
+          <Box title={L("MAÇIN HAKEMİ")}>
+            <View style={me.fxRow}>
+              <Icon name={REF_INFO[ref.stil].ikon as never} size={22} color={GOLD} />
+              <View style={{ flex: 1 }}>
+                <Text style={me.refN}>{ref.ad}</Text>
+                <Text style={me.refS}>{REF_INFO[ref.stil].ad()}</Text>
+              </View>
+            </View>
+            <Text style={me.fxT}>{REF_INFO[ref.stil].not()}</Text>
+          </Box>
+        ) : null}
+
         <Box title={L("OYUN PLANI ONAYI")}>
           <Text style={me.plan}>{LAYER_INFO[st.ana].agirlik()}</Text>
           <View style={{ alignItems: 'center' }}>
@@ -189,4 +204,6 @@ const me = StyleSheet.create({
   fxT: { flex: 1, color: CREAM, fontFamily: F.semi, fontSize: 12 },
   fxV: { fontFamily: F.display, fontSize: 12 },
   fxSmall: { color: '#a59e90', fontFamily: F.semi, fontSize: 11.5, textAlign: 'center' },
+  refN: { color: CREAM, fontFamily: F.display, fontSize: 15 },
+  refS: { color: GOLD, fontFamily: F.semi, fontSize: 12 },
 });

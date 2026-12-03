@@ -3,6 +3,7 @@ import { L } from '../i18n';
 import { advanceWeeks } from './character';
 import { chance, clamp, randInt, weighted } from './rng';
 import { lifestylePost } from './social';
+import { stripBelt } from './beltCrisis';
 import { scandal } from './sponsors';
 import { prAdjust } from './staff';
 import type { GameState, Stats } from './types';
@@ -69,6 +70,10 @@ export function dopingFallout(s: GameState, weeks: number): string[] {
   const lines = [L("🚫 DOPİNG TESTİ POZİTİF! {0} men cezası.", [banLabel(weeks)]), L("📉 Popülerlik -{0}", [pop]), ...scandal(s)];
   s.haberler.unshift(L("🚫 SKANDAL: {0} {1} doping testinde yakalandı! {2} men cezası aldı.", [s.fighter.ad, s.fighter.soyad, banLabel(weeks)]));
   lifestylePost(s, L("doping skandalıyla manşetlerde"));
+  if (s.sampiyon) {
+    stripBelt(s, L("Doping cezası"));
+    lines.push(L("💔 Kemerin elinden alındı."));
+  }
   return lines;
 }
 

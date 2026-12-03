@@ -4,8 +4,12 @@ import { noteStyle } from './scouting';
 import { fatigue, fatigueAfterFight } from './fatigue';
 import { dmAfterFight } from './dm';
 import { ppvPayout } from './hype';
-import { offerMult } from './fightOffer';
+import { offerKind, offerMult } from './fightOffer';
+import { mmAdd } from './matchmakerRel';
 import { checkTurningPoint } from './turningPoint';
+import { clearInterim } from './beltCrisis';
+import { maybeUnderground } from './underground';
+import { maybeBlackMarket } from './blackMarket';
 import { challengeCheck, challengeOnRetire, diffOf } from './challenges';
 import { noteEvren } from './universe';
 import { isAnadolu, legendCheck, legendHoldsUcc, legendInTkl, legendOffer, legendRivals } from './legendRun';
@@ -144,6 +148,7 @@ export function findNextFight(s: GameState) {
 
 export function pickOpponent(s: GameState, idx: number) {
   s.pending.rakip = s.pending.secenekler![idx];
+  if (s.pending.dayatma || offerKind(s, s.pending.rakip) === 'kisa') mmAdd(s, s.pending.dayatma ? 1 : 3);
   ensureHabits(s, s.pending.rakip);
   identityRivalNews(s, s.pending.rakip);
   s.pending.secenekler = undefined;
@@ -159,6 +164,7 @@ export function rejectImposed(s: GameState) {
     return;
   }
   s.reddedilen++;
+  mmAdd(s, -8);
   s.populerlik = clamp(s.populerlik - 3, 0, 100);
   advanceWeeks(s, 3);
   if (s.reddedilen >= 3) {
@@ -219,6 +225,7 @@ export function finishFight(s: GameState) {
   const pro = org !== 'amator';
   noteStyle(s, fs);
   s.sonMacHafta = s.hafta;
+  clearInterim(s);
 
   lines.push(
     draw
@@ -668,6 +675,8 @@ export function afterPostFight(s: GameState) {
   s.pending = {};
   s.phase = 'hub';
   checkTurningPoint(s, won);
+  maybeUnderground(s);
+  maybeBlackMarket(s);
 
   if (s.fighter.yas >= 45 || s.meydanBitti || farewellDone(s)) {
     challengeOnRetire(s);

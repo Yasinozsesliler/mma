@@ -6,6 +6,7 @@ import { rand } from './rng';
 import { cutBonus } from './shop';
 import { CUT_METHODS } from './campCare';
 import type { GameState } from './types';
+import { stripBelt } from './beltCrisis';
 
 export type CutAction = 'sauna' | 'su' | 'kosu' | 'banyo' | 'dinlen';
 
@@ -80,6 +81,10 @@ export function manualCutResult(s: GameState, lines: string[], hidrasyon: boolea
   if (c.fazla > 0) {
     lines.push(unvan ? L("❌ Tartıyı {0} kilo kaçırdın! Maç catchweight oynanacak ve ücretinin %30’u rakibe gidiyor.", [c.fazla]) : L("❌ Tartıyı {0} kilo kaçırdın! Ücretinin %20’si rakibe gidiyor.", [c.fazla]));
     k.ucretCeza = unvan ? 0.3 : 0.2;
+    if (s.sampiyon) {
+      stripBelt(s, L("Unvan maçında kilo kaçırdın"));
+      lines.push(L("💔 Kemer masada: kilo kaçıran şampiyon unvanını korumaz. Rakibin kazanırsa yeni şampiyon olur."));
+    }
     add('kondisyon', -4);
     s.populerlik = Math.max(0, s.populerlik - 2);
   } else lines.push(L("✅ Tartıdasın: limitin {0} kilo altı. Kesimi kendin yönettin.", [Math.abs(c.fazla)]));

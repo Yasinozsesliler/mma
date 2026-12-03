@@ -7,6 +7,7 @@ import type { GameState, Opponent, StatKey, Stats } from './types';
 import { generateOpponent } from './opponents';
 import { ensureHabits } from './habits';
 import { addHype } from './hype';
+import { mmAdd } from './matchmakerRel';
 import { BACKGROUNDS } from './data';
 
 export type RivalNewsId = 'sakat' | 'kilo' | 'hoca' | 'casus' | 'degisim';
@@ -79,8 +80,12 @@ export function chooseRivalNews(s: GameState, i: number) {
       k.storyIzlenen = [];
       k.planUyum = false;
       addHype(s, 10, L("Son dakika rakip değişikliği"));
+      mmAdd(s, 8);
       h.sonuc = L("Kabul ettin. Yeni rakip, yeni stil: planını gözden geçirmek için az zamanın var.");
-    } else h.sonuc = L("Reddettin. Organizasyon maçı karttan çıkardı.");
+    } else {
+      mmAdd(s, -6);
+      h.sonuc = L("Reddettin. Organizasyon maçı karttan çıkardı.");
+    }
     return;
   }
   const ad = s.pending.rakip?.soyad ?? '';

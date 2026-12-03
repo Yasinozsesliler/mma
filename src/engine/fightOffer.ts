@@ -4,6 +4,7 @@
 import { L } from '../i18n';
 import { isBigFight } from './hype';
 import { chance, clamp } from './rng';
+import { mmAdd, mmRel } from './matchmakerRel';
 import type { GameState, Opponent } from './types';
 
 export type OfferKind = 'kisa' | 'eliminator' | 'unvan' | 'ana' | 'standart';
@@ -45,7 +46,7 @@ export function canHaggle(s: GameState, o: Opponent, ne: Haggle) {
 
 export function haggleChance(s: GameState, o: Opponent, ne: Haggle) {
   const rank = s.sampiyon ? 25 : s.rank ? Math.max(0, 16 - s.rank) * 1.5 : 0;
-  const base = 25 + s.populerlik * 0.35 + rank + Math.max(0, s.seri) * 3 - (ne === 'ppv' ? 10 : 0) + (offerKind(s, o) === 'kisa' ? 15 : 0);
+  const base = 25 + s.populerlik * 0.35 + rank + Math.max(0, s.seri) * 3 - (ne === 'ppv' ? 10 : 0) + (offerKind(s, o) === 'kisa' ? 15 : 0) + (mmRel(s) - 50) * 0.3;
   return Math.round(clamp(base, 10, 85));
 }
 
@@ -58,11 +59,13 @@ export function haggle(s: GameState, idx: number, ne: Haggle): string {
   if (chance(haggleChance(s, o, ne) / 100)) {
     if (ne === 'ucret') {
       p.ucret = offerKind(s, o) === 'kisa' ? 0.2 : 0.1;
+      mmAdd(s, -1);
       return L("Matchmaker kabul etti: ücret %{0} arttı.", [Math.round(p.ucret * 100)]);
     }
     p.ppv = 0.5;
     return L("PPV payın %50 arttı. Hype ne kadar yüksekse o kadar kazanırsın.");
   }
   s.populerlik = clamp(s.populerlik - 1, 0, 100);
+  mmAdd(s, -3);
   return ne === 'ucret' ? L("Matchmaker geri adım atmadı. Teklif olduğu gibi duruyor. (Popülerlik -1)") : L("PPV payı için kapı kapandı. (Popülerlik -1)");
 }

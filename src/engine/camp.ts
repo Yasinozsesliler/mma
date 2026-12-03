@@ -37,6 +37,9 @@ import { campMomentOpen, chooseCampMoment, closeCampMoment } from './campMoments
 import { answerPress, pressDone, startPress, type PressStyle } from './pressConf';
 import { rivalStoryMods } from './rivalStories';
 import { hypeFightMods } from './hypeFight';
+import { fightReferee } from './refProfile';
+import { ritualMods } from './ritual';
+import { rareMods } from './blackMarket';
 import { chooseRivalNews, closeRivalNews, rivalNewsMods, rivalNewsOpen } from './rivalCamp';
 import { mediaFatigue } from './media';
 import { fatigue, growthAt } from './fatigue';
@@ -659,6 +662,9 @@ function beginFight(s: GameState) {
   rivalStoryMods(s, mods, k.oppMods);
   hypeFightMods(s, mods, k.oppMods);
   if (k.anEtki?.el) mods.vurus = (mods.vurus ?? 0) - 2;
+  if (k.anEtki?.uyku) mods.hiz = (mods.hiz ?? 0) - 1;
+  ritualMods(s, mods);
+  rareMods(s, mods);
   scoutMods(s, k.oppMods);
   perkFightMods(s, mods);
   brainMods(s, mods);
@@ -679,7 +685,7 @@ function beginFight(s: GameState) {
     pAd: s.fighter.lakap || s.fighter.soyad,
     koseAdi: s.takim.antrenor,
     opp,
-    mods: { stats: mods, kesikRisk: (k.anEtki?.kesik ?? 0) + (k.kesikEk ?? 0), plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: staffCutman(s), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
+    mods: { stats: mods, hakem: fightReferee(s)?.stil, kesikRisk: (k.anEtki?.kesik ?? 0) + (k.kesikEk ?? 0), plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: staffCutman(s), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
     maxRaunt: unvan || anaMac ? 5 : 3,
     unvanMaci: unvan,
     anaMac,

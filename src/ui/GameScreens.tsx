@@ -56,6 +56,7 @@ import { ActionGrid, ActionTile, FightCTA, HubHero, Notice } from './HubHome';
 import { CareerStage } from './NewCareer';
 import { CareerDashboard } from './CareerDashboard';
 import { OfferDesk } from './OfferDesk';
+import { HubOffers } from './HubOffers';
 import { chooseTurn, TURN_TEXT } from '../engine/turningPoint';
 import { NewGrowth } from './NewGrowth';
 import { NewOpponentScreen } from './NewOpponent';
@@ -310,7 +311,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
                   icon={o.icon as IconName}
                   label={`${o.ad} · ${treatmentCostText(o.maliyet)}`}
                   desc={o.aciklama}
-                  tone={o.key === 'igne' ? 'red' : 'gold'}
+                  tone={o.key === 'igne' || o.key === 'gri' ? 'red' : 'gold'}
                   disabled={s.para < o.maliyet}
                   onPress={() => act((x) => { chooseTreatment(x, o.key); })}
                 />
@@ -392,6 +393,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
               </View>
             </Card>
           ) : null}
+          <HubOffers s={s} act={act} />
           <LegendHubCard s={s} act={act} />
           <BeltLegendTease s={s} />
           {legendHoldsUcc(s) || currentChapter(s)?.uccKapi ? null : <UccRoadCard s={s} />}

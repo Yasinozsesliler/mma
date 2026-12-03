@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { canHaggle, haggle, haggleChance, OFFER_KIND, offerKind, offerPurse, type Haggle } from '../engine/fightOffer';
 import { isBigFight } from '../engine/hype';
+import { mmColor, mmLabel, mmRel } from '../engine/matchmakerRel';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { Button, Icon } from './components';
@@ -76,6 +77,9 @@ export function OfferDesk({ s, idx, act }: { s: GameState; idx: number; act: Act
         </Text>
       ) : null}
       {msg ? <Text style={od.msg}>{msg}</Text> : null}
+      <Text style={od.chance}>
+        {L("Matchmaker ilişkisi:")} <Text style={{ color: mmColor(mmRel(s)), fontFamily: F.display }}>{`${mmRel(s)} · ${mmLabel(mmRel(s))}`}</Text>
+      </Text>
     </Box>
   );
 }
