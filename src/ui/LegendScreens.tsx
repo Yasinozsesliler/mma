@@ -67,8 +67,8 @@ export function LegendList({ canStart, initial, onStart }: { canStart: boolean; 
   const anadoluLocked = ids.some((id) => isAnadolu(id) && !unlocked(id));
   return (
     <>
-      {anyLocked ? <LegendPack /> : null}
       {anadoluLocked ? <AnadoluPack /> : null}
+      {anyLocked ? <LegendPack /> : null}
       <LinearGradient colors={['#1d1606', '#0c0d10']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.hero}>
         <Text style={st.heroKicker}>{L("HİKÂYE MODU")}</Text>
         <Text style={st.heroText}>{L("Kafesin en büyük hikâyelerini yeniden yaz. Her bölüm efsanenin hayatından bir dönem; yıldızlar tarihe ne kadar sadık kaldığını gösterir.")}</Text>
