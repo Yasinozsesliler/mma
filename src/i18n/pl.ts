@@ -11504,4 +11504,12 @@ export const PL: Record<string, string> = {
   "BONUS": "BONUS",
   "EN İYİ SALON": "NAJLEPSZA SALA",
   "${0}/hafta": "${0}/tydz.",
+  "SEZON KARTI · SEZON {0}": "KARNET SEZONOWY · SEZON {0}",
+  "Sezon Kartı sırasındaki {0} ödülün hepsi: efsanevi sezon şortu, sezon kemeri, giriş efekti, kafes ve daha fazlası.": "Wszystkie {0} nagród karnetu: legendarne spodenki sezonu, pas sezonu, efekt wejścia, klatka i więcej.",
+  "Ulaştığın {0} basamağın ödülü hemen açılır.": "Nagrody za {0} osiągniętych poziomów odblokują się od razu.",
+  "Sezon Kartı al · {0}": "Kup karnet · {0}",
+  "Sezon Kartı al": "Kup karnet sezonowy",
+  "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "Jednorazowy zakup tylko na ten sezon. Z Pakietem Mistrza masz go w każdym sezonie.",
+  "👑 SEZON KARTI": "👑 KARNET SEZONOWY",
+  "Kış Savaşları": "Zimowe Wojny",
 };

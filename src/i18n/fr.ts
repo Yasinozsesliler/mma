@@ -11529,4 +11529,12 @@ export const FR: Record<string, string> = {
   "Giriş · dinle": "Entrée · écouter",
   "Tek seferlik satın alma. Tam Paket ve Efsaneler Paketi'ne dahil değildir.": "Achat unique. Non inclus dans le Pack Complet ni dans le Pack Légendes.",
   "{0} Türk efsanesi, {1} bölüm, her birine özel şort. Pakette ayrıca Kırmızı-Beyaz şort, Ay Yıldız eldiveni, Anadolu çerçevesi ve davul-zurnalı giriş var.": "{0} légendes turques, {1} chapitres, un short exclusif pour chacune. Le pack contient aussi le short Rouge-Blanc, les gants Croissant-Étoile, le cadre Anatolie et une entrée au davul-zurna.",
+  "SEZON KARTI · SEZON {0}": "PASSE DE SAISON · SAISON {0}",
+  "Sezon Kartı sırasındaki {0} ödülün hepsi: efsanevi sezon şortu, sezon kemeri, giriş efekti, kafes ve daha fazlası.": "Les {0} récompenses du passe : short légendaire, ceinture de saison, effet d'entrée, cage et plus.",
+  "Ulaştığın {0} basamağın ödülü hemen açılır.": "Les récompenses des {0} paliers déjà atteints se débloquent tout de suite.",
+  "Sezon Kartı al · {0}": "Acheter le passe · {0}",
+  "Sezon Kartı al": "Acheter le passe de saison",
+  "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "Achat unique pour cette saison seulement. Inclus chaque saison avec le Pack Champion.",
+  "👑 SEZON KARTI": "👑 PASSE DE SAISON",
+  "Kış Savaşları": "Guerres d'hiver",
 };

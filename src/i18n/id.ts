@@ -11247,4 +11247,12 @@ export const ID: Record<string, string> = {
   "BONUS": "BONUS",
   "EN İYİ SALON": "SASANA TERBAIK",
   "${0}/hafta": "${0}/minggu",
+  "SEZON KARTI · SEZON {0}": "TIKET MUSIM · MUSIM {0}",
+  "Sezon Kartı sırasındaki {0} ödülün hepsi: efsanevi sezon şortu, sezon kemeri, giriş efekti, kafes ve daha fazlası.": "Semua {0} hadiah Tiket Musim: celana legendaris, sabuk musim, efek masuk, kandang, dan lainnya.",
+  "Ulaştığın {0} basamağın ödülü hemen açılır.": "Hadiah untuk {0} tingkat yang sudah kamu capai langsung terbuka.",
+  "Sezon Kartı al · {0}": "Beli Tiket Musim · {0}",
+  "Sezon Kartı al": "Beli Tiket Musim",
+  "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "Pembelian sekali hanya untuk musim ini. Sudah termasuk tiap musim dengan Paket Juara.",
+  "👑 SEZON KARTI": "👑 TIKET MUSIM",
+  "Kış Savaşları": "Perang Musim Dingin",
 };

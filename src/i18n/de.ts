@@ -11664,4 +11664,12 @@ export const DE: Record<string, string> = {
   "PAKETLE HEMEN AÇILANLAR": "SOFORT FREIGESCHALTET",
   "Giriş · dinle": "Walkout · anhören",
   "Tek seferlik satın alma. Tam Paket ve Efsaneler Paketi'ne dahil değildir.": "Einmaliger Kauf. Nicht im Komplettpaket oder Legendenpaket enthalten.",
+  "SEZON KARTI · SEZON {0}": "SAISONPASS · SAISON {0}",
+  "Sezon Kartı sırasındaki {0} ödülün hepsi: efsanevi sezon şortu, sezon kemeri, giriş efekti, kafes ve daha fazlası.": "Alle {0} Saisonpass-Belohnungen: legendäre Saison-Shorts, Saisongürtel, Walkout-Effekt, Käfig und mehr.",
+  "Ulaştığın {0} basamağın ödülü hemen açılır.": "Die Belohnungen der {0} bereits erreichten Stufen werden sofort freigeschaltet.",
+  "Sezon Kartı al · {0}": "Saisonpass kaufen · {0}",
+  "Sezon Kartı al": "Saisonpass kaufen",
+  "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "Einmaliger Kauf nur für diese Saison. Mit dem Champion-Paket ist er jede Saison enthalten.",
+  "👑 SEZON KARTI": "👑 SAISONPASS",
+  "Kış Savaşları": "Winterkriege",
 };

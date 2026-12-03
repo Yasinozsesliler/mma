@@ -2,13 +2,15 @@
 import { claimWeeklyTask, seasonBadges, weeklyTasks } from '../season';
 import type { GorevKind } from '../engine/season';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sfx } from '../audio';
 import { cosmeticById, RARITY, rarityOf } from '../engine/cosmetics';
 import { SEASON_TIERS, SEASON_XP, seasonDaysLeft, seasonName, seasonRewards, seasonTheme, TIER_XP, tierOf } from '../engine/season';
 import type { Appearance } from '../engine/types';
 import { L, LOC } from '../i18n';
-import { PURCHASES, usePremium } from '../monetization';
+import { buy, buyErrorText, PURCHASES, useOwned, usePremium, usePrice } from '../monetization';
+import { SEASON_PASS_SKUS } from '../monetization/skus';
 import { canClaim, claimableCount, claimAll, claimReward, useSeason } from '../season';
 import { Button, Icon, Screen, SLANT } from './components';
 import { DEFAULT_LOOK } from './FighterAvatar';
@@ -27,16 +29,94 @@ const GOREV_METIN: Record<GorevKind, (n: number) => string> = {
   hayali: (n) => L("{0} Hayalî Maç tahmin et", [n]),
 };
 
+/** Şampiyon sırası açık mı: Şampiyon Paketi, bu sezonun Sezon Kartı ya da satın alma olmayan sürüm (web). */
 const useProTrack = () => {
   const premium = usePremium();
-  return premium || !PURCHASES;
+  const owned = useOwned();
+  const s = useSeason();
+  const sku = SEASON_PASS_SKUS[s.idx];
+  return premium || !PURCHASES || (!!sku && owned.has(sku));
 };
+
+const rarityRank = (x: Parameters<typeof rarityOf>[0]) => RARITY[rarityOf(x)].sira;
+const GOLD = ['#fff1c1', '#e7b94e', '#8a5f17', '#f3cf6b', '#a8761f'] as const;
+
+/** Sezon Kartı vitrini: bu sezonun Şampiyon sırasındaki en iyi ödüller ve satın alma. */
+function SeasonPassCard({ look }: { look: Appearance }) {
+  const s = useSeason();
+  const t = seasonTheme(s.idx);
+  const ic = t.fx === 'kar' ? 'snowflake' : 'trophy-variant';
+  const sku = SEASON_PASS_SKUS[s.idx];
+  const price = usePrice(sku ?? '');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const pros = seasonRewards(s.idx).filter((r) => r.pro);
+  const SIRA = ['sort', 'kemer', 'efekt', 'kafes', 'cerceve', 'giris', 'eldiven'];
+  const vitrin = pros
+    .map((r) => cosmeticById(r.id)!)
+    .filter((x) => SIRA.includes(x.slot))
+    .sort((a, b) => SIRA.indexOf(a.slot) - SIRA.indexOf(b.slot) || rarityRank(b) - rarityRank(a))
+    .filter((x, i, arr) => arr.findIndex((y) => y.slot === x.slot) === i)
+    .slice(0, 4);
+  const tier = tierOf(s.xp);
+  const hazir = pros.filter((r) => r.basamak <= tier).length;
+  const purchase = async () => {
+    if (!sku || busy) return;
+    setBusy(true);
+    setMsg('');
+    const r = await buy(sku);
+    setBusy(false);
+    if (r === 'ok') sfx('fanfare');
+    else if (r === 'hata') setMsg(buyErrorText());
+  };
+  return (
+    <LinearGradient colors={GOLD} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.passFrame}>
+      <LinearGradient colors={[t.a, '#0b0d12', '#07080a']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.passIn}>
+        <View style={st.passWater} pointerEvents="none">
+          <Icon name={ic} size={180} color={t.c + '14'} />
+        </View>
+        <Text style={[st.passKick, { color: t.b }]}>{L("SEZON KARTI · SEZON {0}", [s.idx])}</Text>
+        <Text style={[st.passTitle, SLANT]}>{seasonName(s.idx).toLocaleUpperCase(LOC)}</Text>
+        <Text style={st.passText}>{L("Sezon Kartı sırasındaki {0} ödülün hepsi: efsanevi sezon şortu, sezon kemeri, giriş efekti, kafes ve daha fazlası.", [pros.length])}</Text>
+        <View style={st.passItems}>
+          {vitrin.map((x) => (
+            <View key={x.id} style={[st.passItem, { borderColor: RARITY[rarityOf(x)].renk + '88' }]}>
+              <View style={st.passArt}>
+                <View style={x.slot === 'kemer' ? { transform: [{ scale: 0.62 }] } : null}>
+                  <Swatch x={x} look={look} />
+                </View>
+              </View>
+              <Text style={st.passName} numberOfLines={2}>
+                {x.ad}
+              </Text>
+              <Text style={[st.passRar, { color: RARITY[rarityOf(x)].renk }]}>{RARITY[rarityOf(x)].ad()}</Text>
+            </View>
+          ))}
+        </View>
+        {hazir ? (
+          <View style={[st.passNow, { borderColor: t.b + '66' }]}>
+            <Icon name="lightning-bolt" size={14} color={t.c} />
+            <Text style={st.passNowText}>{L("Ulaştığın {0} basamağın ödülü hemen açılır.", [hazir])}</Text>
+          </View>
+        ) : null}
+        {sku ? (
+          <>
+            <Button label={price ? L("Sezon Kartı al · {0}", [price]) : L("Sezon Kartı al")} icon={ic} tone="gold" disabled={busy} onPress={purchase} />
+            <Text style={st.passFoot}>{L("Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.")}</Text>
+          </>
+        ) : (
+          <BuyPremium />
+        )}
+        {msg ? <Text style={st.passWarn}>{msg}</Text> : null}
+      </LinearGradient>
+    </LinearGradient>
+  );
+}
 
 export function SeasonScreen({ look, onExit }: { look?: Appearance; onExit: () => void }) {
   const yeni = useLook() === 'yeni';
   const s = useSeason();
   const pro = useProTrack();
-  const premium = usePremium();
   const t = seasonTheme(s.idx);
   const tier = tierOf(s.xp);
   const into = s.xp - tier * TIER_XP;
@@ -84,6 +164,8 @@ export function SeasonScreen({ look, onExit }: { look?: Appearance; onExit: () =
         </Text>
       </LinearGradient>
 
+      {PURCHASES && !pro ? <SeasonPassCard look={look ?? DEFAULT_LOOK} /> : null}
+
       <View style={st.weekly}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text style={st.weeklyTitle}>{L("BU HAFTANIN GÖREVLERİ")}</Text>
@@ -112,13 +194,6 @@ export function SeasonScreen({ look, onExit }: { look?: Appearance; onExit: () =
         {seasonBadges().length ? <Text style={st.weeklyNote}>{L("🏅 Sezon Şampiyonu rozetlerin: {0}", [seasonBadges().length])}</Text> : <Text style={st.weeklyNote}>{L("20. basamağı bitiren kalıcı Sezon Şampiyonu rozeti kazanır.")}</Text>}
       </View>
 
-      {PURCHASES && !premium ? (
-        <LinearGradient colors={['#2a1d05', '#0c0d10']} style={st.pro}>
-          <Text style={st.proTitle}>{L("👑 ŞAMPİYON SIRASI")}</Text>
-          <Text style={st.proText}>{L("Şampiyon Paketi ile her sezon 6 ödül daha: efsanevi sezon şortu, kemer, giriş efekti… Ulaştığın basamakların ödülleri hemen açılır.")}</Text>
-          <BuyPremium />
-        </LinearGradient>
-      ) : null}
 
       {rewards.map((r) => {
         const x = cosmeticById(r.id)!;
@@ -135,7 +210,7 @@ export function SeasonScreen({ look, onExit }: { look?: Appearance; onExit: () =
               <Swatch x={x} look={look ?? DEFAULT_LOOK} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[st.track, { color: r.pro ? C.gold : C.dim }]}>{r.pro ? L("👑 ŞAMPİYON") : L("ÜCRETSİZ")}</Text>
+              <Text style={[st.track, { color: r.pro ? C.gold : C.dim }]}>{r.pro ? L("👑 SEZON KARTI") : L("ÜCRETSİZ")}</Text>
               <Text style={st.name} numberOfLines={2}>
                 {x.ad}
               </Text>
@@ -216,6 +291,21 @@ const st = StyleSheet.create({
   fill: { height: '100%', borderRadius: 4 },
   barText: { color: C.dim, fontFamily: F.semi, fontSize: 11, marginTop: 4 },
   how: { color: C.dim, fontFamily: F.body, fontSize: 11.5, lineHeight: 16, marginTop: 10 },
+  passFrame: { borderRadius: 16, padding: 2, marginBottom: 12, shadowColor: '#e7b94e', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
+  passIn: { borderRadius: 14, padding: 14, gap: 10, overflow: 'hidden' },
+  passWater: { position: 'absolute', right: -36, top: -36 },
+  passKick: { fontFamily: F.semi, fontSize: 11, letterSpacing: 2.2 },
+  passTitle: { color: '#fff', fontFamily: F.display, fontSize: 32, lineHeight: 36, marginTop: -4 },
+  passText: { color: '#d9e6f2', fontFamily: F.body, fontSize: 13, lineHeight: 19 },
+  passItems: { flexDirection: 'row', gap: 8 },
+  passItem: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 8, borderRadius: 10, borderWidth: 1, backgroundColor: '#00000045' },
+  passArt: { height: 82, alignSelf: 'stretch', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
+  passName: { color: '#fff', fontFamily: F.display, fontSize: 11.5, textAlign: 'center', paddingHorizontal: 3 },
+  passRar: { fontFamily: F.semi, fontSize: 9.5 },
+  passNow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#ffffff08' },
+  passNowText: { flex: 1, color: '#fff', fontFamily: F.semi, fontSize: 12 },
+  passFoot: { color: C.faint, fontFamily: F.body, fontSize: 11, textAlign: 'center' },
+  passWarn: { color: C.orange, fontFamily: F.body, fontSize: 12, textAlign: 'center' },
   pro: { borderRadius: 14, borderWidth: 1, borderColor: C.gold + '66', padding: 14, marginBottom: 12, gap: 8 },
   proTitle: { color: C.gold, fontFamily: F.display, fontSize: 14, letterSpacing: 1 },
   proText: { color: C.text, fontFamily: F.body, fontSize: 12.5, lineHeight: 18 },

@@ -11575,4 +11575,12 @@ export const RU: Record<string, string> = {
   "Giriş · dinle": "Выход · послушать",
   "Tek seferlik satın alma. Tam Paket ve Efsaneler Paketi'ne dahil değildir.": "Разовая покупка. Не входит в Полный набор и набор «Легенды».",
   "{0} Türk efsanesi, {1} bölüm, her birine özel şort. Pakette ayrıca Kırmızı-Beyaz şort, Ay Yıldız eldiveni, Anadolu çerçevesi ve davul-zurnalı giriş var.": "{0} турецких легенд, {1} глав, у каждой свои шорты. Также в наборе: шорты «Красно-белые», перчатки «Полумесяц со звездой», рамка «Анатолия» и выход под давул и зурну.",
+  "SEZON KARTI · SEZON {0}": "СЕЗОННЫЙ ПРОПУСК · СЕЗОН {0}",
+  "Sezon Kartı sırasındaki {0} ödülün hepsi: efsanevi sezon şortu, sezon kemeri, giriş efekti, kafes ve daha fazlası.": "Все {0} наград пропуска: легендарные сезонные шорты, сезонный пояс, эффект выхода, клетка и многое другое.",
+  "Ulaştığın {0} basamağın ödülü hemen açılır.": "Награды за {0} уже достигнутых уровней открываются сразу.",
+  "Sezon Kartı al · {0}": "Купить пропуск · {0}",
+  "Sezon Kartı al": "Купить сезонный пропуск",
+  "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "Разовая покупка только на этот сезон. С набором «Чемпион» уже открыт каждый сезон.",
+  "👑 SEZON KARTI": "👑 СЕЗОННЫЙ ПРОПУСК",
+  "Kış Savaşları": "Зимние войны",
 };

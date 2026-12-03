@@ -11524,4 +11524,12 @@ export const PT: Record<string, string> = {
   "BONUS": "BÔNUS",
   "EN İYİ SALON": "MELHOR ACADEMIA",
   "${0}/hafta": "${0}/semana",
+  "SEZON KARTI · SEZON {0}": "PASSE DE TEMPORADA · TEMPORADA {0}",
+  "Sezon Kartı sırasındaki {0} ödülün hepsi: efsanevi sezon şortu, sezon kemeri, giriş efekti, kafes ve daha fazlası.": "Todas as {0} recompensas do Passe: calção lendário, cinturão da temporada, efeito de entrada, octógono e mais.",
+  "Ulaştığın {0} basamağın ödülü hemen açılır.": "As recompensas dos {0} níveis que você já alcançou são liberadas na hora.",
+  "Sezon Kartı al · {0}": "Comprar Passe · {0}",
+  "Sezon Kartı al": "Comprar Passe de Temporada",
+  "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "Compra única só para esta temporada. Com o Pacote Campeão já vem incluído em toda temporada.",
+  "👑 SEZON KARTI": "👑 PASSE DE TEMPORADA",
+  "Kış Savaşları": "Guerras de Inverno",
 };

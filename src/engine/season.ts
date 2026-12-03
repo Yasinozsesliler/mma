@@ -29,7 +29,7 @@ export function seasonDaysLeft(d = new Date()) {
 type Theme = { ad: () => string; a: string; b: string; c: string; desen: Pattern; fx: FxKind };
 const THEMES: Theme[] = [
   { ad: () => L("Sonbahar Fırtınası"), a: '#7a2e0e', b: '#f4a259', c: '#ffd166', desen: 'alev', fx: 'duman' },
-  { ad: () => L("Kış Savaşçısı"), a: '#0b2540', b: '#bfe6ff', c: '#ffffff', desen: 'simsek', fx: 'kar' },
+  { ad: () => L("Kış Savaşları"), a: '#0b2540', b: '#bfe6ff', c: '#ffffff', desen: 'simsek', fx: 'kar' },
   { ad: () => L("Yeni Yıl"), a: '#111111', b: '#f2c14e', c: '#ffffff', desen: 'yildiz', fx: 'konfeti' },
   { ad: () => L("Kızıl Kalp"), a: '#5a0f1d', b: '#ff5c8a', c: '#ffd6e0', desen: 'yildiz', fx: 'konfeti' },
   { ad: () => L("Bahar Uyanışı"), a: '#1b4332', b: '#95d5b2', c: '#f2c14e', desen: 'kaplan', fx: 'duman' },

@@ -45,4 +45,8 @@ export const UPGRADE_SKU = 'tam_paket_yukseltme';
  *  Tam Paket, Şampiyon Paketi ve Efsaneler Paketi'ne DAHİL DEĞİLDİR. Önerilen ≈ 2,99 $ (bütün ülkelerde aynı). */
 export const ANADOLU_SKU = 'anadolu_efsaneleri';
 
-export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU];
+/** Sezon Kartı: o ayın sezonunun Şampiyon sırasını açar (tek seferlik, yalnız o sezon). Sezon numarası → mağaza ürünü.
+ *  Ürünü olmayan ayda Şampiyon sırası yalnızca Şampiyon Paketi ile açılır. Önerilen 2,99 $. */
+export const SEASON_PASS_SKUS: Record<number, string> = { 3: 'sezon_karti_kis' };
+
+export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU, ...Object.values(SEASON_PASS_SKUS)];

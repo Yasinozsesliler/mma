@@ -11664,4 +11664,12 @@ export const EN: Record<string, string> = {
   "PAKETLE HEMEN AÇILANLAR": "UNLOCKED RIGHT AWAY",
   "Giriş · dinle": "Walkout · listen",
   "Tek seferlik satın alma. Tam Paket ve Efsaneler Paketi'ne dahil değildir.": "One-time purchase. Not included in the Full Pack or the Legends Pack.",
+  "SEZON KARTI · SEZON {0}": "SEASON PASS · SEASON {0}",
+  "Sezon Kartı sırasındaki {0} ödülün hepsi: efsanevi sezon şortu, sezon kemeri, giriş efekti, kafes ve daha fazlası.": "All {0} Season Pass rewards: a legendary season shorts, season belt, walkout effect, cage and more.",
+  "Ulaştığın {0} basamağın ödülü hemen açılır.": "Rewards for the {0} tiers you have reached unlock right away.",
+  "Sezon Kartı al · {0}": "Get Season Pass · {0}",
+  "Sezon Kartı al": "Get Season Pass",
+  "Yalnız bu sezon için tek seferlik satın alma. Şampiyon Paketi sahiplerinde her sezon zaten açık.": "One-time purchase for this season only. Already included every season with the Champion Pack.",
+  "👑 SEZON KARTI": "👑 SEASON PASS",
+  "Kış Savaşları": "Winter Wars",
 };
