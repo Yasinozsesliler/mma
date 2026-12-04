@@ -87,6 +87,7 @@ import { ChampionHourCard } from './ChampionHourCard';
 import { NotifyAsk } from './NotifyAsk';
 import { RecordChase } from './RecordsPanel';
 import { LegacyPath } from './LegacyPath';
+import { PhoneSheet, PhoneStrip } from './PhoneSheet';
 import { chooseTreatment, treatmentCostText, treatmentOptions } from '../engine/treatment';
 import { ContractTablePanel } from './ContractTablePanel';
 import { openTable } from '../engine/contractTable';
@@ -197,6 +198,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
   const [newsAll, setNewsAll] = useState(false);
   const [fanMeetOpen, setFanMeet] = useState(false);
   const [profSub, setProfSub] = useState<'profil' | 'siralama'>('profil');
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const org = ORGS[currentOrg(s)];
   const injured = s.sakatliklar.length > 0;
   const yeni = useLook() === 'yeni';
@@ -234,6 +236,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
               { cat: 'yasam', show: (true) && featureOpen(s, 'evim'), badge: isNewFeature(s, 'evim') || null, node: <ActionTile key="evim" icon="home-heart" label={L("Evim")} sub={houseLevel(s) ? L("Kupalar, fotoğraflar, odalar") : L("Henüz evin yok")} accent="#f4a261" badge={isNewFeature(s, 'evim') ? L("YENİ") : null} onPress={() => act((x) => (seeFeature(x, 'evim'), (x.phase = 'evim')))} /> },
               { cat: 'yasam', show: (!!s.fighter.memleket) && featureOpen(s, 'memleket'), badge: isNewFeature(s, 'memleket') || null, node: <ActionTile key="memleket" icon="home-city" label={L("Memleketim")} sub={L("{0} · {1}/5 aşama", [s.fighter.memleket, (s.memleketKart?.asamalar ?? []).length])} accent="#f08a5d" badge={isNewFeature(s, 'memleket') ? L("YENİ") : null} onPress={() => act((x) => (seeFeature(x, 'memleket'), (x.phase = 'memleket')))} /> },
               { cat: 'yasam', show: (true) && featureOpen(s, 'tatil'), badge: isNewFeature(s, 'tatil') || null, node: <ActionTile key="tatil" icon="beach" label={L("Tatil")} sub={L("{0} kartpostal", [(s.hatiralar ?? []).filter((h) => h.kat === 'tatil').length])} accent="#2ec4b6" badge={isNewFeature(s, 'tatil') ? L("YENİ") : null} onPress={() => act((x) => (seeFeature(x, 'tatil'), (x.phase = 'tatil')))} /> },
+              { cat: 'yasam', show: true, badge: dmUnread(s) || null, node: <ActionTile key="telefon" icon="cellphone" label={L("Telefon")} sub={dmUnread(s) ? L("{0} yeni mesaj", [dmUnread(s)]) : L("Mesajlar · takvim · cüzdan")} accent="#36d17a" badge={dmUnread(s) || null} onPress={() => setPhoneOpen(true)} /> },
               { cat: 'yasam', show: true, badge: dmUnread(s) || null, node: <ActionTile key="sosyal" icon="cellphone-message" label={L("Sosyal medya")} sub={dmUnread(s) ? L("{0} yeni mesaj", [dmUnread(s)]) : L("{0} paylaşım", [(s.sosyal ?? []).length])} accent="#3aa8ff" badge={dmUnread(s) || null} onPress={() => act((x) => (x.phase = 'sosyal'))} /> },
               { cat: 'yasam', show: featureOpen(s, 'gece'), badge: isNewFeature(s, 'gece') || null, node: <ActionTile key="gece" icon="glass-cocktail" label={L("Gece hayatı")} sub={s.iliski ? `💞 ${s.iliski.ad}` : L("Randevu · kulüp · oyun salonu")} accent="#fd267a" badge={isNewFeature(s, 'gece') ? L("YENİ") : null} onPress={() => act((x) => (seeFeature(x, 'gece'), (x.phase = 'gece')))} /> },
               { cat: 'marka', show: featureOpen(s, 'kulup'), badge: isNewFeature(s, 'kulup') || (s.kulup && canActivity(s)) || canFoundClub(s) || null, node: <ActionTile key="kulup" icon="flag-variant" label={L("Taraftar kulübü")} sub={s.kulup ? `${s.kulup.ad} · ${fmtFollowers(members(s))}` : canFoundClub(s) ? L("Kulübünü kur") : L("3B takipçi gerekli")} accent="#ff8fb1" badge={isNewFeature(s, 'kulup') ? L("YENİ") : (s.kulup && canActivity(s)) || canFoundClub(s) ? '!' : null} onPress={() => act((x) => (seeFeature(x, 'kulup'), (x.phase = 'kulup')))} /> },
@@ -262,8 +265,10 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
     <Screen key={tab} footer={<HubNav items={nav} value={tab} onChange={setTab} />}>
       {tab !== 'ana' ? <MiniHero s={s} /> : yeni ? <CareerStage s={s} fight={fight} onSocial={() => act((x) => (x.phase = 'sosyal'))} /> : <HubHero s={s} />}
 
+      <PhoneSheet s={s} act={act} open={phoneOpen} onClose={() => setPhoneOpen(false)} />
       {tab === 'ana' ? (
         <>
+          <PhoneStrip s={s} onPress={() => setPhoneOpen(true)} />
           <CoachTip s={s} act={act} id="hub" />
           <RewardCard s={s} act={act} />
           <DailyGoals s={s} act={act} />

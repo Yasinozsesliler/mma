@@ -11,6 +11,7 @@ import { L, LOC } from '../i18n';
 import { AvatarHD } from './avatarHD';
 import { Icon, type IconName } from './components';
 import { CoverImage } from './CoverImage';
+import { PhoneSheet, PhoneStrip } from './PhoneSheet';
 import { StoryRings } from './StoryRings';
 import { CAMP_ART } from './NewCamp';
 import { Box, CREAM, GOLD, Inner, LINE, Meter, Panel } from './PanelKit';
@@ -61,6 +62,7 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
   const rivalPost = (s.sosyal ?? []).find((p) => !!o && p.hedefId === o.id && !p.yanitlandi);
   const [rmsg, setRmsg] = useState('');
   const [smsg, setSmsg] = useState('');
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const others = BRANDS.filter((b) => !deals.some((d) => d.marka === b.id) && b.minStage === s.stage).slice(0, 3);
 
   return (
@@ -178,6 +180,12 @@ export function MediaBoard({ s, act }: { s: GameState; act?: Act }) {
       </Box>
 
       <Box title={L("SOSYAL MEDYA VE BASIN")}>
+        {act ? (
+          <>
+            <PhoneStrip s={s} onPress={() => setPhoneOpen(true)} />
+            <PhoneSheet s={s} act={act} open={phoneOpen} onClose={() => setPhoneOpen(false)} />
+          </>
+        ) : null}
         {act ? (
           <Pressable
             accessibilityLabel={L("Sosyal medyayı aç")}

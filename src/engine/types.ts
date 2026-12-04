@@ -892,6 +892,8 @@ export interface GameState {
   hikayeGorulen?: { hafta: number; ids: string[] };
   /** Mesaj kutusu (dm.ts) */
   dm?: import('./dm').DmState;
+  /** Cebindeki telefon: model, sahip olunanlar, duvar kâğıdı (phone.ts) */
+  telefon?: import('./phone').PhoneState;
   duyurulan?: string[];
   ilkAdim?: string[];
   harcanan?: number;

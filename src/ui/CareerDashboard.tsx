@@ -209,7 +209,7 @@ export function CareerDashboard({ s }: { s: GameState }) {
 const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "Times New Roman", serif' });
 
 /** Haftalık MMA gündemi, eski bir spor gazetesi sayfası gibi: künye, manşet, iki sütun. */
-function NewsPaper({ s, news }: { s: GameState; news: { ikon: string; baslik?: string; metin: string }[] }) {
+export function NewsPaper({ s, news }: { s: GameState; news: { ikon: string; baslik?: string; metin: string }[] }) {
   const [lead, ...rest] = news;
   // Eski kayıtlardaki başlıksız manşetler için: metni başlığa çevir
   const split = (n: { baslik?: string; metin: string }) => (n.baslik ? { h: n.baslik, b: n.metin } : { h: n.metin, b: '' });

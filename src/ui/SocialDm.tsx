@@ -179,7 +179,7 @@ function senderLook(s: GameState, m: DmMsg, yakin: boolean, kadin?: boolean) {
   return isMother(m) ? { ...look, ten: s.fighter.gorunum?.ten ?? look.ten, sac: 'topuz' as const, sacRenk: 7, sakal: 'yok' as const, yara: false, dovme: false, dovmeler: [] } : look;
 }
 
-function IgAvatar({ s, m, size = 56, ring }: { s: GameState; m: DmMsg; size?: number; ring?: boolean }) {
+export function IgAvatar({ s, m, size = 56, ring }: { s: GameState; m: DmMsg; size?: number; ring?: boolean }) {
   const k = KIND[m.kind];
   const yakin = m.kind === 'aile' || m.kind === 'hoca' || m.kind === 'kanka';
   const kadin = m.kind === 'sevgili' ? !s.fighter.kadin : isFemaleSender(m) || undefined;
