@@ -14,6 +14,8 @@ import { hypeEffects } from '../engine/hypeFight';
 import { fightReferee, REF_INFO } from '../engine/refProfile';
 import { L, LOC } from '../i18n';
 import { Icon } from './components';
+import type { Act } from './GameScreens';
+import { LockScreen } from './PhoneCall';
 import { CoverImage } from './CoverImage';
 import { Radar } from './GameplanBoard';
 import { Box, CREAM, GOLD, Inner, LINE, Panel, pk } from './PanelKit';
@@ -23,7 +25,7 @@ function Check({ ok }: { ok: boolean }) {
   return <Text style={{ color: ok ? C.green : '#ff5a5a', fontFamily: F.display }}>{ok ? ' [✓]' : ' [✗]'}</Text>;
 }
 
-export function MainEventScreen({ s, onEnter }: { s: GameState; onEnter: () => void }) {
+export function MainEventScreen({ s, onEnter, act }: { s: GameState; onEnter: () => void; act?: Act }) {
   const k = s.pending.kamp!;
   const o = s.pending.rakip!;
   const w = onWeight(s);
@@ -54,6 +56,7 @@ export function MainEventScreen({ s, onEnter }: { s: GameState; onEnter: () => v
       <LinearGradient colors={['#5a4321', '#2a1f10']} style={me.banner}>
         <Text style={me.bannerT}>{ana ? L("DÖVÜŞ GECESİ: ANA MAÇ") : L("DÖVÜŞ GECESİ")}</Text>
       </LinearGradient>
+      {act ? <LockScreen s={s} act={act} /> : null}
 
       <Panel title={L("SON DURUM KONTROLÜ")}>
         <Box title={L("DÖVÜŞÇÜNÜN SON DURUMU")}>

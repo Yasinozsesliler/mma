@@ -15,6 +15,7 @@ import { cityPin } from '../engine/worldMap';
 import { L, LOC } from '../i18n';
 import { CoachTip } from './CoachTip';
 import { OfferDesk } from './OfferDesk';
+import { OfferPhone } from './PhoneSheet';
 import { Compare } from './Compare';
 import { Button, Icon, Screen, SLANT, upName } from './components';
 import type { Act } from './GameScreens';
@@ -247,6 +248,7 @@ export function NewOpponentScreen({ s, act }: { s: GameState; act: Act }) {
       </View>
 
       <OfferDesk s={s} idx={list.indexOf(o)} act={act} />
+      <OfferPhone s={s} act={act} />
       {o.evren ? <Text style={[n.warn, { color: C.blue }]}>{L("🌐 YOL Evreni: Menajer Modu'ndaki dövüşçün!")}</Text> : null}
       <View style={n.compare}>
         <Compare me={f.stats} opp={o.stats} />

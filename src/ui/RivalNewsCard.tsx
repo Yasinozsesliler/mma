@@ -5,6 +5,7 @@ import type { GameState } from '../engine/types';
 import { L } from '../i18n';
 import { Button, Icon } from './components';
 import { FighterAvatar } from './FighterAvatar';
+import { IncomingCall } from './PhoneCall';
 import { C, F } from './theme';
 
 export function RivalNewsCard({ s, choose }: { s: GameState; choose: (v: string | number) => void }) {
@@ -13,6 +14,7 @@ export function RivalNewsCard({ s, choose }: { s: GameState; choose: (v: string 
   if (!h || h.kapandi || !o) return null;
   return (
     <View style={st.box}>
+      <IncomingCall s={s} choose={choose} />
       <View style={st.head}>
         <FighterAvatar look={lookFor(o)} size={52} ring={C.blue} />
         <View style={{ flex: 1, gap: 2 }}>

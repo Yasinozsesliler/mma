@@ -281,6 +281,11 @@ export type PressChoice = 'saygili' | 'trash' | 'sessiz';
 export interface CampState {
   /** Bu kampta ritüel bozuldu (ritual.ts) */
   rituelBozuk?: boolean;
+  /** Telefon: kamp gecesi partiye gidildi, izlenen rakip klipleri, maç gecesi kilit ekranı okundu (phone.ts) */
+  gecePartisi?: boolean;
+  klip?: number;
+  klipHafta?: number;
+  kilitOkundu?: boolean;
   /** Kilo kesimi baskısından gelen ek kesik riski (weightCut.ts) */
   kesikEk?: number;
   /** Bu kampta ekip yemeği verildi (teamChem.ts) */

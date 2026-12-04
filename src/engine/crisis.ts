@@ -6,7 +6,7 @@ import { chance, clamp, pick, rand, randInt } from './rng';
 import { scandal } from './sponsors';
 import type { GameState } from './types';
 
-export type CrisisType = 'eskiPaylasim' | 'kesilmisVideo' | 'taraftarBaskini' | 'paparazzi' | 'sahteHaber';
+export type CrisisType = 'eskiPaylasim' | 'kesilmisVideo' | 'taraftarBaskini' | 'paparazzi' | 'sahteHaber' | 'ekranGoruntusu';
 export type CrisisReply = 'ozur' | 'espri' | 'sert' | 'sessiz' | 'kanit' | 'pr';
 export type CrisisResult = 'firsat' | 'kapandi' | 'hasar' | 'patladi';
 
@@ -53,6 +53,12 @@ const DEFS: Record<CrisisType, Def> = {
     metin: () => L("Dün gece kulüpte çekilen fotoğrafların yayıldı. “Kampa böyle mi hazırlanıyor?” diye soruluyor."),
     kanit: () => L("Sabah antrenmanının videosunu paylaş"),
     etki: { ozur: -24, espri: -16, sert: 22, sessiz: 2, kanit: -36, pr: -30 },
+  },
+  ekranGoruntusu: {
+    baslik: () => L("Özel mesajın sızdı"),
+    metin: () => L("Bir arkadaşına yazdığın mesajın ekran görüntüsü yayıldı. Matchmaker ve organizasyon hakkında söylediklerin herkesin ağzında."),
+    kanit: () => L("Mesajın tamamını paylaş"),
+    etki: { ozur: -34, espri: -6, sert: 26, sessiz: 10, kanit: -14, pr: -36 },
   },
   sahteHaber: {
     baslik: () => L("Hakkında yalan haber yayıldı"),

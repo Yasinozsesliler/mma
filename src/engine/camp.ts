@@ -41,7 +41,8 @@ import { fightReferee } from './refProfile';
 import { fightNotes } from './fightNotes';
 import { ritualMods } from './ritual';
 import { rareMods } from './blackMarket';
-import { chooseRivalNews, closeRivalNews, rivalNewsMods, rivalNewsOpen } from './rivalCamp';
+import { phoneMods } from './phone';
+import { chooseRivalNews, closeRivalNews, rivalCall, rivalNewsMods, rivalNewsOpen } from './rivalCamp';
 import { mediaFatigue } from './media';
 import { fatigue, growthAt } from './fatigue';
 import { answerDuel, autoAnswer, createDuel, duelOutcome, type DuelAnswer } from './trashTalk';
@@ -261,6 +262,7 @@ export function campChoose(s: GameState, value: string | number) {
       if (value === 'kankaKapat') return closePartnerMoment(s);
       if (typeof value === 'string' && value.startsWith('rakip:')) return chooseRivalNews(s, Number(value.slice(6)));
       if (value === 'rakipKapat') return closeRivalNews(s);
+      if (value === 'rakipAc' || value === 'rakipKacir') return rivalCall(s, value === 'rakipAc' ? 'ac' : 'kacir');
       if (typeof value === 'string' && value.startsWith('an:')) return chooseCampMoment(s, Number(value.slice(3)));
       if (value === 'anKapat') return closeCampMoment(s);
       if (value === 'seansAtla') return void (k.seansKarar = true);
@@ -666,6 +668,7 @@ function beginFight(s: GameState) {
   if (k.anEtki?.uyku) mods.hiz = (mods.hiz ?? 0) - 1;
   ritualMods(s, mods);
   rareMods(s, mods);
+  phoneMods(s, mods);
   scoutMods(s, k.oppMods);
   perkFightMods(s, mods);
   brainMods(s, mods);

@@ -34,6 +34,9 @@ export function fightNotes(s: GameState): FightNote[] {
   const st = rivalState(s);
   if (st && storyWatched(s, 'salon') && st.form !== 0) out.push({ ikon: 'dumbbell', metin: st.form > 0 ? L("Rakip formda geliyor (story'de gördün)") : L("Rakibin kondisyonu düşük (story'de gördün)"), yon: st.form > 0 ? -1 : 1 });
   if (st && storyWatched(s, 'tarti') && st.kilo < 0) out.push({ ikon: 'scale-bathroom', metin: L("Rakip kiloyu zor verdi: dayanıklılığı düşük"), yon: 1 });
+  if ((k.klip ?? 0) > 1) out.push({ ikon: 'play-box-multiple', metin: L("Rakibin kliplerini izledin (IQ +{0})", [Math.min(2, (k.klip ?? 0) - 1)]), yon: 1 });
+  if (k.gecePartisi) out.push({ ikon: 'party-popper', metin: L("Kamp ortasındaki parti gecesi (kondisyon -2)"), yon: -1 });
+  if (k.kilitOkundu) out.push({ ikon: 'cellphone-message', metin: L("Soyunma odasında sevdiklerinin mesajları (çene +1)"), yon: 1 });
   for (const n of s.nadir ?? []) {
     const it = rareById(n.id);
     if (it?.stat && !n.sahte) out.push({ ikon: it.ikon, metin: L("{0} ({1} +1)", [it.ad(), STAT_LABELS[it.stat]]), yon: 1 });

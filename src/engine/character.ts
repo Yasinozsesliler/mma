@@ -1,6 +1,7 @@
 import { newLig } from './amateurLeague';
 import { beltCrisisTick } from './beltCrisis';
 import { newsTick } from './worldNews';
+import { phoneTick } from './phone';
 import { L } from '../i18n';
 import { fatigueTick } from './fatigue';
 import { scarOnHeal } from './body';
@@ -171,6 +172,7 @@ export function advanceWeeks(s: GameState, weeks: number): string[] {
   fatigueTick(s, weeks);
   beltCrisisTick(s);
   newsTick(s);
+  phoneTick(s);
   const yeniYas = s.fighter.baslangicYasi + Math.floor(s.hafta / 52);
   while (s.fighter.yas < yeniYas) {
     s.fighter.yas++;

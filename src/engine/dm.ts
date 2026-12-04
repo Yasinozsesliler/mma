@@ -4,6 +4,7 @@
 import { L, LOC } from '../i18n';
 import { bondAdd } from './coachBond';
 import { addFollowers, clampPop, fmtDelta, followers } from './fame';
+import { forceCrisis } from './crisis';
 import { addHype } from './hype';
 import { chance, clamp, pick, randInt, uid } from './rng';
 import { handleOf } from './social';
@@ -508,6 +509,52 @@ const TPLS: Tpl[] = [
       secenek: [L("Hikâyemde paylaşacağım ❤️"), L("Teşekkür et")],
     }),
     resolve: (s, m, i) => (i === 0 ? L("Çizim yayıldı, sanatçı da sen de kazandınız. Takipçi {0}.", [fol(s, 0.003)]) : L("“Cevap verdi!!” diye herkese göstermiş. 😊")),
+  },
+  // ---------- Telefon: kamp gecesi daveti ve sızan mesaj ----------
+  {
+    id: 'kanka_parti',
+    kind: 'kanka',
+    an: 'hafta',
+    bekle: 26,
+    when: (s) => inCamp(s) && s.stage !== 'amator' && !s.pending.kamp?.gecePartisi,
+    build: (s) => ({
+      kimden: s.kanka ? oppName(s.kanka.o) : L("Mahalleden Emre"),
+      kullanici: s.kanka ? handleOf(s.kanka.o.ad, s.kanka.o.soyad) : '@emre.mahalle',
+      metin: L("Bu akşam kulüpte doğum günüm var, herkes burada. Bir saatliğine gel be, kamp kaçmıyor 🎉"),
+      secenek: [L("Bir saatliğine uğrarım"), L("Kamptayım, gelemem")],
+    }),
+    resolve: (s, m, i) => {
+      const k = s.pending.kamp;
+      if (i === 1) {
+        if (s.kanka) s.kanka.bag = clamp(s.kanka.bag - 2, -100, 100);
+        return L("“Sıkıcısın ama haklısın” yazdı. Erkenden yattın.");
+      }
+      motiv(s, 1);
+      if (k) k.gecePartisi = true;
+      if (followers(s) >= 2000 && chance(0.4) && forceCrisis(s, 'paparazzi')) return L("Bir saat dediğin üç saat oldu ve biri fotoğrafını çekti. Uykusuz kaldın (maçta kondisyon −2) ve sosyal medyada kriz başladı.");
+      return L("Eğlendin, moralin yükseldi (motivasyon +1) ama geç yattın: maçta kondisyon −2.");
+    },
+  },
+  {
+    id: 'kanka_dedikodu',
+    kind: 'kanka',
+    an: 'hafta',
+    bekle: 40,
+    when: (s) => s.stage !== 'amator' && followers(s) >= 2000,
+    build: (s) => ({
+      kimden: s.kanka ? oppName(s.kanka.o) : L("Mahalleden Emre"),
+      kullanici: s.kanka ? handleOf(s.kanka.o.ad, s.kanka.o.soyad) : '@emre.mahalle',
+      metin: L("Aramızda kalsın, organizasyon sana hak ettiğin maçları veriyor mu sence? Matchmaker hakkında ne düşünüyorsun gerçekten?"),
+      secenek: [L("İçimi dökeyim: hiç adil değiller"), L("Bunu telefonda konuşmayalım")],
+    }),
+    resolve: (s, m, i) => {
+      if (i === 1) {
+        return L("“Haklısın, akşam çay içeriz” dedi. Temkinli olmak iyidir.");
+      }
+      if (chance(0.4) && forceCrisis(s, 'ekranGoruntusu')) return L("Mesajını biri ekran görüntüsü alıp paylaştı. Kafesgram'da kriz başladı.");
+      motiv(s, 1);
+      return L("İçini döktün, rahatladın (motivasyon +1). Neyse ki mesaj aranızda kaldı… şimdilik.");
+    },
   },
 ];
 

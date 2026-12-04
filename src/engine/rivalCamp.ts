@@ -24,6 +24,8 @@ export interface RivalNews {
   kapandi?: boolean;
   /** Rakip değişikliği: organizasyonun önerdiği yeni rakip */
   yeni?: Opponent;
+  /** Haber telefonla geldi: çalıyor, açıldı ya da kaçırıldı (phone.ts) */
+  arama?: 'caliyor' | 'acildi' | 'kacirildi';
 }
 
 const fee = (s: GameState) => ({ amator: 150, bolgesel: 1_200, buyuk: 6_000, ufc: 25_000 })[s.stage];
@@ -46,7 +48,7 @@ export function maybeRivalNews(s: GameState) {
   else if (id === 'hoca')
     k.rakipHaber = { id, dogru: chance(0.7), bedel: fee(s), metin: L("{0} ünlü bir taktik hocasıyla çalışmaya başlamış. Planını sana göre değiştiriyor olabilir.", [ad]), secenekler: [L("Video analizine yatırım yap ({0})", [`$${fee(s).toLocaleString(LOC)}`]), L("Önemseme")] };
   else
-    k.rakipHaber = { id, dogru: chance(0.65), bedel: fee(s) * 2, metin: L("{0} kampından eski bir sparring ortağı aradı: rakibin oyun planını satmak istiyor.", [ad]), secenekler: [L("Satın al ({0})", [`$${(fee(s) * 2).toLocaleString(LOC)}`]), L("Reddet, böyle kazanmam")] };
+    k.rakipHaber = { id, dogru: chance(0.65), bedel: fee(s) * 2, metin: L("{0} kampından eski bir sparring ortağı aradı: rakibin oyun planını satmak istiyor.", [ad]), secenekler: [L("Satın al ({0})", [`$${(fee(s) * 2).toLocaleString(LOC)}`]), L("Reddet, böyle kazanmam")], arama: 'caliyor' };
 }
 
 /** Kısa haber rakip değişikliği: rakip sakatlanıp çekilir, organizasyon farklı stilde bir yedek önerir. */
@@ -65,6 +67,7 @@ function opponentSwap(s: GameState) {
     yeni: y,
     metin: L("{0} kampta sakatlandı ve maçtan çekildi. Organizasyon yerine {1} {2} ({3}) önerdi. Kabul edersen ücretine %25 ek ve hype gelir ama oyun planın eski rakibe göre kuruldu.", [o.soyad, y.ad, y.soyad, BACKGROUNDS[y.stil].ad]),
     secenekler: [L("Kabul et: yeni rakip"), L("Reddet: maç iptal (popülerlik -2)")],
+    arama: 'caliyor',
   };
 }
 
@@ -101,13 +104,30 @@ export function chooseRivalNews(s: GameState, i: number) {
   } else h.sonuc = i === 0 ? L("Kararını verdin. Kampın bu bilgiye göre şekillendi.") : L("Söylentilere kulak asmadın, kendi işine baktın.");
 }
 
+/** Telefonla gelen haber: aç ya da kaçır. Kaçırılan rakip değişikliği başka bir dövüşçüye gider. */
+export function rivalCall(s: GameState, ne: 'ac' | 'kacir') {
+  const h = s.pending.kamp?.rakipHaber;
+  if (!h || h.arama !== 'caliyor') return;
+  if (ne === 'ac') {
+    h.arama = 'acildi';
+    return;
+  }
+  h.arama = 'kacirildi';
+  if (h.karar != null) return;
+  h.karar = 1;
+  if (h.id === 'degisim') {
+    mmAdd(s, -3);
+    h.sonuc = L("Aramayı kaçırdın. Organizasyon yedek rakibi başka bir dövüşçüye verdi; maç karttan çıktı.");
+  } else h.sonuc = L("Bilinmeyen numara bir daha aramadı.");
+}
+
 export const closeRivalNews = (s: GameState) => {
   const h = s.pending.kamp?.rakipHaber;
   if (!h?.sonuc) return;
   h.kapandi = true;
   if (h.id === 'degisim' && h.karar === 1) {
-    s.populerlik = clamp(s.populerlik - 2, 0, 100);
-    s.haberler.unshift(L("📋 Rakibin çekildi, yedek teklifi reddettin: maç iptal edildi."));
+    if (h.arama !== 'kacirildi') s.populerlik = clamp(s.populerlik - 2, 0, 100);
+    s.haberler.unshift(h.arama === 'kacirildi' ? L("📵 Matchmaker'ın aramasını kaçırdın: yedek rakip başkasına gitti, maç iptal.") : L("📋 Rakibin çekildi, yedek teklifi reddettin: maç iptal edildi."));
     s.pending = {};
     s.phase = 'hub';
   }

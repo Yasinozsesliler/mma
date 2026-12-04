@@ -1,14 +1,19 @@
 // Telefon: dövüşçünün cebindeki akıllı telefon. Ana ekran, uygulama ikonları, Mesajlar (yakın çevre),
 // Takvim, Cüzdan, Gazete ve Ayarlar (telefon modelleri, duvar kâğıdı). Diğer ikonlar oyundaki bölümleri açar.
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { campWeekIdx } from '../engine/campBiz';
-import { money } from '../engine/career';
 import { readDm, answerDm, dmExpired, type DmMsg } from '../engine/dm';
 import { weeklyBusinessIncome } from '../engine/economy';
 import { featureOpen, seeFeature, type Feature } from '../engine/onboarding';
-import { awaitingReply, gameYear, ownsPhone, personalMsgs, personalUnread, PHONE_MODELS, phoneModel, setWallpaper, socialUnread, pickPhone, WALLPAPERS, type PhoneModel } from '../engine/phone';
+import { money, pickOpponent } from '../engine/career';
+import { canHaggle, haggle, haggleChance, OFFER_KIND, offerKind, offerPurse, type Haggle } from '../engine/fightOffer';
+import { moneyline } from '../engine/fightPrep';
+import { simulatePlan } from '../engine/fightSim';
+import { fatigueLabel } from '../engine/fatigue';
+import { HABITS } from '../engine/habits';
+import { awaitingReply, canWatchClip, clipList, clipsWatched, CLIPS, gameYear, konumDue, ownsPhone, personalMsgs, personalUnread, phoneAlerts, PHONE_MODELS, phoneModel, pickPhone, publicMoney, reportLocation, setWallpaper, socialUnread, WALLPAPERS, watchClip, watchStats, weighLimit, weeksToWeighIn, weightCurve, type PhoneModel } from '../engine/phone';
 import type { GameState, Phase } from '../engine/types';
 import { currentNews } from '../engine/worldNews';
 import { L, LOC } from '../i18n';
@@ -19,7 +24,8 @@ import type { Act } from './GameScreens';
 import { IgAvatar } from './SocialDm';
 import { F } from './theme';
 
-type View_ = null | 'mesaj' | 'takvim' | 'cuzdan' | 'gazete' | 'ayarlar' | `chat:${string}`;
+export type PhoneView = null | 'mesaj' | 'takvim' | 'cuzdan' | 'gazete' | 'ayarlar' | 'menajer' | 'tarti' | 'klip' | 'bahis' | 'saat' | 'galeri' | 'konum' | `chat:${string}`;
+type View_ = PhoneView;
 
 interface AppDef {
   id: string;
@@ -31,6 +37,7 @@ interface AppDef {
   phase?: Phase;
   feature?: Feature;
   badge?: (s: GameState) => number;
+  show?: (s: GameState) => boolean;
 }
 
 const APPS: AppDef[] = [
@@ -38,6 +45,13 @@ const APPS: AppDef[] = [
   { id: 'gram', ad: () => L("Kafesgram"), icon: 'instagram', renk: ['#ff7a59', '#a03ad6'], phase: 'sosyal', badge: socialUnread },
   { id: 'gazete', ad: () => L("Gazete"), icon: 'newspaper-variant', renk: ['#3a3226', '#16120c'], ic: 'gazete' },
   { id: 'takvim', ad: () => L("Takvim"), icon: 'calendar-month', renk: ['#ff5a5f', '#b3172c'], ic: 'takvim' },
+  { id: 'menajer', ad: () => L("Menajer"), icon: 'briefcase-account', renk: ['#4a5d86', '#1b2438'], ic: 'menajer', show: (s) => !!s.pending.secenekler?.length && s.phase === 'rakipSecimi', badge: (s) => s.pending.secenekler?.length ?? 0 },
+  { id: 'tarti', ad: () => L("Tartı"), icon: 'scale-bathroom', renk: ['#30b0c7', '#1a6e80'], ic: 'tarti', show: (s) => !!s.pending.kamp && s.phase === 'kamp' },
+  { id: 'klip', ad: () => L("Klipler"), icon: 'play-box-multiple', renk: ['#ff2d55', '#a3133a'], ic: 'klip', show: (s) => !!s.pending.kamp && !!s.pending.rakip && s.phase === 'kamp', badge: (s) => (canWatchClip(s) ? 1 : 0) },
+  { id: 'bahis', ad: () => L("Oranlar"), icon: 'cash-multiple', renk: ['#34c759', '#1c7c3a'], ic: 'bahis', show: (s) => !!s.pending.kamp && !!s.pending.rakip && s.phase === 'kamp' },
+  { id: 'saat', ad: () => L("Sağlık"), icon: 'watch-variant', renk: ['#5e5ce6', '#2c2a8a'], ic: 'saat' },
+  { id: 'konum', ad: () => L("Konum"), icon: 'map-marker-check', renk: ['#ff9f0a', '#b8650a'], ic: 'konum', show: (s) => s.stage !== 'amator', badge: (s) => (konumDue(s) ? 1 : 0) },
+  { id: 'galeri', ad: () => L("Galeri"), icon: 'image-multiple', renk: ['#ffd25a', '#ff6a9a'], ic: 'galeri' },
   { id: 'cuzdan', ad: () => L("Cüzdan"), icon: 'wallet', renk: ['#2a2e35', '#0b0c0e'], ic: 'cuzdan' },
   { id: 'magaza', ad: () => L("Mağaza"), icon: 'shopping', renk: ['#ffb547', '#f07a2a'], phase: 'magaza' },
   { id: 'teklif', ad: () => L("Teklifler"), icon: 'briefcase', renk: ['#5aa9ff', '#2f6bdc'], phase: 'teklifler' },
@@ -106,19 +120,20 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
       x.phase = phase;
     });
   };
-  const apps = APPS.filter((a) => (inCamp ? !!a.ic || a.phase === 'sosyal' : !a.feature || featureOpen(s, a.feature)));
-  const light = view === 'gazete' || view === 'takvim' || view === 'ayarlar';
+  const apps = APPS.filter((a) => (!a.show || a.show(s)) && (inCamp || s.phase === 'rakipSecimi' ? !!a.ic || a.phase === 'sosyal' : !a.feature || featureOpen(s, a.feature)));
+  const darkBg = view === 'mesaj' || view === 'menajer' || view?.startsWith('chat:');
+  const light = view === 'gazete' || view === 'takvim' || view === 'ayarlar' || view === 'konum' || view === 'galeri';
 
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={back} onShow={reset} statusBarTranslucent>
       <Pressable style={ph.backdrop} onPress={onClose}>
         <Pressable onPress={() => {}} style={[ph.frame, { width: W, height: H, borderColor: model.cerceve }]}>
-          <View style={[ph.screen, { backgroundColor: light ? '#f2f2f6' : view === 'mesaj' || view?.startsWith('chat:') ? WA.bg : '#000' }]}>
+          <View style={[ph.screen, { backgroundColor: light ? '#f2f2f6' : darkBg ? WA.bg : '#000' }]}>
             {view == null ? <LinearGradient colors={wall.renk} style={StyleSheet.absoluteFill} /> : null}
             <StatusBar s={s} time={time} model={model} dark={light} />
             <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
               {view == null ? (
-                <Home s={s} apps={apps} onLaunch={launch} time={time} inCamp={inCamp} />
+                <Home s={s} apps={apps} onLaunch={launch} time={time} inCamp={inCamp} onAlert={(v) => go(v as View_)} />
               ) : view === 'mesaj' ? (
                 <Messages s={s} onOpen={(id) => (act((x) => readDm(x, id)), go(`chat:${id}`))} />
               ) : view.startsWith('chat:') ? (
@@ -135,6 +150,20 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
                 <Wallet s={s} onShop={inCamp ? undefined : () => launch(APPS.find((a) => a.id === 'magaza')!)} />
               ) : view === 'ayarlar' ? (
                 <Settings s={s} act={act} premium={premium} />
+              ) : view === 'menajer' ? (
+                <Manager s={s} act={act} onPick={onClose} />
+              ) : view === 'tarti' ? (
+                <Scale s={s} />
+              ) : view === 'klip' ? (
+                <Clips s={s} act={act} />
+              ) : view === 'bahis' ? (
+                <Odds s={s} />
+              ) : view === 'saat' ? (
+                <Watch s={s} />
+              ) : view === 'galeri' ? (
+                <Gallery s={s} />
+              ) : view === 'konum' ? (
+                <Location s={s} act={act} />
               ) : null}
             </ScrollView>
             {view == null ? (
@@ -204,8 +233,9 @@ function AppIcon({ s, a, onPress, label = true }: { s: GameState; a: AppDef; onP
   );
 }
 
-function Home({ s, apps, onLaunch, time, inCamp }: { s: GameState; apps: AppDef[]; onLaunch: (a: AppDef) => void; time: string; inCamp: boolean }) {
+function Home({ s, apps, onLaunch, time, inCamp, onAlert }: { s: GameState; apps: AppDef[]; onLaunch: (a: AppDef) => void; time: string; inCamp: boolean; onAlert: (app: string) => void }) {
   const r = s.pending.rakip;
+  const alerts = phoneAlerts(s);
   return (
     <View>
       <View style={ph.widget}>
@@ -223,6 +253,19 @@ function Home({ s, apps, onLaunch, time, inCamp }: { s: GameState; apps: AppDef[
           </View>
         </View>
       </View>
+      {alerts.map((a, i) => (
+        <Pressable key={i} onPress={() => onAlert(a.app)} style={({ pressed }) => [ph.notif, pressed && { opacity: 0.7 }]}>
+          <View style={[ph.notifIc, { backgroundColor: a.renk }]}>
+            <Icon name={a.ikon as IconName} size={16} color="#fff" />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={ph.notifT}>{a.baslik}</Text>
+            <Text style={ph.notifS} numberOfLines={2}>
+              {a.metin}
+            </Text>
+          </View>
+        </Pressable>
+      ))}
       {inCamp ? <Text style={ph.campNote}>{L("Kamptasın: sadece telefonla yapılabilenler açık.")}</Text> : null}
       <View style={ph.grid}>
         {apps
@@ -446,6 +489,370 @@ function Settings({ s, act, premium }: { s: GameState; act: Act; premium: boolea
   );
 }
 
+
+// ---------- Menajer: teklif pazarlığı sohbeti ----------
+function Manager({ s, act, onPick }: { s: GameState; act: Act; onPick: () => void }) {
+  const list = s.pending.secenekler ?? [];
+  const [log, setLog] = useState<Record<string, string>>({});
+  const menajer = s.takim.menajer ?? L("Menajerin");
+  const ask = (i: number, ne: Haggle) => {
+    let out = '';
+    act((x) => {
+      out = haggle(x, i, ne);
+    });
+    setLog((l) => ({ ...l, [`${i}:${ne}`]: out }));
+  };
+  return (
+    <View style={{ marginHorizontal: -14, marginTop: -14, minHeight: 560 }}>
+      <View style={ph.waHead}>
+        <View style={[ph.lIc, { backgroundColor: '#4a5d86', borderRadius: 17 }]}>
+          <Icon name="briefcase-account" size={18} color="#fff" />
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={ph.waName} numberOfLines={1}>
+            {menajer}
+          </Text>
+          <Text style={ph.waSub}>{L("çevrimiçi")}</Text>
+        </View>
+        <Icon name="phone-outline" size={20} color={WA.dim} />
+      </View>
+      <View style={{ padding: 12, gap: 8 }}>
+        <View style={[ph.bub, { backgroundColor: WA.them, alignSelf: 'flex-start' }]}>
+          <Text style={ph.bubT}>{list.length > 1 ? L("Masada {0} teklif var. Hangisi için zorlayayım?", [list.length]) : L("Organizasyon bir teklif gönderdi. Biraz daha zorlayabilirim.")}</Text>
+        </View>
+        {list.map((o, i) => {
+          const kind = OFFER_KIND[offerKind(s, o)];
+          const p = o.pazarlik ?? {};
+          return (
+            <View key={o.id} style={{ gap: 6 }}>
+              <View style={[ph.offer, { borderLeftColor: kind.renk }]}>
+                <Text style={[ph.offerK, { color: kind.renk }]}>{kind.ad()}</Text>
+                <Text style={ph.bubT}>
+                  {o.ad} {o.soyad} · {o.rekor.g}-{o.rekor.m}
+                </Text>
+                {s.contract ? <Text style={ph.offerP}>{money(offerPurse(s, o))}</Text> : null}
+              </View>
+              {(['ucret', 'ppv'] as Haggle[]).map((ne) => {
+                const said = log[`${i}:${ne}`];
+                const tried = (p.denendi ?? []).includes(ne);
+                if (said)
+                  return (
+                    <View key={ne} style={{ gap: 6 }}>
+                      <View style={[ph.bub, { backgroundColor: WA.me, alignSelf: 'flex-end' }]}>
+                        <Text style={ph.bubT}>{ne === 'ucret' ? L("Ücrete zam iste") : L("PPV payını artır")}</Text>
+                      </View>
+                      <View style={[ph.bub, { backgroundColor: WA.them, alignSelf: 'flex-start' }]}>
+                        <Text style={ph.bubT}>{said}</Text>
+                      </View>
+                    </View>
+                  );
+                if (tried || !canHaggle(s, o, ne)) return null;
+                return (
+                  <Pressable key={ne} onPress={() => ask(i, ne)} style={({ pressed }) => [ph.waOpt, pressed && { backgroundColor: '#0f3b33' }]}>
+                    <Icon name="reply" size={16} color={WA.green} />
+                    <Text style={ph.waOptT}>
+                      {ne === 'ucret' ? L("Ücrete zam iste") : L("PPV payını artır")} · %{haggleChance(s, o, ne)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+              <Pressable
+                onPress={() => {
+                  onPick();
+                  act((x) => pickOpponent(x, i));
+                }}
+                style={({ pressed }) => [ph.waOpt, { borderColor: kind.renk }, pressed && { opacity: 0.7 }]}
+              >
+                <Icon name="handshake" size={16} color={kind.renk} />
+                <Text style={ph.waOptT}>{L("Bu teklifi kabul et")}</Text>
+              </Pressable>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+// ---------- Tartı ----------
+function Scale({ s }: { s: GameState }) {
+  const pts = weightCurve(s);
+  const limit = weighLimit(s);
+  const w = weeksToWeighIn(s) ?? 0;
+  const k = s.pending.kamp;
+  const cur = pts[pts.length - 1]?.kg ?? limit;
+  const max = Math.max(...pts.map((p) => p.kg), limit + 1) + 0.5;
+  const min = limit - 3;
+  const H = 130;
+  const tip = k?.kilo === 'sert' ? L("Son hafta sert su kesimi planlandı: su yüklemesini kaçırma.") : k?.kilo === 'kademeli' ? L("Kademeli plan: tuzu yavaş azalt, suyu bol tut.") : L("Normal plan: son 48 saatte suyu azalt, tuzu kes.");
+  return (
+    <View>
+      <Text style={[ph.lTitle, { color: '#fff' }]}>{L("Tartı")}</Text>
+      <View style={ph.scaleTop}>
+        <Text style={ph.scaleKg}>
+          {cur.toFixed(1)} <Text style={{ fontSize: 18 }}>kg</Text>
+        </Text>
+        <Text style={ph.scaleS}>{L("Sınır {0} kg · {1}", [limit, cur - limit > 0 ? L("+{0} kg fazla", [(cur - limit).toFixed(1)]) : L("sınırda")])}</Text>
+      </View>
+      <View style={[ph.chart, { height: H }]}>
+        <View style={[ph.limitLine, { bottom: ((limit - min) / (max - min)) * H }]} />
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: H }}>
+          {pts.map((p) => (
+            <View key={p.hafta} style={{ flex: 1, alignItems: 'center' }}>
+              <View style={{ width: '70%', height: Math.max(4, ((p.kg - min) / (max - min)) * H), backgroundColor: p.kg > limit * 1.06 ? '#ff9f0a' : '#30b0c7', borderRadius: 4 }} />
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={[ph.lCard, { backgroundColor: '#15171b' }]}>
+        <View style={ph.lRow}>
+          <Icon name="calendar-clock" size={18} color="#30b0c7" />
+          <Text style={[ph.lT, { color: '#fff', flex: 1 }]}>{w ? L("Tartıya {0} hafta", [w]) : L("Tartı bu hafta")}</Text>
+        </View>
+        <View style={[ph.lRow, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#2a2d33' }]}>
+          <Icon name="water" size={18} color="#30b0c7" />
+          <Text style={[ph.lD, { color: '#c9ccd3', flex: 1 }]}>{tip}</Text>
+        </View>
+        {k?.kesim ? (
+          <View style={[ph.lRow, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#2a2d33' }]}>
+            <Icon name="alert" size={18} color="#ff9f0a" />
+            <Text style={[ph.lD, { color: '#ffd279', flex: 1 }]}>{L("Tartıya 48 saat: hâlâ {0} kg fazlan var.", [k.kesim.fazla.toFixed(1)])}</Text>
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+// ---------- Klipler ----------
+function Clips({ s, act }: { s: GameState; act: Act }) {
+  const [msg, setMsg] = useState('');
+  const o = s.pending.rakip;
+  const n = clipsWatched(s);
+  const can = canWatchClip(s);
+  if (!o) return null;
+  return (
+    <View>
+      <Text style={[ph.lTitle, { color: '#fff' }]}>{L("Klipler")}</Text>
+      <Text style={[ph.lSub, { color: '#8e8e93' }]}>{L("Her kamp haftası bir klip izleyebilirsin.")}</Text>
+      {clipList(s).map((c, i) => {
+        const done = i < n;
+        const next = i === n && can;
+        return (
+          <Pressable
+            key={i}
+            disabled={!next}
+            onPress={() =>
+              act((x) => {
+                setMsg(watchClip(x));
+              })
+            }
+            style={({ pressed }) => [ph.clip, pressed && { opacity: 0.7 }, !done && !next && { opacity: 0.45 }]}
+          >
+            <LinearGradient colors={['#2a0d16', '#0b0b0f']} style={ph.clipThumb}>
+              <Icon name={done ? 'check-circle' : next ? 'play-circle' : 'lock'} size={30} color={done ? '#34c759' : '#fff'} />
+            </LinearGradient>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[ph.lT, { color: '#fff' }]} numberOfLines={1}>
+                {c.baslik}
+              </Text>
+              <Text style={[ph.lD, { color: '#a1a1a6' }]}>{c.alt}</Text>
+              <Text style={[ph.lD, { color: done ? '#34c759' : next ? '#ff2d55' : '#8e8e93' }]}>{done ? L("İzlendi") : next ? L("Şimdi izle") : L("Sonraki kamp haftası")}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+      {msg ? <Text style={[ph.msg, { color: '#34c759' }]}>{msg}</Text> : null}
+      {(o.huyBilinen ?? []).length ? (
+        <View style={[ph.lCard, { backgroundColor: '#15171b' }]}>
+          {(o.huyBilinen ?? []).map((h) => (
+            <View key={h} style={ph.lRow}>
+              <Icon name="eye" size={16} color="#ff2d55" />
+              <View style={{ flex: 1 }}>
+                <Text style={[ph.lT, { color: '#fff' }]}>{HABITS[h].ad()}</Text>
+                <Text style={[ph.lD, { color: '#a1a1a6' }]}>{HABITS[h].ipucu()}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <Text style={[ph.lD, { color: '#8e8e93', marginTop: 10 }]}>{L("İzlenen klipler: {0}/{1}", [n, CLIPS])}</Text>
+    </View>
+  );
+}
+
+// ---------- Oranlar ----------
+function Odds({ s }: { s: GameState }) {
+  const o = s.pending.rakip!;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sim = useMemo(() => simulatePlan(s, 24), []);
+  const p = sim.galibiyet / 100;
+  const pub = publicMoney(s);
+  const fav = p >= 0.5;
+  return (
+    <View>
+      <Text style={[ph.lTitle, { color: '#fff' }]}>{L("Oranlar")}</Text>
+      <Text style={[ph.lSub, { color: '#8e8e93' }]}>{L("KURGUSAL BAHİS BÜLTENİ")}</Text>
+      <View style={ph.oddsRow}>
+        <View style={[ph.oddsCell, fav && { borderColor: '#34c759' }]}>
+          <Text style={ph.oddsName} numberOfLines={1}>
+            {s.fighter.soyad}
+          </Text>
+          <Text style={ph.oddsVal}>{moneyline(p + 0.02)}</Text>
+          {fav ? <Text style={ph.oddsTag}>{L("FAVORİ")}</Text> : null}
+        </View>
+        <View style={[ph.oddsCell, !fav && { borderColor: '#34c759' }]}>
+          <Text style={ph.oddsName} numberOfLines={1}>
+            {o.soyad}
+          </Text>
+          <Text style={ph.oddsVal}>{moneyline(1 - p - 0.04)}</Text>
+          {!fav ? <Text style={ph.oddsTag}>{L("FAVORİ")}</Text> : null}
+        </View>
+      </View>
+      <Text style={[ph.lH, { color: '#8e8e93' }]}>{L("BAHİSLERİN DAĞILIMI")}</Text>
+      <View style={ph.bar}>
+        <View style={{ width: `${pub}%`, backgroundColor: '#34c759' }} />
+        <View style={{ flex: 1, backgroundColor: '#ff453a' }} />
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+        <Text style={[ph.lD, { color: '#34c759' }]}>%{pub}</Text>
+        <Text style={[ph.lD, { color: '#ff453a' }]}>%{100 - pub}</Text>
+      </View>
+      <Text style={[ph.lD, { color: '#a1a1a6', marginTop: 12 }]}>{fav ? (pub > 60 ? L("Herkes senin üzerine oynuyor. Sürpriz olursa bedeli ağır.") : L("Oranlar senden yana ama halk ikna olmamış.")) : pub > 50 ? L("Bahisçiler seni zayıf görüyor ama taraftar inanıyor.") : L("Underdog'sun. Kazanırsan bu oranlar efsane olur.")}</Text>
+      <Text style={[ph.lD, { color: '#636366', marginTop: 8 }]}>{L("Oranlar popülerlik, hype ve kamp durumuna göre değişir.")}</Text>
+    </View>
+  );
+}
+
+// ---------- Akıllı saat ----------
+function Watch({ s }: { s: GameState }) {
+  const w = watchStats(s);
+  const ring = (v: number, c: string, label: string, val: string) => (
+    <View style={ph.ringBox}>
+      <View style={[ph.ring, { borderColor: v >= 60 ? c : v >= 35 ? c + 'aa' : c + '55' }]}>
+        <Text style={ph.ringV}>{val}</Text>
+      </View>
+      <Text style={ph.ringL}>{label}</Text>
+    </View>
+  );
+  return (
+    <View>
+      <Text style={[ph.lTitle, { color: '#fff' }]}>{L("Sağlık")}</Text>
+      <Text style={[ph.lSub, { color: '#8e8e93' }]}>{L("AKILLI SAAT VERİLERİ")}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 }}>
+        {ring(w.saglik, '#34c759', L("Sağlık"), String(w.saglik))}
+        {ring(w.uyku, '#5e5ce6', L("Uyku skoru"), String(w.uyku))}
+        {ring(100 - w.yorgunluk, '#ff9f0a', L("Toparlanma"), String(100 - w.yorgunluk))}
+        {ring(Math.min(100, w.nabiz), '#ff375f', L("Dinlenik nabız"), `${w.nabiz}`)}
+      </View>
+      <View style={[ph.lCard, { backgroundColor: '#15171b' }]}>
+        <View style={ph.lRow}>
+          <Icon name="battery-heart-variant" size={18} color="#ff9f0a" />
+          <Text style={[ph.lT, { color: '#fff', flex: 1 }]}>{fatigueLabel(s)}</Text>
+        </View>
+        {s.sakatliklar.map((i, n) => (
+          <View key={n} style={[ph.lRow, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#2a2d33' }]}>
+            <Icon name="bandage" size={18} color="#ff453a" />
+            <Text style={[ph.lD, { color: '#c9ccd3', flex: 1 }]}>{i.ad}</Text>
+          </View>
+        ))}
+        {s.pending.kamp?.gecePartisi ? (
+          <View style={[ph.lRow, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#2a2d33' }]}>
+            <Icon name="weather-night" size={18} color="#5e5ce6" />
+            <Text style={[ph.lD, { color: '#c9ccd3', flex: 1 }]}>{L("Parti gecesinden beri uyku düzenin bozuk.")}</Text>
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+// ---------- Galeri ----------
+const MEM_ICON: Record<string, IconName> = { eldiven: 'boxing-glove', sort: 'tshirt-crew', foto: 'camera', poster: 'image-frame', cek: 'cash', bandaj: 'bandage', kemer: 'trophy', kupa: 'trophy-variant', madalya: 'medal', kartpostal: 'email-newsletter', aile: 'home-heart', hediye: 'gift' };
+const MEM_COL = { siradan: ['#3a3f4a', '#1c1f25'], ozel: ['#2f6bdc', '#14306a'], efsane: ['#d4a63a', '#6b4f12'] } as const;
+function Gallery({ s }: { s: GameState }) {
+  const [sel, setSel] = useState<number | null>(null);
+  const list = [...(s.hatiralar ?? [])].reverse();
+  const it = sel != null ? list[sel] : null;
+  return (
+    <View>
+      <Text style={ph.lTitle}>{L("Galeri")}</Text>
+      <Text style={ph.lSub}>{L("{0} FOTOĞRAF", [list.length])}</Text>
+      {it ? (
+        <View style={[ph.lCard, { padding: 12, marginBottom: 10 }]}>
+          <Text style={ph.lT}>{it.ad}</Text>
+          <Text style={ph.lD}>{it.metin}</Text>
+          <Text style={[ph.lD, { marginTop: 4 }]}>{L("{0} yaşında", [it.yas])}</Text>
+        </View>
+      ) : null}
+      {list.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 3 }}>
+          {list.map((h, i) => (
+            <Pressable key={h.id + i} onPress={() => setSel(sel === i ? null : i)} style={{ width: '32.4%', aspectRatio: 1 }}>
+              <LinearGradient colors={MEM_COL[h.nadir]} style={[ph.photo, sel === i && { borderWidth: 3, borderColor: '#007aff' }]}>
+                <Icon name={MEM_ICON[h.tur] ?? 'image'} size={30} color="rgba(255,255,255,0.9)" />
+              </LinearGradient>
+            </Pressable>
+          ))}
+        </View>
+      ) : (
+        <Text style={[ph.lD, { textAlign: 'center', marginTop: 30 }]}>{L("Maçlar, tatiller ve aile anları burada birikecek.")}</Text>
+      )}
+    </View>
+  );
+}
+
+// ---------- Konum bildirimi ----------
+function Location({ s, act }: { s: GameState; act: Act }) {
+  const [msg, setMsg] = useState('');
+  const K = s.telefon?.konum;
+  const due = K?.bitis != null;
+  return (
+    <View>
+      <Text style={ph.lTitle}>{L("Konum")}</Text>
+      <Text style={ph.lSub}>{L("DOPİNG KONTROL AJANSI")}</Text>
+      <View style={[ph.lCard, { padding: 14, alignItems: 'center', gap: 8 }]}>
+        <Icon name={due ? 'map-marker-alert' : 'map-marker-check'} size={44} color={due ? '#ff9f0a' : '#34c759'} />
+        <Text style={[ph.lT, { textAlign: 'center' }]}>{due ? L("Konum bildirimi bekleniyor") : L("Bildirimin güncel")}</Text>
+        <Text style={[ph.lD, { textAlign: 'center' }]}>
+          {due ? L("Son {0} hafta. Kontrolörler habersiz test yapabilmek için nerede olduğunu bilmeli.", [Math.max(0, (K?.bitis ?? s.hafta) - s.hafta) + 1]) : L("Yeni bir istek gelince burada bildirim göreceksin.")}
+        </Text>
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={[ph.warn, i < (K?.uyari ?? 0) && { backgroundColor: '#ff453a' }]} />
+          ))}
+        </View>
+        <Text style={ph.lD}>{L("Uyarı: {0}/3 · üçüncüsünde 3 ay men", [K?.uyari ?? 0])}</Text>
+        {due ? (
+          <Pressable
+            onPress={() =>
+              act((x) => {
+                setMsg(reportLocation(x));
+              })
+            }
+            style={({ pressed }) => [ph.buy, { paddingHorizontal: 20, paddingVertical: 10, marginTop: 6 }, pressed && { opacity: 0.6 }]}
+          >
+            <Text style={ph.buyT}>{L("Konumumu bildir")}</Text>
+          </Pressable>
+        ) : null}
+        {msg ? <Text style={ph.msg}>{msg}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+/** Rakip seçiminde: menajer sohbetine açılan telefon şeridi. */
+export function OfferPhone({ s, act }: { s: GameState; act: Act }) {
+  const [open, setOpen] = useState(false);
+  if (!s.pending.secenekler?.length) return null;
+  return (
+    <>
+      <PhoneStrip s={s} onPress={() => setOpen(true)} sub={L("Menajerinle teklifleri telefondan pazarlık et")} />
+      <PhoneSheet s={s} act={act} open={open} onClose={() => setOpen(false)} start="menajer" />
+    </>
+  );
+}
+
 /** Telefonu açan küçük düğme (rozetli). */
 export function PhoneButton({ s, onPress, label }: { s: GameState; onPress: () => void; label?: string }) {
   const n = (s.dm?.liste ?? []).filter((m) => !m.okundu).length;
@@ -463,9 +870,10 @@ export function PhoneButton({ s, onPress, label }: { s: GameState; onPress: () =
 }
 
 /** Ana sayfadaki telefon şeridi: son okunmamış mesajı gösterir. */
-export function PhoneStrip({ s, onPress }: { s: GameState; onPress: () => void }) {
+export function PhoneStrip({ s, onPress, sub }: { s: GameState; onPress: () => void; sub?: string }) {
   const unread = (s.dm?.liste ?? []).filter((m) => !m.okundu);
   const last = unread[unread.length - 1];
+  const alert = phoneAlerts(s)[0];
   return (
     <Pressable onPress={onPress} accessibilityLabel={L("Telefonu aç")} style={({ pressed }) => [ph.strip, pressed && { borderColor: '#36d17a' }]}>
       <LinearGradient colors={['#36d17a', '#12a454']} style={ph.stripIc}>
@@ -474,12 +882,12 @@ export function PhoneStrip({ s, onPress }: { s: GameState; onPress: () => void }
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={ph.stripT}>{L("TELEFONUN")}</Text>
         <Text style={ph.stripS} numberOfLines={1}>
-          {last ? `${L(last.kimden)}: ${L(last.metin)}` : L("Mesajlar · Kafesgram · Gazete · Takvim")}
+          {sub ?? (alert ? `${alert.baslik}: ${alert.metin}` : last ? `${L(last.kimden)}: ${L(last.metin)}` : L("Mesajlar · Kafesgram · Gazete · Takvim"))}
         </Text>
       </View>
-      {unread.length ? (
+      {unread.length || alert ? (
         <View style={[ph.badge, { position: 'relative', top: 0, right: 0 }]}>
-          <Text style={ph.badgeT}>{unread.length > 9 ? '9+' : unread.length}</Text>
+          <Text style={ph.badgeT}>{unread.length + phoneAlerts(s).length > 9 ? '9+' : unread.length + phoneAlerts(s).length}</Text>
         </View>
       ) : (
         <Icon name="chevron-right" size={20} color="#6b7280" />
@@ -489,6 +897,32 @@ export function PhoneStrip({ s, onPress }: { s: GameState; onPress: () => void }
 }
 
 const ph = StyleSheet.create({
+  notif: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, padding: 10, borderRadius: 16, backgroundColor: 'rgba(30,30,34,0.82)' },
+  notifIc: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  notifT: { color: '#fff', fontFamily: F.semi, fontSize: 13 },
+  notifS: { color: 'rgba(255,255,255,0.75)', fontFamily: F.body, fontSize: 12.5 },
+  offer: { backgroundColor: '#1d2a30', borderRadius: 10, borderLeftWidth: 4, padding: 10, gap: 2, alignSelf: 'flex-start', maxWidth: '90%' },
+  offerK: { fontFamily: F.bold, fontSize: 11, letterSpacing: 1 },
+  offerP: { color: '#ffd279', fontFamily: F.display, fontSize: 20 },
+  scaleTop: { alignItems: 'center', paddingVertical: 14 },
+  scaleKg: { color: '#fff', fontFamily: F.display, fontSize: 54 },
+  scaleS: { color: '#a1a1a6', fontFamily: F.semi, fontSize: 13 },
+  chart: { backgroundColor: '#15171b', borderRadius: 12, padding: 10, justifyContent: 'flex-end', boxSizing: 'content-box' } as object,
+  limitLine: { position: 'absolute', left: 10, right: 10, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: '#ff453a' },
+  clip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#15171b', borderRadius: 12, padding: 8, marginTop: 10 },
+  clipThumb: { width: 92, height: 58, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  oddsRow: { flexDirection: 'row', gap: 10, marginTop: 6 },
+  oddsCell: { flex: 1, alignItems: 'center', backgroundColor: '#15171b', borderWidth: 2, borderColor: '#2a2d33', borderRadius: 14, paddingVertical: 14, gap: 2 },
+  oddsName: { color: '#c9ccd3', fontFamily: F.semi, fontSize: 13 },
+  oddsVal: { color: '#fff', fontFamily: F.display, fontSize: 30 },
+  oddsTag: { color: '#34c759', fontFamily: F.bold, fontSize: 10, letterSpacing: 1.2 },
+  bar: { flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden' },
+  ringBox: { width: '50%', alignItems: 'center', gap: 6 },
+  ring: { width: 96, height: 96, borderRadius: 48, borderWidth: 9, alignItems: 'center', justifyContent: 'center' },
+  ringV: { color: '#fff', fontFamily: F.display, fontSize: 24 },
+  ringL: { color: '#a1a1a6', fontFamily: F.semi, fontSize: 12 },
+  photo: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 2 },
+  warn: { width: 26, height: 8, borderRadius: 4, backgroundColor: '#d1d1d6' },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#0c0d10', borderWidth: 1, borderColor: '#1c1f25', borderRadius: 16, padding: 10, marginBottom: 12 },
   stripIc: { width: 42, height: 42, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   stripT: { color: '#f1f2f5', fontFamily: F.display, fontSize: 15, letterSpacing: 0.8 },

@@ -36,6 +36,7 @@ import {
 import { createGame, rollStartingStats } from '../src/engine/character';
 import { changeWeight } from '../src/engine/career';
 import { banned, serveBan } from '../src/engine/doping';
+import { reportLocation } from '../src/engine/phone';
 import { openGym, refreshCandidates, signCost, signStudent, upgradeGym } from '../src/engine/academy';
 import { acceptCrossover, boxRound, closeBox } from '../src/engine/crossover';
 import { createLegendGame, currentChapter, LEGENDS, legendStars, startBonus, unlockLegendRun, type LegendId } from '../src/engine/legendRun';
@@ -241,6 +242,7 @@ function playCareer() {
           if (s.sampiyon && ch === 'orta' && s.fighter.siklet === 'welter') changeWeight(s, 'orta');
           if (ch === 'hukumdar' && s.fighter.siklet !== 'welter' && s.stage === 'ufc') changeWeight(s, 'welter');
           if (banned(s)) serveBan(s);
+          reportLocation(s);
           if (ch === 'yukari' && s.sampiyon && s.fighter.siklet === 'orta' && s.stage === 'ufc') changeWeight(s, 'yariagir');
           if (ch === 'rovans' && s.fighter.siklet === 'yariagir' && s.stage === 'ufc') changeWeight(s, 'orta');
           if (ch === 'miras' && !s.salon) openGym(s);

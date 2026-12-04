@@ -87,7 +87,7 @@ import { ChampionHourCard } from './ChampionHourCard';
 import { NotifyAsk } from './NotifyAsk';
 import { RecordChase } from './RecordsPanel';
 import { LegacyPath } from './LegacyPath';
-import { PhoneSheet, PhoneStrip } from './PhoneSheet';
+import { OfferPhone, PhoneSheet, PhoneStrip } from './PhoneSheet';
 import { chooseTreatment, treatmentCostText, treatmentOptions } from '../engine/treatment';
 import { ContractTablePanel } from './ContractTablePanel';
 import { openTable } from '../engine/contractTable';
@@ -694,6 +694,7 @@ export function OpponentScreen({ s, act }: { s: GameState; act: Act }) {
           <FightDate o={o} s={s} />
         </Card>
         <OfferDesk s={s} idx={0} act={act} />
+        <OfferPhone s={s} act={act} />
         {s.reddedilen > 0 ? <P style={{ color: C.orange }}>{L("⚠️ Bu")}{' '}{s.reddedilen + 1}{L(". reddedişin olur. Üçüncüde kontratın feshedilir.")}</P> : null}
       </Screen>
     );
@@ -705,6 +706,7 @@ export function OpponentScreen({ s, act }: { s: GameState; act: Act }) {
         {L("Rakip Seçimi")}
       </Title>
       <CoachTip s={s} act={act} id="rakip" />
+      <OfferPhone s={s} act={act} />
       {list.map((o, i) => (
         <Card key={o.id} accent={o.zorluk === 1 ? C.red : o.zorluk === -1 ? C.green : C.gold}>
           <OpponentCard o={o} me={me} />
@@ -972,7 +974,7 @@ export function CampScreen({ s, act }: { s: GameState; act: Act }) {
         <CampChoice icon="medical-bag" label={L("Maçtan çekil")} desc={L("Ücret yok, popülerlik -3. Ama sağlığın önemli.")} tone="plain" onPress={() => choose(1)} />
       </Screen>
     );
-  if (k.step === 'yuzyuze' && k.yuzyuze && k.macOncesi) return <MainEventScreen s={s} onEnter={() => choose(0)} />;
+  if (k.step === 'yuzyuze' && k.yuzyuze && k.macOncesi) return <MainEventScreen s={s} act={act} onEnter={() => choose(0)} />;
   if (k.step === 'yuzyuze')
     return (
       <Screen footer={k.yuzyuze ? <Button label={L("Dövüş gecesi")} icon="bell-ring" tone="gold" onPress={() => choose('hazir')} /> : undefined}>
