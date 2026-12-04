@@ -9,6 +9,10 @@ import { gameplanSync, LAYER_INFO, strategyOf } from '../engine/gameplan';
 import { ACHIEVEMENTS, activeBelts, legacyScore, legacyTier } from '../engine/legacy';
 import { LEGENDS } from '../engine/legends';
 import { brandById } from '../engine/sponsors';
+import { KIMLIK } from '../engine/identity';
+import { SIGNATURE_LEVEL } from '../engine/signature';
+import { techById } from '../engine/techniques';
+import { currentNews } from '../engine/worldNews';
 import { lookFor } from '../engine/tale';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
@@ -47,6 +51,11 @@ export function CareerDashboard({ s }: { s: GameState }) {
   const markalar = (s.sponsorlar ?? []).map((d) => brandById(d.marka)?.ad).filter(Boolean).slice(0, 2).join(', ');
   const y = Math.round(fatigue(s));
   const sakat = s.sakatliklar[0];
+  const news = currentNews(s);
+  const bestTech = Object.entries(s.teknik ?? {})
+    .map(([id, t]) => ({ id, sv: t.sv, ad: techById(id)?.ad ?? id }))
+    .filter((t) => t.sv < SIGNATURE_LEVEL)
+    .sort((a, b) => b.sv - a.sv)[0];
 
   return (
     <View style={{ gap: 8 }}>
@@ -128,6 +137,38 @@ export function CareerDashboard({ s }: { s: GameState }) {
         ) : null}
       </Box>
 
+      {/* Kimlik ve imza */}
+      {s.kimlik?.id || s.imza || bestTech ? (
+        <Box title={L("DÖVÜŞÇÜ KİMLİĞİ")}>
+          {s.kimlik?.id ? (
+            <View style={pk.kv}>
+              <Text style={cd.k}>{L("Dövüş kimliği")}</Text>
+              <Text style={cd.v}>{`${KIMLIK[s.kimlik.id].ikon} ${KIMLIK[s.kimlik.id].ad()}`}</Text>
+            </View>
+          ) : null}
+          {s.imza ? (
+            <View style={pk.kv}>
+              <Text style={cd.k}>{L("İmza hareketi")}</Text>
+              <Text style={[cd.v, { color: GOLD }]} numberOfLines={1}>{`★ ${s.imza.ad}${s.imza.sayi ? ` · ${s.imza.sayi}×` : ''}`}</Text>
+            </View>
+          ) : bestTech ? (
+            <Text style={cd.k}>{L("İmza hareketine {0} seviye kaldı: {1} ({2}/{3})", [SIGNATURE_LEVEL - bestTech.sv, bestTech.ad, bestTech.sv, SIGNATURE_LEVEL])}</Text>
+          ) : null}
+        </Box>
+      ) : null}
+
+      {/* MMA gündemi */}
+      {news.length ? (
+        <Box title={L("MMA GÜNDEMİ")}>
+          {news.map((h, i) => (
+            <View key={i} style={cd.news}>
+              <Icon name={h.ikon as IconName} size={16} color={GOLD} />
+              <Text style={cd.newsT}>{h.metin}</Text>
+            </View>
+          ))}
+        </Box>
+      ) : null}
+
       {/* Sıradaki maç ve plan */}
       <Box title={L("SIRADAKİ MAÇ VE OYUN PLANI")}>
         {o ? (
@@ -197,4 +238,6 @@ const cd = StyleSheet.create({
   k: { color: '#d6cdbb', fontFamily: F.semi, fontSize: 12 },
   v: { color: '#fff', fontFamily: F.display, fontSize: 15 },
   money: { color: CREAM, fontFamily: F.display, fontSize: 13 },
+  news: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingVertical: 3 },
+  newsT: { flex: 1, color: '#e2dacb', fontFamily: F.body, fontSize: 12.5, lineHeight: 17 },
 });

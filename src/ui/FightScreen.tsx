@@ -1,5 +1,5 @@
 import { L, LOC } from '../i18n';
-import { recOf, SPORTS } from '../engine/sportLeague';
+import { recOf, SPORTS, sportName, thaiCircuit } from '../engine/sportLeague';
 import { SPORT_TACTICS, type Sport } from '../engine/sportRules';
 import { WalkoutScene } from './WalkoutScene';
 import { FightNightIntro } from './FightNight';
@@ -27,6 +27,7 @@ const specialOf = (s: GameState, kural?: Sport): Special => {
   return { kind, imza: !!s.imza, ad: s.imza?.ad ?? SPECIAL_NAMES[kind]() };
 };
 import { CornerMoment } from './CornerMoment';
+import { FightNotes } from './FightNotes';
 import { speakCoach, stopAnnounce } from '../announcer';
 import { criticalChoices, criticalLabel, TACTICS, tacticText } from '../engine/narration';
 import { oppRecord } from '../engine/opponents';
@@ -364,7 +365,7 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
     ? {
         ...arenaLook(s),
         org: fs.mods.ligAd ? L("GENÇ") : lig.kisa,
-        caption: fs.mods.ligAd ? fs.mods.ligAd.toLocaleUpperCase(LOC) : `${lig.ad().toLocaleUpperCase(LOC)}${fs.unvanMaci ? ` · ${L("ÜNVAN MAÇI")}` : ''}`,
+        caption: fs.mods.ligAd ? fs.mods.ligAd.toLocaleUpperCase(LOC) : `${(fs.mods.kural ? sportName(s, fs.mods.kural) : lig.ad()).toLocaleUpperCase(LOC)}${fs.unvanMaci ? ` · ${L("ÜNVAN MAÇI")}` : ''}`,
         pRank: ligRec?.kemer ? 'C' : ligRec && ligRec.sira < 11 ? String(ligRec.sira) : '',
         oRank: fs.opp.champion ? 'C' : fs.opp.rank ? String(fs.opp.rank) : '',
       }
@@ -455,9 +456,17 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
           </View>
           <P dim>{lig ? (fs.mods.kural === 'grappling' || fs.mods.kural === 'gures' ? L("Işıklar kararıyor. Mindere çıkıyorsun; hakem ikinizi ortaya çağırıyor, tokalaşıyorsunuz.") : L("Işıklar kararıyor. Halatların arasından ringe giriyorsun; hakem ikinizi ortaya çağırıyor.")) : L("Işıklar kararıyor. Spiker mikrofonu kaldırıyor, salon uğulduyor. Kafes kapısı kapanıyor ve hakem ikinizin arasına giriyor.")}</P>
           {lig ? <P style={{ color: lig.renk, fontFamily: F.semi }}>{lig.kural()}</P> : null}
+          {thaiCircuit(s, fs.mods.kural) && !fs.mods.ligAd ? (
+            <>
+              <P>{L("🙏 Wai Kru: ringin dört köşesine eğilip hocana ve atalarına saygını gösteriyorsun. Pi chawa'nın ezgisi yükseliyor.")}</P>
+              <P dim>{L("🎲 Kenardaki bahisçiler el işaretleriyle oran bağırıyor. Her temiz diz ve tekmede salon inliyor.")}</P>
+            </>
+          ) : null}
           <P style={{ fontFamily: F.semi }}>{L("“Kurallar belli. Kendinizi koruyun. Dövüşün!”")}</P>
         </Card>
       ) : null}
+      {fresh ? <FightNotes notes={fs.mods.notlar} /> : null}
+      {!flowing && fs.durum === 'rauntSonu' ? <FightNotes notes={fs.mods.notlar} collapsible /> : null}
 
       {flowing ? <Flowing speed={speed} setSpeed={setSpeed} onSkip={() => setShown(fs.log.length)} /> : null}
 

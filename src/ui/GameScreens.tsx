@@ -109,6 +109,7 @@ import { featureOpen, isNewFeature, seeFeature } from '../engine/onboarding';
 import { dmUnread } from '../engine/dm';
 import { canActivity, canFoundClub, members } from '../engine/fanClub';
 import { brainEpilogue } from '../engine/brain';
+import { AFTER_PATHS, afterEpilog, hofSpeech, type AfterPath } from '../engine/afterCareer';
 import { comebackOffer } from '../engine/comeback';
 import { isFarewellFight } from '../engine/farewell';
 import { FarewellCard, FarewellSummary } from './FarewellCard';
@@ -1150,6 +1151,27 @@ export function OffersScreen({ s, act }: { s: GameState; act: Act }) {
 
 // ---------- Emeklilik ----------
 
+function AfterCareerPick({ s }: { s: GameState }) {
+  const [p, setP] = useState<AfterPath | null>(null);
+  if (p)
+    return (
+      <Card accent={C.gold}>
+        <Text style={gs.kicker}>{AFTER_PATHS[p].ad().toLocaleUpperCase(LOC)}</Text>
+        <P style={{ marginBottom: 0 }}>{afterEpilog(s, p)}</P>
+      </Card>
+    );
+  return (
+    <Card>
+      <P dim>{L("Eldivenleri astın. Şimdi ne olacak?")}</P>
+      <View style={{ gap: 8 }}>
+        {(Object.keys(AFTER_PATHS) as AfterPath[]).map((k) => (
+          <Button key={k} label={AFTER_PATHS[k].ad()} icon={AFTER_PATHS[k].ikon as IconName} tone="ghost" onPress={() => setP(k)} />
+        ))}
+      </View>
+    </Card>
+  );
+}
+
 export function RetireScreen({ s, onNew, onDynasty, onComeback, onDoc, onLeague }: { s: GameState; onNew: () => void; onDynasty?: () => void; onComeback?: () => void; onDoc?: () => void; onLeague?: () => void }) {
   const r = s.rekor;
   const donus = comebackOffer(s);
@@ -1195,7 +1217,14 @@ export function RetireScreen({ s, onNew, onDynasty, onComeback, onDoc, onLeague 
       </Card>
       <Section>{L("ÜNVANLAR")}</Section>
       {s.unvanlar.length ? s.unvanlar.map((u, i) => <P key={i}>🏆 {u}</P>) : <P dim>{L("Kemer yok. Ama yol yürünmüştü.")}</P>}
+      {hofSpeech(s) ? (
+        <Card accent={C.gold}>
+          <Text style={gs.kicker}>{L("🏛️ ONUR LİSTESİ TÖRENİ")}</Text>
+          <P>{hofSpeech(s)}</P>
+        </Card>
+      ) : null}
       <Section>{L("KAFESTEN SONRA")}</Section>
+      <AfterCareerPick s={s} />
       <P>🧠 {brainEpilogue(s)}</P>
       <View style={{ marginTop: 12 }}>
         <WikiButton s={s} />

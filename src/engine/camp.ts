@@ -38,6 +38,7 @@ import { answerPress, pressDone, startPress, type PressStyle } from './pressConf
 import { rivalStoryMods } from './rivalStories';
 import { hypeFightMods } from './hypeFight';
 import { fightReferee } from './refProfile';
+import { fightNotes } from './fightNotes';
 import { ritualMods } from './ritual';
 import { rareMods } from './blackMarket';
 import { chooseRivalNews, closeRivalNews, rivalNewsMods, rivalNewsOpen } from './rivalCamp';
@@ -685,7 +686,7 @@ function beginFight(s: GameState) {
     pAd: s.fighter.lakap || s.fighter.soyad,
     koseAdi: s.takim.antrenor,
     opp,
-    mods: { stats: mods, hakem: fightReferee(s)?.stil, kesikRisk: (k.anEtki?.kesik ?? 0) + (k.kesikEk ?? 0), plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: staffCutman(s), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
+    mods: { stats: mods, notlar: fightNotes(s), hakem: fightReferee(s)?.stil, kesikRisk: (k.anEtki?.kesik ?? 0) + (k.kesikEk ?? 0), plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: staffCutman(s), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
     maxRaunt: unvan || anaMac ? 5 : 3,
     unvanMaci: unvan,
     anaMac,

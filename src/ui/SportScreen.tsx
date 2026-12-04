@@ -33,6 +33,7 @@ import {
   weeksToNext,
   withdrawSportBout,
   type Sport,
+  sportName,
 } from '../engine/sportLeague';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
@@ -45,7 +46,7 @@ import { C, F } from './theme';
 
 /** Lig kemeri anı: altın arena, kollar havada dövüşçü ve ligin renginde kemer (yukarıdan iner). */
 function LeagueBeltMoment({ s, spor, w }: { s: GameState; spor: Sport; w: number }) {
-  const lig = SPORTS[spor];
+  const lig = { ...SPORTS[spor], ad: () => sportName(s, spor) };
   const skin = cosmeticById(`kem_lig_${spor}`)?.renk ?? null;
   const [drop] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -77,7 +78,7 @@ const rankText = (sira: number, kemer: boolean) => (kemer ? L("ŞAMPİYON") : si
 export function SportInvite({ s, act }: { s: GameState; act: Act }) {
   const d = s.sporDavet;
   if (!d || !freeNow(s)) return null;
-  const lig = SPORTS[d.spor];
+  const lig = { ...SPORTS[d.spor], ad: () => sportName(s, d.spor) };
   const r = recOf(s, d.spor);
   return (
     <LinearGradient colors={[lig.renk + '33', '#0b0b0d']} style={st.box}>
@@ -141,7 +142,7 @@ function LeagueTable({ s, sp }: { s: GameState; sp: Sport }) {
 }
 
 function LeagueRow({ s, sp, act }: { s: GameState; sp: Sport; act: Act }) {
-  const lig = SPORTS[sp];
+  const lig = { ...SPORTS[sp], ad: () => sportName(s, sp) };
   const r = recOf(s, sp);
   const wait = weeksToNext(s);
   return (
@@ -195,7 +196,7 @@ export function SportScreen({ s, act }: { s: GameState; act: Act }) {
   if (b?.adim === 'dovus' && b.dovus) return <SportFight s={s} act={act} />;
 
   if (b) {
-    const lig = SPORTS[b.spor];
+    const lig = { ...SPORTS[b.spor], ad: () => sportName(s, b.spor) };
     const r = recOf(s, b.spor);
     const o = b.rakip;
     if (b.adim === 'sonuc') {
@@ -302,7 +303,7 @@ export function SportScreen({ s, act }: { s: GameState; act: Act }) {
         <View key={sp} style={[st.soon, { borderColor: SPORTS[sp].renk + '55' }]}>
           <Icon name={SPORTS[sp].icon as IconName} size={16} color={SPORTS[sp].renk} />
           <Text style={st.soonText} numberOfLines={1}>
-            {SPORTS[sp].ad()}
+            {sportName(s, sp)}
           </Text>
         </View>
       ))}

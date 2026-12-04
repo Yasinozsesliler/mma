@@ -29,14 +29,20 @@ export const SPORTS: Record<Sport, { ad: () => string; spor: () => string; kisa:
   gures: { spor: () => L("Güreş"), ad: () => L("Er Meydanı Güreş Ligi"), kisa: 'EMG', renk: '#2a9d8f', icon: 'human-handsup', kural: () => L("Vuruş yok: indirme ve çevirme puanı, tuşla biter.") },
 };
 
+/** Ligin görünen adı: Taylandlılar için Muay Thai, Bangkok stadyum devresidir. */
+export const sportName = (s: GameState, sp: Sport) => (thaiCircuit(s, sp) ? L("Chao Phraya Stadyumu · Bangkok") : SPORTS[sp].ad());
+
 export const sportTactics = (sp: Sport) => SPORT_TACTICS[sp];
 
 export const UNRANKED = 11;
 export const recOf = (s: GameState, sp: Sport): SportRec => s.sporlar?.[sp] ?? { g: 0, m: 0, ko: 0, sira: UNRANKED, kemer: false, savunma: 0, bonus: 0 };
 const saveRec = (s: GameState, sp: Sport, r: SportRec) => (s.sporlar = { ...(s.sporlar ?? {}), [sp]: r });
 
-/** Ligler profesyonel kariyerde açılır (Efsane Yolu ve Antrenör Modu hariç). */
-export const sportsOpen = (s: GameState) => s.stage !== 'amator' && !s.efsane && !s.antrenor && s.phase !== 'emeklilik';
+/** Taylandlı dövüşçü: Bangkok stadyum devresi (Muay Thai ligi amatörken de açık, davetler sık). */
+export const isThai = (s: GameState) => s.fighter.uyruk === 'Tayland' || s.fighter.uyruk === L("Tayland");
+export const thaiCircuit = (s: GameState, sp?: Sport) => isThai(s) && (sp == null || sp === 'muaythai');
+/** Ligler profesyonel kariyerde açılır (Efsane Yolu ve Antrenör Modu hariç). Taylandlılar için Muay Thai amatörde de açık. */
+export const sportsOpen = (s: GameState) => (s.stage !== 'amator' || isThai(s)) && !s.efsane && !s.antrenor && s.phase !== 'emeklilik';
 export const SPORT_GAP = 6;
 export const weeksToNext = (s: GameState) => Math.max(0, (s.sporSon ?? -99) + SPORT_GAP - s.hafta);
 /** Bu an bir lig maçı alınabilir mi (MMA dövüşü ya da kamp sürmüyorsa) */
@@ -48,14 +54,19 @@ const BG: Partial<Record<GameState['fighter']['gecmis'], Sport>> = { boks: 'boks
 /** MMA maçından sonra: ara sıra bir ligden davet (kökeni o sporsa daha sık). */
 export function maybeSportInvite(s: GameState) {
   if (!sportsOpen(s) || s.sporMac || s.sporDavet || weeksToNext(s) > 0) return;
-  const own = BG[s.fighter.gecmis];
+  const own = isThai(s) ? 'muaythai' : BG[s.fighter.gecmis];
+  if (s.stage === 'amator' && own !== 'muaythai') return;
   const sp: Sport = own && OPEN_SPORTS.includes(own) ? own : OPEN_SPORTS[randInt(0, OPEN_SPORTS.length - 1)] ?? 'boks';
-  if (!chance(own === sp ? 0.55 : 0.3)) return;
+  if (!chance(isThai(s) ? 0.75 : own === sp ? 0.55 : 0.3)) return;
   s.sporDavet = { spor: sp, hafta: s.hafta };
-  s.haberler.unshift(L("📨 {0} seni ringe davet ediyor. Maç MMA karnene işlenmez.", [SPORTS[sp].ad()]));
+  s.haberler.unshift(
+    thaiCircuit(s, sp)
+      ? L("🇹🇭 Bangkok'taki Chao Phraya Stadyumu seni cumartesi gecesi ringe çağırıyor. Bahisçiler şimdiden oranları yazdı.")
+      : L("📨 {0} seni ringe davet ediyor. Maç MMA karnene işlenmez.", [SPORTS[sp].ad()]),
+  );
 }
 
-const PAY: Record<Stage, number> = { amator: 0, bolgesel: 6_000, buyuk: 20_000, ufc: 45_000 };
+const PAY: Record<Stage, number> = { amator: 1_500, bolgesel: 6_000, buyuk: 20_000, ufc: 45_000 };
 export const purseOf = (s: GameState, r: SportRec, unvan: boolean) => Math.round((PAY[s.stage] * (1 + (UNRANKED - r.sira) * 0.08) * (unvan ? 2 : 1)) / 500) * 500;
 
 /** Sporun rakibi: o sporun uzmanı; MMA'nın diğer alanları zayıf. */

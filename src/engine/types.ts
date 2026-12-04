@@ -410,6 +410,8 @@ export type Method = 'KO' | 'TKO' | 'SUB' | 'UD' | 'SD' | 'MD' | 'DRAW';
 
 export interface FightMods {
   stats: Partial<Stats>;
+  /** Maça etki eden kararların özeti (fightNotes.ts) */
+  notlar?: import('./fightNotes').FightNote[];
   /** Maçın hakem profili (refProfile.ts) */
   hakem?: 'erken' | 'birak' | 'kaldir';
   /** Kesik açılma riski çarpanı (kampta açılan kaş, sert kilo kesimi) */
@@ -739,6 +741,8 @@ export interface GameState {
   foto?: import('./gram').PhotoState;
   /** Son maçın haftası */
   sonMacHafta?: number;
+  /** Haftalık MMA gündemi (worldNews.ts) */
+  gundem?: { hafta: number; satirlar: import('./worldNews').Headline[] };
   /** Kamp rehberi görüldü (CampGuide.tsx) */
   kampRehber?: boolean;
   /** Yeraltı dövüşü daveti (underground.ts) */

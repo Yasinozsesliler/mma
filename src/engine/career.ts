@@ -10,6 +10,7 @@ import { checkTurningPoint } from './turningPoint';
 import { clearInterim } from './beltCrisis';
 import { maybeUnderground } from './underground';
 import { maybeBlackMarket } from './blackMarket';
+import { newsTick } from './worldNews';
 import { challengeCheck, challengeOnRetire, diffOf } from './challenges';
 import { noteEvren } from './universe';
 import { isAnadolu, legendCheck, legendHoldsUcc, legendInTkl, legendOffer, legendRivals } from './legendRun';
@@ -677,6 +678,7 @@ export function afterPostFight(s: GameState) {
   checkTurningPoint(s, won);
   maybeUnderground(s);
   maybeBlackMarket(s);
+  newsTick(s);
 
   if (s.fighter.yas >= 45 || s.meydanBitti || farewellDone(s)) {
     challengeOnRetire(s);
