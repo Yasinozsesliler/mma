@@ -198,7 +198,7 @@ export function GhostScreen({ saves, onExit }: { saves: (GameState | null)[]; on
 
       <Card>
         <Text style={st.kicker}>{L("ARKADAŞININ KODU")}</Text>
-        <TextInput value={metin} onChangeText={setMetin} placeholder="HYL1:…" placeholderTextColor={C.faint} multiline style={st.input} autoCorrect={false} autoCapitalize="none" />
+        <TextInput disableFullscreenUI value={metin} onChangeText={setMetin} placeholder="HYL1:…" placeholderTextColor={C.faint} multiline style={st.input} autoCorrect={false} autoCapitalize="none" />
         <Button label={L("Hayaleti ekle")} icon="ghost" tone="ghost" disabled={!metin.trim()} onPress={add} />
       </Card>
 

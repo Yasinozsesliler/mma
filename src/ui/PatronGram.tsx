@@ -371,7 +371,7 @@ function Profile({ r, onNew, onDm, onMsg }: { r: PatronRun; onNew: () => void; o
       </View>
       {edit ? (
         <View style={{ gap: 8, marginTop: 10 }}>
-          <TextInput style={st.input} value={bio} onChangeText={setBio} placeholder={L("Biyografi yaz…")} placeholderTextColor={C.faint} maxLength={150} multiline />
+          <TextInput disableFullscreenUI style={st.input} value={bio} onChangeText={setBio} placeholder={L("Biyografi yaz…")} placeholderTextColor={C.faint} maxLength={150} multiline />
           <Pressable
             onPress={() => {
               actPatron((x) => void (x.gram.bio = bio.trim()));
@@ -572,7 +572,7 @@ function Composer({ r, onDone }: { r: PatronRun; onDone: (m: string) => void }) 
               </Pressable>
             ))}
           </ScrollView>
-          <TextInput style={st.input} value={cap} onChangeText={setCap} placeholder={L("Açıklama yaz…")} placeholderTextColor={C.faint} maxLength={180} multiline />
+          <TextInput disableFullscreenUI style={st.input} value={cap} onChangeText={setCap} placeholder={L("Açıklama yaz…")} placeholderTextColor={C.faint} maxLength={180} multiline />
           <Pressable onPress={() => setPro(!pro)} style={st.proRow}>
             <Icon name={pro ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={pro ? C.gold : C.dim} />
             <View style={{ flex: 1 }}>
@@ -601,7 +601,7 @@ function Composer({ r, onDone }: { r: PatronRun; onDone: (m: string) => void }) 
               <Text style={st.tplText}>{t}</Text>
             </Pressable>
           ))}
-          <TextInput style={[st.input, { minHeight: 80 }]} value={text} onChangeText={setText} placeholder={L("Ne paylaşmak istersin?")} placeholderTextColor={C.faint} maxLength={220} multiline />
+          <TextInput disableFullscreenUI style={[st.input, { minHeight: 80 }]} value={text} onChangeText={setText} placeholder={L("Ne paylaşmak istersin?")} placeholderTextColor={C.faint} maxLength={220} multiline />
           <Text style={st.sub}>{yk === 'duyuru' ? L("Kartı duyurmak gecenin ilgisini artırır.") : yk === 'kizistir' ? L("Ana maçın ateşini yükseltir. Fazlası taraftarı rahatsız edebilir.") : yk === 'soru' ? L("Taraftarla konuşmak en çok takipçi getirir.") : L("Dövüşçülerini tebrik etmek onları mutlu eder.")}</Text>
           <Pressable disabled={!text.trim()} onPress={() => onDone(actPatron((x) => postYazi(x, yk, text)) ?? '')} style={[st.send, !text.trim() && { opacity: 0.4 }]}>
             <Icon name="send" size={14} color="#fff" />

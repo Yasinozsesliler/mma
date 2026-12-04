@@ -6,7 +6,7 @@ import { MONETIZATION, showRewarded, PURCHASES, usePremium } from '../monetizati
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { generateBackstory, growthMultiplier, rollStartingStats, type NewFighterInput } from '../engine/character';
-import { BACKGROUNDS, COUNTRIES, femSurname, NAME_POOLS, NICKNAMES, WEIGHT_CLASSES, WEIGHT_MODS } from '../engine/data';
+import { BACKGROUNDS, COUNTRIES, femSurname, NAME_POOLS, NICKNAMES, WEIGHT_CLASSES } from '../engine/data';
 import { WOMEN_WEIGHTS } from '../engine/career';
 import { gymsFor } from '../engine/gyms';
 import type { Appearance } from '../engine/types';
@@ -15,13 +15,13 @@ import { START_POINTS } from '../engine/progression';
 import type { Background, Stats, WeightClass } from '../engine/types';
 import { STAT_KEYS, STAT_LABELS } from '../engine/types';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Button, CageBg, Card, Choice, Icon, P, Screen, Section, SLANT, Title, type IconName } from './components';
-import { BASE_BOY, heightMods, heightOptions, lookFor } from '../engine/tale';
+import { Button, CageBg, Card, Choice, Icon, P, Screen, SLANT, Title, type IconName } from './components';
+import { BASE_BOY, lookFor } from '../engine/tale';
 import { C, F, R } from './theme';
 import { useLook } from '../lookPref';
 import { playerKit, useCosmetics } from '../cosmetics';
 import { Standing } from './NewCareer';
-import { BackgroundStep, CountryStep, GymStep, IdCard, NameInputs, Segmented } from './CreateSteps';
+import { BackgroundStep, CountryStep, GymStep, IdCard, NameInputs, Segmented, WeightStep } from './CreateSteps';
 import { AvatarHD } from './avatarHD';
 import Svg, { Defs, RadialGradient as SvgRadial, Rect, Stop } from 'react-native-svg';
 
@@ -288,31 +288,7 @@ export function CreateScreen({
       {step === 5 && (
         <>
           <Title sub={L("Hafif sıkletler hızlı ve dayanıklıdır, ağır sıkletler tek yumrukla bitirir.")}>{L("Hangi sıklette dövüşeceksin?")}</Title>
-          {(inp.kadin ? WOMEN_WEIGHTS : (Object.keys(WEIGHT_CLASSES) as WeightClass[])).map((w) => (
-            <Choice
-              key={w}
-              label={L("{0} Sıklet", [WEIGHT_CLASSES[w].ad])}
-              desc={L("{0} kg · {1} lb\n{2}", [WEIGHT_CLASSES[w].kg, WEIGHT_CLASSES[w].lb, modText(WEIGHT_MODS[w]) || L("Dengeli: etki yok")])}
-              selected={inp.siklet === w}
-              tone="plain"
-              onPress={() => set({ siklet: w, boy: BASE_BOY[w] })}
-            />
-          ))}
-          <Section>{L("BOYUN")}</Section>
-          <Text style={cs.heightHint}>{L("Bir kez seçilir, kariyer boyunca değişmez. Uzun boy uzanma (vuruş), kısa boy düşük ağırlık merkezi (güreş) getirir.")}</Text>
-          <View style={cs.heights}>
-            {heightOptions(inp.siklet).map((h) => {
-              const on = (inp.boy ?? BASE_BOY[inp.siklet]) === h;
-              const m = heightMods(h, inp.siklet);
-              return (
-                <Pressable key={h} onPress={() => set({ boy: h })} style={[cs.height, on && cs.heightOn]}>
-                  <Text style={[cs.heightVal, on && { color: '#fff' }]}>{h}</Text>
-                  <Text style={[cs.heightUnit, on && { color: '#fff' }]}>cm</Text>
-                  <Text style={[cs.heightMod, on && { color: '#fff' }]}>{m.vurus ? L("{0}{1} Vuruş\n{2}{3} Güreş", [m.vurus > 0 ? '+' : '', m.vurus, m.gures! > 0 ? '+' : '', m.gures]) : L("Dengeli")}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <WeightStep inp={inp} set={set} weights={inp.kadin ? WOMEN_WEIGHTS : (Object.keys(WEIGHT_CLASSES) as WeightClass[])} />
         </>
       )}
 
@@ -340,7 +316,7 @@ export function CreateScreen({
       {step === 8 && (
         <>
           <Title sub={L("Kendin yazabilir ya da senin için yazmamı isteyebilirsin.")}>{L("Hikâyen ne?")}</Title>
-          <TextInput
+          <TextInput disableFullscreenUI
             style={[cs.input, { minHeight: 160, textAlignVertical: 'top' }]}
             multiline
             value={inp.hikaye}
@@ -396,14 +372,6 @@ export function CreateScreen({
       )}
     </Screen>
   );
-}
-
-function modText(mods: Partial<Stats>) {
-  return (Object.entries(mods) as [keyof Stats, number][])
-    .filter(([, v]) => v)
-    .sort((a, b) => b[1] - a[1])
-    .map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${STAT_LABELS[k]}`)
-    .join(' · ');
 }
 
 export { BRANCH_THEME } from './CreateSteps';

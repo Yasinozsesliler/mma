@@ -195,10 +195,10 @@ function LegendDetail({ id, canStart, locked, onStart }: { id: LegendId; canStar
       ))}
       <Text style={st.label}>{L("DÖVÜŞÇÜNÜN ADI (İSTERSEN DEĞİŞTİR)")}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <TextInput style={[st.input, { flex: 1, minWidth: 0, width: 0 }]} value={isim.ad} onChangeText={(ad) => setIsim({ ...isim, ad })} placeholder={L("Ad")} placeholderTextColor={C.faint} maxLength={18} />
-        <TextInput style={[st.input, { flex: 1, minWidth: 0, width: 0 }]} value={isim.soyad} onChangeText={(soyad) => setIsim({ ...isim, soyad })} placeholder={L("Soyad")} placeholderTextColor={C.faint} maxLength={18} />
+        <TextInput disableFullscreenUI style={[st.input, { flex: 1, minWidth: 0, width: 0 }]} value={isim.ad} onChangeText={(ad) => setIsim({ ...isim, ad })} placeholder={L("Ad")} placeholderTextColor={C.faint} maxLength={18} />
+        <TextInput disableFullscreenUI style={[st.input, { flex: 1, minWidth: 0, width: 0 }]} value={isim.soyad} onChangeText={(soyad) => setIsim({ ...isim, soyad })} placeholder={L("Soyad")} placeholderTextColor={C.faint} maxLength={18} />
       </View>
-      <TextInput style={st.input} value={isim.lakap} onChangeText={(lakap) => setIsim({ ...isim, lakap })} placeholder={L("Lakap")} placeholderTextColor={C.faint} maxLength={18} />
+      <TextInput disableFullscreenUI style={st.input} value={isim.lakap} onChangeText={(lakap) => setIsim({ ...isim, lakap })} placeholder={L("Lakap")} placeholderTextColor={C.faint} maxLength={18} />
       {!canStart ? <Text style={st.warn}>{L("Efsane yolunu başlatmak için boş bir kariyer yuvası gerekli.")}</Text> : null}
       {locked && !LEGENDS_STORE && !isAnadolu(id) ? null : (
         <Button label={locked ? L("İlk 2 bölümü ücretsiz oyna") : L("Hikâyeyi başlat")} icon="book-open-variant" tone="gold" disabled={!canStart} onPress={() => onStart(isim)} />

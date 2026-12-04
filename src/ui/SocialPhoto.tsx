@@ -156,7 +156,7 @@ export function PhotoComposer({ s, act, onMsg }: { s: GameState; act: Act; onMsg
           </Pressable>
         ))}
       </ScrollView>
-      <TextInput style={st.input} value={caption} onChangeText={setCaption} placeholder={L("Açıklama yaz…")} placeholderTextColor={C.faint} maxLength={200} multiline />
+      <TextInput disableFullscreenUI style={st.input} value={caption} onChangeText={setCaption} placeholder={L("Açıklama yaz…")} placeholderTextColor={C.faint} maxLength={200} multiline />
       <View style={{ gap: 6 }}>
         {ideas.map((t) => (
           <Pressable key={t} onPress={() => setCaption(t)} style={({ pressed }) => [st.tpl, pressed && { borderColor: C.red }]}>
@@ -295,7 +295,7 @@ export function BioEditor({ s, act, onDone }: { s: GameState; act: Act; onDone: 
   const [v, setV] = useState(s.fighter.hakkinda ?? '');
   return (
     <View style={{ gap: 8, marginTop: 10 }}>
-      <TextInput style={st.input} value={v} onChangeText={setV} placeholder={L("Biyografi yaz…")} placeholderTextColor={C.faint} maxLength={150} multiline />
+      <TextInput disableFullscreenUI style={st.input} value={v} onChangeText={setV} placeholder={L("Biyografi yaz…")} placeholderTextColor={C.faint} maxLength={150} multiline />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={st.sub}>{v.length}/150</Text>
         <Pressable

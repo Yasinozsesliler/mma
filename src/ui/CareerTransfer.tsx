@@ -62,7 +62,7 @@ export function ImportCard({ canImport, onImport }: { canImport: boolean; onImpo
             <View style={st.box}>
               <Text style={st.title}>{L("KARİYERİ TAŞI")}</Text>
               <Text style={st.text}>{L("Eski cihazında yuvanın yanındaki dışa aktar düğmesiyle kariyer kodunu al, buraya yapıştır. Kariyer ilk boş yuvaya eklenir.")}</Text>
-              <TextInput value={code} onChangeText={setCode} placeholder="YOL1:…" placeholderTextColor={C.faint} multiline style={st.input} autoCorrect={false} autoCapitalize="none" />
+              <TextInput disableFullscreenUI value={code} onChangeText={setCode} placeholder="YOL1:…" placeholderTextColor={C.faint} multiline style={st.input} autoCorrect={false} autoCapitalize="none" />
               {msg ? <Text style={st.msg}>{msg}</Text> : null}
               <View style={{ gap: 8 }}>
                 <Button label={L("İçe aktar")} icon="import" tone="gold" disabled={!code.trim()} onPress={submit} />

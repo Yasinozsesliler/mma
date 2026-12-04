@@ -41,7 +41,7 @@ export function MerchScreen({ s, act }: { s: GameState; act: Act }) {
         </Title>
         <View style={st.card}>
           <Text style={st.label}>{L("Marka adı")}</Text>
-          <TextInput value={name} onChangeText={setName} maxLength={24} style={st.input} placeholderTextColor={C.faint} />
+          <TextInput disableFullscreenUI value={name} onChangeText={setName} maxLength={24} style={st.input} placeholderTextColor={C.faint} />
           {!ok ? <Text style={st.warn}>{s.stage === 'amator' ? L("Marka kurmak için profesyonel olmalısın.") : L("En az {0} takipçi gerekiyor.", [fmtFollowers(MERCH_MIN_FOLLOWERS)])}</Text> : null}
           <Button label={L("Markayı kur")} icon="rocket-launch" tone="gold" disabled={!ok} onPress={() => act((x) => startBrand(x, name))} />
         </View>

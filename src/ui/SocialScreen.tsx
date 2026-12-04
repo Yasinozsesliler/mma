@@ -153,7 +153,7 @@ function TextComposer({ s, act, onMsg }: { s: GameState; act: Act; onMsg: (m: st
   };
   return (
     <View style={{ gap: 10 }}>
-      <TextInput
+      <TextInput disableFullscreenUI
         style={so.input}
         value={text}
         onChangeText={setText}

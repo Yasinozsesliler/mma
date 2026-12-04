@@ -70,7 +70,7 @@ export function FanClubScreen({ s, act }: { s: GameState; act: Act }) {
         {ok ? (
           <Card>
             <Text style={st.label}>{L("Kulübün adı")}</Text>
-            <TextInput style={st.input} value={name} onChangeText={setName} maxLength={32} placeholderTextColor={C.faint} />
+            <TextInput disableFullscreenUI style={st.input} value={name} onChangeText={setName} maxLength={32} placeholderTextColor={C.faint} />
             <View style={st.chips}>
               {nameSuggestions(s).map((n) => (
                 <Pressable key={n} onPress={() => setName(n)} style={[st.chip, name === n && st.chipOn]}>

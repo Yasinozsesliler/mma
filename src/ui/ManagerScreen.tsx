@@ -205,11 +205,11 @@ function MgrStart({ unlocked, onExit }: { unlocked: boolean; onExit: () => void 
       <Card>
         <Text style={ms.label}>{L("MENAJERİN ADI")}</Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextInput value={ad} onChangeText={setAd} placeholder={L("Ad")} placeholderTextColor={C.faint} style={[ms.input, { flex: 1, minWidth: 0, width: 0 }]} maxLength={16} />
-          <TextInput value={soyad} onChangeText={setSoyad} placeholder={L("Soyad")} placeholderTextColor={C.faint} style={[ms.input, { flex: 1, minWidth: 0, width: 0 }]} maxLength={18} />
+          <TextInput disableFullscreenUI value={ad} onChangeText={setAd} placeholder={L("Ad")} placeholderTextColor={C.faint} style={[ms.input, { flex: 1, minWidth: 0, width: 0 }]} maxLength={16} />
+          <TextInput disableFullscreenUI value={soyad} onChangeText={setSoyad} placeholder={L("Soyad")} placeholderTextColor={C.faint} style={[ms.input, { flex: 1, minWidth: 0, width: 0 }]} maxLength={18} />
         </View>
         <Text style={[ms.label, { marginTop: 12 }]}>{L("AJANSIN ADI")}</Text>
-        <TextInput value={ajans} onChangeText={setAjans} placeholder={L("Örn. Kartal Yönetim")} placeholderTextColor={C.faint} style={ms.input} maxLength={24} />
+        <TextInput disableFullscreenUI value={ajans} onChangeText={setAjans} placeholder={L("Örn. Kartal Yönetim")} placeholderTextColor={C.faint} style={ms.input} maxLength={24} />
       </Card>
       <Text style={ms.section}>{L("BAŞLANGIÇ")}</Text>
       {(Object.keys(SENARYO) as Senaryo[]).map((k) => (
@@ -945,7 +945,7 @@ function MeydanCard({ ad, soyad, ajans }: { ad: string; soyad: string; ajans: st
         <Button label={mine ? L("Yeniden dene") : L("Meydan okumaya başla")} tone="gold" icon="flag-checkered" onPress={start} />
       )}
       <View style={[ms.row, { marginTop: 8, gap: 6 }]}>
-        <TextInput value={code} onChangeText={setCode} placeholder={L("Arkadaşının kodu")} placeholderTextColor={C.faint} autoCapitalize="characters" style={[ms.input, { flex: 1, minWidth: 0, width: 0, paddingVertical: 8 }]} />
+        <TextInput disableFullscreenUI value={code} onChangeText={setCode} placeholder={L("Arkadaşının kodu")} placeholderTextColor={C.faint} autoCapitalize="characters" style={[ms.input, { flex: 1, minWidth: 0, width: 0, paddingVertical: 8 }]} />
         <Pressable
           onPress={() => {
             const x = readMeydan(code);

@@ -135,7 +135,7 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
     <SafeAreaView style={st.safe} edges={topBar ? [] : ['top']}>
       <CageBg />
       <LinearGradient colors={['rgba(200,20,35,0.14)', 'rgba(4,4,5,0)']} style={st.glow} pointerEvents="none" />
-      <ScrollView contentContainerStyle={[st.scroll, !footer && { paddingBottom: 32 + bottom }]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[st.scroll, !footer && { paddingBottom: 32 + bottom }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
         <FadeIn>{children}</FadeIn>
       </ScrollView>
       {footer ? <View style={[st.footer, { paddingBottom: Math.max(12, bottom - 4) }]}>{footer}</View> : null}

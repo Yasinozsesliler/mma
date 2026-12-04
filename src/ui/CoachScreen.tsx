@@ -705,12 +705,12 @@ export function CoachStart({ canStart, onStart }: { canStart: boolean; onStart: 
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={cs.focusLabel}>{L("HOCANIN ADI")}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TextInput style={[cs.input, { flex: 1, minWidth: 0, width: 0 }]} value={ad} onChangeText={setAd} placeholder={L("Ad")} placeholderTextColor={C.faint} maxLength={18} />
-            <TextInput style={[cs.input, { flex: 1, minWidth: 0, width: 0 }]} value={soyad} onChangeText={setSoyad} placeholder={L("Soyad")} placeholderTextColor={C.faint} maxLength={18} />
+            <TextInput disableFullscreenUI style={[cs.input, { flex: 1, minWidth: 0, width: 0 }]} value={ad} onChangeText={setAd} placeholder={L("Ad")} placeholderTextColor={C.faint} maxLength={18} />
+            <TextInput disableFullscreenUI style={[cs.input, { flex: 1, minWidth: 0, width: 0 }]} value={soyad} onChangeText={setSoyad} placeholder={L("Soyad")} placeholderTextColor={C.faint} maxLength={18} />
           </View>
         </View>
       </View>
-      <TextInput style={cs.input} value={lakap} onChangeText={setLakap} placeholder={L("Salonun adı için lakap (isteğe bağlı)")} placeholderTextColor={C.faint} maxLength={18} />
+      <TextInput disableFullscreenUI style={cs.input} value={lakap} onChangeText={setLakap} placeholder={L("Salonun adı için lakap (isteğe bağlı)")} placeholderTextColor={C.faint} maxLength={18} />
       <Text style={cs.focusLabel}>{L("ÜLKE")}</Text>
       <View style={cs.focusRow}>
         {COACH_COUNTRIES.filter((k) => COUNTRIES[k]).map((k) => (

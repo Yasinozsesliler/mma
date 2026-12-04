@@ -82,7 +82,7 @@ export function PetPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: (m:
               {t.kondisyon ? <Pill text={L("Koşu ortağı: kondisyon kampı +%10")} icon="run-fast" color={C.green} /> : null}
             </View>
             <View style={pp.adoptRow}>
-              <TextInput
+              <TextInput disableFullscreenUI
                 style={pp.input}
                 value={ad}
                 onChangeText={(v) => setNames({ ...names, [t.id]: v })}

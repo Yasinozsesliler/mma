@@ -293,7 +293,7 @@ function ShareTab({ data, onLoad, onReset }: { data: EditorData; onLoad: (d: Edi
       </Card>
       <Card>
         <Text style={e.kicker}>{L("KOD YÜKLE")}</Text>
-        <TextInput value={input} onChangeText={(v) => (setInput(v), setErr(''))} placeholder="YOLED1:…" placeholderTextColor={C.faint} style={[e.input, { minHeight: 70 }]} multiline autoCapitalize="none" autoCorrect={false} />
+        <TextInput disableFullscreenUI value={input} onChangeText={(v) => (setInput(v), setErr(''))} placeholder="YOLED1:…" placeholderTextColor={C.faint} style={[e.input, { minHeight: 70 }]} multiline autoCapitalize="none" autoCorrect={false} />
         {err ? <Text style={[e.faint, { color: C.red }]}>{err}</Text> : null}
         <Button
           label={L("Yükle")}
@@ -335,7 +335,7 @@ function Field({ label, value, placeholder, max, onChange }: { label: string; va
   return (
     <View style={{ marginBottom: 8 }}>
       {label ? <Text style={e.label}>{label.toLocaleUpperCase(LOC)}</Text> : null}
-      <TextInput value={value} onChangeText={(v) => onChange(v.slice(0, max))} placeholder={placeholder} placeholderTextColor={C.faint} style={e.input} autoCorrect={false} maxLength={max} />
+      <TextInput disableFullscreenUI value={value} onChangeText={(v) => onChange(v.slice(0, max))} placeholder={placeholder} placeholderTextColor={C.faint} style={e.input} autoCorrect={false} maxLength={max} />
     </View>
   );
 }

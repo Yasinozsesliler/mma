@@ -311,11 +311,11 @@ function PStart({ unlocked, onExit }: { unlocked: boolean; onExit: () => void })
       </View>
       <Card>
         <Text style={ps.label}>{L("PATRONUN ADI")}</Text>
-        <TextInput value={ad} onChangeText={setAd} placeholder={L("Adın")} placeholderTextColor={C.faint} style={ps.input} maxLength={24} />
+        <TextInput disableFullscreenUI value={ad} onChangeText={setAd} placeholder={L("Adın")} placeholderTextColor={C.faint} style={ps.input} maxLength={24} />
         <Text style={[ps.label, { marginTop: 12 }]}>{L("ORGANİZASYONUN ADI")}</Text>
-        <TextInput value={orgAd} onChangeText={setOrgAd} placeholder={L("Örn. Anadolu Dövüş Ligi")} placeholderTextColor={C.faint} style={ps.input} maxLength={28} />
+        <TextInput disableFullscreenUI value={orgAd} onChangeText={setOrgAd} placeholder={L("Örn. Anadolu Dövüş Ligi")} placeholderTextColor={C.faint} style={ps.input} maxLength={28} />
         <Text style={[ps.label, { marginTop: 12 }]}>{L("KISA AD")}</Text>
-        <TextInput value={kisa} onChangeText={(t) => setKisa(t.replace(/\s/g, '').slice(0, 6))} placeholder="ADL" placeholderTextColor={C.faint} style={ps.input} maxLength={6} autoCapitalize="characters" />
+        <TextInput disableFullscreenUI value={kisa} onChangeText={(t) => setKisa(t.replace(/\s/g, '').slice(0, 6))} placeholder="ADL" placeholderTextColor={C.faint} style={ps.input} maxLength={6} autoCapitalize="characters" />
         <Text style={[ps.label, { marginTop: 12 }]}>{L("RENK")}</Text>
         <View style={ps.wrap}>
           {ORG_RENKLER.map((c) => (

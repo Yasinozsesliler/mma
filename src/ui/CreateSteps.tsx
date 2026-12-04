@@ -7,10 +7,12 @@ import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 're
 import Svg, { Circle, Defs, Line as SvgLine, Polygon, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { sfx } from '../audio';
 import { rollStartingStats, type NewFighterInput } from '../engine/character';
-import { BACKGROUNDS, COUNTRIES, WEIGHT_CLASSES } from '../engine/data';
+import { BACKGROUNDS, COUNTRIES, WEIGHT_CLASSES, WEIGHT_MODS } from '../engine/data';
+import { playerKit, useCosmetics } from '../cosmetics';
+import { Standing } from './NewCareer';
 import { gymsFor, type Gym } from '../engine/gyms';
-import { lookFor } from '../engine/tale';
-import type { Background, StatKey, Stats } from '../engine/types';
+import { BASE_BOY, heightMods, heightOptions, lookFor } from '../engine/tale';
+import type { Background, StatKey, Stats, WeightClass } from '../engine/types';
 import { STAT_KEYS, STAT_LABELS } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { AvatarHD } from './avatarHD';
@@ -148,7 +150,7 @@ function Input({ label, value, onChange, placeholder }: { label: string; value: 
     <View style={{ flex: 1, marginBottom: 10 }}>
       <Text style={s.inLabel}>{label.toLocaleUpperCase(LOC)}</Text>
       <View style={s.inputWrap}>
-        <TextInput style={s.input} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.faint} maxLength={22} />
+        <TextInput style={s.input} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.faint} maxLength={22} disableFullscreenUI autoCorrect={false} returnKeyType="done" />
       </View>
     </View>
   );
@@ -479,6 +481,125 @@ export function BackgroundStep({ inp, set }: { inp: NewFighterInput; set: (p: Pa
   );
 }
 
+/* ---------------- Sıklet ve boy ---------------- */
+
+const WEIGHT_TONE = (i: number, n: number) => {
+  // Hafiften ağıra: buz mavisinden ateş kırmızısına
+  const t = n <= 1 ? 0 : i / (n - 1);
+  const pal = ['#5ec8ff', '#4fd1a5', '#a3d65c', '#f3cf6b', '#f59e3b', '#ef5a3a', '#d6304a', '#b0225f'];
+  return pal[Math.min(pal.length - 1, Math.round(t * (pal.length - 1)))];
+};
+
+/** Sıklet seçimi: üstte seçilenin büyük kartı (dövüşçü silüeti, kg/lb, boy, etkiler), altında ızgara ve boy seçimi. */
+export function WeightStep({ inp, set, weights }: { inp: NewFighterInput; set: (p: Partial<NewFighterInput>) => void; weights: WeightClass[] }) {
+  useCosmetics();
+  const w = inp.siklet;
+  const idx = Math.max(0, weights.indexOf(w));
+  const tone = WEIGHT_TONE(idx, weights.length);
+  const info = WEIGHT_CLASSES[w];
+  const boy = inp.boy ?? BASE_BOY[w];
+  const mods = (Object.entries(WEIGHT_MODS[w]) as [StatKey, number][]).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
+  const look = inp.gorunum ?? DEFAULT_LOOK;
+  const figH = Math.round(150 + (boy - 160) * 1.6);
+  const pick = (k: WeightClass) => set({ siklet: k, boy: BASE_BOY[k] });
+  return (
+    <>
+      <Frame on color={tone} style={{ marginBottom: 6 }}>
+        <LinearGradient colors={[tone + '44', '#0d0e12', '#08090b']} locations={[0, 0.5, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Sheen />
+        <View style={s.wHero}>
+          <View style={s.wStage}>
+            <View style={s.wFig}>
+              <Standing look={look} kit={playerKit()} h={figH} />
+            </View>
+          </View>
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={[s.wName, SLANT, { color: '#fff' }]} numberOfLines={1} adjustsFontSizeToFit>
+              {info.ad.toLocaleUpperCase(LOC)}
+            </Text>
+            <Text style={[s.wSub, { color: tone }]}>{L("SIKLET")}</Text>
+            <View style={s.wPills}>
+              <View style={[s.wPill, { borderColor: tone }]}>
+                <Text style={[s.wPillT, { color: tone }]}>{`${info.kg} KG`}</Text>
+              </View>
+              <View style={s.wPill}>
+                <Text style={s.wPillT}>{`${info.lb} LB`}</Text>
+              </View>
+            </View>
+            <Text style={s.wBoy}>{L("Boy: {0} cm", [boy])}</Text>
+            <View style={{ gap: 5, marginTop: 4 }}>
+              {mods.length ? (
+                mods.map(([k, v]) => (
+                  <View key={k} style={s.wMod}>
+                    <Icon name={STAT_ICON[k]} size={14} color={v > 0 ? C.green : C.red} />
+                    <Text style={s.wModK}>{STAT_LABELS[k]}</Text>
+                    <Text style={[s.wModV, { color: v > 0 ? C.green : C.red }]}>{`${v > 0 ? '▲' : '▼'}${Math.abs(v)}`}</Text>
+                  </View>
+                ))
+              ) : (
+                <Text style={s.wBal}>{L("Dengeli: etki yok")}</Text>
+              )}
+            </View>
+          </View>
+        </View>
+        {/* Hafiften ağıra ölçek */}
+        <View style={s.wScale}>
+          {weights.map((k, i) => (
+            <View key={k} style={[s.wScaleSeg, { backgroundColor: i <= idx ? WEIGHT_TONE(i, weights.length) : '#22252c' }]} />
+          ))}
+        </View>
+      </Frame>
+
+      <Kicker>{L("SIKLETLER")}</Kicker>
+      <View style={s.grid}>
+        {weights.map((k, i) => {
+          const on = k === w;
+          const t = WEIGHT_TONE(i, weights.length);
+          return (
+            <Pressable key={k} onPress={tap(() => pick(k))} style={({ pressed }) => [{ width: weights.length <= 3 ? '31.6%' : '22.8%' }, pressed && { transform: [{ scale: 0.95 }] }]}>
+              <Frame on={on} radius={10} color={t} inner={s.wTile}>
+                <LinearGradient colors={[t + (on ? '55' : '1c'), '#0a0b0e']} style={StyleSheet.absoluteFill} />
+                <Text style={[s.wTileN, { color: on ? '#fff' : '#c9ccd3' }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {WEIGHT_CLASSES[k].ad.toLocaleUpperCase(LOC)}
+                </Text>
+                <Text style={[s.wTileKg, { color: on ? t : C.dim }]}>{`${WEIGHT_CLASSES[k].kg} kg`}</Text>
+                <View style={s.wTileBar}>
+                  <View style={{ width: `${30 + (i / Math.max(1, weights.length - 1)) * 70}%`, height: '100%', backgroundColor: t, borderRadius: 2 }} />
+                </View>
+              </Frame>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Kicker>{L("BOYUN")}</Kicker>
+      <Text style={s.wHint}>{L("Bir kez seçilir, kariyer boyunca değişmez. Uzun boy uzanma (vuruş), kısa boy düşük ağırlık merkezi (güreş) getirir.")}</Text>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {heightOptions(w).map((h) => {
+          const on = boy === h;
+          const m = heightMods(h, w);
+          return (
+            <Pressable key={h} onPress={tap(() => set({ boy: h }))} style={({ pressed }) => [{ flex: 1 }, pressed && { transform: [{ scale: 0.95 }] }]}>
+              <Frame on={on} radius={10} inner={s.hTile}>
+                <Text style={[s.hVal, { color: on ? '#fff' : '#c9ccd3' }]}>{h}</Text>
+                <Text style={s.hUnit}>CM</Text>
+                {m.vurus ? (
+                  <>
+                    <Text style={[s.hMod, { color: m.vurus > 0 ? C.green : C.red }]}>{`${m.vurus > 0 ? '+' : ''}${m.vurus} ${short('vurus')}`}</Text>
+                    <Text style={[s.hMod, { color: m.gures! > 0 ? C.green : C.red }]}>{`${m.gures! > 0 ? '+' : ''}${m.gures} ${short('gures')}`}</Text>
+                  </>
+                ) : (
+                  <Text style={[s.hMod, { color: C.dim }]}>{L("Dengeli")}</Text>
+                )}
+              </Frame>
+            </Pressable>
+          );
+        })}
+      </View>
+    </>
+  );
+}
+
 function Row({ icon, color, label, text }: { icon: IconName; color: string; label: string; text: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
@@ -527,6 +648,31 @@ const s = StyleSheet.create({
   fact: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#ffffff10', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
   factText: { fontFamily: F.semi, fontSize: 11.5 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  // Sıklet
+  wHero: { flexDirection: 'row', gap: 10, padding: 14, paddingBottom: 10, alignItems: 'flex-end' },
+  wStage: { flexDirection: 'row', alignItems: 'flex-end', width: 130, height: 212 },
+  wFig: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
+  wName: { fontFamily: F.display, fontSize: 34, lineHeight: 38 },
+  wSub: { fontFamily: F.semi, fontSize: 11, letterSpacing: 3, marginTop: -6 },
+  wPills: { flexDirection: 'row', gap: 6, marginTop: 4 },
+  wPill: { borderWidth: 1, borderColor: '#3a3f4a', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: 'rgba(0,0,0,0.35)' },
+  wPillT: { color: '#c9ccd3', fontFamily: F.display, fontSize: 13, letterSpacing: 0.5 },
+  wBoy: { color: C.dim, fontFamily: F.semi, fontSize: 12 },
+  wMod: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  wModK: { flex: 1, color: '#d6d9df', fontFamily: F.semi, fontSize: 12.5 },
+  wModV: { fontFamily: F.display, fontSize: 14 },
+  wBal: { color: C.dim, fontFamily: F.semi, fontSize: 12.5 },
+  wScale: { flexDirection: 'row', gap: 3, paddingHorizontal: 14, paddingBottom: 12 },
+  wScaleSeg: { flex: 1, height: 5, borderRadius: 2, transform: [{ skewX: '-20deg' }] },
+  wTile: { paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center', gap: 3, minHeight: 74, justifyContent: 'center' },
+  wTileN: { fontFamily: F.display, fontSize: 14, letterSpacing: 0.4 },
+  wTileKg: { fontFamily: F.semi, fontSize: 11 },
+  wTileBar: { width: '80%', height: 3, backgroundColor: '#22252c', borderRadius: 2, marginTop: 3, overflow: 'hidden' },
+  wHint: { color: C.dim, fontFamily: F.body, fontSize: 12, lineHeight: 17, marginBottom: 10 },
+  hTile: { paddingVertical: 10, alignItems: 'center', gap: 1 },
+  hVal: { fontFamily: F.display, fontSize: 20 },
+  hUnit: { color: C.faint, fontFamily: F.semi, fontSize: 9, letterSpacing: 1.5 },
+  hMod: { fontFamily: F.semi, fontSize: 10, marginTop: 2 },
   tileOuter: { width: '31.6%' },
   tile: { alignItems: 'center', gap: 3, paddingTop: 10, paddingBottom: 9, paddingHorizontal: 6, minHeight: 96 },
   tileFlagBg: { position: 'absolute', top: -20, left: -10, right: -10, textAlign: 'center', fontSize: 96, opacity: 0.3 },

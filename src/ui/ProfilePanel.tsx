@@ -148,7 +148,7 @@ function LifeTab({ s, act }: { s: GameState; act: Act }) {
         <Text style={pf.bioLabel}>{L("HAKKINDA")}</Text>
         {edit ? (
           <>
-            <TextInput
+            <TextInput disableFullscreenUI
               style={pf.input}
               value={bio}
               onChangeText={(t) => {

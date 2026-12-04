@@ -88,7 +88,7 @@ export function TechniquePanel({ s, act }: { s: GameState; act: Act }) {
             {naming && list.some((t) => t.id === naming) ? (
               <View style={tp.nameBox}>
                 <Text style={tp.desc}>{L("İmza hareketine bir isim ver:")}</Text>
-                <TextInput value={name} onChangeText={setName} maxLength={32} style={tp.input} />
+                <TextInput disableFullscreenUI value={name} onChangeText={setName} maxLength={32} style={tp.input} />
                 <Pressable
                   onPress={() => {
                     const id = naming;
