@@ -1,7 +1,7 @@
 // Kamp ekranının üst paneli: spiralli kamp takvimi, vücut durumu haritası, kilo düşme göstergesi,
 // sıradaki maç afişi ve sekmeler (antrenman programı, oyun planı, toparlanma, sparring).
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { INTENSITY, WEIGHT_CUTS } from '../engine/camp';
 import { currentOrg } from '../engine/character';
@@ -20,6 +20,7 @@ import { hydration } from '../engine/campCare';
 import { RecoveryBoard } from './RecoveryBoard';
 import { MediaBoard } from './MediaBoard';
 import { TeamBoard } from './TeamBoard';
+import { CampGuide, CampMenu, campTodos } from './CampGuide';
 import { WeightCutBoard } from './WeightCutBoard';
 import { CoverImage } from './CoverImage';
 import { CAMP_ART } from './NewCamp';
@@ -170,6 +171,13 @@ export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPla
   const o = s.pending.rakip!;
   const win = useWindowDimensions();
   const [tab, setTabRaw] = useState<Tab>('genel');
+  const [guide, setGuide] = useState(false);
+  // İlk kampta rehber açıkken ve kampın başında yapılacak iş varken akış durur; oyuncu acele etmeden hazırlanır
+  const needsPause = !s.kampRehber || guide || ((k.kampIdx ?? 0) === 0 && k.step === 'haftalik' && Object.keys(campTodos(s)).length > 0);
+  useEffect(() => {
+    if (needsPause) onPlanning?.(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needsPause]);
   const setTab = (t: Tab) => {
     setTabRaw(t);
     onPlanning?.(t !== 'genel' && t !== 'hoca');
@@ -226,12 +234,6 @@ export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPla
     ['bandage', L("Sakatlık"), inj.length ? inj.map((i) => i.ad).join(', ') : L("Yok")],
     ['spa', L("Toparlanma seansı"), L("Haftada {0}", [weekPlan(k).filter((x) => x === 'toparlanma').length])],
   ];
-  const TABS: [Tab, string][] = [
-    ['genel', L("GENEL BAKIŞ")],
-    ['haftalik', L("HAFTALIK PLAN")],
-    ['oyun', L("OYUN PLANI")],
-    ['hoca', L("HOCA YORUMU")],
-  ];
 
   return (
     <View style={st.wrap}>
@@ -263,6 +265,8 @@ export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPla
           </View>
         </LinearGradient>
       </View>
+
+      <CampGuide s={s} act={act} open={guide} onClose={() => setGuide(false)} />
 
       {/* Vücut durumu ve kilo */}
       <View style={st.row}>
@@ -352,16 +356,8 @@ export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPla
         </LinearGradient>
       </Pressable>
 
-      {/* Sekmeler */}
-      <View style={st.tabs}>
-        {TABS.map(([id, ad]) => (
-          <Pressable key={id} onPress={() => setTab(id)} style={[st.tab, tab === id && st.tabOn]}>
-            <Text style={[st.tabT, tab === id && st.tabTOn]} numberOfLines={1} adjustsFontSizeToFit>
-              {ad}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      {/* Kamp menüsü: bütün bölümler, yapılacaklar ve sıradaki adım */}
+      <CampMenu s={s} tab={tab} setTab={setTab} onHelp={() => setGuide(true)} />
       {tab === 'kilo' ? (
         <WeightCutBoard s={s} act={act} width={Math.min(420, win.width) - 44} />
       ) : tab === 'saglik' ? (

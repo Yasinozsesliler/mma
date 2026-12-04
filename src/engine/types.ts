@@ -739,6 +739,8 @@ export interface GameState {
   foto?: import('./gram').PhotoState;
   /** Son maçın haftası */
   sonMacHafta?: number;
+  /** Kamp rehberi görüldü (CampGuide.tsx) */
+  kampRehber?: boolean;
   /** Yeraltı dövüşü daveti (underground.ts) */
   yeralti?: { hafta: number; odul: number; yer: string; rakip: string; guc: number };
   /** Karaborsa teklifi ve nadir eşyalar (blackMarket.ts) */
