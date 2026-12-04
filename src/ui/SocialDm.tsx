@@ -168,14 +168,25 @@ const VERIFIED_KIND: Partial<Record<DmKind, boolean>> = { promotor: true, sponso
 /** İstekler: tanımadığın hesaplar (Instagram'daki "İstekler" klasörü gibi ayrı listelenir). */
 const REQUEST_KIND: Partial<Record<DmKind, boolean>> = { troll: true, dolandirici: true };
 
+/** Kadın gönderenler (anne, kız hayranlar): avatar kadın yüzüyle çizilir. Eski kayıtlar için isimden de anlaşılır. */
+const FEMALE_SENDERS = ['Annem', 'Zeynep (11)', 'Ayşe (10)', 'Çizer Ceren', 'Kafes Kızı Kübra'];
+const isFemaleSender = (m: DmMsg) => FEMALE_SENDERS.some((n) => m.kimden === n || m.kimden === L(n));
+const isMother = (m: DmMsg) => m.kimden === 'Annem' || m.kimden === L("Annem");
+
+function senderLook(s: GameState, m: DmMsg, yakin: boolean, kadin?: boolean) {
+  const look = lookFor({ id: m.kullanici + (isMother(m) ? ':anne' : ''), uyruk: yakin ? s.fighter.uyruk : 'us', kadin });
+  // Anne: oyuncuyla aynı ten, kır saçlı, toplu saç
+  return isMother(m) ? { ...look, ten: s.fighter.gorunum?.ten ?? look.ten, sac: 'topuz' as const, sacRenk: 7, sakal: 'yok' as const, yara: false, dovme: false, dovmeler: [] } : look;
+}
+
 function IgAvatar({ s, m, size = 56, ring }: { s: GameState; m: DmMsg; size?: number; ring?: boolean }) {
   const k = KIND[m.kind];
   const yakin = m.kind === 'aile' || m.kind === 'hoca' || m.kind === 'kanka';
-  const kadin = m.kind === 'sevgili' ? !s.fighter.kadin : undefined;
+  const kadin = m.kind === 'sevgili' ? !s.fighter.kadin : isFemaleSender(m) || undefined;
   const inner = size - (ring ? 6 : 0);
   const face = FACE[m.kind] ? (
     <View style={{ width: inner, height: inner, borderRadius: inner / 2, overflow: 'hidden', backgroundColor: '#1d1f25', alignItems: 'center', justifyContent: 'center' }}>
-      <AvatarHD look={lookFor({ id: m.kullanici, uyruk: yakin ? s.fighter.uyruk : 'us', kadin })} size={inner * 1.12} frame="kare" ring="transparent" bg="#1d1f25" />
+      <AvatarHD look={senderLook(s, m, yakin, kadin)} size={inner * 1.12} frame="kare" ring="transparent" bg="#1d1f25" />
     </View>
   ) : (
     <LinearGradient colors={[k.color, k.color + '88']} style={{ width: inner, height: inner, borderRadius: inner / 2, alignItems: 'center', justifyContent: 'center' }}>
