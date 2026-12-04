@@ -17,6 +17,9 @@ const DRY = process.env.DRY_RUN === '1';
 const notesPath = `store/whatsnew-${VERSION}.json`;
 if (!existsSync(notesPath)) throw new Error(`${notesPath} yok`);
 const NOTES = JSON.parse(readFileSync(notesPath, 'utf8'));
+// İsteğe bağlı: bu sürüm için gönderilecek en düşük derleme numarası (eski TestFlight derlemesi seçilmesin)
+const minPath = `store/min-build-${VERSION}.txt`;
+const MIN_BUILD = existsSync(minPath) ? Number(readFileSync(minPath, 'utf8').trim()) : 0;
 const KEY = readFileSync(eas.ascApiKeyPath, 'utf8');
 
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -79,7 +82,8 @@ const VID = ver.id;
 let build = null;
 for (let i = 0; i < 90; i++) {
   const b = (await api('GET', `/v1/builds?filter[app]=${APP}&filter[preReleaseVersion.version]=${VERSION}&sort=-uploadedDate&limit=1`)).data[0];
-  if (b) {
+  if (b && Number(b.attributes.version) < MIN_BUILD) console.log(`En yeni derleme ${b.attributes.version}, ${MIN_BUILD} bekleniyor…`);
+  else if (b) {
     console.log(`Derleme ${b.attributes.version}: ${b.attributes.processingState}`);
     if (b.attributes.processingState === 'VALID') { build = b; break; }
     if (['FAILED', 'INVALID'].includes(b.attributes.processingState)) throw new Error('Derleme Apple tarafında işlenemedi');
