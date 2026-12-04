@@ -1,6 +1,6 @@
 // Kariyer merkezi (ana sayfa denemesi): unvan kartı, miras ilerlemesi ve rozetler, tarihsel sıralama,
 // dövüşçü durumu, sıradaki maç ve oyun planı, sezon analizi ve hoca değerlendirmesi.
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { seasonCoachNote, seasonRecord } from '../engine/awards';
 import { currentOrg } from '../engine/character';
 import { ORGS, WEIGHT_CLASSES } from '../engine/data';
@@ -157,17 +157,8 @@ export function CareerDashboard({ s }: { s: GameState }) {
         </Box>
       ) : null}
 
-      {/* MMA gündemi */}
-      {news.length ? (
-        <Box title={L("MMA GÜNDEMİ")}>
-          {news.map((h, i) => (
-            <View key={i} style={cd.news}>
-              <Icon name={h.ikon as IconName} size={16} color={GOLD} />
-              <Text style={cd.newsT}>{h.metin}</Text>
-            </View>
-          ))}
-        </Box>
-      ) : null}
+      {/* MMA gündemi: gazete sayfası */}
+      {news.length ? <NewsPaper s={s} news={news} /> : null}
 
       {/* Sıradaki maç ve plan */}
       <Box title={L("SIRADAKİ MAÇ VE OYUN PLANI")}>
@@ -214,6 +205,59 @@ export function CareerDashboard({ s }: { s: GameState }) {
     </View>
   );
 }
+
+const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "Times New Roman", serif' });
+
+/** Haftalık MMA gündemi, eski bir spor gazetesi sayfası gibi: künye, manşet, iki sütun. */
+function NewsPaper({ s, news }: { s: GameState; news: { ikon: string; baslik?: string; metin: string }[] }) {
+  const [lead, ...rest] = news;
+  // Eski kayıtlardaki başlıksız manşetler için: metni başlığa çevir
+  const split = (n: { baslik?: string; metin: string }) => (n.baslik ? { h: n.baslik, b: n.metin } : { h: n.metin, b: '' });
+  const L0 = split(lead);
+  return (
+    <View style={np.paper}>
+      <View style={np.mastRow}>
+        <Text style={np.mastSide}>{L("SAYI {0}", [s.hafta])}</Text>
+        <Text style={np.mast}>{L("Kafes Postası")}</Text>
+        <Text style={np.mastSide}>{L("{0}. YIL", [Math.floor(s.hafta / 52) + 1])}</Text>
+      </View>
+      <View style={np.ruleThick} />
+      <Text style={np.tag}>{L("HAFTALIK MMA GAZETESİ · FİYATI 1 JAB")}</Text>
+      <View style={np.rule} />
+      <Text style={np.headline}>{L0.h.toLocaleUpperCase(LOC)}</Text>
+      {L0.b ? <Text style={np.lead}>{L0.b}</Text> : null}
+      <View style={np.rule} />
+      <View style={np.cols}>
+        {rest.map((n, i) => {
+          const x = split(n);
+          return (
+            <View key={i} style={[np.col, i > 0 && np.colLine]}>
+              {x.b ? <Text style={np.colHead}>{x.h}</Text> : null}
+              <Text style={np.colBody}>{x.b || x.h}</Text>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const np = StyleSheet.create({
+  paper: { backgroundColor: '#efe6d2', borderRadius: 3, padding: 12, gap: 6, transform: [{ rotate: '-0.6deg' }], shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  mastRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  mast: { fontFamily: SERIF, fontWeight: '900', fontSize: 28, color: '#1b1712', letterSpacing: -0.5 },
+  mastSide: { fontFamily: SERIF, fontSize: 9.5, color: '#4a4236', letterSpacing: 1, width: 56 },
+  ruleThick: { height: 3, backgroundColor: '#1b1712' },
+  rule: { height: 1, backgroundColor: '#1b171266' },
+  tag: { fontFamily: SERIF, fontSize: 9.5, color: '#4a4236', textAlign: 'center', letterSpacing: 2 },
+  headline: { fontFamily: SERIF, fontWeight: '900', fontSize: 21, lineHeight: 24, color: '#14110d', textAlign: 'center' },
+  lead: { fontFamily: SERIF, fontSize: 13, lineHeight: 18, color: '#2a241c', textAlign: 'center', fontStyle: 'italic' },
+  cols: { flexDirection: 'row', gap: 10 },
+  col: { flex: 1, gap: 3 },
+  colLine: { borderLeftWidth: 1, borderLeftColor: '#1b171255', paddingLeft: 10 },
+  colHead: { fontFamily: SERIF, fontWeight: '800', fontSize: 13.5, lineHeight: 16, color: '#14110d' },
+  colBody: { fontFamily: SERIF, fontSize: 11.5, lineHeight: 15.5, color: '#2f281f' },
+});
 
 const cd = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 },
