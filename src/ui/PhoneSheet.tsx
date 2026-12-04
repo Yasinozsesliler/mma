@@ -19,12 +19,13 @@ import { currentNews } from '../engine/worldNews';
 import { L, LOC } from '../i18n';
 import { usePremium } from '../monetization';
 import { NewsPaper } from './CareerDashboard';
+import { PhoneApp } from './PhoneApps';
 import { Icon, type IconName } from './components';
 import type { Act } from './GameScreens';
 import { IgAvatar } from './SocialDm';
 import { F } from './theme';
 
-export type PhoneView = null | 'mesaj' | 'takvim' | 'cuzdan' | 'gazete' | 'ayarlar' | 'menajer' | 'tarti' | 'klip' | 'bahis' | 'saat' | 'galeri' | 'konum' | `chat:${string}`;
+export type PhoneView = null | `app:${Phase}` | 'mesaj' | 'takvim' | 'cuzdan' | 'gazete' | 'ayarlar' | 'menajer' | 'tarti' | 'klip' | 'bahis' | 'saat' | 'galeri' | 'konum' | `chat:${string}`;
 type View_ = PhoneView;
 
 interface AppDef {
@@ -54,7 +55,6 @@ const APPS: AppDef[] = [
   { id: 'galeri', ad: () => L("Galeri"), icon: 'image-multiple', renk: ['#ffd25a', '#ff6a9a'], ic: 'galeri' },
   { id: 'cuzdan', ad: () => L("Cüzdan"), icon: 'wallet', renk: ['#2a2e35', '#0b0c0e'], ic: 'cuzdan' },
   { id: 'magaza', ad: () => L("Mağaza"), icon: 'shopping', renk: ['#ffb547', '#f07a2a'], phase: 'magaza' },
-  { id: 'teklif', ad: () => L("Teklifler"), icon: 'briefcase', renk: ['#5aa9ff', '#2f6bdc'], phase: 'teklifler' },
   { id: 'tatil', ad: () => L("Tatil"), icon: 'beach', renk: ['#4fd1ff', '#1f7fd6'], phase: 'tatil', feature: 'tatil' },
   { id: 'gece', ad: () => L("Gece"), icon: 'glass-cocktail', renk: ['#ff4f9a', '#8e1f63'], phase: 'gece', feature: 'gece' },
   { id: 'evim', ad: () => L("Evim"), icon: 'home-heart', renk: ['#25c2a0', '#0e7f6b'], phase: 'evim', feature: 'evim' },
@@ -112,13 +112,9 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
   const launch = (a: AppDef) => {
     if (a.ic) return go(a.ic);
     if (!a.phase) return;
-    const phase = a.phase;
-    onClose();
-    act((x) => {
-      if (a.feature) seeFeature(x, a.feature);
-      if (phase === 'sosyal') x.pending.sosyalGeri = x.phase;
-      x.phase = phase;
-    });
+    const f = a.feature;
+    if (f) act((x) => seeFeature(x, f));
+    go(`app:${a.phase}`);
   };
   const apps = APPS.filter((a) => (!a.show || a.show(s)) && (inCamp || s.phase === 'rakipSecimi' ? !!a.ic || a.phase === 'sosyal' : !a.feature || featureOpen(s, a.feature)));
   const darkBg = view === 'mesaj' || view === 'menajer' || view?.startsWith('chat:');
@@ -131,7 +127,10 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
           <View style={[ph.screen, { backgroundColor: light ? '#f2f2f6' : darkBg ? WA.bg : '#000' }]}>
             {view == null ? <LinearGradient colors={wall.renk} style={StyleSheet.absoluteFill} /> : null}
             <StatusBar s={s} time={time} model={model} dark={light} />
-            <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+            {view?.startsWith('app:') ? (
+              <PhoneApp s={s} act={act} phase={view.slice(4) as Phase} onExit={home} onLeave={onClose} />
+            ) : (
+              <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
               {view == null ? (
                 <Home s={s} apps={apps} onLaunch={launch} time={time} inCamp={inCamp} onAlert={(v) => go(v as View_)} />
               ) : view === 'mesaj' ? (
@@ -147,7 +146,7 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
               ) : view === 'takvim' ? (
                 <Calendar s={s} />
               ) : view === 'cuzdan' ? (
-                <Wallet s={s} onShop={inCamp ? undefined : () => launch(APPS.find((a) => a.id === 'magaza')!)} />
+                <Wallet s={s} onShop={inCamp ? undefined : () => go('app:magaza')} />
               ) : view === 'ayarlar' ? (
                 <Settings s={s} act={act} premium={premium} />
               ) : view === 'menajer' ? (
@@ -165,7 +164,8 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
               ) : view === 'konum' ? (
                 <Location s={s} act={act} />
               ) : null}
-            </ScrollView>
+              </ScrollView>
+            )}
             {view == null ? (
               <View style={ph.dock}>
                 {DOCK.map((id) => {
