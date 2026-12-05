@@ -57,7 +57,16 @@ console.log(`Uygulama ${APP} · sürüm ${VERSION}${DRY ? ' · DENEME (değişik
 const vers = (await api('GET', `/v1/apps/${APP}/appStoreVersions?filter[platform]=IOS&limit=20`)).data;
 for (const v of vers.slice(0, 5)) console.log(' ·', v.attributes.versionString, v.attributes.appStoreState);
 let ver = vers.find((v) => v.attributes.versionString === VERSION);
-if (ver && DONE.includes(ver.attributes.appStoreState)) {
+// İncelemedeki sürümün derlemesi eskiyse (store/min-build-<sürüm>.txt) yeni derleme hazır olunca inceleme geri çekilip derleme değiştirilir
+let replace = false;
+if (ver && ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(ver.attributes.appStoreState) && MIN_BUILD) {
+  const cur = (await api('GET', `/v1/appStoreVersions/${ver.id}/build`)).data;
+  if (cur && Number(cur.attributes.version) < MIN_BUILD) {
+    console.log(`İncelemedeki derleme ${cur.attributes.version}; ${MIN_BUILD} hazır olunca değiştirilecek`);
+    replace = true;
+  }
+}
+if (ver && !replace && DONE.includes(ver.attributes.appStoreState)) {
   console.log(`Sürüm ${VERSION} zaten "${ver.attributes.appStoreState}" durumunda, yapılacak bir şey yok.`);
   process.exit(0);
 }
@@ -91,6 +100,22 @@ for (let i = 0; i < 90; i++) {
   await sleep(60_000);
 }
 if (!build) throw new Error('Derleme 90 dakikada hazır olmadı');
+if (replace && !DRY) {
+  const act = (await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW&limit=5`)).data;
+  for (const r of act) {
+    await api('PATCH', `/v1/reviewSubmissions/${r.id}`, { type: 'reviewSubmissions', id: r.id, attributes: { canceled: true } });
+    console.log('İnceleme geri çekildi, sürüm düzenlenebilir hale gelmesi bekleniyor');
+  }
+  for (let i = 0; ; i++) {
+    const st = (await api('GET', `/v1/appStoreVersions/${VID}`)).data.attributes.appStoreState;
+    if (EDITABLE.includes(st)) break;
+    if (i >= 20) throw new Error(`Sürüm düzenlenebilir olmadı (${st})`);
+    console.log(` · durum ${st}, 30 sn bekleniyor`);
+    await sleep(30_000);
+  }
+  // Geri çekilen gönderimler kapanana kadar yeni gönderim açılamayabilir
+  await sleep(20_000);
+}
 if (build.attributes.usesNonExemptEncryption == null) {
   await api('PATCH', `/v1/builds/${build.id}`, { type: 'builds', id: build.id, attributes: { usesNonExemptEncryption: false } });
 }
