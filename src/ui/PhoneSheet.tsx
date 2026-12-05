@@ -122,8 +122,10 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
 
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={back} onShow={reset} statusBarTranslucent>
-      <Pressable style={ph.backdrop} onPress={onClose}>
-        <Pressable onPress={() => {}} style={[ph.frame, { width: W, height: H, borderColor: model.cerceve }]}>
+      <View style={ph.backdrop}>
+        {/* Arka plana dokununca kapanır; telefonun kendisi Pressable değil ki içindeki listeler kaydırılabilsin */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={L("Telefonu kapat")} />
+        <View style={[ph.frame, { width: W, height: H, borderColor: model.cerceve }]}>
           <View style={[ph.screen, { backgroundColor: light ? '#f2f2f6' : darkBg ? WA.bg : '#000' }]}>
             {view == null ? <LinearGradient colors={wall.renk} style={StyleSheet.absoluteFill} /> : null}
             <StatusBar s={s} time={time} model={model} dark={light} />
@@ -180,8 +182,8 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
               <NavBtn icon="close" label={L("Telefonu kapat")} onPress={onClose} dark={light} />
             </View>
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
