@@ -1,0 +1,46 @@
+{
+  "tr": {
+    "whatsNew": "YOL 1.3.7\n• Telefonda aşağı kaydırma sorunu düzeltildi\n• Telefon uygulamaları artık telefonun içinde açılıyor\n• Küçük denge ve performans iyileştirmeleri",
+    "promotionalText": "Telefon artık daha akıcı: kaydırma düzeltildi, uygulamalar telefonun içinde açılıyor."
+  },
+  "en-US": {
+    "whatsNew": "YOL 1.3.7\n• Fixed scrolling inside the phone\n• Phone apps now open inside the phone\n• Minor balance and performance improvements",
+    "promotionalText": "The phone is smoother now: scrolling fixed and apps open right inside it."
+  },
+  "es-ES": {
+    "whatsNew": "YOL 1.3.7\n• Corregido el desplazamiento dentro del teléfono\n• Las apps del teléfono ahora se abren dentro del teléfono\n• Pequeñas mejoras de equilibrio y rendimiento",
+    "promotionalText": "El teléfono va más fluido: desplazamiento corregido y apps dentro del teléfono."
+  },
+  "pt-BR": {
+    "whatsNew": "YOL 1.3.7\n• Corrigida a rolagem dentro do celular\n• Os apps do celular agora abrem dentro do celular\n• Pequenas melhorias de equilíbrio e desempenho",
+    "promotionalText": "O celular ficou mais fluido: rolagem corrigida e apps abrindo dentro dele."
+  },
+  "ru": {
+    "whatsNew": "YOL 1.3.7\n• Исправлена прокрутка в телефоне\n• Приложения телефона теперь открываются внутри телефона\n• Небольшие улучшения баланса и производительности",
+    "promotionalText": "Телефон стал удобнее: прокрутка исправлена, приложения открываются внутри него."
+  },
+  "pl": {
+    "whatsNew": "YOL 1.3.7\n• Naprawiono przewijanie w telefonie\n• Aplikacje telefonu otwierają się teraz w telefonie\n• Drobne poprawki balansu i wydajności",
+    "promotionalText": "Telefon działa płynniej: przewijanie naprawione, aplikacje otwierają się w nim."
+  },
+  "de-DE": {
+    "whatsNew": "YOL 1.3.7\n• Scrollen im Handy behoben\n• Handy-Apps öffnen sich jetzt im Handy\n• Kleine Balance- und Leistungsverbesserungen",
+    "promotionalText": "Das Handy läuft flüssiger: Scrollen behoben, Apps öffnen sich direkt darin."
+  },
+  "fr-FR": {
+    "whatsNew": "YOL 1.3.7\n• Défilement corrigé dans le téléphone\n• Les applis du téléphone s'ouvrent désormais dans le téléphone\n• Petites améliorations d'équilibrage et de performances",
+    "promotionalText": "Le téléphone est plus fluide : défilement corrigé, applis ouvertes à l'intérieur."
+  },
+  "it": {
+    "whatsNew": "YOL 1.3.7\n• Corretto lo scorrimento nel telefono\n• Le app del telefono ora si aprono nel telefono\n• Piccoli miglioramenti di bilanciamento e prestazioni",
+    "promotionalText": "Il telefono è più fluido: scorrimento corretto e app aperte al suo interno."
+  },
+  "id": {
+    "whatsNew": "YOL 1.3.7\n• Perbaikan gulir di dalam ponsel\n• Aplikasi ponsel kini terbuka di dalam ponsel\n• Perbaikan kecil keseimbangan dan performa",
+    "promotionalText": "Ponsel kini lebih mulus: gulir diperbaiki dan aplikasi terbuka di dalamnya."
+  },
+  "es-MX": {
+    "whatsNew": "YOL 1.3.7\n• Corregido el desplazamiento dentro del teléfono\n• Las apps del teléfono ahora se abren dentro del teléfono\n• Pequeñas mejoras de equilibrio y rendimiento",
+    "promotionalText": "El teléfono va más fluido: desplazamiento corregido y apps dentro del teléfono."
+  }
+}
