@@ -71,6 +71,21 @@ if (ver && !replace && DONE.includes(ver.attributes.appStoreState)) {
   process.exit(0);
 }
 if (!ver) {
+  // Daha eski bir sürüm hâlâ incelemede bekliyorsa (yeni sürüm onun her şeyini içerir): incelemeyi geri çek, o sürümü yeni sürüme çevir
+  const waiting = vers.find((v) => ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(v.attributes.appStoreState));
+  if (waiting && !DRY) {
+    console.log(`${waiting.attributes.versionString} hâlâ "${waiting.attributes.appStoreState}": inceleme geri çekilip ${VERSION} yapılacak`);
+    const act = (await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW&limit=5`)).data;
+    for (const r of act) await api('PATCH', `/v1/reviewSubmissions/${r.id}`, { type: 'reviewSubmissions', id: r.id, attributes: { canceled: true } });
+    for (let i = 0; ; i++) {
+      const st = (await api('GET', `/v1/appStoreVersions/${waiting.id}`)).data.attributes.appStoreState;
+      if (EDITABLE.includes(st)) { waiting.attributes.appStoreState = st; break; }
+      if (i >= 20) throw new Error(`Sürüm düzenlenebilir olmadı (${st})`);
+      console.log(` · durum ${st}, 30 sn bekleniyor`);
+      await sleep(30_000);
+    }
+    await sleep(20_000);
+  }
   const open = vers.find((v) => EDITABLE.includes(v.attributes.appStoreState));
   if (open) {
     console.log(`Düzenlenebilir ${open.attributes.versionString} sürümü ${VERSION} yapılıyor`);
