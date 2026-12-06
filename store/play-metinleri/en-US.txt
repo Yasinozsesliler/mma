@@ -1,14 +1,22 @@
 ﻿PLAY CONSOLE · en-US · English (US)
 Görseller: store\graphics\en   ·   Simge: public\icon-512.png
 
-=== UYGULAMA ADI (27/30) ===
-YOL: MMA Fighter Career Sim
+=== UYGULAMA ADI (28/30) ===
+YOL: MMA Fighter Career Game
 
-=== KISA AÇIKLAMA (77/80) ===
-Fight in the cage yourself and run your career. From the streets to the belt.
+=== KISA AÇIKLAMA (78/80) ===
+Fight live with your own hands: MMA career, boxing, muay thai, manager & more.
 
-=== TAM AÇIKLAMA (2888/4000) ===
-Start from nothing, reach for the belt. YOL: From the Cage to the Belt is an MMA fighter game where you fight with your own hands in the cage and every choice outside it shapes your career.
+=== TAM AÇIKLAMA (3373/4000) ===
+Fight in the cage with your own hands! YOL is an MMA fighting and career game where you play every round in real time and every choice outside the cage shapes your career. Start from nothing and reach for the UCC belt.
+
+🆕 NEW
+• Your phone: messages, incoming calls, scale, opponent clips, betting odds, smartwatch and gallery in your pocket
+• Manager Mode: run fighters, cut deals, win the belt together
+• Promoter Mode: build your own promotion and book the card
+• 4 combat sports leagues: boxing, muay thai, grappling and wrestling, live in the ring too
+• Youth Road: start at 12, move to MMA at 18
+• Arabic language
 
 🥊 LIVE FIGHTS
 Play rounds in real time: jab, cross, kick, slip and guard. Read your opponent's attack, slip at the right moment and counter. Shoot for takedowns or sprawl; strike from the top, lock in submissions or escape from the bottom. Not into reflex games? Pick your plan in "Watch tactics" mode and watch the fight.
@@ -45,7 +53,7 @@ Start on Easy, Normal or Legend difficulty and test yourself with challenge mode
 • Shareable fight posters and career cards
 • Locker: shorts, gloves, belts, walkout music and effects. No pay to win
 • Playable offline
-• Türkçe, English, Español, Português, Русский, Polski
+• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
 
 All promotions, people and brands in the game are fictional.
 

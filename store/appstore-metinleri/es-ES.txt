@@ -1,20 +1,28 @@
 ﻿APP STORE CONNECT · es-ES
 Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: https://mma-five-psi.vercel.app
 
-=== AD (Name) (28/30) ===
-YOL: De la Jaula al Cinturón
+=== AD (Name) (24/30) ===
+YOL: Juego de Peleas MMA
 
-=== ALT BAŞLIK (Subtitle) (24/30) ===
-Simulador de carrera MMA
+=== ALT BAŞLIK (Subtitle) (27/30) ===
+Carrera de luchador en vivo
 
 === TANITIM METNİ (Promotional Text) (153/170) ===
-Nuevo: ¡juega cada asalto en tiempo real! Jab, recto, patada, derribos y sumisiones. Pelea en la jaula con tus propias manos y llega a campeón del mundo.
+Pelea en la jaula con tus propias manos: rondas en vivo, derribos y nocauts. Teléfono, Modo Mánager y Promotor, 4 ligas de combate. Sin pagar para ganar.
 
-=== ANAHTAR KELİMELER (Keywords) (93/100) ===
-mma,lucha,boxeo,carrera,simulador,jaula,kickboxing,muay thai,campeón,nocaut,jiu jitsu,deporte
+=== ANAHTAR KELİMELER (Keywords) (99/100) ===
+lucha,jaula,boxeo,kickboxing,muay thai,campeón,nocaut,jiu jitsu,mánager,entrenador,árbitro,cinturón
 
-=== AÇIKLAMA (Description) (3059/4000) ===
-Empieza desde cero y alcanza el cinturón. YOL: De la Jaula al Cinturón es un juego de luchador de MMA en el que peleas con tus propias manos en la jaula y cada decisión fuera de ella cambia tu carrera.
+=== AÇIKLAMA (Description) (3571/4000) ===
+¡Pelea en la jaula con tus propias manos! YOL es un juego de peleas y carrera de MMA en el que juegas cada ronda en tiempo real y cada decisión fuera de la jaula cambia tu carrera. Empieza desde cero y alcanza el cinturón de la UCC.
+
+NOVEDADES
+• Tu teléfono: mensajes, llamadas, báscula, clips del rival, cuotas, reloj inteligente y galería en tu bolsillo
+• Modo Mánager: dirige luchadores, negocia y ganad el cinturón juntos
+• Modo Promotor: crea tu propia promotora y arma la cartelera
+• 4 ligas de deportes de combate: boxeo, muay thai, grappling y lucha, también en vivo en el ring
+• Camino Juvenil: empieza a los 12 y pasa a MMA a los 18
+• Idioma árabe
 
 PELEAS EN VIVO
 Juega los asaltos en tiempo real: jab, directo, patada, esquiva y guardia. Lee el ataque de tu rival, esquiva en el momento justo y contraataca. Busca el derribo o haz sprawl; golpea desde arriba, aplica sumisiones o escapa desde abajo. ¿No te van los juegos de reflejos? Elige tu plan en el modo "Ver táctica" y mira la pelea.
@@ -51,7 +59,7 @@ CARACTERÍSTICAS
 • Carteles de pelea y tarjetas de carrera para compartir
 • Vestuario: pantalones, guantes, cinturones, música y efectos de entrada. Sin pagar para ganar
 • Se puede jugar sin conexión
-• Türkçe, English, Español, Português, Русский, Polski
+• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
 
 Todas las promotoras, personas y marcas del juego son ficticias.
 

@@ -1,20 +1,28 @@
 ﻿APP STORE CONNECT · pt-BR
 Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: https://mma-five-psi.vercel.app
 
-=== AD (Name) (28/30) ===
-YOL: Do Octógono ao Cinturão
+=== AD (Name) (21/30) ===
+YOL: Jogo de Luta MMA
 
-=== ALT BAŞLIK (Subtitle) (25/30) ===
-Simulador de carreira MMA
+=== ALT BAŞLIK (Subtitle) (27/30) ===
+Carreira de lutador ao vivo
 
-=== TANITIM METNİ (Promotional Text) (139/170) ===
-Novo: jogue cada round em tempo real! Jab, direto, chute, quedas e finalizações. Lute na jaula com as próprias mãos e vire campeão mundial.
+=== TANITIM METNİ (Promotional Text) (150/170) ===
+Lute no octógono com as próprias mãos: rounds ao vivo, quedas e nocautes. Celular, Modo Empresário e Promotor, 4 ligas de luta. Sem pagar para ganhar.
 
-=== ANAHTAR KELİMELER (Keywords) (96/100) ===
-mma,luta,boxe,carreira,simulador,octógono,jiu jitsu,muay thai,campeão,nocaute,kickboxing,esporte
+=== ANAHTAR KELİMELER (Keywords) (98/100) ===
+octógono,boxe,jiu jitsu,muay thai,campeão,nocaute,kickboxing,empresário,treinador,árbitro,cinturão
 
-=== AÇIKLAMA (Description) (2892/4000) ===
-Comece do zero e chegue ao cinturão. YOL: Do Octógono ao Cinturão é um jogo de lutador de MMA em que você luta com as próprias mãos no octógono e cada decisão fora dele muda sua carreira.
+=== AÇIKLAMA (Description) (3396/4000) ===
+Lute no octógono com as próprias mãos! YOL é um jogo de luta e carreira de MMA em que você joga cada round em tempo real e cada decisão fora do octógono muda sua carreira. Comece do zero e conquiste o cinturão do UCC.
+
+NOVIDADES
+• Seu celular: mensagens, ligações, balança, clipes do rival, odds, relógio inteligente e galeria no bolso
+• Modo Empresário: gerencie lutadores, negocie e conquistem o cinturão juntos
+• Modo Promotor: crie sua organização e monte o card
+• 4 ligas de esportes de combate: boxe, muay thai, grappling e luta livre, ao vivo no ringue também
+• Caminho Jovem: comece aos 12 e vá para o MMA aos 18
+• Idioma árabe
 
 LUTAS AO VIVO
 Jogue os rounds em tempo real: jab, direto, chute, esquiva e guarda. Leia o ataque do rival, esquive na hora certa e contra-ataque. Vá para a queda ou faça o sprawl; bata por cima, encaixe finalizações ou escape por baixo. Não curte jogos de reflexo? Escolha seu plano no modo "Assistir tática" e acompanhe a luta.
@@ -51,7 +59,7 @@ RECURSOS
 • Pôsteres de luta e cartões de carreira para compartilhar
 • Vestiário: calções, luvas, cinturões, música e efeitos de entrada. Sem pagar para vencer
 • Jogável offline
-• Türkçe, English, Español, Português, Русский, Polski
+• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
 
 Todas as organizações, pessoas e marcas do jogo são fictícias.
 

@@ -1,14 +1,22 @@
 ﻿PLAY CONSOLE · es-ES · Español
 Görseller: store\graphics\es   ·   Simge: public\icon-512.png
 
-=== UYGULAMA ADI (28/30) ===
-YOL: Carrera de Luchador MMA
+=== UYGULAMA ADI (24/30) ===
+YOL: Juego de Peleas MMA
 
-=== KISA AÇIKLAMA (72/80) ===
-Pelea tú mismo en la jaula y dirige tu carrera. De la calle al cinturón.
+=== KISA AÇIKLAMA (74/80) ===
+Pelea en vivo con tus manos: carrera MMA, boxeo, muay thai, mánager y más.
 
-=== TAM AÇIKLAMA (3082/4000) ===
-Empieza desde cero y alcanza el cinturón. YOL: De la Jaula al Cinturón es un juego de luchador de MMA en el que peleas con tus propias manos en la jaula y cada decisión fuera de ella cambia tu carrera.
+=== TAM AÇIKLAMA (3596/4000) ===
+¡Pelea en la jaula con tus propias manos! YOL es un juego de peleas y carrera de MMA en el que juegas cada ronda en tiempo real y cada decisión fuera de la jaula cambia tu carrera. Empieza desde cero y alcanza el cinturón de la UCC.
+
+🆕 NOVEDADES
+• Tu teléfono: mensajes, llamadas, báscula, clips del rival, cuotas, reloj inteligente y galería en tu bolsillo
+• Modo Mánager: dirige luchadores, negocia y ganad el cinturón juntos
+• Modo Promotor: crea tu propia promotora y arma la cartelera
+• 4 ligas de deportes de combate: boxeo, muay thai, grappling y lucha, también en vivo en el ring
+• Camino Juvenil: empieza a los 12 y pasa a MMA a los 18
+• Idioma árabe
 
 🥊 PELEAS EN VIVO
 Juega los asaltos en tiempo real: jab, directo, patada, esquiva y guardia. Lee el ataque de tu rival, esquiva en el momento justo y contraataca. Busca el derribo o haz sprawl; golpea desde arriba, aplica sumisiones o escapa desde abajo. ¿No te van los juegos de reflejos? Elige tu plan en el modo "Ver táctica" y mira la pelea.
@@ -45,7 +53,7 @@ Empieza en dificultad Fácil, Normal o Leyenda y ponte a prueba con modos de des
 • Carteles de pelea y tarjetas de carrera para compartir
 • Vestuario: pantalones, guantes, cinturones, música y efectos de entrada. Sin pagar para ganar
 • Se puede jugar sin conexión
-• Türkçe, English, Español, Português, Русский, Polski
+• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
 
 Todas las promotoras, personas y marcas del juego son ficticias.
 

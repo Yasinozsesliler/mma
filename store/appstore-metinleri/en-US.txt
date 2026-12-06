@@ -1,20 +1,28 @@
 ﻿APP STORE CONNECT · en-US
 Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: https://mma-five-psi.vercel.app
 
-=== AD (Name) (17/30) ===
-YOL: Cage to Belt
+=== AD (Name) (28/30) ===
+YOL: MMA Fighter Career Game
 
-=== ALT BAŞLIK (Subtitle) (22/30) ===
-MMA Fighter Career Sim
+=== ALT BAŞLIK (Subtitle) (29/30) ===
+Live Cage Fights & Boxing Sim
 
-=== TANITIM METNİ (Promotional Text) (163/170) ===
-New: play every round in real time! Jab, cross, kick, takedowns and submissions. Fight in the cage with your own hands and rise from the streets to world champion.
+=== TANITIM METNİ (Promotional Text) (156/170) ===
+Fight in the cage with your own hands: play rounds live, take it down, land the knockout. Phone, Manager and Promoter Mode, 4 combat leagues. No pay-to-win.
 
-=== ANAHTAR KELİMELER (Keywords) (94/100) ===
-mma,fighting,boxing,career,simulator,cage,wrestling,kickboxing,muay thai,champion,knockout,bjj
+=== ANAHTAR KELİMELER (Keywords) (99/100) ===
+fighting,wrestling,kickboxing,muay thai,manager,promoter,champion,knockout,bjj,grappling,coach,belt
 
-=== AÇIKLAMA (Description) (2865/4000) ===
-Start from nothing, reach for the belt. YOL: From the Cage to the Belt is an MMA fighter game where you fight with your own hands in the cage and every choice outside it shapes your career.
+=== AÇIKLAMA (Description) (3348/4000) ===
+Fight in the cage with your own hands! YOL is an MMA fighting and career game where you play every round in real time and every choice outside the cage shapes your career. Start from nothing and reach for the UCC belt.
+
+NEW
+• Your phone: messages, incoming calls, scale, opponent clips, betting odds, smartwatch and gallery in your pocket
+• Manager Mode: run fighters, cut deals, win the belt together
+• Promoter Mode: build your own promotion and book the card
+• 4 combat sports leagues: boxing, muay thai, grappling and wrestling, live in the ring too
+• Youth Road: start at 12, move to MMA at 18
+• Arabic language
 
 LIVE FIGHTS
 Play rounds in real time: jab, cross, kick, slip and guard. Read your opponent's attack, slip at the right moment and counter. Shoot for takedowns or sprawl; strike from the top, lock in submissions or escape from the bottom. Not into reflex games? Pick your plan in "Watch tactics" mode and watch the fight.
@@ -51,7 +59,7 @@ FEATURES
 • Shareable fight posters and career cards
 • Locker: shorts, gloves, belts, walkout music and effects. No pay to win
 • Playable offline
-• Türkçe, English, Español, Português, Русский, Polski
+• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
 
 All promotions, people and brands in the game are fictional.
 

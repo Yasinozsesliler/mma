@@ -1,14 +1,22 @@
 ﻿PLAY CONSOLE · it-IT · Italiano
 Görseller: store\graphics\it   ·   Simge: public\icon-512.png
 
-=== UYGULAMA ADI (30/30) ===
-YOL: MMA Carriera da Lottatore
+=== UYGULAMA ADI (23/30) ===
+YOL: Gioco di Lotta MMA
 
-=== KISA AÇIKLAMA (73/80) ===
-Combatti nella gabbia e guida la tua carriera. Dalla strada alla cintura.
+=== KISA AÇIKLAMA (75/80) ===
+Combatti dal vivo con le tue mani: carriera MMA, boxe, muay thai e manager.
 
-=== TAM AÇIKLAMA (3742/4000) ===
-Parti da zero e punta alla cintura. YOL: Dalla Gabbia alla Cintura è un gioco di lottatori MMA in cui combatti con le tue mani nella gabbia e ogni scelta fuori dalla gabbia plasma la tua carriera.
+=== TAM AÇIKLAMA (3694/4000) ===
+Combatti nella gabbia con le tue mani! YOL è un gioco di lotta e carriera MMA in cui giochi ogni round in tempo reale e ogni scelta fuori dalla gabbia plasma la tua carriera. Parti da zero e punta alla cintura UCC.
+
+🆕 NOVITÀ
+• Il tuo telefono: messaggi, chiamate, bilancia, clip dell'avversario, quote, smartwatch e galleria in tasca
+• Modalità Manager: gestisci lottatori, tratta e vincete la cintura insieme
+• Modalità Promoter: fonda la tua organizzazione e crea la card
+• 4 leghe di sport da combattimento: boxe, muay thai, grappling e lotta, dal vivo anche sul ring
+• Strada Giovanile: inizia a 12 anni, passa alle MMA a 18
+• Lingua araba
 
 🥊 COMBATTIMENTI DAL VIVO
 Gioca i round in tempo reale: jab, diretto, calcio, schivata e guardia. Leggi l'attacco dell'avversario, schiva al momento giusto e contrattacca. Tenta l'atterramento o difenditi con lo sprawl; colpisci dall'alto, chiudi una sottomissione o liberati da sotto. Non ami i giochi di riflessi? Scegli il tuo piano in modalità "Guarda la tattica" e goditi l'incontro.
@@ -39,22 +47,10 @@ Un museo di cimeli, un album di figurine dei lottatori che hai battuto, un passa
 
 🏢 DOPO IL RITIRO
 Appesi i guantoni, fonda la tua promozione: ingaggia lottatori, organizza eventi, vendi biglietti e fai crescere il tuo prestigio.
+• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
 
 ⚔️ SFIDE E OBIETTIVI GIORNALIERI
 Gioca a difficoltà Facile, Normale, Leggenda o Incubo e mettiti alla prova con le sfide. Completa gli obiettivi giornalieri, mantieni la serie e apri lo scrigno del giorno. Condividi il tuo punteggio nell'"Incontro del Giorno", uguale per tutti.
-
-✨ CARATTERISTICHE
-• Combattimenti in tempo reale o modalità tattica
-• Percorso giovanile e 4 leghe di sport da combattimento
-• Serata di combattimento cinematografica e replay dei KO
-• Capitoli di storia e decisioni che restano
-• Rivale storico, modalità dinastia e ritorni dal ritiro
-• Locandine e card della carriera da condividere
-• Armadietto: pantaloncini, guantoni, cinture, musica d'ingresso ed effetti. Niente pay to win
-• Giocabile offline
-• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano
-
-Tutte le promozioni, le persone e i marchi del gioco sono di fantasia.
 
 === SÜRÜM NOTU ===
 YOL 1.3.0

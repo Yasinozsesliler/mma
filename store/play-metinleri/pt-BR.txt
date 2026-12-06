@@ -1,14 +1,22 @@
 ﻿PLAY CONSOLE · pt-BR · Português (BR)
 Görseller: store\graphics\pt   ·   Simge: public\icon-512.png
 
-=== UYGULAMA ADI (28/30) ===
-YOL: Carreira de Lutador MMA
+=== UYGULAMA ADI (21/30) ===
+YOL: Jogo de Luta MMA
 
-=== KISA AÇIKLAMA (70/80) ===
-Lute na jaula você mesmo e comande sua carreira. Das ruas ao cinturão.
+=== KISA AÇIKLAMA (78/80) ===
+Lute ao vivo com as próprias mãos: carreira MMA, boxe, muay thai e empresário.
 
-=== TAM AÇIKLAMA (2915/4000) ===
-Comece do zero e chegue ao cinturão. YOL: Do Octógono ao Cinturão é um jogo de lutador de MMA em que você luta com as próprias mãos no octógono e cada decisão fora dele muda sua carreira.
+=== TAM AÇIKLAMA (3421/4000) ===
+Lute no octógono com as próprias mãos! YOL é um jogo de luta e carreira de MMA em que você joga cada round em tempo real e cada decisão fora do octógono muda sua carreira. Comece do zero e conquiste o cinturão do UCC.
+
+🆕 NOVIDADES
+• Seu celular: mensagens, ligações, balança, clipes do rival, odds, relógio inteligente e galeria no bolso
+• Modo Empresário: gerencie lutadores, negocie e conquistem o cinturão juntos
+• Modo Promotor: crie sua organização e monte o card
+• 4 ligas de esportes de combate: boxe, muay thai, grappling e luta livre, ao vivo no ringue também
+• Caminho Jovem: comece aos 12 e vá para o MMA aos 18
+• Idioma árabe
 
 🥊 LUTAS AO VIVO
 Jogue os rounds em tempo real: jab, direto, chute, esquiva e guarda. Leia o ataque do rival, esquive na hora certa e contra-ataque. Vá para a queda ou faça o sprawl; bata por cima, encaixe finalizações ou escape por baixo. Não curte jogos de reflexo? Escolha seu plano no modo "Assistir tática" e acompanhe a luta.
@@ -45,7 +53,7 @@ Comece no Fácil, Normal ou Lenda e se teste nos modos de desafio. Compartilhe s
 • Pôsteres de luta e cartões de carreira para compartilhar
 • Vestiário: calções, luvas, cinturões, música e efeitos de entrada. Sem pagar para vencer
 • Jogável offline
-• Türkçe, English, Español, Português, Русский, Polski
+• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
 
 Todas as organizações, pessoas e marcas do jogo são fictícias.
 

@@ -1,20 +1,28 @@
 ﻿APP STORE CONNECT · pl
 Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: https://mma-five-psi.vercel.app
 
-=== AD (Name) (21/30) ===
-YOL: Z klatki do pasa
+=== AD (Name) (22/30) ===
+YOL: Gra MMA i Kariera
 
-=== ALT BAŞLIK (Subtitle) (21/30) ===
-Symulator kariery MMA
+=== ALT BAŞLIK (Subtitle) (28/30) ===
+Walki w klatce na żywo, boks
 
-=== TANITIM METNİ (Promotional Text) (153/170) ===
-Nowość: graj każdą rundę w czasie rzeczywistym! Jab, prosty, kopnięcia, sprowadzenia i poddania. Walcz w klatce własnymi rękami i zostań mistrzem świata.
+=== TANITIM METNİ (Promotional Text) (141/170) ===
+Walcz w klatce własnymi rękami: rundy na żywo, obalenia i nokauty. Telefon, Tryb Menedżera i Promotora, 4 ligi sportów walki. Bez pay-to-win.
 
-=== ANAHTAR KELİMELER (Keywords) (97/100) ===
-mma,walka,boks,kariera,symulator,klatka,zapasy,kickboxing,muay thai,mistrz,nokaut,jiu jitsu,sport
+=== ANAHTAR KELİMELER (Keywords) (98/100) ===
+walka,zawodnik,zapasy,kickboxing,muay thai,mistrz,nokaut,jiu jitsu,menedżer,trener,sędzia,promotor
 
-=== AÇIKLAMA (Description) (2804/4000) ===
-Zacznij od zera i sięgnij po pas. YOL: Z klatki po pas to gra o zawodniku MMA, w której walczysz w klatce własnymi rękami, a każda decyzja poza nią zmienia twoją karierę.
+=== AÇIKLAMA (Description) (3293/4000) ===
+Walcz w klatce własnymi rękami! YOL to gra o walkach i karierze MMA, w której każdą rundę rozgrywasz na żywo, a każda decyzja poza klatką zmienia twoją karierę. Zacznij od zera i sięgnij po pas UCC.
+
+NOWOŚCI
+• Twój telefon: wiadomości, połączenia, waga, klipy rywala, kursy, smartwatch i galeria w kieszeni
+• Tryb Menedżera: prowadź zawodników, negocjuj i zdobądźcie pas razem
+• Tryb Promotora: zbuduj własną federację i ułóż kartę walk
+• 4 ligi sportów walki: boks, muay thai, grappling i zapasy, także na żywo w ringu
+• Droga Młodzika: zacznij w wieku 12 lat, przejdź do MMA w wieku 18
+• Język arabski
 
 WALKI NA ŻYWO
 Rozgrywaj rundy w czasie rzeczywistym: jab, prosty, kopnięcie, unik i garda. Czytaj atak rywala, schodź w porę i kontruj. Idź po obalenie albo rób sprawl; bij z góry, zakładaj dźwignie i duszenia lub uciekaj z dołu. Nie lubisz gier na refleks? Wybierz plan w trybie „Oglądaj taktykę” i patrz na walkę.
@@ -51,7 +59,7 @@ FUNKCJE
 • Plakaty walk i karty kariery do udostępniania
 • Szatnia: spodenki, rękawice, pasy, muzyka i efekty wejścia. Bez płacenia za zwycięstwo
 • Gra offline
-• Türkçe, English, Español, Português, Русский, Polski
+• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
 
 Wszystkie federacje, osoby i marki w grze są fikcyjne.
 

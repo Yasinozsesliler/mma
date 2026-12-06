@@ -1,14 +1,22 @@
 ﻿PLAY CONSOLE · tr-TR · Türkçe
 Görseller: store\graphics\tr   ·   Simge: public\icon-512.png
 
-=== UYGULAMA ADI (28/30) ===
-YOL: MMA Kariyer Simülasyonu
+=== UYGULAMA ADI (30/30) ===
+YOL: MMA Dövüş & Kariyer Oyunu
 
-=== KISA AÇIKLAMA (74/80) ===
-Kafeste kendin dövüş, kariyerini sen yönet. Sokaktan dünya şampiyonluğuna.
+=== KISA AÇIKLAMA (78/80) ===
+Kafeste kendi elinle dövüş: canlı MMA, boks, muay thai, kariyer ve menajerlik.
 
-=== TAM AÇIKLAMA (2705/4000) ===
-Sıfırdan başla, kemere uzan. YOL: Kafesten Kemere, kafeste kendi elinle dövüştüğün, kafes dışında her kararın kariyerini değiştirdiği bir MMA dövüşçü oyunu.
+=== TAM AÇIKLAMA (3184/4000) ===
+Kafeste kendi elinle dövüş! YOL, rauntları gerçek zamanlı oynadığın, kafes dışında her kararın kariyerini değiştirdiği bir MMA dövüş ve kariyer oyunu. Sıfırdan başla, UCC kemerine uzan.
+
+🆕 YENİ
+• Telefon: mesajlar, gelen aramalar, tartı, rakip klipleri, bahis oranları, akıllı saat ve galeri tek cepte
+• Menajer Modu: dövüşçü yönet, pazarlık yap, kemeri birlikte kazanın
+• Patron Modu: kendi organizasyonunu kur, kartı sen belirle
+• 4 dövüş sporu ligi: boks, muay thai, grappling ve güreş, ringde de canlı
+• Gençlik Yolu: 12 yaşında başla, 18'inde MMA'ya geç
+• Arapça dil desteği
 
 🥊 CANLI DÖVÜŞ
 Rauntları gerçek zamanlı oyna: jab, direkt, tekme, kaç ve gard. Rakibin saldırısını oku, tam zamanında sıyrıl ve kontra vur. Takedown'a dal ya da sprawl yap; yerde üstten vur, submission'a yat ya da alttan kurtul. Refleks oyunlarını sevmiyorsan "Taktik izle" modunda planını seç, dövüşü izle.
@@ -45,7 +53,7 @@ Kolay, Normal ya da Efsane zorlukta başla; meydan okuma modlarıyla kendini sı
 • Paylaşılabilir maç afişleri ve kariyer kartları
 • Dolap: şort, eldiven, kemer, giriş müziği ve efekti. Kazanmak için ödeme yok
 • İnternetsiz oynanabilir
-• Türkçe, English, Español, Português, Русский, Polski
+• Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
 
 Oyundaki organizasyonlar, kişiler ve markalar kurgusaldır.
 
