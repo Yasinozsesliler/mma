@@ -4,11 +4,11 @@ Görseller: store\graphics\id   ·   Simge: public\icon-512.png
 === UYGULAMA ADI (20/30) ===
 YOL: Game Tarung MMA
 
-=== KISA AÇIKLAMA (75/80) ===
-Bertarung langsung dengan tanganmu: karier MMA, tinju, muay thai & manajer.
+=== KISA AÇIKLAMA (74/80) ===
+Simulasi karier MMA: sabuk UCC, mode manajer & promotor, tinju, muay thai.
 
-=== TAM AÇIKLAMA (3940/4000) ===
-Bertarung di kandang dengan tanganmu sendiri! YOL adalah game tarung dan karier MMA di mana kamu memainkan setiap ronde secara langsung dan setiap pilihan di luar kandang membentuk kariermu. Mulai dari nol dan raih sabuk UCC.
+=== TAM AÇIKLAMA (3902/4000) ===
+Simulasi karier MMA dari jalanan ke sabuk UCC! Di YOL kamu menyusun kamp, memilih lawan, menegosiasikan kontrak, dan setiap pilihan membentuk kariermu. Mulai dari nol dan jadilah legenda.
 
 🆕 BARU
 • Ponselmu: pesan, panggilan masuk, timbangan, klip lawan, odds, jam pintar, dan galeri di sakumu

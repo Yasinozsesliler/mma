@@ -59,6 +59,12 @@ for (const v of vers.slice(0, 5)) console.log(' ·', v.attributes.versionString,
 let ver = vers.find((v) => v.attributes.versionString === VERSION);
 // İncelemedeki sürümün derlemesi eskiyse (store/min-build-<sürüm>.txt) yeni derleme hazır olunca inceleme geri çekilip derleme değiştirilir
 let replace = false;
+// store/magaza-yenile.txt "<sürüm> <not>" ise (örn. "1.3.8 r2"): aynı derlemeyle yalnız mağaza sayfası değişti; incelemedeki sürüm geri çekilip yeniden gönderilir
+const YFILE = existsSync('store/magaza-yenile.txt') ? readFileSync('store/magaza-yenile.txt', 'utf8').trim() : '';
+if (ver && ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(ver.attributes.appStoreState) && YFILE.split(/\s+/)[0] === VERSION && /\s/.test(YFILE)) {
+  console.log(`Mağaza sayfası değişti (${YFILE}): inceleme geri çekilip yeniden gönderilecek`);
+  replace = true;
+}
 if (ver && ['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(ver.attributes.appStoreState) && MIN_BUILD) {
   const cur = (await api('GET', `/v1/appStoreVersions/${ver.id}/build`)).data;
   if (cur && Number(cur.attributes.version) < MIN_BUILD) {
@@ -221,7 +227,7 @@ if (yeni.length && VID !== 'dry') {
 
 // 3c) Mağaza sayfasını yenile (store/magaza-yenile.txt bu sürümü yazıyorsa): her dilde ad, alt başlık, açıklama,
 // anahtar kelimeler, tanıtım metni ve iPhone ekran görüntüleri store/ klasöründekilerle değiştirilir.
-const YENILE = existsSync('store/magaza-yenile.txt') && readFileSync('store/magaza-yenile.txt', 'utf8').trim() === VERSION;
+const YENILE = YFILE.split(/\s+/)[0] === VERSION;
 if (YENILE && VID !== 'dry') {
   console.log('Mağaza sayfası yenileniyor (ad, alt başlık, metinler, ekran görüntüleri)');
   const infos = (await api('GET', `/v1/apps/${APP}/appInfos`)).data;

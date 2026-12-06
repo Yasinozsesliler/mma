@@ -4,11 +4,11 @@ Görseller: store\graphics\pl   ·   Simge: public\icon-512.png
 === UYGULAMA ADI (22/30) ===
 YOL: Gra MMA i Kariera
 
-=== KISA AÇIKLAMA (79/80) ===
-Walcz na żywo własnymi rękami: kariera MMA, boks, muay thai, menedżer i więcej.
+=== KISA AÇIKLAMA (77/80) ===
+Symulator kariery MMA: pas UCC, tryb menedżera i promotora, boks i muay thai.
 
-=== TAM AÇIKLAMA (3318/4000) ===
-Walcz w klatce własnymi rękami! YOL to gra o walkach i karierze MMA, w której każdą rundę rozgrywasz na żywo, a każda decyzja poza klatką zmienia twoją karierę. Zacznij od zera i sięgnij po pas UCC.
+=== TAM AÇIKLAMA (3299/4000) ===
+Symulator kariery MMA z ulicy po pas UCC! W YOL układasz obóz, wybierasz rywali, negocjujesz kontrakty, a każda decyzja kształtuje twoją karierę. Zacznij od zera i zostań legendą.
 
 🆕 NOWOŚCI
 • Twój telefon: wiadomości, połączenia, waga, klipy rywala, kursy, smartwatch i galeria w kieszeni

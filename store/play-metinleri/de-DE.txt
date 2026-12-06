@@ -5,10 +5,10 @@ Görseller: store\graphics\de   ·   Simge: public\icon-512.png
 YOL: MMA Kampfspiel & Karriere
 
 === KISA AÇIKLAMA (80/80) ===
-Kämpfe live mit deinen Händen: MMA-Karriere, Boxen, Muay Thai, Manager und mehr.
+MMA-Karriere-Simulator: UCC-Gürtel, Manager- und Promoter-Modus, Boxen und mehr.
 
-=== TAM AÇIKLAMA (3533/4000) ===
-Kämpfe im Käfig mit deinen eigenen Händen! YOL ist ein MMA-Kampf- und Karrierespiel, in dem du jede Runde in Echtzeit spielst und jede Entscheidung außerhalb des Käfigs deine Karriere formt. Starte bei null und hol dir den UCC-Gürtel.
+=== TAM AÇIKLAMA (3512/4000) ===
+Ein MMA-Karriere-Simulator von der Straße bis zum UCC-Gürtel! In YOL stellst du dein Camp auf, wählst Gegner, verhandelst Verträge und jede Entscheidung formt deine Karriere. Starte bei null und werde zur Legende.
 
 🆕 NEU
 • Dein Handy: Nachrichten, Anrufe, Waage, Gegnerclips, Wettquoten, Smartwatch und Galerie in der Tasche

@@ -4,17 +4,17 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (20/30) ===
 YOL: Game Tarung MMA
 
-=== ALT BAŞLIK (Subtitle) (28/30) ===
-Karier petarung & tinju live
+=== ALT BAŞLIK (Subtitle) (25/30) ===
+Simulasi karier & manajer
 
-=== TANITIM METNİ (Promotional Text) (146/170) ===
-Bertarung di kandang dengan tanganmu sendiri: ronde langsung, bantingan, dan KO. Ponsel, Mode Manajer & Promotor, 4 liga tarung. Tanpa pay-to-win.
+=== TANITIM METNİ (Promotional Text) (137/170) ===
+Dari jalanan ke sabuk UCC: bangun kariermu, kelola ponsel, coba 11 mode termasuk Manajer & Promotor, dan 4 liga tarung. Tanpa pay-to-win.
 
 === ANAHTAR KELİMELER (Keywords) (100/100) ===
 kandang,gulat,kickboxing,muay thai,juara,knockout,bjj,manajer,pelatih,wasit,promotor,sabuk,bela diri
 
-=== AÇIKLAMA (Description) (3911/4000) ===
-Bertarung di kandang dengan tanganmu sendiri! YOL adalah game tarung dan karier MMA di mana kamu memainkan setiap ronde secara langsung dan setiap pilihan di luar kandang membentuk kariermu. Mulai dari nol dan raih sabuk UCC.
+=== AÇIKLAMA (Description) (3873/4000) ===
+Simulasi karier MMA dari jalanan ke sabuk UCC! Di YOL kamu menyusun kamp, memilih lawan, menegosiasikan kontrak, dan setiap pilihan membentuk kariermu. Mulai dari nol dan jadilah legenda.
 
 BARU
 • Ponselmu: pesan, panggilan masuk, timbangan, klip lawan, odds, jam pintar, dan galeri di sakumu

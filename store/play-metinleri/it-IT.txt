@@ -4,11 +4,11 @@ Görseller: store\graphics\it   ·   Simge: public\icon-512.png
 === UYGULAMA ADI (23/30) ===
 YOL: Gioco di Lotta MMA
 
-=== KISA AÇIKLAMA (75/80) ===
-Combatti dal vivo con le tue mani: carriera MMA, boxe, muay thai e manager.
+=== KISA AÇIKLAMA (76/80) ===
+Simulatore di carriera MMA: cintura UCC, modalità manager, boxe e muay thai.
 
-=== TAM AÇIKLAMA (3694/4000) ===
-Combatti nella gabbia con le tue mani! YOL è un gioco di lotta e carriera MMA in cui giochi ogni round in tempo reale e ogni scelta fuori dalla gabbia plasma la tua carriera. Parti da zero e punta alla cintura UCC.
+=== TAM AÇIKLAMA (3677/4000) ===
+Un simulatore di carriera MMA dalla strada alla cintura UCC! In YOL prepari il camp, scegli gli avversari, tratti i contratti e ogni scelta plasma la tua carriera. Parti da zero e diventa leggenda.
 
 🆕 NOVITÀ
 • Il tuo telefono: messaggi, chiamate, bilancia, clip dell'avversario, quote, smartwatch e galleria in tasca

@@ -4,17 +4,17 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (24/30) ===
 YOL: Juego de Peleas MMA
 
-=== ALT BAŞLIK (Subtitle) (27/30) ===
-Carrera de luchador en vivo
+=== ALT BAŞLIK (Subtitle) (30/30) ===
+Simulador de carrera y mánager
 
-=== TANITIM METNİ (Promotional Text) (153/170) ===
-Pelea en la jaula con tus propias manos: rondas en vivo, derribos y nocauts. Teléfono, Modo Mánager y Promotor, 4 ligas de combate. Sin pagar para ganar.
+=== TANITIM METNİ (Promotional Text) (157/170) ===
+De la calle al cinturón de la UCC: forja tu carrera, gestiona tu teléfono, prueba 11 modos con Mánager y Promotor y 4 ligas de combate. Sin pagar para ganar.
 
 === ANAHTAR KELİMELER (Keywords) (99/100) ===
 lucha,jaula,boxeo,kickboxing,muay thai,campeón,nocaut,jiu jitsu,mánager,entrenador,árbitro,cinturón
 
-=== AÇIKLAMA (Description) (3571/4000) ===
-¡Pelea en la jaula con tus propias manos! YOL es un juego de peleas y carrera de MMA en el que juegas cada ronda en tiempo real y cada decisión fuera de la jaula cambia tu carrera. Empieza desde cero y alcanza el cinturón de la UCC.
+=== AÇIKLAMA (Description) (3548/4000) ===
+¡Un simulador de carrera MMA de la calle al cinturón de la UCC! En YOL preparas tu campamento, eliges rivales, negocias contratos y cada decisión moldea tu carrera. Empieza desde cero y conviértete en leyenda.
 
 NOVEDADES
 • Tu teléfono: mensajes, llamadas, báscula, clips del rival, cuotas, reloj inteligente y galería en tu bolsillo

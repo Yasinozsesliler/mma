@@ -4,11 +4,11 @@ Görseller: store\graphics\tr   ·   Simge: public\icon-512.png
 === UYGULAMA ADI (30/30) ===
 YOL: MMA Dövüş & Kariyer Oyunu
 
-=== KISA AÇIKLAMA (78/80) ===
-Kafeste kendi elinle dövüş: canlı MMA, boks, muay thai, kariyer ve menajerlik.
+=== KISA AÇIKLAMA (79/80) ===
+MMA kariyer simülasyonu: UCC kemeri, menajer ve patron modu, boks ve muay thai.
 
-=== TAM AÇIKLAMA (3184/4000) ===
-Kafeste kendi elinle dövüş! YOL, rauntları gerçek zamanlı oynadığın, kafes dışında her kararın kariyerini değiştirdiği bir MMA dövüş ve kariyer oyunu. Sıfırdan başla, UCC kemerine uzan.
+=== TAM AÇIKLAMA (3192/4000) ===
+Sokaktan UCC kemerine uzanan bir MMA kariyer simülasyonu! YOL'da kampını kurar, rakibini seçer, sözleşmeni pazarlık eder ve her kararınla kariyerini şekillendirirsin. Sıfırdan başla, efsane ol.
 
 🆕 YENİ
 • Telefon: mesajlar, gelen aramalar, tartı, rakip klipleri, bahis oranları, akıllı saat ve galeri tek cepte

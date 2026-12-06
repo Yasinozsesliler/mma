@@ -5,10 +5,10 @@ Görseller: store\graphics\pt   ·   Simge: public\icon-512.png
 YOL: Jogo de Luta MMA
 
 === KISA AÇIKLAMA (78/80) ===
-Lute ao vivo com as próprias mãos: carreira MMA, boxe, muay thai e empresário.
+Simulador de carreira MMA: cinturão do UCC, modo empresário, boxe e muay thai.
 
-=== TAM AÇIKLAMA (3421/4000) ===
-Lute no octógono com as próprias mãos! YOL é um jogo de luta e carreira de MMA em que você joga cada round em tempo real e cada decisão fora do octógono muda sua carreira. Comece do zero e conquiste o cinturão do UCC.
+=== TAM AÇIKLAMA (3394/4000) ===
+Um simulador de carreira de MMA das ruas ao cinturão do UCC! No YOL você monta seu camp, escolhe rivais, negocia contratos e cada decisão molda sua carreira. Comece do zero e vire uma lenda.
 
 🆕 NOVIDADES
 • Seu celular: mensagens, ligações, balança, clipes do rival, odds, relógio inteligente e galeria no bolso

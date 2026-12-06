@@ -4,17 +4,17 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (28/30) ===
 YOL: MMA Fighter Career Game
 
-=== ALT BAŞLIK (Subtitle) (29/30) ===
-Live Cage Fights & Boxing Sim
+=== ALT BAŞLIK (Subtitle) (28/30) ===
+Career Sim, Manager & Boxing
 
-=== TANITIM METNİ (Promotional Text) (156/170) ===
-Fight in the cage with your own hands: play rounds live, take it down, land the knockout. Phone, Manager and Promoter Mode, 4 combat leagues. No pay-to-win.
+=== TANITIM METNİ (Promotional Text) (151/170) ===
+From the streets to the UCC belt: build your career, run your phone, try 11 modes incl. Manager and Promoter, sweat in 4 combat leagues. No pay-to-win.
 
 === ANAHTAR KELİMELER (Keywords) (99/100) ===
 fighting,wrestling,kickboxing,muay thai,manager,promoter,champion,knockout,bjj,grappling,coach,belt
 
-=== AÇIKLAMA (Description) (3348/4000) ===
-Fight in the cage with your own hands! YOL is an MMA fighting and career game where you play every round in real time and every choice outside the cage shapes your career. Start from nothing and reach for the UCC belt.
+=== AÇIKLAMA (Description) (3336/4000) ===
+An MMA career sim from the streets to the UCC belt! In YOL you build your camp, pick your opponents, negotiate your contracts and shape your career with every choice. Start from nothing and become a legend.
 
 NEW
 • Your phone: messages, incoming calls, scale, opponent clips, betting odds, smartwatch and gallery in your pocket

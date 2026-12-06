@@ -9,11 +9,11 @@ LANGS_LINE = '• Türkçe, English, Español, Português, Русский, Polsk
 
 # [App Store yerel ayarı, Play yerel ayarı, ad (≤30), alt başlık (≤30), anahtar kelimeler (≤100), tanıtım (≤170), Play kısa (≤80), giriş + YENİ]
 D = {
- 'tr': ['tr', 'tr-TR', 'YOL: MMA Dövüş & Kariyer Oyunu', 'Canlı Kafes Dövüşü, Simülatör',
+ 'tr': ['tr', 'tr-TR', 'YOL: MMA Dövüş & Kariyer Oyunu', 'Kariyer Simülasyonu ve Menajer',
    'boks,güreş,kickboks,muay thai,şampiyon,nakavt,jiu jitsu,menajer,antrenör,hakem,patron,dövüşçü,kemer',
-   'Kafeste kendi elinle dövüş: rauntları canlı oyna, yere indir, nakavtı sen vur. Telefon, Menajer ve Patron Modu, 4 dövüş sporu ligi. Güç satılmaz.',
-   'Kafeste kendi elinle dövüş: canlı MMA, boks, muay thai, kariyer ve menajerlik.',
-   """Kafeste kendi elinle dövüş! YOL, rauntları gerçek zamanlı oynadığın, kafes dışında her kararın kariyerini değiştirdiği bir MMA dövüş ve kariyer oyunu. Sıfırdan başla, UCC kemerine uzan.
+   'Sokaktan UCC kemerine: kariyerini kur, telefonunu yönet, Menajer ve Patron Modu ile 11 modu dene, 4 dövüş sporu liginde ter dök. Güç satılmaz.',
+   'MMA kariyer simülasyonu: UCC kemeri, menajer ve patron modu, boks ve muay thai.',
+   """Sokaktan UCC kemerine uzanan bir MMA kariyer simülasyonu! YOL'da kampını kurar, rakibini seçer, sözleşmeni pazarlık eder ve her kararınla kariyerini şekillendirirsin. Sıfırdan başla, efsane ol.
 
 🆕 YENİ
 • Telefon: mesajlar, gelen aramalar, tartı, rakip klipleri, bahis oranları, akıllı saat ve galeri tek cepte
@@ -24,11 +24,11 @@ D = {
 • Arapça dil desteği
 
 """],
- 'en': ['en-US', 'en-US', 'YOL: MMA Fighter Career Game', 'Live Cage Fights & Boxing Sim',
+ 'en': ['en-US', 'en-US', 'YOL: MMA Fighter Career Game', 'Career Sim, Manager & Boxing',
    'fighting,wrestling,kickboxing,muay thai,manager,promoter,champion,knockout,bjj,grappling,coach,belt',
-   'Fight in the cage with your own hands: play rounds live, take it down, land the knockout. Phone, Manager and Promoter Mode, 4 combat leagues. No pay-to-win.',
-   'Fight live with your own hands: MMA career, boxing, muay thai, manager & more.',
-   """Fight in the cage with your own hands! YOL is an MMA fighting and career game where you play every round in real time and every choice outside the cage shapes your career. Start from nothing and reach for the UCC belt.
+   'From the streets to the UCC belt: build your career, run your phone, try 11 modes incl. Manager and Promoter, sweat in 4 combat leagues. No pay-to-win.',
+   'MMA career sim: chase the UCC belt, manager & promoter mode, boxing, muay thai.',
+   """An MMA career sim from the streets to the UCC belt! In YOL you build your camp, pick your opponents, negotiate your contracts and shape your career with every choice. Start from nothing and become a legend.
 
 🆕 NEW
 • Your phone: messages, incoming calls, scale, opponent clips, betting odds, smartwatch and gallery in your pocket
@@ -39,11 +39,11 @@ D = {
 • Arabic language
 
 """],
- 'es': ['es-ES', 'es-ES', 'YOL: Juego de Peleas MMA', 'Carrera de luchador en vivo',
+ 'es': ['es-ES', 'es-ES', 'YOL: Juego de Peleas MMA', 'Simulador de carrera y mánager',
    'lucha,jaula,boxeo,kickboxing,muay thai,campeón,nocaut,jiu jitsu,mánager,entrenador,árbitro,cinturón',
-   'Pelea en la jaula con tus propias manos: rondas en vivo, derribos y nocauts. Teléfono, Modo Mánager y Promotor, 4 ligas de combate. Sin pagar para ganar.',
-   'Pelea en vivo con tus manos: carrera MMA, boxeo, muay thai, mánager y más.',
-   """¡Pelea en la jaula con tus propias manos! YOL es un juego de peleas y carrera de MMA en el que juegas cada ronda en tiempo real y cada decisión fuera de la jaula cambia tu carrera. Empieza desde cero y alcanza el cinturón de la UCC.
+   'De la calle al cinturón de la UCC: forja tu carrera, gestiona tu teléfono, prueba 11 modos con Mánager y Promotor y 4 ligas de combate. Sin pagar para ganar.',
+   'Simulador de carrera MMA: cinturón de la UCC, modo mánager, boxeo y muay thai.',
+   """¡Un simulador de carrera MMA de la calle al cinturón de la UCC! En YOL preparas tu campamento, eliges rivales, negocias contratos y cada decisión moldea tu carrera. Empieza desde cero y conviértete en leyenda.
 
 🆕 NOVEDADES
 • Tu teléfono: mensajes, llamadas, báscula, clips del rival, cuotas, reloj inteligente y galería en tu bolsillo
@@ -54,11 +54,11 @@ D = {
 • Idioma árabe
 
 """],
- 'pt': ['pt-BR', 'pt-BR', 'YOL: Jogo de Luta MMA', 'Carreira de lutador ao vivo',
+ 'pt': ['pt-BR', 'pt-BR', 'YOL: Jogo de Luta MMA', 'Simulador de carreira e boxe',
    'octógono,boxe,jiu jitsu,muay thai,campeão,nocaute,kickboxing,empresário,treinador,árbitro,cinturão',
-   'Lute no octógono com as próprias mãos: rounds ao vivo, quedas e nocautes. Celular, Modo Empresário e Promotor, 4 ligas de luta. Sem pagar para ganhar.',
-   'Lute ao vivo com as próprias mãos: carreira MMA, boxe, muay thai e empresário.',
-   """Lute no octógono com as próprias mãos! YOL é um jogo de luta e carreira de MMA em que você joga cada round em tempo real e cada decisão fora do octógono muda sua carreira. Comece do zero e conquiste o cinturão do UCC.
+   'Das ruas ao cinturão do UCC: monte sua carreira, use seu celular, jogue 11 modos com Empresário e Promotor e 4 ligas de luta. Sem pagar para ganhar.',
+   'Simulador de carreira MMA: cinturão do UCC, modo empresário, boxe e muay thai.',
+   """Um simulador de carreira de MMA das ruas ao cinturão do UCC! No YOL você monta seu camp, escolhe rivais, negocia contratos e cada decisão molda sua carreira. Comece do zero e vire uma lenda.
 
 🆕 NOVIDADES
 • Seu celular: mensagens, ligações, balança, clipes do rival, odds, relógio inteligente e galeria no bolso
@@ -71,9 +71,9 @@ D = {
 """],
  'ru': ['ru', 'ru-RU', 'YOL: Бои ММА и карьера бойца', 'Симулятор: клетка, бокс, лиги',
    'mma,бои без правил,борьба,кикбоксинг,муай тай,чемпион,нокаут,джиу джитсу,менеджер,тренер,рефери,пояс',
-   'Дерись в клетке своими руками: раунды в реальном времени, тейкдауны и нокауты. Телефон, режимы менеджера и промоутера, 4 лиги. Без pay-to-win.',
-   'Дерись сам в реальном времени: карьера в ММА, бокс, муай-тай и менеджер.',
-   """Дерись в клетке своими руками! YOL — игра про бои и карьеру в ММА, где каждый раунд идёт в реальном времени, а каждое решение за пределами клетки меняет твою карьеру. Начни с нуля и дотянись до пояса UCC.
+   'С улицы до пояса UCC: строй карьеру, веди телефон, пробуй 11 режимов, включая менеджера и промоутера, и 4 лиги единоборств. Без pay-to-win.',
+   'Симулятор карьеры в ММА: пояс UCC, режим менеджера, бокс и муай-тай.',
+   """Симулятор карьеры в ММА: с улицы до пояса UCC! В YOL ты строишь лагерь, выбираешь соперников, торгуешься за контракты, и каждое решение меняет твою карьеру. Начни с нуля и стань легендой.
 
 🆕 НОВОЕ
 • Твой телефон: сообщения, звонки, весы, клипы соперника, коэффициенты, смарт-часы и галерея в кармане
@@ -84,11 +84,11 @@ D = {
 • Арабский язык
 
 """],
- 'pl': ['pl', 'pl-PL', 'YOL: Gra MMA i Kariera', 'Walki w klatce na żywo, boks',
+ 'pl': ['pl', 'pl-PL', 'YOL: Gra MMA i Kariera', 'Symulator kariery i menedżera',
    'walka,zawodnik,zapasy,kickboxing,muay thai,mistrz,nokaut,jiu jitsu,menedżer,trener,sędzia,promotor',
-   'Walcz w klatce własnymi rękami: rundy na żywo, obalenia i nokauty. Telefon, Tryb Menedżera i Promotora, 4 ligi sportów walki. Bez pay-to-win.',
-   'Walcz na żywo własnymi rękami: kariera MMA, boks, muay thai, menedżer i więcej.',
-   """Walcz w klatce własnymi rękami! YOL to gra o walkach i karierze MMA, w której każdą rundę rozgrywasz na żywo, a każda decyzja poza klatką zmienia twoją karierę. Zacznij od zera i sięgnij po pas UCC.
+   'Z ulicy po pas UCC: buduj karierę, zarządzaj telefonem, graj w 11 trybach z Menedżerem i Promotorem oraz 4 ligach walki. Bez pay-to-win.',
+   'Symulator kariery MMA: pas UCC, tryb menedżera i promotora, boks i muay thai.',
+   """Symulator kariery MMA z ulicy po pas UCC! W YOL układasz obóz, wybierasz rywali, negocjujesz kontrakty, a każda decyzja kształtuje twoją karierę. Zacznij od zera i zostań legendą.
 
 🆕 NOWOŚCI
 • Twój telefon: wiadomości, połączenia, waga, klipy rywala, kursy, smartwatch i galeria w kieszeni
@@ -99,11 +99,11 @@ D = {
 • Język arabski
 
 """],
- 'it': ['it', 'it-IT', 'YOL: Gioco di Lotta MMA', 'Carriera da lottatore dal vivo',
+ 'it': ['it', 'it-IT', 'YOL: Gioco di Lotta MMA', 'Simulatore di carriera e boxe',
    'combattimento,gabbia,boxe,kickboxing,muay thai,campione,knockout,manager,allenatore,arbitro,cintura',
-   'Combatti nella gabbia con le tue mani: round dal vivo, atterramenti e knockout. Telefono, Modalità Manager e Promoter, 4 leghe. Niente pay-to-win.',
-   'Combatti dal vivo con le tue mani: carriera MMA, boxe, muay thai e manager.',
-   """Combatti nella gabbia con le tue mani! YOL è un gioco di lotta e carriera MMA in cui giochi ogni round in tempo reale e ogni scelta fuori dalla gabbia plasma la tua carriera. Parti da zero e punta alla cintura UCC.
+   'Dalla strada alla cintura UCC: costruisci la carriera, gestisci il telefono, prova 11 modalità con Manager e Promoter e 4 leghe. Niente pay-to-win.',
+   'Simulatore di carriera MMA: cintura UCC, modalità manager, boxe e muay thai.',
+   """Un simulatore di carriera MMA dalla strada alla cintura UCC! In YOL prepari il camp, scegli gli avversari, tratti i contratti e ogni scelta plasma la tua carriera. Parti da zero e diventa leggenda.
 
 🆕 NOVITÀ
 • Il tuo telefono: messaggi, chiamate, bilancia, clip dell'avversario, quote, smartwatch e galleria in tasca
@@ -114,11 +114,11 @@ D = {
 • Lingua araba
 
 """],
- 'id': ['id', 'id', 'YOL: Game Tarung MMA', 'Karier petarung & tinju live',
+ 'id': ['id', 'id', 'YOL: Game Tarung MMA', 'Simulasi karier & manajer',
    'kandang,gulat,kickboxing,muay thai,juara,knockout,bjj,manajer,pelatih,wasit,promotor,sabuk,bela diri',
-   'Bertarung di kandang dengan tanganmu sendiri: ronde langsung, bantingan, dan KO. Ponsel, Mode Manajer & Promotor, 4 liga tarung. Tanpa pay-to-win.',
-   'Bertarung langsung dengan tanganmu: karier MMA, tinju, muay thai & manajer.',
-   """Bertarung di kandang dengan tanganmu sendiri! YOL adalah game tarung dan karier MMA di mana kamu memainkan setiap ronde secara langsung dan setiap pilihan di luar kandang membentuk kariermu. Mulai dari nol dan raih sabuk UCC.
+   'Dari jalanan ke sabuk UCC: bangun kariermu, kelola ponsel, coba 11 mode termasuk Manajer & Promotor, dan 4 liga tarung. Tanpa pay-to-win.',
+   'Simulasi karier MMA: sabuk UCC, mode manajer & promotor, tinju, muay thai.',
+   """Simulasi karier MMA dari jalanan ke sabuk UCC! Di YOL kamu menyusun kamp, memilih lawan, menegosiasikan kontrak, dan setiap pilihan membentuk kariermu. Mulai dari nol dan jadilah legenda.
 
 🆕 BARU
 • Ponselmu: pesan, panggilan masuk, timbangan, klip lawan, odds, jam pintar, dan galeri di sakumu
@@ -133,11 +133,11 @@ D = {
 
 # Yeni diller: tam açıklama
 NEW_FULL = {
- 'ar': ['ar-SA', 'ar', 'YOL: لعبة قتال MMA ومسيرة', 'قتال حي في القفص وملاكمة',
+ 'ar': ['ar-SA', 'ar', 'YOL: لعبة قتال MMA ومسيرة', 'محاكاة مسيرة ومدير وملاكمة',
    'ملاكمة,مصارعة,كيك بوكسينغ,مواي تاي,بطل,ضربة قاضية,جوجيتسو,مدير,مدرب,حكم,حزام,فنون قتالية,مقاتل',
-   'قاتل في القفص بيديك: العب الجولات مباشرة، وأسقط خصمك، ووجّه الضربة القاضية بنفسك. الهاتف، ووضع المدير والمروّج، و4 دوريات قتال. بلا دفع للفوز.',
-   'قاتل مباشرة بيديك: مسيرة MMA، وملاكمة، ومواي تاي، ووضع المدير والمزيد.',
-   """قاتل في القفص بيديك! YOL لعبة قتال ومسيرة في فنون القتال المختلطة تلعب فيها كل جولة في الوقت الحقيقي، وكل قرار خارج القفص يغيّر مسيرتك. ابدأ من الصفر واصعد حتى حزام UCC.
+   'من الشارع إلى حزام UCC: ابنِ مسيرتك، وأدر هاتفك، وجرّب 11 وضعاً منها المدير والمروّج، و4 دوريات قتال. بلا دفع للفوز.',
+   'محاكاة مسيرة MMA: حزام UCC، ووضع المدير والمروّج، والملاكمة والمواي تاي.',
+   """محاكاة مسيرة في فنون القتال المختلطة من الشارع إلى حزام UCC! في YOL تبني معسكرك، وتختار خصومك، وتفاوض على عقودك، وكل قرار يشكّل مسيرتك. ابدأ من الصفر وكن أسطورة.
 
 🆕 جديد
 • هاتفك: الرسائل، والمكالمات الواردة، والميزان، ومقاطع الخصم، واحتمالات المراهنات، والساعة الذكية، والألبوم في جيبك
@@ -183,11 +183,11 @@ NEW_FULL = {
 """ + LANGS_LINE + """
 
 جميع المنظمات والأشخاص والعلامات التجارية في اللعبة خيالية."""],
- 'de': ['de-DE', 'de-DE', 'YOL: MMA Kampfspiel & Karriere', 'Live-Käfigkämpfe, Boxen, Sim',
+ 'de': ['de-DE', 'de-DE', 'YOL: MMA Kampfspiel & Karriere', 'Karriere-Simulator & Manager',
    'kampf,ringen,kickboxen,muay thai,champion,knockout,bjj,manager,promoter,trainer,gürtel,mma spiel',
-   'Kämpfe im Käfig mit deinen eigenen Händen: Runden live, Takedowns und Knockouts. Handy, Manager- und Promoter-Modus, 4 Kampfsportligen. Kein Pay-to-win.',
-   'Kämpfe live mit deinen Händen: MMA-Karriere, Boxen, Muay Thai, Manager und mehr.',
-   """Kämpfe im Käfig mit deinen eigenen Händen! YOL ist ein MMA-Kampf- und Karrierespiel, in dem du jede Runde in Echtzeit spielst und jede Entscheidung außerhalb des Käfigs deine Karriere formt. Starte bei null und hol dir den UCC-Gürtel.
+   'Von der Straße zum UCC-Gürtel: bau deine Karriere auf, führe dein Handy, spiel 11 Modi mit Manager und Promoter und 4 Kampfsportligen. Kein Pay-to-win.',
+   'MMA-Karriere-Simulator: UCC-Gürtel, Manager- und Promoter-Modus, Boxen und mehr.',
+   """Ein MMA-Karriere-Simulator von der Straße bis zum UCC-Gürtel! In YOL stellst du dein Camp auf, wählst Gegner, verhandelst Verträge und jede Entscheidung formt deine Karriere. Starte bei null und werde zur Legende.
 
 🆕 NEU
 • Dein Handy: Nachrichten, Anrufe, Waage, Gegnerclips, Wettquoten, Smartwatch und Galerie in der Tasche
@@ -233,11 +233,11 @@ Starte auf Leicht, Normal oder Legende und teste dich in Herausforderungsmodi. T
 """ + LANGS_LINE + """
 
 Alle Organisationen, Personen und Marken im Spiel sind fiktiv."""],
- 'fr': ['fr-FR', 'fr-FR', 'YOL: Jeu de Combat MMA', 'Carrière de combattant en live',
+ 'fr': ['fr-FR', 'fr-FR', 'YOL: Jeu de Combat MMA', 'Simulateur de carrière, boxe',
    'lutte,cage,kickboxing,muay thai,champion,ko,jiu jitsu,manager,promoteur,entraîneur,arbitre,ceinture',
-   "Combats dans la cage de tes propres mains : rounds en direct, amenées au sol et KO. Téléphone, modes Manager et Promoteur, 4 ligues. Pas de pay-to-win.",
-   'Combats en direct de tes mains : carrière MMA, boxe, muay thai, manager et plus.',
-   """Combats dans la cage de tes propres mains ! YOL est un jeu de combat et de carrière MMA où tu joues chaque round en temps réel et où chaque choix hors de la cage façonne ta carrière. Pars de zéro et décroche la ceinture UCC.
+   "De la rue à la ceinture UCC : bâtis ta carrière, gère ton téléphone, essaie 11 modes dont Manager et Promoteur, et 4 ligues de combat. Pas de pay-to-win.",
+   'Simulateur de carrière MMA : ceinture UCC, modes manager et promoteur, boxe.',
+   """Un simulateur de carrière MMA, de la rue à la ceinture UCC ! Dans YOL, tu prépares ton camp, choisis tes adversaires, négocies tes contrats et chaque choix façonne ta carrière. Pars de zéro et deviens une légende.
 
 🆕 NOUVEAU
 • Ton téléphone : messages, appels, balance, vidéos de l'adversaire, cotes, montre connectée et galerie dans ta poche

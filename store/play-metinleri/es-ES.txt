@@ -4,11 +4,11 @@ Görseller: store\graphics\es   ·   Simge: public\icon-512.png
 === UYGULAMA ADI (24/30) ===
 YOL: Juego de Peleas MMA
 
-=== KISA AÇIKLAMA (74/80) ===
-Pelea en vivo con tus manos: carrera MMA, boxeo, muay thai, mánager y más.
+=== KISA AÇIKLAMA (78/80) ===
+Simulador de carrera MMA: cinturón de la UCC, modo mánager, boxeo y muay thai.
 
-=== TAM AÇIKLAMA (3596/4000) ===
-¡Pelea en la jaula con tus propias manos! YOL es un juego de peleas y carrera de MMA en el que juegas cada ronda en tiempo real y cada decisión fuera de la jaula cambia tu carrera. Empieza desde cero y alcanza el cinturón de la UCC.
+=== TAM AÇIKLAMA (3573/4000) ===
+¡Un simulador de carrera MMA de la calle al cinturón de la UCC! En YOL preparas tu campamento, eliges rivales, negocias contratos y cada decisión moldea tu carrera. Empieza desde cero y conviértete en leyenda.
 
 🆕 NOVEDADES
 • Tu teléfono: mensajes, llamadas, báscula, clips del rival, cuotas, reloj inteligente y galería en tu bolsillo

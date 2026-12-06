@@ -4,11 +4,11 @@ Görseller: store\graphics\en   ·   Simge: public\icon-512.png
 === UYGULAMA ADI (28/30) ===
 YOL: MMA Fighter Career Game
 
-=== KISA AÇIKLAMA (78/80) ===
-Fight live with your own hands: MMA career, boxing, muay thai, manager & more.
+=== KISA AÇIKLAMA (79/80) ===
+MMA career sim: chase the UCC belt, manager & promoter mode, boxing, muay thai.
 
-=== TAM AÇIKLAMA (3373/4000) ===
-Fight in the cage with your own hands! YOL is an MMA fighting and career game where you play every round in real time and every choice outside the cage shapes your career. Start from nothing and reach for the UCC belt.
+=== TAM AÇIKLAMA (3361/4000) ===
+An MMA career sim from the streets to the UCC belt! In YOL you build your camp, pick your opponents, negotiate your contracts and shape your career with every choice. Start from nothing and become a legend.
 
 🆕 NEW
 • Your phone: messages, incoming calls, scale, opponent clips, betting odds, smartwatch and gallery in your pocket

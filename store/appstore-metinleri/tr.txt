@@ -4,17 +4,17 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (30/30) ===
 YOL: MMA Dövüş & Kariyer Oyunu
 
-=== ALT BAŞLIK (Subtitle) (29/30) ===
-Canlı Kafes Dövüşü, Simülatör
+=== ALT BAŞLIK (Subtitle) (30/30) ===
+Kariyer Simülasyonu ve Menajer
 
-=== TANITIM METNİ (Promotional Text) (145/170) ===
-Kafeste kendi elinle dövüş: rauntları canlı oyna, yere indir, nakavtı sen vur. Telefon, Menajer ve Patron Modu, 4 dövüş sporu ligi. Güç satılmaz.
+=== TANITIM METNİ (Promotional Text) (142/170) ===
+Sokaktan UCC kemerine: kariyerini kur, telefonunu yönet, Menajer ve Patron Modu ile 11 modu dene, 4 dövüş sporu liginde ter dök. Güç satılmaz.
 
 === ANAHTAR KELİMELER (Keywords) (99/100) ===
 boks,güreş,kickboks,muay thai,şampiyon,nakavt,jiu jitsu,menajer,antrenör,hakem,patron,dövüşçü,kemer
 
-=== AÇIKLAMA (Description) (3159/4000) ===
-Kafeste kendi elinle dövüş! YOL, rauntları gerçek zamanlı oynadığın, kafes dışında her kararın kariyerini değiştirdiği bir MMA dövüş ve kariyer oyunu. Sıfırdan başla, UCC kemerine uzan.
+=== AÇIKLAMA (Description) (3167/4000) ===
+Sokaktan UCC kemerine uzanan bir MMA kariyer simülasyonu! YOL'da kampını kurar, rakibini seçer, sözleşmeni pazarlık eder ve her kararınla kariyerini şekillendirirsin. Sıfırdan başla, efsane ol.
 
 YENİ
 • Telefon: mesajlar, gelen aramalar, tartı, rakip klipleri, bahis oranları, akıllı saat ve galeri tek cepte
