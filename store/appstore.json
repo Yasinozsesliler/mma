@@ -1,58 +1,79 @@
 {
   "tr": {
-    "name": "YOL: MMA Kariyer Simülasyonu",
-    "subtitle": "Boks, Muay Thai, Menajer Modu",
-    "promo": "YENİ: Menajer ve Patron Modu, 4 dövüş sporu ligi ve Gençlik Yolu! 12 yaşında başla, kafeste kendi elinle dövüş, kemeri kaldır.",
-    "keywords": "dövüş,kafes,güreş,kickboks,şampiyon,nakavt,jiu jitsu,antrenör,hakem,patron,grappling,dövüşçü,kemer",
+    "name": "YOL: MMA Dövüş & Kariyer Oyunu",
+    "subtitle": "Canlı Kafes Dövüşü, Simülatör",
+    "promo": "Kafeste kendi elinle dövüş: rauntları canlı oyna, yere indir, nakavtı sen vur. Telefon, Menajer ve Patron Modu, 4 dövüş sporu ligi. Güç satılmaz.",
+    "keywords": "boks,güreş,kickboks,muay thai,şampiyon,nakavt,jiu jitsu,menajer,antrenör,hakem,patron,dövüşçü,kemer",
     "listing": "tr-TR"
   },
   "en-US": {
-    "name": "YOL: MMA Fighter Career Sim",
-    "subtitle": "Boxing, Muay Thai & Manager",
-    "promo": "NEW: Manager & Promoter modes, 4 combat sports leagues and the Youth Road! Start at 12, fight in the cage with your own hands, raise the belt.",
-    "keywords": "fighting,cage,wrestling,kickboxing,champion,knockout,bjj,coach,referee,promoter,grappling,belt,boxer",
+    "name": "YOL: MMA Fighter Career Game",
+    "subtitle": "Live Cage Fights & Boxing Sim",
+    "promo": "Fight in the cage with your own hands: play rounds live, take it down, land the knockout. Phone, Manager and Promoter Mode, 4 combat leagues. No pay-to-win.",
+    "keywords": "fighting,wrestling,kickboxing,muay thai,manager,promoter,champion,knockout,bjj,grappling,coach,belt",
     "listing": "en-US"
   },
   "es-ES": {
-    "name": "YOL: Carrera de Luchador MMA",
-    "subtitle": "Boxeo, Muay Thai y Mánager",
-    "promo": "¡NUEVO: modos Mánager y Promotor, 4 ligas de deportes de combate y el Camino Juvenil! Empieza a los 12, pelea en la jaula y alza el cinturón.",
-    "keywords": "lucha,jaula,kickboxing,campeón,nocaut,jiu jitsu,entrenador,árbitro,promotor,grappling,cinturón",
+    "name": "YOL: Juego de Peleas MMA",
+    "subtitle": "Carrera de luchador en vivo",
+    "promo": "Pelea en la jaula con tus propias manos: rondas en vivo, derribos y nocauts. Teléfono, Modo Mánager y Promotor, 4 ligas de combate. Sin pagar para ganar.",
+    "keywords": "lucha,jaula,boxeo,kickboxing,muay thai,campeón,nocaut,jiu jitsu,mánager,entrenador,árbitro,cinturón",
     "listing": "es-ES"
   },
   "pt-BR": {
-    "name": "YOL: Carreira de Lutador MMA",
-    "subtitle": "Boxe, Muay Thai e Empresário",
-    "promo": "NOVO: modos Empresário e Promotor, 4 ligas de esportes de combate e o Caminho Jovem! Comece aos 12, lute no octógono e erga o cinturão.",
-    "keywords": "luta,octógono,jiu jitsu,campeão,nocaute,kickboxing,treinador,árbitro,promotor,grappling,cinturão",
+    "name": "YOL: Jogo de Luta MMA",
+    "subtitle": "Carreira de lutador ao vivo",
+    "promo": "Lute no octógono com as próprias mãos: rounds ao vivo, quedas e nocautes. Celular, Modo Empresário e Promotor, 4 ligas de luta. Sem pagar para ganhar.",
+    "keywords": "octógono,boxe,jiu jitsu,muay thai,campeão,nocaute,kickboxing,empresário,treinador,árbitro,cinturão",
     "listing": "pt-BR"
   },
   "ru": {
-    "name": "YOL: Карьера бойца ММА",
-    "subtitle": "Бокс, муай-тай и менеджер",
-    "promo": "НОВОЕ: режимы менеджера и промоутера, 4 лиги единоборств и Путь юности! Начни в 12 лет, дерись в клетке и подними пояс.",
-    "keywords": "mma,бои,клетка,борьба,кикбоксинг,чемпион,нокаут,джиу джитсу,тренер,рефери,промоутер,грэпплинг,пояс",
+    "name": "YOL: Бои ММА и карьера бойца",
+    "subtitle": "Симулятор: клетка, бокс, лиги",
+    "promo": "Дерись в клетке своими руками: раунды в реальном времени, тейкдауны и нокауты. Телефон, режимы менеджера и промоутера, 4 лиги. Без pay-to-win.",
+    "keywords": "mma,бои без правил,борьба,кикбоксинг,муай тай,чемпион,нокаут,джиу джитсу,менеджер,тренер,рефери,пояс",
     "listing": "ru-RU"
   },
   "pl": {
-    "name": "YOL: Kariera Zawodnika MMA",
-    "subtitle": "Boks, Muay Thai i Menedżer",
-    "promo": "NOWOŚĆ: tryby Menedżera i Promotora, 4 ligi sportów walki i Droga Młodzika! Zacznij w wieku 12 lat, walcz w klatce i unieś pas.",
-    "keywords": "walka,klatka,zapasy,kickboxing,mistrz,nokaut,jiu jitsu,trener,sędzia,promotor,grappling,pas,walki",
+    "name": "YOL: Gra MMA i Kariera",
+    "subtitle": "Walki w klatce na żywo, boks",
+    "promo": "Walcz w klatce własnymi rękami: rundy na żywo, obalenia i nokauty. Telefon, Tryb Menedżera i Promotora, 4 ligi sportów walki. Bez pay-to-win.",
+    "keywords": "walka,zawodnik,zapasy,kickboxing,muay thai,mistrz,nokaut,jiu jitsu,menedżer,trener,sędzia,promotor",
     "listing": "pl-PL"
   },
   "it": {
-    "name": "YOL: MMA Carriera da Lottatore",
-    "subtitle": "Boxe, Muay Thai e Manager",
-    "promo": "NOVITÀ: modalità Manager e Promoter, 4 leghe di sport da combattimento e la Strada Giovanile! Inizia a 12 anni, combatti e alza la cintura.",
-    "keywords": "lotta,gabbia,kickboxing,campione,knockout,bjj,allenatore,arbitro,promoter,grappling,cintura",
+    "name": "YOL: Gioco di Lotta MMA",
+    "subtitle": "Carriera da lottatore dal vivo",
+    "promo": "Combatti nella gabbia con le tue mani: round dal vivo, atterramenti e knockout. Telefono, Modalità Manager e Promoter, 4 leghe. Niente pay-to-win.",
+    "keywords": "combattimento,gabbia,boxe,kickboxing,muay thai,campione,knockout,manager,allenatore,arbitro,cintura",
     "listing": "it-IT"
   },
   "id": {
-    "name": "YOL: MMA Karier Petarung",
-    "subtitle": "Tinju, Muay Thai & Manajer",
-    "promo": "BARU: Mode Manajer dan Promotor, 4 liga olahraga tarung, dan Jalan Muda! Mulai di usia 12, bertarung di kandang, dan angkat sabuk juara.",
-    "keywords": "tarung,kandang,gulat,kickboxing,juara,knockout,bjj,pelatih,wasit,promotor,grappling,sabuk,petinju",
+    "name": "YOL: Game Tarung MMA",
+    "subtitle": "Karier petarung & tinju live",
+    "promo": "Bertarung di kandang dengan tanganmu sendiri: ronde langsung, bantingan, dan KO. Ponsel, Mode Manajer & Promotor, 4 liga tarung. Tanpa pay-to-win.",
+    "keywords": "kandang,gulat,kickboxing,muay thai,juara,knockout,bjj,manajer,pelatih,wasit,promotor,sabuk,bela diri",
     "listing": "id"
+  },
+  "ar-SA": {
+    "name": "YOL: لعبة قتال MMA ومسيرة",
+    "subtitle": "قتال حي في القفص وملاكمة",
+    "promo": "قاتل في القفص بيديك: العب الجولات مباشرة، وأسقط خصمك، ووجّه الضربة القاضية بنفسك. الهاتف، ووضع المدير والمروّج، و4 دوريات قتال. بلا دفع للفوز.",
+    "keywords": "ملاكمة,مصارعة,كيك بوكسينغ,مواي تاي,بطل,ضربة قاضية,جوجيتسو,مدير,مدرب,حكم,حزام,فنون قتالية,مقاتل",
+    "listing": "ar"
+  },
+  "de-DE": {
+    "name": "YOL: MMA Kampfspiel & Karriere",
+    "subtitle": "Live-Käfigkämpfe, Boxen, Sim",
+    "promo": "Kämpfe im Käfig mit deinen eigenen Händen: Runden live, Takedowns und Knockouts. Handy, Manager- und Promoter-Modus, 4 Kampfsportligen. Kein Pay-to-win.",
+    "keywords": "kampf,ringen,kickboxen,muay thai,champion,knockout,bjj,manager,promoter,trainer,gürtel,mma spiel",
+    "listing": "de-DE"
+  },
+  "fr-FR": {
+    "name": "YOL: Jeu de Combat MMA",
+    "subtitle": "Carrière de combattant en live",
+    "promo": "Combats dans la cage de tes propres mains : rounds en direct, amenées au sol et KO. Téléphone, modes Manager et Promoteur, 4 ligues. Pas de pay-to-win.",
+    "keywords": "lutte,cage,kickboxing,muay thai,champion,ko,jiu jitsu,manager,promoteur,entraîneur,arbitre,ceinture",
+    "listing": "fr-FR"
   }
 }

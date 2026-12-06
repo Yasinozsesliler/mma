@@ -139,7 +139,7 @@ const PLAY = JSON.parse(readFileSync('store/listing.json', 'utf8'));
 const SITE = 'https://mma-five-psi.vercel.app';
 // Apple açıklamada emoji kabul etmez (scripts/appstore-texts.mjs ile aynı temizlik)
 const noEmoji = (t) => t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').split('\n').map((l) => l.trim()).join('\n');
-const SHOT_DIR = { tr: 'tr', 'en-US': 'en', 'es-ES': 'es', 'pt-BR': 'pt', ru: 'ru', pl: 'pl', it: 'it', id: 'id', ja: 'ja' };
+const SHOT_DIR = { tr: 'tr', 'en-US': 'en', 'es-ES': 'es', 'pt-BR': 'pt', ru: 'ru', pl: 'pl', it: 'it', id: 'id', ja: 'ja', 'ar-SA': 'ar', 'de-DE': 'de', 'fr-FR': 'fr' };
 const have = new Set(locs.map((l) => l.attributes.locale));
 const bos = new Set(locs.filter((l) => !l.attributes.description).map((l) => l.attributes.locale));
 const yeni = Object.keys(AS).filter((loc) => !have.has(loc) || bos.has(loc));

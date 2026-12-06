@@ -5,10 +5,10 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { sfx } from '../audio';
 import { L } from '../i18n';
-import { buyErrorText, buyPremium, closeNudge, closeOffer, COACH_STORE, dismissUpsell, LEGENDS_STORE, maybeStartBeltDeal, openOffer, openShop, REF_STORE, rewardedCount, useDeal, useNudge, MONETIZATION, PURCHASES, useOffer, useOwned, usePremium, usePremiumPrice, usePrice, useUpsellDue, type OfferReason } from '../monetization';
+import { buy, buyErrorText, buyPremium, closeExit, closeNudge, closeOffer, exitEnds, fmtLeft, maybeShowExit, noteOfferDismissed, useExitOpen, useNow, COACH_STORE, dismissUpsell, LEGENDS_STORE, maybeStartBeltDeal, openOffer, openShop, REF_STORE, rewardedCount, useDeal, useNudge, MONETIZATION, PURCHASES, useOffer, useOwned, usePremium, usePremiumPrice, usePrice, useUpsellDue, type OfferReason } from '../monetization';
 import { CORE_LEGEND_IDS } from '../engine/legendRun';
 import { getPref, setPref } from '../prefs';
-import { DEAL_SKU, PREMIUM_SKU, ULTIMATE_SKU } from '../monetization/skus';
+import { DEAL_SKU, EXIT_SKU, PREMIUM_SKU, ULTIMATE_SKU } from '../monetization/skus';
 import { DealCard, FullPackLink, ShopModal } from './ShopSheet';
 import { Button, Icon } from './components';
 import { C, F } from './theme';
@@ -252,14 +252,19 @@ export function PremiumOfferModal() {
   const premium = usePremium();
   if (!reason || premium || !MONETIZATION || !PURCHASES) return null;
   const [title, text] = OFFER_TEXT[reason]();
+  // Satın almadan kapatma: bir sonraki oturumda tek seferlik indirim hakkı (exitOffer.ts)
+  const dismiss = () => {
+    noteOfferDismissed();
+    closeOffer();
+  };
   return (
-    <Modal transparent animationType="fade" onRequestClose={closeOffer}>
+    <Modal transparent animationType="fade" onRequestClose={dismiss}>
       <View style={st.mWrap}>
         <LinearGradient colors={['#2a1d05', '#0c0d10']} style={st.mBox}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Icon name="crown" size={22} color={C.gold} />
             <Text style={[st.title, { flex: 1 }]}>{title}</Text>
-            <Pressable onPress={closeOffer} hitSlop={10}>
+            <Pressable onPress={dismiss} hitSlop={10}>
               <Icon name="close" size={20} color={C.faint} />
             </Pressable>
           </View>
@@ -267,12 +272,74 @@ export function PremiumOfferModal() {
           <PremiumCompare />
           <BuyPremium />
           <FullPackLink kaynak={`teklif_${reason}`} />
-          <Pressable onPress={closeOffer} hitSlop={8} style={{ alignSelf: 'center' }}>
+          <Pressable onPress={dismiss} hitSlop={8} style={{ alignSelf: 'center' }}>
             <Text style={st.later}>{L("Şimdi değil")}</Text>
           </Pressable>
         </LinearGradient>
       </View>
       <ShopModal nested />
+    </Modal>
+  );
+}
+
+/** Çıkış teklifi: teklif penceresini kapatan oyuncuya sonraki oturumda 24 saatlik %30 indirim (ömür boyu bir kez). */
+export function ExitOfferModal() {
+  const open = useExitOpen();
+  const premium = usePremium();
+  const price = usePrice(EXIT_SKU);
+  useEffect(() => {
+    if (MONETIZATION && PURCHASES) maybeShowExit(!!price);
+  }, [price]);
+  if (!open || premium || !price || !exitEnds() || !MONETIZATION || !PURCHASES) return null;
+  return <ExitOfferBox price={price} />;
+}
+
+function ExitOfferBox({ price }: { price: string }) {
+  const full = usePremiumPrice();
+  const now = useNow();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const ends = exitEnds(now) ?? now;
+  return (
+    <Modal transparent animationType="fade" onRequestClose={closeExit}>
+      <View style={st.mWrap}>
+        <LinearGradient colors={['#3a0d12', '#0c0d10']} style={st.mBox}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon name="tag" size={22} color={C.gold} />
+            <Text style={[st.title, { flex: 1 }]}>{L("SANA ÖZEL %30 İNDİRİM")}</Text>
+            <Pressable onPress={closeExit} hitSlop={10}>
+              <Icon name="close" size={20} color={C.faint} />
+            </Pressable>
+          </View>
+          <Text style={st.lead}>{L("Şampiyon Paketi yalnızca bir kez, 24 saatliğine indirimli. Süre bitince bu fiyat bir daha gelmez.")}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 10 }}>
+            {full ? <Text style={[st.lead, { textDecorationLine: 'line-through', color: C.faint }]}>{full}</Text> : null}
+            <Text style={[st.title, { fontSize: 26, color: C.gold }]}>{price}</Text>
+          </View>
+          <Text style={[st.later, { textAlign: 'center' }]}>{L("Kalan süre: {0}", [fmtLeft(ends - now)])}</Text>
+          <PremiumCompare />
+          <Button
+            label={L("İndirimle al · {0}", [price])}
+            icon="crown"
+            tone="gold"
+            disabled={busy}
+            onPress={async () => {
+              setBusy(true);
+              setMsg('');
+              const r = await buy(EXIT_SKU);
+              setBusy(false);
+              if (r === 'ok') {
+                sfx('fanfare');
+                closeExit();
+              } else if (r === 'hata') setMsg(buyErrorText());
+            }}
+          />
+          {msg ? <Text style={st.msg}>{msg}</Text> : null}
+          <Pressable onPress={closeExit} hitSlop={8} style={{ alignSelf: 'center' }}>
+            <Text style={st.later}>{L("Şimdi değil")}</Text>
+          </Pressable>
+        </LinearGradient>
+      </View>
     </Modal>
   );
 }

@@ -37,6 +37,10 @@ export const PATRON_SKU = 'patron_modu';
  *  ilk alım için 1-5 $ aralığının ortası. */
 export const DEAL_SKU = 'tam_paket_firsat';
 
+/** Şampiyon Paketi İndirimi (çıkış teklifi): Şampiyon Paketi'nin aynısı, %30 indirimli ayrı ürün. Yalnızca teklif
+ *  penceresini kapatan oyuncuya, bir sonraki oturumda 24 saat ve ömür boyu bir kez sunulur (exitOffer.ts). Önerilen 2,79 $. */
+export const EXIT_SKU = 'sampiyon_paketi_indirim';
+
 /** Tam Paket'e Yükseltme: yalnızca Şampiyon Paketi sahibine sunulur, Tam Paket'in kalanını verir. Önerilen 2,99 $. */
 export const UPGRADE_SKU = 'tam_paket_yukseltme';
 
@@ -49,4 +53,4 @@ export const ANADOLU_SKU = 'anadolu_efsaneleri';
  *  Ürünü olmayan ayda Şampiyon sırası yalnızca Şampiyon Paketi ile açılır. Önerilen 2,99 $. */
 export const SEASON_PASS_SKUS: Record<number, string> = { 3: 'sezon_karti_kis' };
 
-export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU, ...Object.values(SEASON_PASS_SKUS)];
+export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU, EXIT_SKU, ...Object.values(SEASON_PASS_SKUS)];

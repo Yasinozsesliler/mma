@@ -12533,4 +12533,8 @@ export const AR: Record<string, string> = {
   "Karaciğere tekme": "ركلة الكبد",
   "Gövdeye giden, rakibi dizüstü çöktüren tekme.": "ركلة إلى الجسد تطوي الخصم على ركبتيه.",
   "Dirsek": "المرفق",
+  "SANA ÖZEL %30 İNDİRİM": "خصم 30% خاص بك",
+  "Şampiyon Paketi yalnızca bir kez, 24 saatliğine indirimli. Süre bitince bu fiyat bir daha gelmez.": "حزمة البطل مخفّضة مرة واحدة فقط ولمدة 24 ساعة. عندما ينتهي الوقت، لن يعود هذا السعر أبداً.",
+  "Kalan süre: {0}": "الوقت المتبقي: {0}",
+  "İndirimle al · {0}": "اشترِ بالخصم · {0}",
 };

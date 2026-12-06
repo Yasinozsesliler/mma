@@ -12116,4 +12116,8 @@ export const ID: Record<string, string> = {
   "Rakibin kliplerini izledin (IQ +{0})": "Kamu mempelajari klip lawan (IQ +{0})",
   "Kamp ortasındaki parti gecesi (kondisyon -2)": "Malam pesta di tengah kamp (stamina -2)",
   "Soyunma odasında sevdiklerinin mesajları (çene +1)": "Pesan orang tersayang di ruang ganti (dagu +1)",
+  "SANA ÖZEL %30 İNDİRİM": "KHUSUS UNTUKMU: DISKON 30%",
+  "Şampiyon Paketi yalnızca bir kez, 24 saatliğine indirimli. Süre bitince bu fiyat bir daha gelmez.": "Paket Juara diskon hanya sekali, hanya 24 jam. Setelah waktunya habis, harga ini tidak akan kembali.",
+  "Kalan süre: {0}": "Sisa waktu: {0}",
+  "İndirimle al · {0}": "Beli dengan diskon · {0}",
 };

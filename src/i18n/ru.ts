@@ -12444,4 +12444,8 @@ export const RU: Record<string, string> = {
   "Rakibin kliplerini izledin (IQ +{0})": "Ты изучил клипы соперника (IQ +{0})",
   "Kamp ortasındaki parti gecesi (kondisyon -2)": "Вечеринка посреди лагеря (выносливость -2)",
   "Soyunma odasında sevdiklerinin mesajları (çene +1)": "Сообщения близких в раздевалке (челюсть +1)",
+  "SANA ÖZEL %30 İNDİRİM": "ТОЛЬКО ДЛЯ ТЕБЯ: СКИДКА 30%",
+  "Şampiyon Paketi yalnızca bir kez, 24 saatliğine indirimli. Süre bitince bu fiyat bir daha gelmez.": "Пакет чемпиона со скидкой только один раз и только на 24 часа. Когда время выйдет, эта цена больше не вернётся.",
+  "Kalan süre: {0}": "Осталось: {0}",
+  "İndirimle al · {0}": "Купить со скидкой · {0}",
 };

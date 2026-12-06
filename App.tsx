@@ -93,7 +93,7 @@ import { ensureSpecial } from './src/engine/specialEvent';
 import { popToFollowers } from './src/engine/fame';
 import { useSoundScene, type Scene } from './src/audio';
 import { initMonetization, PremiumManager } from './src/monetization';
-import { PremiumNudge, PremiumOfferModal } from './src/ui/PremiumCard';
+import { ExitOfferModal, PremiumNudge, PremiumOfferModal } from './src/ui/PremiumCard';
 import { ShopModal } from './src/ui/ShopSheet';
 import { milestoneOffer } from './src/monetization';
 import { addSeasonXp } from './src/season';
@@ -677,6 +677,7 @@ export default function App() {
     <SafeAreaProvider>
       <PremiumManager />
       <PremiumOfferModal />
+      <ExitOfferModal />
       <ShopModal />
       <PremiumNudge />
       <View style={{ flex: 1, backgroundColor: C.bg }}>

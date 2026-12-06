@@ -12398,4 +12398,8 @@ export const FR: Record<string, string> = {
   "Rakibin kliplerini izledin (IQ +{0})": "Tu as étudié les clips de l'adversaire (IQ +{0})",
   "Kamp ortasındaki parti gecesi (kondisyon -2)": "La soirée en plein camp (cardio -2)",
   "Soyunma odasında sevdiklerinin mesajları (çene +1)": "Messages de tes proches au vestiaire (menton +1)",
+  "SANA ÖZEL %30 İNDİRİM": "RIEN QUE POUR TOI : -30 %",
+  "Şampiyon Paketi yalnızca bir kez, 24 saatliğine indirimli. Süre bitince bu fiyat bir daha gelmez.": "Le Pack Champion est en promo une seule fois, pendant 24 heures seulement. Une fois le temps écoulé, ce prix ne reviendra plus.",
+  "Kalan süre: {0}": "Temps restant : {0}",
+  "İndirimle al · {0}": "Acheter en promo · {0}",
 };
