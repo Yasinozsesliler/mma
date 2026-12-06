@@ -13,4 +13,5 @@ export function loadLang(): Promise<void> | void {
   else if (LANG === 'it') setDict({ ...require('./en').EN, ...require('./it').IT });
   else if (LANG === 'id') setDict({ ...require('./en').EN, ...require('./id').ID });
   else if (LANG === 'ja') setDict({ ...require('./en').EN, ...require('./ja').JA });
+  else if (LANG === 'ar') setDict({ ...require('./en').EN, ...require('./ar').AR });
 }

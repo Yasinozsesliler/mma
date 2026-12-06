@@ -13,6 +13,7 @@ export async function loadLang(): Promise<void> {
     else if (LANG === 'it') setDict({ ...(await import('./en')).EN, ...(await import('./it')).IT });
     else if (LANG === 'id') setDict({ ...(await import('./en')).EN, ...(await import('./id')).ID });
     else if (LANG === 'ja') setDict({ ...(await import('./en')).EN, ...(await import('./ja')).JA });
+    else if (LANG === 'ar') setDict({ ...(await import('./en')).EN, ...(await import('./ar')).AR });
   } catch {
     // Sözlük inemezse (ör. çevrimdışı ve önbellekte yok) oyun Türkçe açılır.
   }
