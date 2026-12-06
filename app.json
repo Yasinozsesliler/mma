@@ -149,7 +149,8 @@
       "de": "./locales/de.json",
       "fr": "./locales/fr.json",
       "it": "./locales/it.json",
-      "id": "./locales/id.json"
+      "id": "./locales/id.json",
+      "ar": "./locales/ar.json"
     }
   },
   "react-native-google-mobile-ads": {

@@ -14,7 +14,7 @@ export const LANGS: { id: Lang; ad: string; bayrak: string; hazir: boolean }[] =
   { id: 'it', ad: 'Italiano', bayrak: '🇮🇹', hazir: true },
   { id: 'id', ad: 'Bahasa Indonesia', bayrak: '🇮🇩', hazir: true },
   { id: 'ja', ad: '日本語', bayrak: '🇯🇵', hazir: false },
-  { id: 'ar', ad: 'العربية', bayrak: '🇸🇦', hazir: false },
+  { id: 'ar', ad: 'العربية', bayrak: '🇸🇦', hazir: true },
 ];
 
 export const LANG_KEY = 'yol_dil';
