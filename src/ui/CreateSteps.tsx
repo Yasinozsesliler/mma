@@ -2,6 +2,7 @@
 // Premium görünüm: metalik altın çerçeveler, kart oyunu tarzı genel güç (GNL), bayraklı kutular, hoca portreli salon kartları,
 // branş için radar grafiği. Uzun liste yerine üstte seçilenin büyük kartı, altında hızlı taranan ızgara.
 import { LinearGradient } from 'expo-linear-gradient';
+import { shade } from './rigMath';
 import { Carbon, GymPlateBg, METAL, MetalIdCard, MetalPlate, OctBadge, type BadgeKind, type MetalKind, type PlateTier } from './metalUi';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
@@ -418,30 +419,40 @@ export function BackgroundStep({ inp, set }: { inp: NewFighterInput; set: (p: Pa
           const on = k === b;
           return (
             <Pressable key={k} onPress={tap(() => set({ gecmis: k }))} style={({ pressed }) => [s.tileOuter, pressed && { transform: [{ scale: 0.95 }] }]}>
-              <Frame on={on} radius={12} color={t.color} inner={s.bTile}>
-                <LinearGradient colors={[t.color + (on ? '55' : '1e'), '#0a0b0e']} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
-                <View style={s.bWater}>
-                  <Icon name={t.icon} size={66} color={t.color + (on ? '33' : '1a')} />
-                </View>
-                <Sheen />
-                <Icon name={t.icon} size={28} color={on ? '#fff' : t.color} />
-                <Text style={[s.bTileName, { color: on ? '#fff' : '#c9ccd3' }]} numberOfLines={2}>
-                  {BACKGROUNDS[k].ad.toLocaleUpperCase(LOC)}
-                </Text>
-                <View style={[s.bDiff, { backgroundColor: diffColor(BACKGROUNDS[k].zorluk) }]} />
-              </Frame>
+              {/* Renkli metal çerçeve; seçiliyken altın dış çerçeve ve parıltı */}
+              <LinearGradient colors={on ? ['#fff0b8', '#c9952f', '#f3cf6b', '#8a5f17'] : ['#5a5e64', '#2a2d31', '#45494f', '#1c1e21']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.bRim, on && s.bRimOn]}>
+                <LinearGradient colors={[shade(t.color, 50), shade(t.color, -45), shade(t.color, 25), shade(t.color, -60)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.bBevel}>
+                  <LinearGradient colors={[t.color + (on ? '66' : '44'), '#16171b', '#0b0c0f']} locations={[0, 0.6, 1]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={s.bTile}>
+                    <Carbon op={0.28} />
+                    <View style={s.bWater}>
+                      <Icon name={t.icon} size={58} color={t.color + (on ? '40' : '26')} />
+                    </View>
+                    <View pointerEvents="none" style={s.bGloss} />
+                    <Icon name={t.icon} size={28} color={on ? '#fff' : t.color} />
+                    <Text style={[s.bTileName, { color: on ? '#fff' : '#d8dbe0' }]} numberOfLines={2}>
+                      {BACKGROUNDS[k].ad.toLocaleUpperCase(LOC)}
+                    </Text>
+                    <View style={[s.bDiff, { backgroundColor: diffColor(BACKGROUNDS[k].zorluk) }]} />
+                  </LinearGradient>
+                </LinearGradient>
+              </LinearGradient>
             </Pressable>
           );
         })}
       </View>
 
-      <Frame on color={th.color} style={{ marginTop: 6, marginBottom: 6 }}>
-        <LinearGradient colors={[th.color + '40', '#0d0e12', '#08090b']} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
-        <Sheen />
+      {/* Ayrıntı paneli: çelik çerçeve, üstte çentik, karbon zemin */}
+      <LinearGradient colors={['#eef1f4', '#8f969e', '#4d5258', '#c9ced3', '#6b7178']} locations={[0, 0.25, 0.5, 0.75, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.bPanel}>
+        <View style={s.bPanelIn}>
+        <Carbon op={0.6} />
+        <LinearGradient colors={[th.color + '2e', 'rgba(13,14,18,0.6)', 'rgba(8,9,11,0.85)']} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
+        <View style={s.bNotch} />
         <View style={{ padding: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <LinearGradient colors={[th.color, th.color + '66']} style={s.bIcon}>
-              <Icon name={th.icon} size={28} color="#fff" />
+            <LinearGradient colors={['#e6e9ec', '#6b7178', '#c3c8ce', '#3e4247']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.bIcon}>
+              <LinearGradient colors={['#2a2c30', '#0e0f11']} style={s.bIconIn}>
+                <Icon name={th.icon} size={28} color="#f2f2f2" />
+              </LinearGradient>
             </LinearGradient>
             <View style={{ flex: 1 }}>
               <Text style={[s.bTitle, SLANT]}>{info.ad.toLocaleUpperCase(LOC)}</Text>
@@ -482,7 +493,8 @@ export function BackgroundStep({ inp, set }: { inp: NewFighterInput; set: (p: Pa
           </View>
           <Text style={s.bDetail}>{info.detay}</Text>
         </View>
-      </Frame>
+        </View>
+      </LinearGradient>
     </>
   );
 }
@@ -710,11 +722,19 @@ const s = StyleSheet.create({
   gymChipText: { color: '#f3cf6b', fontFamily: F.semi, fontSize: 12 },
   gymDesc: { color: '#d9c79c', fontFamily: F.body, fontSize: 13, lineHeight: 19, paddingHorizontal: 14, paddingBottom: 14, fontStyle: 'italic' },
   // Dövüş geçmişi
-  bTile: { alignItems: 'center', gap: 6, paddingTop: 14, paddingBottom: 10, minHeight: 104 },
+  bTile: { alignItems: 'center', gap: 6, paddingTop: 14, paddingBottom: 10, minHeight: 100, borderRadius: 8, overflow: 'hidden' },
+  bRim: { borderRadius: 12, padding: 1.5 },
+  bRimOn: { shadowColor: '#f3cf6b', shadowOpacity: 0.7, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
+  bBevel: { borderRadius: 10.5, padding: 2.5 },
+  bGloss: { position: 'absolute', left: 0, right: 0, top: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.45)' },
+  bPanel: { borderRadius: 16, padding: 5, marginTop: 6, marginBottom: 6, shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
+  bPanelIn: { borderRadius: 12, overflow: 'hidden', backgroundColor: '#0e0f12', borderWidth: 1, borderColor: '#2b2d31' },
+  bNotch: { position: 'absolute', top: 0, left: '30%', right: '30%', height: 7, backgroundColor: '#9aa1a9', borderBottomLeftRadius: 6, borderBottomRightRadius: 6, borderBottomWidth: 1, borderBottomColor: '#f4f6f8' },
+  bIconIn: { flex: 1, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   bWater: { position: 'absolute', right: -12, bottom: -12 },
   bTileName: { fontFamily: F.display, fontSize: 13, lineHeight: 16, letterSpacing: 0.6, paddingHorizontal: 4, textAlign: 'center' },
   bDiff: { width: 18, height: 3, borderRadius: 2 },
-  bIcon: { width: 52, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  bIcon: { width: 54, height: 54, borderRadius: 11, padding: 2.5 },
   bTitle: { color: '#fff', fontFamily: F.display, fontSize: 28, lineHeight: 32 },
   bSub: { color: C.dim, fontFamily: F.body, fontSize: 12.5, lineHeight: 17 },
   bMid: { flexDirection: 'row', alignItems: 'center', marginVertical: 8 },
@@ -722,7 +742,7 @@ const s = StyleSheet.create({
   bDiffText: { fontFamily: F.display, fontSize: 11, letterSpacing: 1 },
   lineText: { flex: 1, color: '#d5d8de', fontFamily: F.body, fontSize: 13, lineHeight: 18 },
   bStats: { flexDirection: 'row', justifyContent: 'space-between' },
-  bStat: { alignItems: 'center', width: '13.4%', paddingVertical: 8, borderRadius: 8, backgroundColor: '#ffffff08', borderWidth: 1, borderColor: '#ffffff12' },
+  bStat: { alignItems: 'center', width: '13.4%', paddingVertical: 8, borderRadius: 7, backgroundColor: '#101114', borderWidth: 1.2, borderColor: '#8a6a24', borderTopColor: '#c9a14a' },
   bStatVal: { color: '#fff', fontFamily: F.display, fontSize: 19, lineHeight: 22 },
   bStatLabel: { color: C.faint, fontFamily: F.semi, fontSize: 9, letterSpacing: 0.4 },
   bMod: { fontFamily: F.semi, fontSize: 9.5, marginTop: 2 },
