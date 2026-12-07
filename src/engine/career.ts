@@ -1,5 +1,6 @@
 import { cardsAfterFight } from './modifiers';
 import { extraAfterFight } from './extraEvents';
+import { gymLeagueAfterFight } from './gymLeague';
 import { L as tL, LOC } from '../i18n';
 import { maybeSportInvite } from './sportLeague';
 import { noteStyle } from './scouting';
@@ -284,6 +285,7 @@ export function finishFight(s: GameState) {
   lines.push(...challengeCheck(s, won && !caught, !won && !draw && (r.yontem === 'KO' || r.yontem === 'TKO'), r.yontem));
   lines.push(...cardsAfterFight(s, !won && !draw));
   lines.push(...extraAfterFight(s, won && !caught, r.yontem, r.raunt));
+  lines.push(...gymLeagueAfterFight(s, won && !caught, draw));
   // Bitiren hareket ustalık kazanır (maçı hangi teknikle bitirdiysen).
   let teknikNot: string | undefined;
   if (won && !caught && finishMethod && r.teknik) {

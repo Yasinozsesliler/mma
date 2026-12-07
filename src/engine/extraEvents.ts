@@ -45,6 +45,9 @@ export interface ExtraState {
   kutlamaSonuc?: string;
   /** Hayranların gönderdiği çizimler */
   fanArt?: FanArt[];
+  /** Medya eğitimi seviyesi (0-3) ve son teklif haftası */
+  medya?: number;
+  medyaSon?: number;
 }
 const ex = (s: GameState): ExtraState => (s.ek ??= {});
 const $ = (n: number) => `$${Math.round(n).toLocaleString(LOC)}`;
@@ -62,7 +65,38 @@ const GOREV: Record<NonNullable<ExtraState['gorev']>['tur'], { ad: () => string;
   kazan: { ad: () => L("maçı kazan"), carpan: 0.35 },
 };
 
+/** Medya eğitimi seviyesi: basın toplantısında hype, röportajda popülerlik ve tahmin bonusunu büyütür. */
+export const mediaLevel = (s: GameState) => s.ek?.medya ?? 0;
+const MEDYA_UCRET = [0.6, 1, 1.6];
+
 export const EXTRA_EVENTS: Record<string, ExtraEvent> = {
+  'ek:medyaKocu': {
+    kosul: (s) => {
+      const lv = mediaLevel(s);
+      return s.stage !== 'amator' && lv < 3 && s.populerlik >= 10 + lv * 15 && s.hafta - (ex(s).medyaSon ?? -99) >= 14 && s.para >= Math.max(800, purse(s) * MEDYA_UCRET[lv]);
+    },
+    agirlik: 3,
+    kur: (s) => {
+      const lv = mediaLevel(s);
+      const ucret = Math.round(Math.max(800, purse(s) * MEDYA_UCRET[lv]) / 100) * 100;
+      const ders = [L("kameraya bakmayı, cümleyi kısa kesmeyi ve sorudan kaçmadan cevap vermeyi"), L("rakibi kızdırıp çizgiyi aşmamayı ve manşetlik cümle kurmayı"), L("canlı yayında soğukkanlı kalmayı ve her soruyu kendi hikâyene çevirmeyi")][lv];
+      return {
+        baslik: L("🎬 Medya Eğitimi"),
+        metin: L("Eski bir televizyon sunucusu seninle çalışmak istiyor: {0} öğretecek. Ücret {1}, ama dersler kamptan saat çalar (sıradaki maçta kondisyon -3).", [ders, $(ucret)]),
+        secenekler: [L("Derslere başla"), L("Şimdilik gerek yok")],
+        params: { ucret },
+      };
+    },
+    uygula: (s, i, p) => {
+      const st = ex(s);
+      st.medyaSon = s.hafta;
+      if (i === 1) return L("Konuşmayı kafese bıraktın. Teklif kapıda bekleyecek.");
+      s.para -= Number(p.ucret);
+      st.medya = Math.min(3, (st.medya ?? 0) + 1);
+      st.yorgunKose = true;
+      return L("Medya eğitimi seviye {0}/3. Basın toplantılarında sözlerin daha çok yankı yapacak, röportajların daha çok sevilecek. Sıradaki maçta kondisyon -3.", [st.medya]);
+    },
+  },
   'ek:sike': {
     kosul: (s) => s.stage !== 'amator' && s.gecmis.length >= 5 && !ex(s).sike && !s.sampiyon,
     agirlik: 2,

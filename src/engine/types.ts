@@ -952,6 +952,8 @@ export interface GameState {
   zorKart?: import('./modifiers').CardId[];
   /** Yeni hikâye olayları (extraEvents.ts) */
   ek?: import('./extraEvents').ExtraState;
+  /** Salonlar Ligi (gymLeague.ts) */
+  salonLig?: import('./gymLeague').SalonLig;
   /** Yıl sonu ödülleri (awards.ts): son işlenen yıl, süren tören, kazanılan ödüller */
   odulYil?: number;
   /** Tedavi kararı bekleyen ciddi sakatlık (treatment.ts) */

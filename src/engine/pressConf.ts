@@ -3,6 +3,7 @@
 // maç gecesi seni takip eder: kazanırsan alkış, kaybedersen "sözünü yedi" manşetleri.
 import { L, LOC } from '../i18n';
 import { addHype } from './hype';
+import { mediaLevel } from './extraEvents';
 import { addFollowers, followers } from './fame';
 import { legendPress, legendPressPayout } from './legendRun';
 import { clamp, shuffle } from './rng';
@@ -407,14 +408,14 @@ export function answerPress(s: GameState, st: PressStyle) {
   if (st === 'mutevazi') {
     s.populerlik = clamp(s.populerlik + 1, 0, 100);
     if (s.hoca) s.hoca.bag = clamp(s.hoca.bag + 2, 0, 100);
-    addHype(s, 2, L("Saygılı basın"));
+    addHype(s, 2 + mediaLevel(s), L("Saygılı basın"));
   } else if (st === 'iddiali') {
     s.populerlik = clamp(s.populerlik + 2, 0, 100);
     k.iddia = (k.iddia ?? 0) + 1;
-    addHype(s, 7, L("İddialı sözler"));
+    addHype(s, 7 + mediaLevel(s) * 2, L("İddialı sözler"));
   } else {
     addFollowers(s, Math.max(200, followers(s) * 0.01));
-    addHype(s, 4, L("Basında espri"));
+    addHype(s, 4 + mediaLevel(s), L("Basında espri"));
   }
 }
 
@@ -442,7 +443,7 @@ export function pressAfterFight(s: GameState, won: boolean, yontem?: string, rau
   const t = s.pending.kamp?.tahmin;
   if (t) {
     if (won && predHit(t, yontem, raunt)) {
-      const bonus = Math.round(viralPay(s) * 1.5);
+      const bonus = Math.round(viralPay(s) * (1.5 + mediaLevel(s) * 0.25));
       s.para += bonus;
       s.populerlik = clamp(s.populerlik + 5, 0, 100);
       addFollowers(s, Math.max(800, followers(s) * 0.04));

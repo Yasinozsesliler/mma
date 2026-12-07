@@ -1,5 +1,6 @@
 // Kafes içi röportaj: seçenekler dövüşün bağlamına göre üretilir, her birinin sonucu vardır.
 // Her cümlenin birden çok söylenişi ve sonucu vardır; aynı röportaj iki kez aynı çıkmaz.
+import { mediaLevel } from './extraEvents';
 import { L, LOC } from '../i18n';
 import { COUNTRIES, ORGS } from './data';
 import { rankedOpponent } from './division';
@@ -50,6 +51,8 @@ interface Line {
 }
 
 const pop = (s: GameState, d: number) => {
+  // Medya eğitimi (2. seviyeden itibaren) iyi giden röportajı bir puan daha sevdirir
+  if (d > 0 && mediaLevel(s) >= 2) d += 1;
   s.populerlik = clamp(s.populerlik + d, 0, 100);
   return d === 0 ? '' : L(" (Popülerlik {0}{1})", [d > 0 ? '+' : '', d]);
 };

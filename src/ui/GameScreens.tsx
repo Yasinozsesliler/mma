@@ -83,6 +83,7 @@ import { FatigueCard } from './FatigueCard';
 import { perkPointsFree } from '../engine/perks';
 import { SpecialEventCard } from './SpecialEventCard';
 import { LeagueCard } from './LeagueCard';
+import { GymLeagueCard } from './GymLeagueCard';
 import { ChampionHourCard } from './ChampionHourCard';
 import { NotifyAsk } from './NotifyAsk';
 import { RecordChase } from './RecordsPanel';
@@ -412,6 +413,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
           <NotifyAsk s={s} />
           <ChampionHourCard />
           <LeagueCard s={s} compact />
+          <GymLeagueCard s={s} />
           <RecordChase s={s} />
           <CareerDashboard s={s} />
           <LegacyPath s={s} />
