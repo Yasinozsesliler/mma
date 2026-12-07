@@ -2,7 +2,8 @@ import { L } from '../i18n';
 import { sfx } from '../audio';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CatalogPanel } from './CatalogPanel';
 import { money } from '../engine/career';
 import { VACATIONS } from '../engine/gyms';
 import { buy, fightItemMods, itemBonusTotal, itemEffects, ITEM_STAT_CAP, ITEM_TOTAL_CAP, outclassed, owns, SHOP, takeVacation, type ShopCategory, type ShopItem } from '../engine/shop';
@@ -15,7 +16,7 @@ import { PetPanel } from './PetPanel';
 import { ItemArt } from './ItemArt';
 import { C, F, R } from './theme';
 
-type Tab = ShopCategory | 'yatirim' | 'tatil' | 'hayvan';
+type Tab = ShopCategory | 'yatirim' | 'tatil' | 'hayvan' | 'sepet' | 'emlak' | 'oto' | 'deneyim';
 
 const SUBS: [NonNullable<ShopItem['alt']>, string, IconName][] = [
   ['ev', 'EV', 'home-city'],
@@ -27,8 +28,12 @@ const SUBS: [NonNullable<ShopItem['alt']>, string, IconName][] = [
   ['diger', L("DİĞER"), 'palette'],
 ];
 const TABS: { key: Tab; label: string; icon: IconName }[] = [
+  { key: 'sepet', label: L("SEPET"), icon: 'cart' },
   { key: 'ekipman', label: L("EKİPMAN"), icon: 'boxing-glove' },
   { key: 'yasam', label: L("YAŞAM"), icon: 'home-heart' },
+  { key: 'emlak', label: L("EMLAK"), icon: 'home-city' },
+  { key: 'oto', label: L("GALERİ"), icon: 'car-sports' },
+  { key: 'deneyim', label: L("DENEYİM"), icon: 'party-popper' },
   { key: 'yatirim', label: L("YATIRIM"), icon: 'chart-line' },
   { key: 'hayvan', label: L("HAYVAN"), icon: 'paw' },
   { key: 'tatil', label: L("TATİL"), icon: 'beach' },
@@ -84,7 +89,7 @@ function ItemCard({ s, it, act, onMsg }: { s: GameState; it: ShopItem; act: Act;
   );
 }
 
-export function ShopScreen({ s, act, start = 'ekipman' }: { s: GameState; act: Act; start?: Tab }) {
+export function ShopScreen({ s, act, start = 'sepet' }: { s: GameState; act: Act; start?: Tab }) {
   const [tab, setTab] = useState<Tab>(start);
   const [alt, setAlt] = useState<NonNullable<ShopItem['alt']>>('ev');
   const [msg, setMsg] = useState<string | null>(null);
@@ -104,13 +109,15 @@ export function ShopScreen({ s, act, start = 'ekipman' }: { s: GameState; act: A
           <P style={{ marginBottom: 0 }}>{msg}</P>
         </Card>
       ) : null}
-      <View style={sh.tabs}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={sh.tabs} style={{ marginHorizontal: -16, marginBottom: 12 }}>
         {TABS.map((t) => (
           <Pressable key={t.key} onPress={() => setTab(t.key)} style={[sh.tab, tab === t.key && sh.tabOn]}>
+            <Icon name={t.icon} size={14} color={tab === t.key ? '#fff' : C.dim} />
             <Text style={[sh.tabText, tab === t.key && { color: '#fff' }]}>{t.label}</Text>
           </Pressable>
         ))}
-      </View>
+      </ScrollView>
+      {tab === 'sepet' || tab === 'emlak' || tab === 'oto' || tab === 'deneyim' ? <CatalogPanel s={s} act={act} app={tab} onMsg={setMsg} /> : null}
       {tab === 'ekipman' ? (
         <View style={sh.capBox}>
           <Text style={sh.capLabel}>{L("EKİPMAN BONUSU ·")}{' '}{itemBonusTotal(s)}/{ITEM_TOTAL_CAP}</Text>
@@ -135,7 +142,7 @@ export function ShopScreen({ s, act, start = 'ekipman' }: { s: GameState; act: A
       ) : null}
       {tab === 'yatirim' ? <InvestPanel s={s} act={act} onMsg={setMsg} /> : null}
       {tab === 'hayvan' ? <PetPanel s={s} act={act} onMsg={setMsg} /> : null}
-      {tab === 'yatirim' || tab === 'hayvan' ? null : tab === 'tatil'
+      {tab === 'yatirim' || tab === 'hayvan' || tab === 'sepet' || tab === 'emlak' || tab === 'oto' || tab === 'deneyim' ? null : tab === 'tatil'
         ? VACATIONS.map((v) => {
             const afford = s.para >= v.fiyat;
             return (
@@ -187,8 +194,8 @@ const sh = StyleSheet.create({
   wallet: { borderRadius: R, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#2f6b3f' },
   walletLabel: { color: C.green, fontFamily: F.display, fontSize: 11, letterSpacing: 2 },
   walletVal: { color: '#fff', fontFamily: F.display, fontSize: 32 },
-  tabs: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  tab: { flex: 1, paddingVertical: 10, paddingHorizontal: 2, alignItems: 'center', borderRadius: 4, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, transform: [{ skewX: '-8deg' }] },
+  tabs: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
+  tab: { flexDirection: 'row', gap: 5, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center', borderRadius: 4, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, transform: [{ skewX: '-8deg' }] },
   tabOn: { backgroundColor: C.red, borderColor: C.red },
   tabText: { color: C.dim, fontFamily: F.display, fontSize: 12, letterSpacing: 0.8 },
   card: { backgroundColor: C.card, borderRadius: R, borderWidth: 1, borderColor: C.border, padding: 14, marginBottom: 10 },

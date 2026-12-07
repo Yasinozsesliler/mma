@@ -13,6 +13,7 @@ import { staffCut, staffInjury, staffMotivation, staffRest } from './staff';
 import { petMotivation } from './pets';
 import { partnerMotivation } from './nightlifeCore';
 import type { GameState, Stats } from './types';
+import { catAsShopItem } from './catalog';
 
 export type ShopCategory = 'ekipman' | 'yasam';
 
@@ -113,7 +114,7 @@ export const SHOP: ShopItem[] = [
   { id: 'heli', ad: L("Helikopter"), kategori: 'yasam', fiyat: 4500000, ikon: 'helicopter', aciklama: L("Trafik mi? O ne?"), populerlik: 12, dinlenme: 0.1, art: { kind: 'obj', model: 'heli', color: '#f2c14e' }, alt: 'tasit' },
 ];
 
-export const itemById = (id: string) => SHOP.find((i) => i.id === id);
+export const itemById = (id: string): ShopItem | undefined => SHOP.find((i) => i.id === id) ?? catAsShopItem(id);
 
 /** Sahip olunan eşyalar; gruplu olanlardan yalnızca en yüksek seviyeli olanı. */
 export function activeItems(s: GameState): ShopItem[] {

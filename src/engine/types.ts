@@ -696,6 +696,8 @@ export interface GameState {
   para: number;
   puan: number;
   envanter: string[];
+  /** Geniş mağaza kataloğu sayaçları (catalog.ts) */
+  katalog?: import('./catalog').CatState;
   isletmeler?: { id: string; seviye: number }[];
   yatirimlar?: { id: string; deger: number; anapara: number }[];
   kemerler?: Belt[];
