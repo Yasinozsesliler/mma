@@ -2,14 +2,14 @@
 // Kariyer büyük kahraman kartı, Efsane Yolları ve Patron yan yana, diğer modlar yana kaydırılan kartlar,
 // paket kartı ve süreli fırsat ana menüde (PremiumCard). Satın alma ve reklam akışı değişmez; kartlar mevcut ekranları açar.
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Defs, G, Line as SvgLine, LinearGradient as SvgLinear, Path, Pattern, Polygon, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { STAGE_LABELS } from '../engine/career';
 import { WEIGHT_CLASSES } from '../engine/data';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { markLookIntro, setLook, useLookIntro } from '../lookPref';
 import { Icon, SLANT, upName, type IconName } from './components';
-import { FighterAvatar } from './FighterAvatar';
 import { C, F } from './theme';
 
 export type ModeCard = { key: string; title: string; sub: string; color: string; icon: IconName; badge?: string; onPress: () => void };
@@ -92,17 +92,12 @@ export function NewMenuTop({
       <LookIntro />
 
       <Head text={L("OYNA")} />
-      {/* Kariyer kahraman kartı */}
+      {/* Kariyer kahraman kartı: soyunma odasında kemerli dövüşçü görseli */}
       <Pressable onPress={go} disabled={!go} style={({ pressed }) => [s.hero, pressed && { transform: [{ scale: 0.99 }] }]}>
-        <LinearGradient colors={['#d42a37', '#8f0a17', '#3a0509']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        <View style={s.heroGlow} />
-        {f ? (
-          <View style={s.heroAvatar}>
-            <FighterAvatar look={f.gorunum} size={150} ring={belts ? C.gold : '#ffffff55'} />
-          </View>
-        ) : (
-          <View style={s.heroGlove} pointerEvents="none"><Icon name="boxing-glove" size={120} color="#ffffff22" /></View>
-        )}
+        <LinearGradient colors={['#141920', '#0b0e12', '#07080a']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Image source={HERO_ART} style={s.heroArt} resizeMode="cover" accessibilityIgnoresInvertColors />
+        <LinearGradient pointerEvents="none" colors={['#090b0e', 'rgba(9,11,14,0.85)', 'rgba(9,11,14,0)']} locations={[0, 0.3, 0.62]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.55)']} start={{ x: 0, y: 0.6 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
         <View style={s.heroChips}>
           {r ? <Text style={s.chip}>{`${pro ? '' : L("Amatör ")}${r.g}-${r.m}-${r.b}`}</Text> : null}
           {belts ? <Text style={[s.chip, s.chipGold]}>{L("🏆 {0} KEMER", [belts])}</Text> : null}
@@ -111,41 +106,38 @@ export function NewMenuTop({
           <Text style={[s.heroTitle, SLANT]}>{L("KARİYER\nMODU")}</Text>
           <View style={s.heroBar} />
           {f && canContinue ? (
-            <Text style={s.heroSub} numberOfLines={2}>
-              {upName(`${f.ad} ${f.soyad}`, f.uyruk)}
-              {'\n'}
-              {WEIGHT_CLASSES[f.siklet].ad} · {STAGE_LABELS[cur!.stage].replace(/^Aşama \d · /, '')}
-            </Text>
+            <View>
+              <Text style={s.heroName} numberOfLines={1}>{upName(`${f.ad} ${f.soyad}`, f.uyruk)}</Text>
+              <Text style={s.heroSub} numberOfLines={1}>
+                {WEIGHT_CLASSES[f.siklet].ad} · {STAGE_LABELS[cur!.stage].replace(/^Aşama \d · /, '')}
+              </Text>
+            </View>
           ) : (
             <Text style={s.heroSub}>{L("Sıfırdan UCC şampiyonluğuna. Her karar senin.")}</Text>
           )}
-          {go ? (
-            <View style={s.heroBtn}>
-              <Text style={s.heroBtnText}>{canContinue ? L("DEVAM ET") : L("YENİ KARİYER")}</Text>
-            </View>
-          ) : null}
+          {go ? <GoldHexButton label={canContinue ? L("DEVAM ET") : L("YENİ KARİYER")} /> : null}
         </View>
       </Pressable>
 
-      {/* Efsane Yolları + Patron */}
+      {/* Efsane Yolları (çelik levha) + Patron (mavi plan kâğıdı) */}
       <View style={s.pair}>
-        <Pressable onPress={onLegends} style={({ pressed }) => [s.pairCard, pressed && { borderColor: C.gold }]}>
-          <LinearGradient colors={['#3b2a0c', '#15110a']} style={StyleSheet.absoluteFill} />
-          <View style={s.pairIcon} pointerEvents="none"><Icon name="trophy-outline" size={64} color={C.gold + '55'} /></View>
+        <Pressable onPress={onLegends} style={({ pressed }) => [s.pairCard, s.pairSteel, pressed && { borderColor: C.gold }]}>
+          <LinearGradient colors={['#7b8087', '#4a4e54', '#2c2f33']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <SteelArt />
           <View style={s.pairText}>
-            <Text style={[s.pairTitle, SLANT]}>{L("EFSANE\nYOLLARI")}</Text>
+            <Text style={[s.pairTitle, s.pairTitleShadow, SLANT]}>{L("EFSANE\nYOLLARI")}</Text>
             <View style={[s.pairBar, { backgroundColor: C.gold }]} />
-            <Text style={[s.pairSub, { color: '#d8c79c' }]}>{L("Büyük kariyerleri yeniden yaz")}</Text>
+            <Text style={[s.pairSub, { color: '#e6dcc0' }]} numberOfLines={1} adjustsFontSizeToFit>{L("Büyük kariyerleri yeniden yaz")}</Text>
           </View>
         </Pressable>
-        <Pressable onPress={onPatron} style={({ pressed }) => [s.pairCard, pressed && { borderColor: C.blue }]}>
-          <LinearGradient colors={['#13284f', '#0a0f1c']} style={StyleSheet.absoluteFill} />
-          <View style={s.pairIcon} pointerEvents="none"><Icon name="office-building" size={64} color={C.blue + '66'} /></View>
+        <Pressable onPress={onPatron} style={({ pressed }) => [s.pairCard, s.pairBlue, pressed && { borderColor: '#9cc3ff' }]}>
+          <LinearGradient colors={['#2160a8', '#123b72', '#0a2148']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <BlueprintArt />
           <Text style={s.pairNew}>{L("YENİ")}</Text>
           <View style={s.pairText}>
-            <Text style={[s.pairTitle, SLANT]}>{L("PATRON\nMODU")}</Text>
-            <View style={[s.pairBar, { backgroundColor: C.blue }]} />
-            <Text style={[s.pairSub, { color: '#b6c8ea' }]}>{L("Kendi organizasyonunu kur")}</Text>
+            <Text style={[s.pairTitle, s.pairTitleShadow, SLANT]}>{L("PATRON\nMODU")}</Text>
+            <View style={[s.pairBar, { backgroundColor: '#8fc0ff' }]} />
+            <Text style={[s.pairSub, { color: '#cfe0f8' }]} numberOfLines={1} adjustsFontSizeToFit>{L("Kendi organizasyonunu kur")}</Text>
           </View>
         </Pressable>
       </View>
@@ -172,6 +164,97 @@ export function NewMenuTop({
   );
 }
 
+const HERO_ART = require('../../assets/art/menu_kariyer.webp');
+
+/** Altın, iki ucu sivri (altıgen) buton */
+function GoldHexButton({ label }: { label: string }) {
+  return (
+    <View style={s.hexBtn}>
+      <Svg width={150} height={46} viewBox="0 0 150 46" style={StyleSheet.absoluteFill}>
+        <Defs>
+          <SvgLinear id="hexg" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#fff0b8" />
+            <Stop offset="0.45" stopColor="#e9b949" />
+            <Stop offset="1" stopColor="#9a6c1d" />
+          </SvgLinear>
+          <SvgLinear id="hexd" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#7a5414" />
+            <Stop offset="1" stopColor="#3d2a08" />
+          </SvgLinear>
+        </Defs>
+        <Polygon points="14,1 136,1 149,23 136,45 14,45 1,23" fill="url(#hexd)" />
+        <Polygon points="15,3 135,3 147,23 135,43 15,43 3,23" fill="url(#hexg)" />
+        <Polygon points="19,7 131,7 141,23 131,39 19,39 9,23" fill="none" stroke="#7a5414" strokeWidth={1} opacity={0.7} />
+        <Polygon points="15,3 135,3 141,13 9,13" fill="#ffffff" opacity={0.25} />
+      </Svg>
+      <Text style={s.hexText}>{label}</Text>
+    </View>
+  );
+}
+
+/** Çelik levha: fırça çizgileri, kazınmış kupa, devre çizgileri, köşe perçinleri */
+function SteelArt() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <Pattern id="brs" patternUnits="userSpaceOnUse" width={120} height={3}>
+            <SvgLine x1={0} y1={1} x2={120} y2={1} stroke="#ffffff" strokeWidth={0.5} opacity={0.12} />
+          </Pattern>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#brs)" />
+        <Path d="M60 150 L95 115 L150 115 M80 160 L110 130 L170 130 M120 160 L135 145 L190 145" stroke="#e7e9ec" strokeWidth={1} fill="none" opacity={0.22} />
+        <Circle cx={8} cy={8} r={2.4} fill="#c9ced3" stroke="#222" strokeWidth={0.6} />
+        <Circle cx={8} cy={152} r={2.4} fill="#c9ced3" stroke="#222" strokeWidth={0.6} />
+      </Svg>
+      <View style={s.steelTrophy}>
+        <View style={{ position: 'absolute', left: 1, top: 1 }}>
+          <Icon name="trophy-outline" size={74} color="#ffffff" />
+        </View>
+        <Icon name="trophy-outline" size={74} color="#1c1e21" />
+      </View>
+      <View style={s.steelEdge} />
+    </View>
+  );
+}
+
+/** Mavi plan kâğıdı: kareli zemin ve yukarıdan görülen sekizgen arena çizimi */
+function BlueprintArt() {
+  const oct = (cx: number, cy: number, r: number) =>
+    Array.from({ length: 8 }, (_, i) => {
+      const a = ((22.5 + i * 45) * Math.PI) / 180;
+      return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r * 0.62).toFixed(1)}`;
+    }).join(' ');
+  const B = '#cfe3ff';
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <Pattern id="bpg" patternUnits="userSpaceOnUse" width={14} height={14}>
+            <Path d="M14 0 H0 V14" stroke={B} strokeWidth={0.5} fill="none" opacity={0.18} />
+          </Pattern>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#bpg)" />
+        <G transform="translate(0 0)">
+          <Polygon points={oct(118, 62, 62)} stroke={B} strokeWidth={1} fill="none" opacity={0.45} />
+          <Polygon points={oct(118, 62, 50)} stroke={B} strokeWidth={0.8} fill="none" opacity={0.35} strokeDasharray="3 3" />
+          <Polygon points={oct(118, 62, 30)} stroke={B} strokeWidth={1.6} fill={B} fillOpacity={0.08} opacity={0.75} />
+          <Polygon points={oct(118, 58, 30)} stroke={B} strokeWidth={0.8} fill="none" opacity={0.6} />
+          {Array.from({ length: 8 }, (_, i) => {
+            const a = ((22.5 + i * 45) * Math.PI) / 180;
+            return <SvgLine key={i} x1={118 + Math.cos(a) * 30} y1={62 + Math.sin(a) * 30 * 0.62} x2={118 + Math.cos(a) * 62} y2={62 + Math.sin(a) * 62 * 0.62} stroke={B} strokeWidth={0.6} opacity={0.35} />;
+          })}
+          <SvgLine x1={118} y1={44} x2={118} y2={80} stroke={B} strokeWidth={0.6} opacity={0.4} />
+          <SvgLine x1={90} y1={62} x2={146} y2={62} stroke={B} strokeWidth={0.6} opacity={0.4} />
+        </G>
+        <SvgText x={150} y={18} fill={B} fillOpacity={0.55} fontSize={7}>
+          A-01
+        </SvgText>
+      </Svg>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
   brand: { color: C.text, fontFamily: F.display, fontSize: 30, letterSpacing: 2 },
@@ -181,17 +264,23 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, marginBottom: 10 },
   headText: { color: C.dim, fontFamily: F.displayMed, fontSize: 12, letterSpacing: 3 },
   headLine: { flex: 1, height: 1, backgroundColor: C.border },
-  hero: { height: 300, borderRadius: 6, overflow: 'hidden' },
-  heroGlow: { position: 'absolute', right: -30, top: 30, width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(255,210,120,0.08)' },
-  heroAvatar: { position: 'absolute', right: 14, top: 46 },
-  heroGlove: { position: 'absolute', right: 20, top: 60 },
+  hero: { height: 300, borderRadius: 8, overflow: 'hidden', borderWidth: 1, borderColor: '#2a2f36' },
+  heroArt: { position: 'absolute', right: -10, top: 0, height: 300, width: 312 },
+  heroName: { color: C.text, fontFamily: F.bold, fontSize: 16 },
+  hexBtn: { width: 150, height: 46, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  hexText: { color: '#3a2606', fontFamily: F.display, fontSize: 17, letterSpacing: 1.5 },
+  pairSteel: { borderColor: '#9aa1a9' },
+  pairBlue: { borderColor: '#4b84d1' },
+  pairTitleShadow: { textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 3, textShadowOffset: { width: 1, height: 2 } },
+  steelTrophy: { position: 'absolute', right: 8, top: 10, opacity: 0.55 },
+  steelEdge: { position: 'absolute', left: 0, right: 0, top: 0, height: 1, backgroundColor: 'rgba(255,255,255,0.55)' },
   heroChips: { position: 'absolute', left: 16, top: 16, flexDirection: 'row', gap: 6 },
-  chip: { color: C.text, backgroundColor: 'rgba(0,0,0,0.35)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', fontFamily: F.bold, fontSize: 11, letterSpacing: 1, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 3, overflow: 'hidden' },
+  chip: { color: '#ffd9dc', backgroundColor: 'rgba(70,8,14,0.85)', borderWidth: 1, borderColor: '#c8303a', fontFamily: F.bold, fontSize: 11, letterSpacing: 1, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 3, overflow: 'hidden' },
   chipGold: { backgroundColor: C.gold, color: '#1f1605', borderColor: C.gold },
-  heroText: { position: 'absolute', left: 16, bottom: 18, width: '58%', gap: 8 },
-  heroTitle: { color: C.text, fontFamily: F.display, fontSize: 36, lineHeight: 38, letterSpacing: 1 },
+  heroText: { position: 'absolute', left: 16, bottom: 18, width: '50%', gap: 6 },
+  heroTitle: { color: C.text, fontFamily: F.display, fontSize: 38, lineHeight: 40, letterSpacing: 1, textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6, textShadowOffset: { width: 1, height: 2 } },
   heroBar: { width: 34, height: 4, backgroundColor: C.text },
-  heroSub: { color: '#ffd9dc', fontFamily: F.medium, fontSize: 12, lineHeight: 17 },
+  heroSub: { color: '#c9ccd1', fontFamily: F.medium, fontSize: 12, lineHeight: 17 },
   heroBtn: { alignSelf: 'flex-start', backgroundColor: C.text, paddingHorizontal: 18, paddingVertical: 11, borderRadius: 3, marginTop: 4 },
   heroBtnText: { color: C.redDeep, fontFamily: F.display, fontSize: 15, letterSpacing: 1.5 },
   pair: { flexDirection: 'row', gap: 10, marginTop: 10 },

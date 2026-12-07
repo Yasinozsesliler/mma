@@ -4,7 +4,7 @@ import { HeritageBanner } from './DynastyPanel';
 import type { Heritage } from '../engine/dynasty';
 import { MONETIZATION, showRewarded, PURCHASES, usePremium } from '../monetization';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { generateBackstory, growthMultiplier, rollStartingStats, type NewFighterInput } from '../engine/character';
 import { BACKGROUNDS, COUNTRIES, femSurname, NAME_POOLS, NICKNAMES, WEIGHT_CLASSES } from '../engine/data';
 import { WOMEN_WEIGHTS } from '../engine/career';
@@ -15,7 +15,9 @@ import { START_POINTS } from '../engine/progression';
 import type { Background, Stats, WeightClass } from '../engine/types';
 import { STAT_KEYS, STAT_LABELS } from '../engine/types';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Button, CageBg, Card, Choice, Icon, P, Screen, SLANT, Title, type IconName } from './components';
+import { BracketPanel, FooterMetalButton, GoldMedallion, MetalTile } from './metalUi';
+import { sfx } from '../audio';
+import { Button, CageBg, Card, Icon, P, Screen, SLANT, Title, type IconName } from './components';
 import { BASE_BOY, lookFor } from '../engine/tale';
 import { C, F, R } from './theme';
 import { useLook } from '../lookPref';
@@ -23,7 +25,7 @@ import { playerKit, useCosmetics } from '../cosmetics';
 import { Standing } from './NewCareer';
 import { BackgroundStep, CountryStep, GymStep, IdCard, NameInputs, Segmented, WeightStep } from './CreateSteps';
 import { AvatarHD } from './avatarHD';
-import Svg, { Defs, RadialGradient as SvgRadial, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Line as SvgLine, RadialGradient as SvgRadial, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 const STEPS = 9;
 
@@ -167,13 +169,13 @@ export function CreateScreen({
   const footer = (
     <View style={{ flexDirection: 'row', gap: 8 }}>
       <View style={{ flex: 1 }}>
-        <Button label={L("GERİ")} tone="ghost" onPress={back} />
+        <FooterMetalButton label={L("GERİ").toLocaleUpperCase(LOC)} tone="celik" onPress={() => { sfx('click'); back(); }} />
       </View>
       <View style={{ flex: 2 }}>
         {step < STEPS ? (
-          <Button label={L("DEVAM")} onPress={next} disabled={!canNext} />
+          <FooterMetalButton label={L("DEVAM").toLocaleUpperCase(LOC)} tone="kirmizi" onPress={() => { sfx('click'); next(); }} disabled={!canNext} />
         ) : (
-          <Button label={L("KARİYERE BAŞLA")} tone="gold" onPress={() => stats && onDone(inp, stats)} />
+          <FooterMetalButton label={L("KARİYERE BAŞLA").toLocaleUpperCase(LOC)} tone="altin" onPress={() => { sfx('click'); if (stats) onDone(inp, stats); }} />
         )}
       </View>
     </View>
@@ -217,13 +219,14 @@ export function CreateScreen({
           <Text style={cs.kicker}>{L("ZORLUK")}</Text>
           <View style={[ch?.zorluk && { opacity: 0.5 }]} pointerEvents={ch?.zorluk ? 'none' : 'auto'}>
             <Segmented
-              items={(Object.keys(DIFFICULTIES) as Difficulty[]).map((d) => ({ key: d, ad: (d === 'kabus' ? '💀 ' : '') + DIFFICULTIES[d].ad(), color: d === 'kabus' ? C.red : undefined }))}
+              items={(Object.keys(DIFFICULTIES) as Difficulty[]).map((d) => ({ key: d, ad: (d === 'kabus' ? '💀 ' : '') + DIFFICULTIES[d].ad(), metal: ({ kolay: 'gumus', normal: 'altin', efsane: 'bronz', kabus: 'kirmizi' } as const)[d] }))}
               value={zorluk}
               onPick={setZorluk}
             />
           </View>
           <Text style={[cs.challengeDesc, { marginBottom: 14 }]}>{DIFFICULTIES[zorluk].aciklama()}</Text>
-          <LinearGradient colors={['#2a1d05', '#0c0d10']} style={cs.quick}>
+          <LinearGradient colors={['#2c2a26', '#17171a', '#0e0e10']} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }} style={cs.quick}>
+            <View pointerEvents="none" style={cs.quickGloss} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Icon name="lightning-bolt" size={20} color={C.gold} />
               <Text style={[cs.quickTitle, SLANT]}>{L("HIZLI BAŞLA")}</Text>
@@ -251,36 +254,47 @@ export function CreateScreen({
 
       {step === 4 && (
         <>
+          <HudBack />
           <Title sub={L("Genç dövüşçü hızlı gelişir ama ham başlar. Yaşlı dövüşçü tecrübeli başlar ama zamanı azdır.")}>{L("Kaç yaşındasın?")}</Title>
           {/* Gençlik Yolu (isteğe bağlı): 12 yaşında dövüş geçmişinin sporunda başla, 18'de MMA'ya geç */}
-          <Choice
-            icon="sprout"
-            label={inp.genclik ? L("✓ Gençlik Yolu seçildi") : L("Gençlik Yolu: 12 yaşından başla")}
-            desc={L("Dövüş geçmişinin sporunda (boks, Muay Thai, grappling ya da güreş) çocukken başla. Her yıl bir karar ve bir turnuva; 18'inde MMA'ya geç. Seçmezsen hemen MMA ile başlarsın.")}
-            tone={inp.genclik ? 'gold' : 'plain'}
-            selected={!!inp.genclik}
-            onPress={() => set(inp.genclik ? { genclik: false } : { genclik: true, yas: 18 })}
-          />
+          <Pressable onPress={() => set(inp.genclik ? { genclik: false } : { genclik: true, yas: 18 })} style={({ pressed }) => [pressed && { transform: [{ scale: 0.985 }] }]}>
+            <BracketPanel on={!!inp.genclik} style={{ marginBottom: 12 }}>
+              <View style={cs.ycRow}>
+                <GoldMedallion size={54}>
+                  <Icon name="sprout" size={26} color="#f1cd6a" />
+                </GoldMedallion>
+                <View style={{ flex: 1 }}>
+                  <Text style={cs.ycTitle}>{(inp.genclik ? L("✓ Gençlik Yolu seçildi") : L("Gençlik Yolu: 12 yaşından başla")).toLocaleUpperCase(LOC)}</Text>
+                  <Text style={cs.ycDesc}>{L("Dövüş geçmişinin sporunda (boks, Muay Thai, grappling ya da güreş) çocukken başla. Her yıl bir karar ve bir turnuva; 18'inde MMA'ya geç. Seçmezsen hemen MMA ile başlarsın.")}</Text>
+                </View>
+                <Icon name={inp.genclik ? 'check-decagram' : 'chevron-right'} size={26} color={inp.genclik ? '#f1cd6a' : '#c9ccd1'} />
+              </View>
+            </BracketPanel>
+          </Pressable>
           {inp.genclik ? null : <>
           <View style={cs.ageGrid}>
             {Array.from({ length: 13 }, (_, i) => 18 + i).map((y) => (
-              <Pressable key={y} onPress={() => set({ yas: y })} style={[cs.age, inp.yas === y && { borderColor: C.red, backgroundColor: C.redDim }]}>
-                <Text style={cs.ageText}>{y}</Text>
+              <Pressable key={y} onPress={() => set({ yas: y })} style={({ pressed }) => [cs.ageCell, pressed && { transform: [{ scale: 0.95 }] }]}>
+                <MetalTile on={inp.yas === y} style={{ flex: 1 }}>
+                  <Text style={[cs.ageText2, inp.yas === y && { color: '#f6d77a' }]}>{y}</Text>
+                </MetalTile>
               </Pressable>
             ))}
           </View>
-          <Card>
-            <P>{L("📈 Gelişim hızı: ×")}{growthMultiplier(inp.yas).toFixed(2)} {L("(kamp puanlarını ve gelişimi çarpar)")}</P>
-            <P>{L("💪 Tecrübe bonusu: tüm istatistiklere +")}{Math.round((inp.yas - 18) * 0.45)}</P>
-            <P>{L("⏳ Kariyer süresi: yaklaşık")}{' '}{41 - inp.yas} {L("yıl. 32 yaştan sonra hız ve çene düşer.")}</P>
-            <P dim>
-              {inp.yas <= 22
-                ? L("Sünger gibisin. Her kamp seni ileri taşır, ama ilk maçlarda tecrübesizlik ödetir.")
-                : inp.yas <= 26
-                  ? L("Altın yaş. Hem gelişecek zamanın hem de temel bir olgunluğun var.")
-                  : L("Olgun bir başlangıç. Daha güçlü başlarsın, ama saat tıkırdıyor.")}
-            </P>
-          </Card>
+          <BracketPanel>
+            <View style={{ padding: 14, gap: 4 }}>
+              <P>{L("📈 Gelişim hızı: ×")}{growthMultiplier(inp.yas).toFixed(2)} {L("(kamp puanlarını ve gelişimi çarpar)")}</P>
+              <P>{L("💪 Tecrübe bonusu: tüm istatistiklere +")}{Math.round((inp.yas - 18) * 0.45)}</P>
+              <P>{L("⏳ Kariyer süresi: yaklaşık")}{' '}{41 - inp.yas} {L("yıl. 32 yaştan sonra hız ve çene düşer.")}</P>
+              <P dim>
+                {inp.yas <= 22
+                  ? L("Sünger gibisin. Her kamp seni ileri taşır, ama ilk maçlarda tecrübesizlik ödetir.")
+                  : inp.yas <= 26
+                    ? L("Altın yaş. Hem gelişecek zamanın hem de temel bir olgunluğun var.")
+                    : L("Olgun bir başlangıç. Daha güçlü başlarsın, ama saat tıkırdıyor.")}
+              </P>
+            </View>
+          </BracketPanel>
           </>}
         </>
       )}
@@ -334,22 +348,26 @@ export function CreateScreen({
             {inp.ad} {inp.lakap ? `"${inp.lakap}" ` : ''}
             {inp.soyad}
           </Title>
-          <Card accent={C.gold}>
-            {STAT_KEYS.map((k) => (
-              <View key={k} style={cs.statRow}>
-                <Text style={cs.statLabel}>{STAT_LABELS[k]}</Text>
-                <View style={cs.statBar}>
-                  <View style={[cs.statFill, { width: `${stats[k]}%` }]} />
+          <View style={cs.statWrap}>
+            <HudBack />
+            <Image source={EMBLEM_ART} style={cs.statArt} resizeMode="contain" accessibilityIgnoresInvertColors />
+            <View style={cs.statCard}>
+              <View style={cs.statAccent} />
+              {STAT_KEYS.map((k) => (
+                <View key={k} style={cs.statRow}>
+                  <Text style={cs.statLabel} numberOfLines={1}>{STAT_LABELS[k]}</Text>
+                  <View style={cs.statBar}>
+                    <LinearGradient colors={['#f6d36b', '#e3ad3f']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[cs.statFill, { width: `${stats[k]}%` }]} />
+                  </View>
+                  <Text style={cs.statVal}>{stats[k]}</Text>
                 </View>
-                <Text style={cs.statVal}>{stats[k]}</Text>
-              </View>
-            ))}
-          </Card>
+              ))}
+            </View>
+          </View>
           {inp.hikaye ? <P dim>{inp.hikaye}</P> : null}
           <P dim>{L("⭐ Kariyere")}{' '}{START_POINTS} {L("gelişim puanıyla başlıyorsun. Kariyer ekranındaki GELİŞİM sekmesinden istediğin istatistiğe harcayabilirsin.")}</P>
-          <Button
+          <GoldFrameButton
             label={L("ZARI YENİDEN AT ({0} hak)", [rerolls])}
-            tone="ghost"
             disabled={rerolls <= 0}
             onPress={() => {
               setStats(rollStartingStats(inp));
@@ -676,6 +694,50 @@ const nl = StyleSheet.create({
   randomText: { color: C.text, fontFamily: F.display, fontSize: 15, letterSpacing: 1.5 },
 });
 
+const EMBLEM_ART = require('../../assets/art/olusturma_eldiven.webp');
+
+/** İstatistik kartının arkasındaki kırmızı ölçüm ekranı çizgileri (daireler, yaylar, artı işaretleri) */
+function HudBack() {
+  const R = '#ff3b3b';
+  return (
+    <View pointerEvents="none" style={cs.hud}>
+      <Svg width={300} height={440} viewBox="0 0 300 440">
+        <Circle cx={170} cy={210} r={150} stroke={R} strokeOpacity={0.1} strokeWidth={1} fill="none" />
+        <Circle cx={170} cy={210} r={118} stroke={R} strokeOpacity={0.16} strokeWidth={1} fill="none" strokeDasharray="2 4" />
+        <Circle cx={170} cy={210} r={86} stroke={R} strokeOpacity={0.12} strokeWidth={6} fill="none" strokeDasharray="40 30" />
+        <Circle cx={170} cy={210} r={150} stroke={R} strokeOpacity={0.35} strokeWidth={3} fill="none" strokeDasharray="70 400" />
+        <Circle cx={60} cy={350} r={58} stroke={R} strokeOpacity={0.14} strokeWidth={1} fill="none" />
+        <Circle cx={60} cy={350} r={40} stroke={R} strokeOpacity={0.25} strokeWidth={4} fill="none" strokeDasharray="30 220" />
+        <Circle cx={250} cy={60} r={22} stroke={R} strokeOpacity={0.22} strokeWidth={1} fill="none" />
+        <Circle cx={250} cy={60} r={3} fill={R} fillOpacity={0.4} />
+        <SvgLine x1={20} y1={210} x2={300} y2={210} stroke={R} strokeOpacity={0.1} />
+        <SvgLine x1={170} y1={40} x2={170} y2={400} stroke={R} strokeOpacity={0.1} />
+        {Array.from({ length: 9 }, (_, i) => (
+          <Rect key={i} x={272} y={300 + i * 9} width={i % 3 ? 8 : 16} height={2} fill={R} fillOpacity={0.3} />
+        ))}
+        <SvgText x={214} y={22} fill={R} fillOpacity={0.45} fontSize={7} letterSpacing={1.5}>
+          TELEMETRY
+        </SvgText>
+      </Svg>
+    </View>
+  );
+}
+
+/** Koyu zeminli, altın çerçeveli ve köşe okları olan buton */
+function GoldFrameButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [{ marginVertical: 6, opacity: disabled ? 0.45 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
+      <LinearGradient colors={['#f7dc86', '#a87a22', '#f1cd6a', '#7d5813']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={cs.gfOuter}>
+        <LinearGradient colors={['#26272b', '#111113', '#08080a']} style={cs.gfInner}>
+          <View style={[cs.gfArrow, { left: -1, borderLeftWidth: 0, borderRightWidth: 9, borderRightColor: '#f1cd6a' }]} />
+          <View style={[cs.gfArrow, { right: -1, borderRightWidth: 0, borderLeftWidth: 9, borderLeftColor: '#f1cd6a' }]} />
+          <Text style={[cs.gfText, SLANT]}>{label.toLocaleUpperCase(LOC)}</Text>
+        </LinearGradient>
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
 const cs = StyleSheet.create({
   proNote: { color: C.faint, fontFamily: F.body, fontSize: 11, marginTop: 4 },
   challenge: { backgroundColor: '#2a0a0f', borderWidth: 1, borderColor: C.red, borderRadius: 12, padding: 12, gap: 2, marginBottom: 12 },
@@ -689,7 +751,8 @@ const cs = StyleSheet.create({
   dice: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4, marginTop: -4, marginBottom: 14 },
   diceText: { color: C.gold, fontFamily: F.semi, fontSize: 13 },
   kicker: { color: C.faint, fontFamily: F.semi, fontSize: 10.5, letterSpacing: 1.6, marginBottom: 6 },
-  quick: { borderWidth: 1, borderColor: C.goldDeep, borderRadius: 14, padding: 14, gap: 8 },
+  quick: { borderWidth: 1.2, borderColor: '#4a4436', borderTopColor: '#7a6d4e', borderRadius: 14, padding: 14, gap: 8, overflow: 'hidden' },
+  quickGloss: { position: 'absolute', left: 0, right: 0, top: 0, height: 1, backgroundColor: 'rgba(255,240,200,0.35)' },
   quickTitle: { color: C.gold, fontFamily: F.display, fontSize: 18, letterSpacing: 1 },
   quickText: { color: C.dim, fontFamily: F.body, fontSize: 13, lineHeight: 19 },
   orFull: { color: C.faint, fontFamily: F.semi, fontSize: 12, textAlign: 'center', marginTop: 12 },
@@ -720,9 +783,23 @@ const cs = StyleSheet.create({
   ageGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
   age: { width: 56, height: 48, borderRadius: 10, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   ageText: { color: C.text, fontSize: 17, fontFamily: F.bold },
-  statRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 5, gap: 10 },
-  statLabel: { color: C.dim, width: 78, fontFamily: F.body, fontSize: 14 },
-  statBar: { flex: 1, height: 10, backgroundColor: C.cardAlt, borderRadius: 5, overflow: 'hidden' },
-  statFill: { height: 10, backgroundColor: C.gold, borderRadius: 5 },
-  statVal: { color: C.text, width: 28, textAlign: 'right', fontFamily: F.black, fontSize: 15 },
+  statWrap: { marginBottom: 16, minHeight: 290, justifyContent: 'center' },
+  hud: { position: 'absolute', right: -40, top: -70 },
+  statArt: { position: 'absolute', right: -22, top: -6, width: '46%', height: 300 },
+  statCard: { width: '62%', backgroundColor: 'rgba(14,15,18,0.92)', borderWidth: 1, borderColor: '#2b2d33', borderRadius: 10, paddingVertical: 12, paddingLeft: 18, paddingRight: 12, overflow: 'hidden' },
+  statAccent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: C.gold },
+  statRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 6, gap: 8 },
+  statLabel: { color: '#d4d6db', width: 74, fontFamily: F.body, fontSize: 14 },
+  statBar: { flex: 1, height: 11, backgroundColor: '#1c1d22', borderRadius: 6, overflow: 'hidden' },
+  statFill: { height: 11, borderRadius: 6 },
+  statVal: { color: '#fff', width: 26, textAlign: 'right', fontFamily: F.black, fontSize: 16 },
+  ycRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  ycTitle: { color: '#eef0f3', fontFamily: F.display, fontSize: 17, letterSpacing: 0.5 },
+  ycDesc: { color: '#b9bcc2', fontFamily: F.body, fontSize: 12.5, lineHeight: 17, marginTop: 3 },
+  ageCell: { width: '10.5%', aspectRatio: 1 },
+  ageText2: { color: '#e6e8eb', fontFamily: F.display, fontSize: 19, transform: [{ skewX: '-8deg' }], textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } },
+  gfOuter: { borderRadius: 8, padding: 1.6, shadowColor: '#f1cd6a', shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
+  gfInner: { borderRadius: 7, paddingVertical: 16, alignItems: 'center', justifyContent: 'center' },
+  gfArrow: { position: 'absolute', top: '50%', marginTop: -7, width: 0, height: 0, borderTopWidth: 7, borderBottomWidth: 7, borderTopColor: 'transparent', borderBottomColor: 'transparent' },
+  gfText: { color: '#ece6d6', fontFamily: F.display, fontSize: 18, letterSpacing: 1 },
 });

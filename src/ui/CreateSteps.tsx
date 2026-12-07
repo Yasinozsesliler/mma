@@ -2,6 +2,7 @@
 // Premium görünüm: metalik altın çerçeveler, kart oyunu tarzı genel güç (GNL), bayraklı kutular, hoca portreli salon kartları,
 // branş için radar grafiği. Uzun liste yerine üstte seçilenin büyük kartı, altında hızlı taranan ızgara.
 import { LinearGradient } from 'expo-linear-gradient';
+import { Carbon, GymPlateBg, METAL, MetalIdCard, MetalPlate, OctBadge, type BadgeKind, type MetalKind, type PlateTier } from './metalUi';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Line as SvgLine, Polygon, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
@@ -11,11 +12,10 @@ import { BACKGROUNDS, COUNTRIES, WEIGHT_CLASSES, WEIGHT_MODS } from '../engine/d
 import { playerKit, useCosmetics } from '../cosmetics';
 import { Standing } from './NewCareer';
 import { gymsFor, type Gym } from '../engine/gyms';
-import { BASE_BOY, heightMods, heightOptions, lookFor } from '../engine/tale';
+import { BASE_BOY, heightMods, heightOptions } from '../engine/tale';
 import type { Background, StatKey, Stats, WeightClass } from '../engine/types';
 import { STAT_KEYS, STAT_LABELS } from '../engine/types';
 import { L, LOC } from '../i18n';
-import { AvatarHD } from './avatarHD';
 import { Icon, SLANT, type IconName } from './components';
 import { DEFAULT_LOOK } from './FighterAvatar';
 import { C, F } from './theme';
@@ -102,34 +102,17 @@ export function IdCard({ inp }: { inp: NewFighterInput }) {
   const ad = inp.ad.trim() || L("Adın");
   const soyad = inp.soyad.trim() || L("Soyadın");
   const g = ovr(rollStartingStats(inp, false));
+  const alt = `${inp.lakap.trim() ? `“${inp.lakap.trim().toLocaleUpperCase(LOC)}” · ` : ''}${c?.ad.toLocaleUpperCase(LOC)} · ${L("AMATÖR")} · 0-0-0`;
   return (
-    <Frame on style={{ marginBottom: 16 }}>
-      <LinearGradient colors={['#4a0c15', '#16060a', '#070708']} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
-      <Text style={s.idWatermark}>{flagEmoji(inp.uyruk)}</Text>
-      <Sheen />
-      <View style={s.idBody}>
-        <View style={s.idLeft}>
-          <Text style={s.idOvr}>{g}</Text>
-          <Text style={s.idOvrL}>{L("GNL")}</Text>
-          <View style={s.idDivider} />
-          <Text style={s.idFlag}>{flagEmoji(inp.uyruk)}</Text>
-          <Text style={s.idMini}>{WEIGHT_CLASSES[inp.siklet]?.ad.toLocaleUpperCase(LOC)}</Text>
-        </View>
-        <View>
-          <AvatarHD look={inp.gorunum ?? DEFAULT_LOOK} size={132} ring="#e7b94e" bg="#140507" />
-        </View>
-      </View>
-      <LinearGradient colors={['#8a5f17', '#f3cf6b', '#8a5f17']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.idPlateLine} />
-      <View style={s.idPlate}>
-        <Text style={[s.idName, SLANT]} numberOfLines={1} adjustsFontSizeToFit>
-          {ad.toLocaleUpperCase(LOC)} <Text style={{ color: '#f3cf6b' }}>{soyad.toLocaleUpperCase(LOC)}</Text>
-        </Text>
-        <Text style={s.idSub} numberOfLines={1}>
-          {inp.lakap.trim() ? `“${inp.lakap.trim().toLocaleUpperCase(LOC)}” · ` : ''}
-          {c?.ad.toLocaleUpperCase(LOC)} · {L("AMATÖR")} · 0-0-0
-        </Text>
-      </View>
-    </Frame>
+    <MetalIdCard
+      ovr={g}
+      kod={inp.uyruk.toUpperCase()}
+      siklet={WEIGHT_CLASSES[inp.siklet]?.ad.toLocaleUpperCase(LOC) ?? ''}
+      ad={ad.toLocaleUpperCase(LOC)}
+      soyad={soyad.toLocaleUpperCase(LOC)}
+      alt={alt}
+      ulke={c?.ad ?? ''}
+    />
   );
 }
 
@@ -150,6 +133,8 @@ function Input({ label, value, onChange, placeholder }: { label: string; value: 
     <View style={{ flex: 1, marginBottom: 10 }}>
       <Text style={s.inLabel}>{label.toLocaleUpperCase(LOC)}</Text>
       <View style={s.inputWrap}>
+        <Carbon op={0.9} />
+        <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.55)', 'rgba(0,0,0,0)']} style={s.inputShade} />
         <TextInput style={s.input} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={C.faint} maxLength={22} disableFullscreenUI autoCorrect={false} returnKeyType="done" />
       </View>
     </View>
@@ -157,26 +142,24 @@ function Input({ label, value, onChange, placeholder }: { label: string; value: 
 }
 
 /** Eşit genişlikte seçenekler; seçili olan metalik altın (ya da kendi rengi). */
-export function Segmented<T extends string>({ items, value, onPick }: { items: { key: T; ad: string; icon?: IconName; color?: string }[]; value: T; onPick: (k: T) => void }) {
+export function Segmented<T extends string>({ items, value, onPick }: { items: { key: T; ad: string; icon?: IconName; color?: string; metal?: MetalKind }[]; value: T; onPick: (k: T) => void }) {
+  const deco = items.length <= 2;
   return (
     <View style={s.segRow}>
       {items.map((it) => {
         const on = it.key === value;
-        const col = it.color;
-        const fg = on ? (col ? '#fff' : '#1a1205') : (col ?? C.dim);
+        const kind: MetalKind = it.metal ?? (it.color ? 'kirmizi' : 'altin');
+        const fg = on ? METAL[kind].fgOn : METAL[kind].fgOff;
         return (
           <Pressable key={it.key} onPress={tap(() => onPick(it.key))} style={({ pressed }) => [{ flex: 1 }, pressed && { transform: [{ scale: 0.97 }] }]}>
-            <LinearGradient
-              colors={on ? (col ? [col, col + 'aa'] : ['#fbe3a0', '#e3ad3f', '#b07d24']) : ['#16181d', '#0c0d10']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={[s.segBtn, { borderColor: on ? (col ?? '#f3cf6b') : col ? col + '66' : '#262a33' }]}
-            >
+            <MetalPlate kind={kind} on={on}>
+              {deco ? <View style={[s.segDeco, { backgroundColor: fg }]} /> : null}
               {it.icon ? <Icon name={it.icon} size={15} color={fg} /> : null}
-              <Text style={[s.segText, { color: fg }]} numberOfLines={1} adjustsFontSizeToFit>
+              <Text style={[s.segText, { color: fg }, on && s.segTextOn]} numberOfLines={1} adjustsFontSizeToFit>
                 {it.ad.toLocaleUpperCase(LOC)}
               </Text>
-            </LinearGradient>
+              {deco ? <View style={[s.segDeco, { backgroundColor: fg }]} /> : null}
+            </MetalPlate>
           </Pressable>
         );
       })}
@@ -292,45 +275,68 @@ function Stars({ v }: { v: number }) {
   );
 }
 
+const GYM_ICON: Record<StatKey, IconName> = {
+  vurus: 'boxing-glove',
+  gures: 'arm-flex',
+  yer: 'karate',
+  kondisyon: 'dumbbell',
+  cene: 'shield-half-full',
+  hiz: 'flash',
+  iq: 'brain',
+};
+
 function GymCard({ g, on, top, onPress }: { g: Gym; on: boolean; top: boolean; onPress: () => void }) {
-  const coach = lookFor({ id: `hoca-${g.id}`, uyruk: COUNTRIES[g.ulke]?.ad ?? g.ulke });
+  const tier: PlateTier = g.kalite <= 2 ? 'pas' : 'koyu';
+  const badge: BadgeKind = on || top ? 'altin' : g.kalite <= 2 ? 'celik' : 'bronz';
+  const pas = tier === 'pas' && !on;
+  const ikon = GYM_ICON[g.uzmanlik];
+  const engr = badge === 'altin' ? '#5a3c0a' : badge === 'bronz' ? '#2e1d0b' : '#2c3035';
+  const seed = [...g.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
   return (
     <Pressable onPress={tap(onPress)} style={({ pressed }) => [pressed && { transform: [{ scale: 0.985 }] }]}>
       <Frame on={on}>
-        <LinearGradient colors={on ? ['#2b2008', '#120c03', '#07070a'] : ['#17191e', '#0a0b0d']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        <Sheen />
-        <View style={s.gymCoachWrap}>
-          <AvatarHD look={coach} size={on ? 104 : 80} ring={on ? '#e7b94e' : '#3a3f4a'} bg={on ? '#1a1205' : '#101216'} />
+        <GymPlateBg tier={tier} on={on} seed={seed} />
+        {/* Ortada soluk amblem (kabartma) */}
+        <View pointerEvents="none" style={[s.gymWater, { opacity: pas ? 0.18 : 0.16 }]}>
+          <Icon name={ikon} size={86} color={pas ? '#2a2420' : on ? '#e7b94e' : '#8a8a90'} />
         </View>
-        <View style={[s.gymBody, { paddingRight: on ? 124 : 100, minHeight: on ? 120 : 96 }]}>
+        <View style={s.gymCoachWrap}>
+          <OctBadge kind={badge} size={on ? 112 : 100}>
+            <View style={s.gymEngrHi}>
+              <Icon name={ikon} size={on ? 50 : 44} color="#ffffff" />
+            </View>
+            <Icon name={ikon} size={on ? 50 : 44} color={engr} />
+          </OctBadge>
+        </View>
+        <View style={[s.gymBody, { paddingRight: on ? 124 : 112, minHeight: on ? 120 : 100 }]}>
           {top ? (
             <View style={s.gymBadge}>
               <Icon name="crown" size={11} color="#1a1205" />
               <Text style={s.gymBadgeText}>{L("EN İYİ SALON")}</Text>
             </View>
           ) : null}
-          <Text style={[s.gymName, SLANT, { color: on ? '#fff3d0' : '#e1e3e8' }]} numberOfLines={2}>
+          <Text style={[s.gymName, SLANT, { color: on ? '#f6d77a' : pas ? '#f4f4f4' : '#eceef2' }, s.gymNameShadow]} numberOfLines={2}>
             {g.salon.toLocaleUpperCase(LOC)}
           </Text>
-          <Text style={s.gymCoach} numberOfLines={1}>
-            {L("Hoca")}: <Text style={{ color: on ? '#f3cf6b' : C.text }}>{g.antrenor}</Text>
+          <Text style={[s.gymCoach, pas && { color: '#f0f0f0' }]} numberOfLines={1}>
+            {L("Hoca")}: <Text style={{ color: on ? '#f3cf6b' : '#fff', fontFamily: F.semi }}>{g.antrenor}</Text>
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
             <Stars v={g.kalite} />
-            <Text style={s.gymQ}>{g.kalite}/10</Text>
+            <Text style={[s.gymQ, pas && { color: '#f0f0f0' }]}>{g.kalite}/10</Text>
           </View>
         </View>
         <View style={s.gymFoot}>
-          <View style={s.gymChip}>
+          <View style={[s.gymChip, pas && s.gymChipPas]}>
             <Icon name={STAT_ICON[g.uzmanlik]} size={14} color="#f3cf6b" />
             <Text style={s.gymChipText}>{STAT_LABELS[g.uzmanlik]}</Text>
           </View>
-          <View style={s.gymChip}>
-            <Icon name="cash" size={14} color={C.dim} />
-            <Text style={[s.gymChipText, { color: C.dim }]}>{L("${0}/hafta", [(g.kalite * 40).toLocaleString(LOC)])}</Text>
+          <View style={[s.gymChip, pas && s.gymChipPas]}>
+            <Icon name="cash" size={14} color="#e9dcb8" />
+            <Text style={[s.gymChipText, { color: '#e9dcb8' }]}>{L("${0}/hafta", [(g.kalite * 40).toLocaleString(LOC)])}</Text>
           </View>
           <View style={{ flex: 1 }} />
-          <Icon name={on ? 'check-decagram' : 'circle-outline'} size={24} color={on ? '#f3cf6b' : '#4a4f5a'} />
+          <Icon name={on ? 'check-decagram' : 'circle-outline'} size={24} color={on ? '#f3cf6b' : pas ? '#3a3632' : '#5a5f6a'} />
         </View>
         {on ? <Text style={s.gymDesc}>“{g.aciklama}”</Text> : null}
       </Frame>
@@ -633,11 +639,14 @@ const s = StyleSheet.create({
   idName: { color: '#fff', fontFamily: F.display, fontSize: 26, lineHeight: 31, letterSpacing: 0.5 },
   idSub: { color: C.dim, fontFamily: F.semi, fontSize: 11, letterSpacing: 1.2, marginTop: 2 },
   inLabel: { color: C.faint, fontFamily: F.semi, fontSize: 10.5, letterSpacing: 1.6, marginBottom: 5 },
-  inputWrap: { borderRadius: 8, borderWidth: 1, borderColor: '#2a2e37', borderTopColor: '#353a45', backgroundColor: '#111318', overflow: 'hidden' },
-  input: { color: C.text, paddingHorizontal: 12, paddingVertical: 11, fontFamily: F.semi, fontSize: 16 },
+  inputWrap: { borderRadius: 9, borderWidth: 1.4, borderColor: '#b8913d', borderTopColor: '#8a6a24', backgroundColor: '#111318', overflow: 'hidden', shadowColor: '#e7b94e', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  inputShade: { position: 'absolute', left: 0, right: 0, top: 0, height: 10 },
+  input: { color: C.text, paddingHorizontal: 12, paddingVertical: 11, fontFamily: F.semi, fontSize: 16, position: 'relative', zIndex: 1 },
   segRow: { flexDirection: 'row', gap: 6, marginBottom: 8 },
   segBtn: { flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center', paddingVertical: 11, paddingHorizontal: 4, borderRadius: 6, borderWidth: 1, transform: [{ skewX: '-8deg' }] },
   segText: { fontFamily: F.display, fontSize: 14, letterSpacing: 0.8 },
+  segTextOn: { textShadowColor: 'rgba(255,255,255,0.45)', textShadowRadius: 1, textShadowOffset: { width: 0, height: 1 } },
+  segDeco: { flex: 1, maxWidth: 34, height: 1.2, opacity: 0.55, marginHorizontal: 4 },
   // Ülke
   heroFlagBg: { position: 'absolute', right: -30, top: -50, fontSize: 230, opacity: 0.35 },
   heroKicker: { color: '#e7b94e', fontFamily: F.semi, fontSize: 10.5, letterSpacing: 2 },
@@ -685,15 +694,19 @@ const s = StyleSheet.create({
   legend: { flexDirection: 'row', alignItems: 'center', gap: 5, justifyContent: 'center', marginBottom: 6 },
   legendText: { color: C.faint, fontFamily: F.body, fontSize: 11 },
   // Salon
-  gymCoachWrap: { position: 'absolute', right: 12, top: 12 },
+  gymCoachWrap: { position: 'absolute', right: 10, top: 12 },
+  gymWater: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  gymNameShadow: { textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 4, textShadowOffset: { width: 1, height: 2 } },
+  gymEngrHi: { position: 'absolute', opacity: 0.35, transform: [{ translateX: -1 }, { translateY: -1 }] },
+  gymChipPas: { backgroundColor: 'rgba(30,26,22,0.75)', borderColor: '#5a5048' },
   gymBody: { padding: 14, paddingBottom: 4 },
   gymBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: '#f3cf6b', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, marginBottom: 6 },
   gymBadgeText: { color: '#1a1205', fontFamily: F.black, fontSize: 9.5, letterSpacing: 1 },
-  gymName: { fontFamily: F.display, fontSize: 21, lineHeight: 25 },
+  gymName: { fontFamily: F.display, fontSize: 23, lineHeight: 27 },
   gymCoach: { color: C.dim, fontFamily: F.medium, fontSize: 13, marginTop: 3 },
   gymQ: { color: C.dim, fontFamily: F.display, fontSize: 13 },
   gymFoot: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingBottom: 12, paddingTop: 8 },
-  gymChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#2f333d', backgroundColor: '#ffffff08', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5 },
+  gymChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#6b5526', backgroundColor: 'rgba(20,16,10,0.7)', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 5 },
   gymChipText: { color: '#f3cf6b', fontFamily: F.semi, fontSize: 12 },
   gymDesc: { color: '#d9c79c', fontFamily: F.body, fontSize: 13, lineHeight: 19, paddingHorizontal: 14, paddingBottom: 14, fontStyle: 'italic' },
   // Dövüş geçmişi
