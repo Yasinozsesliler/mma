@@ -21,6 +21,7 @@ export function showRewarded(_yer?: string): Promise<'odul' | 'iptal' | 'yok'> {
 }
 export function noteRewardedOffer(_yer: string) {}
 export const rewardedAvailable = () => false;
+export async function prepareInterstitial(_careerFights: number) {}
 export const adPrivacyRequired = () => false;
 export async function showAdPrivacyOptions() {}
 export async function maybeInterstitial(_careerFights: number, _afterLoss = false): Promise<boolean> {

@@ -6,6 +6,8 @@ import { FightNightIntro } from './FightNight';
 import { CoachTip } from './CoachTip';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { prepareInterstitial } from '../monetization';
+import { careerFights } from '../engine/rewards';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { finishFight } from '../engine/career';
 import { currentOrg, fullName } from '../engine/character';
@@ -352,6 +354,11 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
   const fs = s.pending.dovus!;
   const setFs = (fn: (f: typeof fs) => typeof fs) => act((x) => (x.pending.dovus = fn(x.pending.dovus!)));
   const fresh = fs.raunt === 1 && fs.log.length === 0;
+  // Maç sonu geçiş reklamı bu maçta gösterilecekse istek şimdi atılır; dövüş sürerken yüklenir.
+  useEffect(() => {
+    void prepareInterstitial(careerFights(s));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Dövüşün başında (bir kez): kafese yürüyüş ve ring anonsu.
   // Lig maçında kariyerin kafes yürüyüşü ve dövüş gecesi kulisi yok (organizasyon bilgisi MMA'ya ait)
   const [intro, setIntro] = useState(fresh && !fs.mods.kural);

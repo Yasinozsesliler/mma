@@ -48,8 +48,13 @@ let rewarded: RewardedAd | null = null;
 let rewardedReady = false;
 let interstitial: InterstitialAd | null = null;
 let interstitialReady = false;
+let sdkReady = false;
+let wantRewarded = false;
+let wantInterstitial = false;
 
-/** Uygulama açılışında: gerekiyorsa (AB/İngiltere) izin formu, ardından reklam SDK'sı ve ilk reklamların yüklenmesi. */
+/** Uygulama açılışında: gerekiyorsa (AB/İngiltere) izin formu ve reklam SDK'sı. Reklam İSTENMEZ: istek yalnızca
+ *  oyuncunun reklamı görebileceği an yaklaşınca atılır (teklif ekranda göründüğünde / reklam anına bir maç kala).
+ *  Görülmeyecek reklam için istek atmak eşleşme oranını değil, gösterim oranını düşürür ve AdMob'da boşa istek sayılır. */
 export async function initMonetization() {
   if (started) return;
   started = true;
@@ -71,33 +76,29 @@ export async function initMonetization() {
   await mobileAds()
     .initialize()
     .catch(() => undefined);
-  loadRewarded();
-  if (!isAdFree()) loadInterstitial();
+  sdkReady = true;
+  // SDK hazır olmadan ekrana gelmiş teklifler varsa onlar için şimdi iste
+  if (wantRewarded) loadNow(rSlot, rewardedReady, loadRewarded);
+  if (wantInterstitial) loadNow(iSlot, interstitialReady, loadInterstitial);
 }
 
-// Yükleme: aynı anda tek istek; başarısız olursa bekleme her seferinde ikiye katlanır (1 → 2 → 4 … en fazla 10 dk),
-// başarıda sıfırlanır. Oyuncu uygulamaya dönünce ya da reklam anı gelip reklam hazır değilse bekleme atlanır.
-type Slot = { loading: boolean; fails: number; timer: ReturnType<typeof setTimeout> | null; failAt: number };
-const rSlot: Slot = { loading: false, fails: 0, timer: null, failAt: 0 };
-const iSlot: Slot = { loading: false, fails: 0, timer: null, failAt: 0 };
-const backoff = (fails: number) => Math.min(600_000, 60_000 * 2 ** Math.max(0, fails - 1));
+// Yükleme: aynı anda tek istek. Otomatik yeniden deneme ve uygulamaya dönüşte istek YOK: başarısız olursa bir sonraki
+// gösterim fırsatında (teklif yeniden göründüğünde ya da oyuncu dokunduğunda) yeniden istenir. Reklamın az olduğu
+// yerlerde aynı oturumda art arda boş istek atılmasın diye son başarısızlıktan sonra 60 sn beklenir (dokunuşta beklenmez).
+type Slot = { loading: boolean; failAt: number };
+const rSlot: Slot = { loading: false, failAt: 0 };
+const iSlot: Slot = { loading: false, failAt: 0 };
+const cooled = (slot: Slot) => Date.now() - slot.failAt > 60_000;
 
-function retryLater(slot: Slot, load: () => void) {
+function failed(slot: Slot) {
   slot.loading = false;
-  slot.fails++;
   slot.failAt = Date.now();
-  if (slot.timer) clearTimeout(slot.timer);
-  slot.timer = setTimeout(() => {
-    slot.timer = null;
-    load();
-  }, backoff(slot.fails));
 }
 
-/** Bekleyen denemeyi iptal edip hemen yükler (hazır değilse ve şu an yüklenmiyorsa). */
-function loadNow(slot: Slot, ready: boolean, load: () => void) {
-  if (ready || slot.loading || !started || !canAds) return;
-  if (slot.timer) clearTimeout(slot.timer);
-  slot.timer = null;
+/** Hazır değilse ve şu an yüklenmiyorsa yükler. `force`: oyuncu reklamı şimdi istedi, bekleme süresine bakma. */
+function loadNow(slot: Slot, ready: boolean, load: () => void, force = false) {
+  if (ready || slot.loading || !started || !sdkReady || !canAds) return;
+  if (!force && !cooled(slot)) return;
   load();
 }
 
@@ -111,16 +112,15 @@ function loadRewarded() {
     ad.addAdEventListener(RewardedAdEventType.LOADED, () => {
       rewardedReady = true;
       rSlot.loading = false;
-      rSlot.fails = 0;
     });
     ad.addAdEventListener(AdEventType.ERROR, () => {
       // Gösterim sırasındaki hata showRewarded'da ele alınır; burada yalnızca yükleme hatası yeniden denenir
       if (rewardedReady) return;
-      retryLater(rSlot, loadRewarded);
+      failed(rSlot);
     });
     ad.load();
   } catch {
-    retryLater(rSlot, loadRewarded);
+    failed(rSlot);
   }
 }
 
@@ -134,27 +134,16 @@ function loadInterstitial() {
     ad.addAdEventListener(AdEventType.LOADED, () => {
       interstitialReady = true;
       iSlot.loading = false;
-      iSlot.fails = 0;
     });
     ad.addAdEventListener(AdEventType.ERROR, () => {
       if (interstitialReady) return;
-      retryLater(iSlot, loadInterstitial);
+      failed(iSlot);
     });
     ad.load();
   } catch {
-    retryLater(iSlot, loadInterstitial);
+    failed(iSlot);
   }
 }
-
-// Uygulamaya dönüldüğünde hazır olmayan reklamlar beklemeden yeniden istenir.
-// Son başarısız denemenin üzerinden 1 dakika geçmediyse beklenir: reklamın az olduğu yerlerde her uygulamaya
-// dönüşte boş dönecek yeni bir istek atılmasın (eşleşme oranını gereksiz düşürür).
-const resumeOk = (slot: Slot) => !slot.fails || Date.now() - slot.failAt > 60_000;
-AppState.addEventListener('change', (st) => {
-  if (st !== 'active') return;
-  if (resumeOk(rSlot)) loadNow(rSlot, rewardedReady, loadRewarded);
-  if (resumeOk(iSlot)) loadNow(iSlot, interstitialReady, loadInterstitial);
-});
 
 /**
  * Ödüllü reklam. Şampiyon Paketi sahiplerine ödül reklamsız ve anında verilir.
@@ -162,7 +151,8 @@ AppState.addEventListener('change', (st) => {
  */
 /** Reklam hazır değilse yüklenmesini en fazla `ms` bekler (yükleme hata verirse erken bırakır). */
 function waitRewarded(ms: number): Promise<boolean> {
-  loadNow(rSlot, rewardedReady, loadRewarded);
+  wantRewarded = true;
+  loadNow(rSlot, rewardedReady, loadRewarded, true);
   const end = Date.now() + ms;
   return new Promise((resolve) => {
     const tick = () => {
@@ -180,9 +170,12 @@ const rwTrack = (yer: string, r: 'odul' | 'iptal' | 'yok' | 'gor') => {
   track(`rw_${r}_${y}`);
 };
 const seenOffers = new Set<string>();
-/** Teklif ekranda göründü (oturumda yer başına bir kez sayılır). */
+/** Ödüllü teklif ekranda göründü: reklam bu an istenir (oyuncu dokununca hazır olsun). Ölçüm oturumda yer başına bir kez. */
 export function noteRewardedOffer(yer: string) {
-  if (!canAds || isPremium() || seenOffers.has(yer)) return;
+  if (isPremium() || hourActive()) return;
+  wantRewarded = true;
+  loadNow(rSlot, rewardedReady, loadRewarded);
+  if (!canAds || seenOffers.has(yer)) return;
   seenOffers.add(yer);
   rwTrack(yer, 'gor');
 }
@@ -209,7 +202,7 @@ export async function showRewarded(yer = 'genel'): Promise<'odul' | 'iptal' | 'y
       offs.forEach((f) => f());
       unmute();
       rewardedReady = false;
-      loadRewarded();
+      rewarded = null; // bir sonraki reklam, teklif yeniden göründüğünde istenir
       track('rewarded_ad', { sonuc: r, yer });
       rwTrack(yer, r);
       if (r === 'odul') noteRewardedWatched();
@@ -223,6 +216,18 @@ export async function showRewarded(yer = 'genel'): Promise<'odul' | 'iptal' | 'y
 }
 
 export const rewardedAvailable = () => isPremium() || (canAds && rewardedReady);
+
+/** Geçiş reklamı yalnızca bir sonraki maç sonunda gerçekten gösterilecekse istenir: dövüş ekranı açıldığında çağrılır,
+ *  reklam dövüş sürerken yüklenir ve maç bitince hazır olur. Gösterilmeyecek maçlarda istek atılmaz. */
+export async function prepareInterstitial(careerFights: number) {
+  if (isAdFree() || hourActive() || !canAds) return;
+  await loadAdCounter();
+  // maybeInterstitial maç bitince sayacı bir artırıp aynı kuralı uygular
+  const due = careerFights + 1 >= 3 && fightsSinceAd + 1 >= 3 && Date.now() - lastAdAt > 180_000;
+  if (!due) return;
+  wantInterstitial = true;
+  loadNow(iSlot, interstitialReady, loadInterstitial);
+}
 
 /** AB/İngiltere kullanıcıları reklam iznini sonradan değiştirebilmeli. */
 export const adPrivacyRequired = () => privacyRequired;
@@ -260,11 +265,7 @@ export async function maybeInterstitial(careerFights: number, afterLoss = false)
   saveAdCounter();
   if (afterLoss || careerFights < 3 || fightsSinceAd < 3 || Date.now() - lastAdAt < 240_000) return false;
   const ad = interstitial;
-  if (!ad || !interstitialReady) {
-    // Reklam anı geldi ama hazır değil: bir sonraki an için hemen dene
-    loadNow(iSlot, interstitialReady, loadInterstitial);
-    return false;
-  }
+  if (!ad || !interstitialReady) return false; // hazır değil: bir sonraki maçın dövüş ekranında yeniden istenir
   await new Promise<void>((resolve) => {
     const unmute = pushScene('off');
     const offs: (() => void)[] = [];
@@ -282,7 +283,9 @@ export async function maybeInterstitial(careerFights: number, afterLoss = false)
   saveAdCounter();
   noteAdShown();
   track('interstitial_shown', { mac_no: careerFights });
-  loadInterstitial();
+  interstitial = null;
+  interstitialReady = false;
+  wantInterstitial = false;
   return true;
 }
 
