@@ -310,6 +310,8 @@ export interface CampState {
   /** Basın toplantısı sahnesi (pressConf.ts) ve iddialı söz sayısı */
   basinSahne?: import('./pressConf').PressScene;
   iddia?: number;
+  /** Basında sonucu önceden söyleme (pressConf.ts) */
+  tahmin?: import('./pressConf').Prediction;
   /** Efsane Yolu: tarihî basın sözü tutturuldu; viral klip (reklam) alındı */
   efsaneSoz?: boolean;
   viral?: boolean;
@@ -358,7 +360,7 @@ export interface CampState {
   belgesel?: boolean;
   ozet: string[];
   /** Rakip analizi: rakip son maçlarını izleyip senin silahına karşı çalıştı (scouting.ts) */
-  analiz?: { silah: 'gures' | 'vurus'; v: number; metin: string };
+  analiz?: { silah: 'gures' | 'vurus' | 'yer'; v: number; metin: string };
   tartiMetni?: string;
   sakatlik?: Injury;
   kisaHaber?: boolean;
@@ -526,6 +528,8 @@ export interface FightState {
   anlik?: { v: number; kalan: number };
   kararSayac?: number;
   sov?: number;
+  /** Rakip köşesinden duyulan taktik (karar anı) */
+  duyulan?: Tactic;
   /** Her andan sonraki durum fotoğrafı: ekran, akışın gösterildiği noktaya kadar olan durumu çizer (sonucu önceden göstermez). */
   anlar?: FightSnap[];
   kesik: boolean;
@@ -944,6 +948,10 @@ export interface GameState {
   zorluk?: import('./challenges').Difficulty;
   meydan?: import('./challenges').Challenge;
   meydanBitti?: boolean;
+  /** Zorluk kartları (modifiers.ts) */
+  zorKart?: import('./modifiers').CardId[];
+  /** Yeni hikâye olayları (extraEvents.ts) */
+  ek?: import('./extraEvents').ExtraState;
   /** Yıl sonu ödülleri (awards.ts): son işlenen yıl, süren tören, kazanılan ödüller */
   odulYil?: number;
   /** Tedavi kararı bekleyen ciddi sakatlık (treatment.ts) */

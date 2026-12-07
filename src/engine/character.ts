@@ -1,3 +1,4 @@
+import { applyCards } from './modifiers';
 import { newLig } from './amateurLeague';
 import { beltCrisisTick } from './beltCrisis';
 import { newsTick } from './worldNews';
@@ -35,6 +36,8 @@ export interface NewFighterInput {
   meydan?: import('./challenges').ChallengeId;
   /** Gençlik Yolu: 12 yaşında bir spora başla, sonra MMA'ya geç (youth.ts) */
   genclik?: boolean;
+  /** Zorluk kartları (modifiers.ts) */
+  kartlar?: import('./modifiers').CardId[];
 }
 
 /** noise=false: zar atmadan beklenen değerler (seçim ekranındaki önizleme için). */
@@ -71,7 +74,7 @@ export function createGame(input: NewFighterInput, stats: Stats): GameState {
     uzanma: reachFor(input.boy ?? BASE_BOY[input.siklet], input.ad.trim() + input.soyad.trim()),
     stats,
   };
-  return {
+  const g: GameState = {
     v: 1,
     phase: 'hub',
     fighter,
@@ -120,6 +123,8 @@ export function createGame(input: NewFighterInput, stats: Stats): GameState {
     ],
     pending: {},
   };
+  applyCards(g, input.kartlar);
+  return g;
 }
 
 export function currentOrg(s: GameState): OrgId {

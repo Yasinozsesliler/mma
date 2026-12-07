@@ -10,6 +10,29 @@ import type { GameState, Opponent } from './types';
 import { fresh, oneOf } from './variety';
 
 export type PressStyle = 'mutevazi' | 'iddiali' | 'espri';
+/** Sonucu önceden söyle: yöntem ve (nakavtta) raunt */
+export type Prediction = 'ko1' | 'ko2' | 'ko3' | 'sub' | 'karar';
+export const PREDICTIONS: { id: Prediction; ad: () => string }[] = [
+  { id: 'ko1', ad: () => L("“İlk rauntta nakavt ederim.”") },
+  { id: 'ko2', ad: () => L("“İkinci rauntta uyutacağım.”") },
+  { id: 'ko3', ad: () => L("“Üçüncü raunt bitmeden yerde olacak.”") },
+  { id: 'sub', ad: () => L("“Kafesin ortasında teslim ettireceğim.”") },
+  { id: 'karar', ad: () => L("“Üç raunt boyunca ders vereceğim.”") },
+];
+/** Tahmini masaya koy: ilgi hemen yükselir, sonuç maç gecesi hesaplanır. */
+export function setPrediction(s: GameState, t: Prediction) {
+  const k = s.pending.kamp;
+  if (!k || k.tahmin) return;
+  k.tahmin = t;
+  addHype(s, 6, L("Sonucu önceden söyledi"));
+  s.haberler.unshift(L("🎤 Basın toplantısında sonucu söyledin: {0}", [PREDICTIONS.find((p) => p.id === t)!.ad()]));
+}
+const predHit = (t: Prediction, yontem?: string, raunt?: number) => {
+  const ko = yontem === 'KO' || yontem === 'TKO';
+  if (t === 'sub') return yontem === 'SUB';
+  if (t === 'karar') return yontem === 'UD' || yontem === 'SD' || yontem === 'MD';
+  return ko && raunt === Number(t.slice(2));
+};
 export interface PressQ {
   muhabir: string;
   soru: string;
@@ -414,8 +437,25 @@ export const pressDone = (s: GameState) => {
 };
 
 /** Maç sonu: iddialı sözlerin hesabı. */
-export function pressAfterFight(s: GameState, won: boolean): string[] {
+export function pressAfterFight(s: GameState, won: boolean, yontem?: string, raunt?: number): string[] {
   const efsane = won && s.pending.kamp?.efsaneSoz ? [legendPressPayout(s)] : [];
+  const t = s.pending.kamp?.tahmin;
+  if (t) {
+    if (won && predHit(t, yontem, raunt)) {
+      const bonus = Math.round(viralPay(s) * 1.5);
+      s.para += bonus;
+      s.populerlik = clamp(s.populerlik + 5, 0, 100);
+      addFollowers(s, Math.max(800, followers(s) * 0.04));
+      s.haberler.unshift(L("🔮 Sonucu önceden söyledi ve tuttu! Manşetler onu konuşuyor."));
+      efsane.push(L("🔮 TAHMİNİN TUTTU! Basında söylediğin gibi bitti. Popülerlik +5, organizasyon bonusu +{0}.", [`$${bonus.toLocaleString(LOC)}`]));
+    } else if (won) {
+      s.populerlik = clamp(s.populerlik - 1, 0, 100);
+      efsane.push(L("🔮 Kazandın ama tahminin tutmadı. Sosyal medya biraz dalga geçiyor. Popülerlik -1."));
+    } else {
+      s.populerlik = clamp(s.populerlik - 4, 0, 100);
+      efsane.push(L("🔮 Sonucu söylemiştin, kaybettin. Klip caps oldu: “Kâhin değilmiş.” Popülerlik -4."));
+    }
+  }
   const n = s.pending.kamp?.iddia ?? 0;
   if (!n) return efsane;
   if (won) {

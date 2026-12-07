@@ -5,7 +5,10 @@ import { L } from '../i18n';
 import { chance, clamp } from './rng';
 import type { FightState, GameState, Stats, Tactic } from './types';
 
-export type Silah = 'gures' | 'vurus';
+export type Silah = 'gures' | 'vurus' | 'yer';
+
+/** Son 5 profesyonel galibiyetten kaçı submission ile geldi */
+const recentSubs = (s: GameState) => s.gecmis.filter((h) => h.org !== 'amator' && h.sonuc === 'G').slice(0, 5).filter((h) => h.yontem === 'SUB' || h.yontem === L("Submission")).length;
 
 const VURUS: Tactic[] = ['baski', 'kontra', 'mesafe'];
 
@@ -35,6 +38,9 @@ export function scoutRival(s: GameState) {
   } else if (t.vurus > 0.85) {
     const v = Math.round(clamp((t.vurus - 0.75) * 30 * STAGE_MUL[s.stage], 2, 4));
     k.analiz = { silah: 'vurus', v, metin: L("📼 {0} son maçlarını izledi: hiç yere gitmediğini fark etti. Kampında çene sertleştirdi ve seni indirmeye çalıştı (rakip çene ve güreş +{1}). Takedown savunmanı unutma.", [ad, v]) };
+  } else if (recentSubs(s) >= 3) {
+    const v = Math.round(clamp(2 + STAGE_MUL[s.stage] * 3, 2, 6));
+    k.analiz = { silah: 'yer', v, metin: L("📼 {0} son maçlarını izledi: rakiplerini hep yerde kilitle bitirdiğini gördü. Kampında submission savunması çalıştı (rakip yer +{1}).", [ad, v]) };
   } else return;
   s.haberler.unshift(k.analiz.metin);
 }
@@ -45,6 +51,7 @@ export function scoutMods(s: GameState, oppMods: Partial<Stats>) {
   if (!a) return;
   const add = (st: keyof Stats, d: number) => (oppMods[st] = (oppMods[st] ?? 0) + d);
   if (a.silah === 'gures') add('gures', a.v);
+  else if (a.silah === 'yer') add('yer', a.v);
   else {
     add('cene', a.v);
     add('gures', a.v);

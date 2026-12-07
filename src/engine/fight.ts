@@ -958,6 +958,28 @@ const DECISIONS: DecDef[] = [
       { ad: L("Kapışmaya gir!"), aciklama: L("Göster ona. İki taraf da hasar alır."), apply: (fs) => (setTac(fs, 'baski'), (fs.pHasar = clamp(fs.pHasar + 3, 0, 100)), (fs.oHasar = clamp(fs.oHasar + 4, 0, 100)), L("Ortada kapışma başladı!")) },
     ],
   },
+  {
+    tip: 'rakipKose',
+    agirlik: (fs) => (fs.raunt >= 1 ? 0.9 : 0),
+    metin: (fs) => {
+      const t = pick(['baski', 'takedown', 'kontra', 'clinch'] as Tactic[]);
+      fs.duyulan = t;
+      return L("🔊 Rakibin köşesinden bağırıyorlar: “{0}!” Ne yapacağını duydun.", [TACTICS[t].ad.toLocaleUpperCase(LOC)]);
+    },
+    secenekler: () => [
+      { ad: L("Hazırlıklı ol"), aciklama: L("Duyduğuna karşı taktiğe geç."), apply: (fs) => { const t = fs.duyulan ?? 'baski'; fs.rakipTaktik = t; setTac(fs, counterOf(t)); boost(fs, 0.06, 2); return L("Tam beklediğin gibi geldi, hazırdın!"); } },
+      { ad: L("Blöf olabilir, planına devam"), aciklama: L("Köşeler bazen kasten bağırır."), apply: () => L("Kendi planına sadık kaldın.") },
+    ],
+  },
+  {
+    tip: 'ekipman',
+    agirlik: () => 0.35,
+    metin: (fs) => pick([L("🦷 {0} dişliğini düşürdü! Hakem maçı birkaç saniye durdurdu.", [fs.oAd]), L("🧤 {0} eldiven bandı açıldı, hakem araya girdi.", [fs.oAd]), L("🧤 Senin eldiven bandın sökülüyor! Hakem maçı durdurdu.")]),
+    secenekler: () => [
+      { ad: L("Nefeslen, toparlan"), aciklama: L("Kısa arayı dinlenmek için kullan."), apply: (fs) => (tired(fs, 6), L("Derin nefesler aldın, bacakların geri geldi.")) },
+      { ad: L("Köşene bak, plan sor"), aciklama: L("Hocandan hızlı bir taktik al."), apply: (fs) => (setTac(fs, counterOf(fs.rakipTaktik!)), boost(fs, 0.03, 2), L("Hocan tek kelime söyledi; tam yerinde.")) },
+    ],
+  },
 ];
 
 /**

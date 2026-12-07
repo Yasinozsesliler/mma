@@ -15,6 +15,7 @@ import { CoachTip } from './CoachTip';
 import { winCard } from '../share/build';
 import { ShareButton } from '../share/ShareButton';
 import { sfx } from '../audio';
+import { buzz } from '../haptics';
 import type { Sfx } from '../audio/types';
 import { CountText, PopIn } from './anim';
 import { useEffect, useState } from 'react';
@@ -32,6 +33,7 @@ import type { Act } from './GameScreens';
 import { SkillPanel } from './SkillPanel';
 import { useLook } from '../lookPref';
 import { PostHero } from './NewPostFight';
+import { canCelebrate, celebrate, CELEBRATIONS } from '../engine/extraEvents';
 import { NewGrowth } from './NewGrowth';
 import { C, F, R } from './theme';
 
@@ -245,6 +247,23 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
       ) : null}
       {ps.galibiyetPrimi ? <Text style={pf.shootDone}>{L("💰 Galibiyet primi: +{0}", [money(ps.galibiyetPrimi)])}</Text> : null}
 
+      {/* Kutlama: galibiyetten sonra bir kez; viral olabilir */}
+      {canCelebrate(s) ? (
+        <LinearGradient colors={['#1a0d12', '#0d0d10']} style={pf.micDone}>
+          <Text style={[pf.celK, SLANT]}>{L("KUTLAMANI SEÇ")}</Text>
+          <View style={{ gap: 6, marginTop: 6 }}>
+            {CELEBRATIONS.map((c) => (
+              <Pressable key={c.id} onPress={() => (buzz('orta'), sfx('roar', 0.6), act((x) => void celebrate(x, c.id)))} style={({ pressed }) => [pf.celBtn, pressed && { backgroundColor: '#2a1218' }]}>
+                <Icon name={c.icon as IconName} size={18} color={C.red} />
+                <Text style={pf.celT}>{c.ad()}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </LinearGradient>
+      ) : s.ek?.kutlama === s.gecmis.length && s.ek?.kutlamaSonuc ? (
+        <Text style={pf.shootDone}>{s.ek.kutlamaSonuc}</Text>
+      ) : null}
+
       {/* Röportaj: gecenin tek kararı, hemen sonucun altında */}
       {ps.roportajSonucu ? (
         <LinearGradient colors={['#1a1509', '#0d0d10']} style={pf.micDone}>
@@ -340,6 +359,9 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
 }
 
 const pf = StyleSheet.create({
+  celK: { color: C.red, fontFamily: F.display, fontSize: 15, letterSpacing: 1 },
+  celBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#3a1a22', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12 },
+  celT: { flex: 1, color: C.text, fontFamily: F.semi, fontSize: 14 },
   tarih: { borderRadius: 12, borderWidth: 1, borderColor: C.gold, padding: 14, marginBottom: 10 },
   tarihText: { color: C.gold, fontFamily: F.semi, fontSize: 14, lineHeight: 20 },
   moments: { backgroundColor: '#111216', borderRadius: R, borderWidth: 1, borderColor: C.border, padding: 12, gap: 8, marginBottom: 12 },

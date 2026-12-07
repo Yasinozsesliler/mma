@@ -4,7 +4,7 @@ import { HeritageBanner } from './DynastyPanel';
 import type { Heritage } from '../engine/dynasty';
 import { MONETIZATION, showRewarded, PURCHASES, usePremium } from '../monetization';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { generateBackstory, growthMultiplier, rollStartingStats, type NewFighterInput } from '../engine/character';
 import { BACKGROUNDS, COUNTRIES, femSurname, NAME_POOLS, NICKNAMES, WEIGHT_CLASSES } from '../engine/data';
 import { WOMEN_WEIGHTS } from '../engine/career';
@@ -16,6 +16,7 @@ import type { Background, Stats, WeightClass } from '../engine/types';
 import { STAT_KEYS, STAT_LABELS } from '../engine/types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BracketPanel, FooterMetalButton, GoldMedallion, MetalTile } from './metalUi';
+import { CARD_IDS, cardMult, MOD_CARDS, type CardId } from '../engine/modifiers';
 import { sfx } from '../audio';
 import { Button, CageBg, Card, Icon, P, Screen, SLANT, Title, type IconName } from './components';
 import { BASE_BOY, lookFor } from '../engine/tale';
@@ -366,6 +367,7 @@ export function CreateScreen({
           </View>
           {inp.hikaye ? <P dim>{inp.hikaye}</P> : null}
           <P dim>{L("⭐ Kariyere")}{' '}{START_POINTS} {L("gelişim puanıyla başlıyorsun. Kariyer ekranındaki GELİŞİM sekmesinden istediğin istatistiğe harcayabilirsin.")}</P>
+          <ModCards ids={inp.kartlar ?? []} onChange={(ids) => set({ kartlar: ids })} />
           <GoldFrameButton
             label={L("ZARI YENİDEN AT ({0} hak)", [rerolls])}
             disabled={rerolls <= 0}
@@ -723,6 +725,38 @@ function HudBack() {
   );
 }
 
+/** Zorluk kartları: isteğe bağlı ek kurallar; seçilenler efsane puanını çarpar. */
+function ModCards({ ids, onChange }: { ids: CardId[]; onChange: (ids: CardId[]) => void }) {
+  const mult = cardMult(ids);
+  return (
+    <View style={cs.mcWrap}>
+      <View style={cs.mcHead}>
+        <Text style={[cs.mcTitle, SLANT]}>{L("ZORLUK KARTLARI")}</Text>
+        <Text style={[cs.mcMult, mult > 1 && { color: '#f3cf6b' }]}>{L("Efsane puanı ×{0}", [mult.toFixed(2)])}</Text>
+      </View>
+      <Text style={cs.mcSub}>{L("İsteğe bağlı. Seçtiğin her kart kariyeri zorlaştırır, efsane puanını katlar.")}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
+        {CARD_IDS.map((id) => {
+          const c = MOD_CARDS[id];
+          const on = ids.includes(id);
+          return (
+            <Pressable key={id} onPress={() => onChange(on ? ids.filter((x) => x !== id) : [...ids, id])} style={({ pressed }) => [pressed && { transform: [{ scale: 0.96 }] }]}>
+              <LinearGradient colors={on ? ['#fff0b8', '#c9952f', '#8a5f17'] : ['#4d535a', '#25282c', '#3b3f44']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[cs.mcRim, on && cs.mcRimOn]}>
+                <LinearGradient colors={[c.renk + (on ? '55' : '22'), '#121317']} style={cs.mcCard}>
+                  <Icon name={c.icon as IconName} size={26} color={on ? '#fff' : c.renk} />
+                  <Text style={cs.mcName} numberOfLines={1}>{c.ad().toLocaleUpperCase(LOC)}</Text>
+                  <Text style={cs.mcDesc} numberOfLines={4}>{c.aciklama()}</Text>
+                  <Text style={[cs.mcX, { color: on ? '#f3cf6b' : '#9aa1a9' }]}>×{c.carpan.toFixed(2)}</Text>
+                </LinearGradient>
+              </LinearGradient>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
 /** Koyu zeminli, altın çerçeveli ve köşe okları olan buton */
 function GoldFrameButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   return (
@@ -798,6 +832,17 @@ const cs = StyleSheet.create({
   ycDesc: { color: '#b9bcc2', fontFamily: F.body, fontSize: 12.5, lineHeight: 17, marginTop: 3 },
   ageCell: { width: '10.5%', aspectRatio: 1 },
   ageText2: { color: '#e6e8eb', fontFamily: F.display, fontSize: 19, transform: [{ skewX: '-8deg' }], textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } },
+  mcWrap: { marginTop: 6, marginBottom: 12, gap: 4 },
+  mcHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  mcTitle: { color: '#eef0f3', fontFamily: F.display, fontSize: 18, letterSpacing: 0.6 },
+  mcMult: { color: C.dim, fontFamily: F.display, fontSize: 14 },
+  mcSub: { color: C.dim, fontFamily: F.body, fontSize: 12, marginBottom: 4 },
+  mcRim: { borderRadius: 10, padding: 1.8 },
+  mcRimOn: { shadowColor: '#f3cf6b', shadowOpacity: 0.6, shadowRadius: 9, shadowOffset: { width: 0, height: 0 } },
+  mcCard: { width: 136, height: 168, borderRadius: 8.5, padding: 10, gap: 4 },
+  mcName: { color: '#fff', fontFamily: F.display, fontSize: 14, letterSpacing: 0.4 },
+  mcDesc: { color: '#c9ccd1', fontFamily: F.body, fontSize: 11, lineHeight: 14.5, flex: 1 },
+  mcX: { fontFamily: F.display, fontSize: 16 },
   gfOuter: { borderRadius: 8, padding: 1.6, shadowColor: '#f1cd6a', shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
   gfInner: { borderRadius: 7, paddingVertical: 16, alignItems: 'center', justifyContent: 'center' },
   gfArrow: { position: 'absolute', top: '50%', marginTop: -7, width: 0, height: 0, borderTopWidth: 7, borderBottomWidth: 7, borderTopColor: 'transparent', borderBottomColor: 'transparent' },

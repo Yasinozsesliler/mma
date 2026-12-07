@@ -1,5 +1,6 @@
 // Elle kilo verme: tartıdan önceki son 48 saat (4 zaman dilimi). Her eylem kilo düşürür ama enerjiyi tüketir.
 // Tartıyı geçmek şart; enerjiyi koruyan taze çıkar, tükenen kafese bitik girer.
+import { cardCutExtra } from './modifiers';
 import { L } from '../i18n';
 import { WEIGHT_CLASSES } from './data';
 import { rand } from './rng';
@@ -39,7 +40,7 @@ export function startManualCut(s: GameState) {
   const k = s.pending.kamp;
   if (!k || k.kesim) return;
   const [a, b] = s.stage === 'amator' ? [1.2, 2] : [2.4, 3.5];
-  const fazla = a + rand() * (b - a) + (k.kisaHaber ? 1.2 : 0) - cutBonus(s) * 8 - (k.anEtki?.diyet ? 0.6 : 0);
+  const fazla = a + rand() * (b - a) + (k.kisaHaber ? 1.2 : 0) - cutBonus(s) * 8 - (k.anEtki?.diyet ? 0.6 : 0) + cardCutExtra(s);
   const m = CUT_METHODS[k.kilo ?? 'normal'];
   const inatci = rand() < 0.25 ? 2 : 0;
   k.kesim = { fazla: r1(Math.max(0.4, fazla + m.tartiYuku + 0.8)), enerji: m.enerji, dilim: 0, log: inatci ? [L("⚠️ Tartıya 48 saat kala vücut suyu tutuyor: tartı beklenen hızda düşmüyor. İlk iki adım yarı verimli olacak.")] : [], inatci };

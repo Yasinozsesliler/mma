@@ -7,7 +7,7 @@ import Svg, { Circle, Ellipse, G, Rect, Text as SvgText } from 'react-native-svg
 import { sfx } from '../audio';
 import { currentOrg } from '../engine/character';
 import { ORGS } from '../engine/data';
-import { claimViral, viralPay, type PressStyle } from '../engine/pressConf';
+import { claimViral, PREDICTIONS, setPrediction, viralPay, type PressStyle } from '../engine/pressConf';
 import { lookFor } from '../engine/tale';
 import type { GameState } from '../engine/types';
 import { buzz } from '../haptics';
@@ -139,6 +139,20 @@ export function PressConference({ s, header, choose, act }: { s: GameState; head
         </>
       ) : (
         <>
+          <View style={st.pred}>
+            <Text style={[st.predK, SLANT]}>{L("SONUCU ÖNCEDEN SÖYLE")}</Text>
+            <Text style={st.predSub}>{L("İsteğe bağlı. Tutarsa popülerlik, takipçi ve organizasyon bonusu; tutmazsa alay konusu olursun.")}</Text>
+            {s.pending.kamp?.tahmin ? (
+              <Text style={st.predOn}>{PREDICTIONS.find((x) => x.id === s.pending.kamp?.tahmin)?.ad()}</Text>
+            ) : (
+              PREDICTIONS.map((x) => (
+                <Pressable key={x.id} onPress={() => (buzz('orta'), sfx('roar', 0.5), act((y) => setPrediction(y, x.id)))} style={({ pressed }) => [st.predBtn, pressed && { backgroundColor: '#2a1d08' }]}>
+                  <Icon name="crystal-ball" size={16} color={C.gold} />
+                  <Text style={st.predT}>{x.ad()}</Text>
+                </Pressable>
+              ))
+            )}
+          </View>
           {!s.pending.kamp?.viral ? (
             <AdOffer icon="trending-up" title={L("Viral klip")} desc={L("Basın toplantısının en sert anını paylaş: takipçi kazan, bilet satışları artsın (+{0}).", [`$${viralPay(s).toLocaleString(LOC)}`])} onReward={() => act(claimViral)} />
           ) : null}
@@ -166,5 +180,11 @@ const st = StyleSheet.create({
   ans: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: R, borderWidth: 1, padding: 12 },
   ansK: { fontFamily: F.display, fontSize: 11, letterSpacing: 1.2 },
   ansT: { color: C.text, fontFamily: F.body, fontSize: 13, lineHeight: 18, marginTop: 1 },
+  pred: { backgroundColor: '#15120b', borderWidth: 1, borderColor: C.goldDeep, borderRadius: R, padding: 12, gap: 6, marginBottom: 10 },
+  predK: { color: C.gold, fontFamily: F.display, fontSize: 15, letterSpacing: 1 },
+  predSub: { color: C.dim, fontFamily: F.body, fontSize: 12, lineHeight: 16 },
+  predBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#3a2f18', borderRadius: 8, paddingVertical: 9, paddingHorizontal: 10 },
+  predT: { flex: 1, color: C.text, fontFamily: F.semi, fontSize: 13 },
+  predOn: { color: '#f6d77a', fontFamily: F.bold, fontSize: 14 },
   done: { color: C.dim, fontFamily: F.body, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 8 },
 });

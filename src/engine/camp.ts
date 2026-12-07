@@ -1,3 +1,5 @@
+import { cardFeeMult } from './modifiers';
+import { extraCampMods } from './extraEvents';
 import { applyWeekPlan } from './weekPlan';
 import { gameplanSync, strategyRiskMods, supportPlans } from './gameplan';
 import { chemGrowth } from './teamChem';
@@ -102,7 +104,7 @@ export function cutCost(s: GameState) {
 /** Kamp masrafı dökümü: salon ücreti + kamp yeri ücreti. Oyuncu seçmeden önce görür. */
 export function campQuote(s: GameState, siteId: string, weeks: number) {
   const site = siteById(siteId);
-  const salon = site.salonUcreti && s.stage !== 'amator' ? weeks * 40 * s.takim.antrenorKalite : 0;
+  const salon = site.salonUcreti && s.stage !== 'amator' ? weeks * 40 * s.takim.antrenorKalite * cardFeeMult(s) : 0;
   const yer = weeks * site.haftalik;
   return { salon, yer, toplam: salon + yer };
 }
@@ -231,6 +233,7 @@ export function startCamp(s: GameState) {
   s.phase = 'kamp';
   initHype(s);
   scoutRival(s);
+  extraCampMods(s, s.pending.kamp.mods);
   ensurePartner(s);
   socialCampStart(s);
 }

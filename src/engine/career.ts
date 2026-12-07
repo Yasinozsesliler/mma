@@ -1,3 +1,5 @@
+import { cardsAfterFight } from './modifiers';
+import { extraAfterFight } from './extraEvents';
 import { L as tL, LOC } from '../i18n';
 import { maybeSportInvite } from './sportLeague';
 import { noteStyle } from './scouting';
@@ -280,6 +282,8 @@ export function finishFight(s: GameState) {
   lines.push(...farewellAfter(s, won && !caught, draw, methodLabel(r.yontem), `${opp.ad} ${opp.soyad}`));
   lines.push(...fanClubAfterFight(s, won && !caught, finishMethod, !won && !draw && (r.yontem === 'KO' || r.yontem === 'TKO'), !!opp.memleket));
   lines.push(...challengeCheck(s, won && !caught, !won && !draw && (r.yontem === 'KO' || r.yontem === 'TKO'), r.yontem));
+  lines.push(...cardsAfterFight(s, !won && !draw));
+  lines.push(...extraAfterFight(s, won && !caught, r.yontem, r.raunt));
   // Bitiren hareket ustalık kazanır (maçı hangi teknikle bitirdiysen).
   let teknikNot: string | undefined;
   if (won && !caught && finishMethod && r.teknik) {
@@ -532,7 +536,7 @@ export function finishFight(s: GameState) {
   );
   lines.push(...worldTick(s, opp.id));
   lines.push(...rutinAfterFight(s));
-  lines.push(...pressAfterFight(s, won && !caught));
+  lines.push(...pressAfterFight(s, won && !caught, r.yontem, r.raunt));
   lines.push(...homelandTick(s));
   bondAfterFight(s, { won, finish: finishMethod, koLoss: !won && !draw && (r.yontem === 'KO' || r.yontem === 'TKO'), planUyum: !!kamp.planUyum });
   // Efsane Yolu: kemerler ve rekor işlendikten sonra bölüm kontrolü

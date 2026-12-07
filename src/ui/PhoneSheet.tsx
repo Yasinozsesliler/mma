@@ -1,5 +1,7 @@
 // Telefon: dövüşçünün cebindeki akıllı telefon. Ana ekran, uygulama ikonları, Mesajlar (yakın çevre),
 // Takvim, Cüzdan, Gazete ve Ayarlar (telefon modelleri, duvar kâğıdı). Diğer ikonlar oyundaki bölümleri açar.
+import { type FanArtStyle } from '../engine/extraEvents';
+import { FighterAvatar } from './FighterAvatar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -20,7 +22,7 @@ import { L, LOC } from '../i18n';
 import { usePremium } from '../monetization';
 import { NewsPaper } from './CareerDashboard';
 import { PhoneApp } from './PhoneApps';
-import { Icon, type IconName } from './components';
+import { Icon, type IconName, upName } from './components';
 import type { Act } from './GameScreens';
 import { IgAvatar } from './SocialDm';
 import { F } from './theme';
@@ -780,6 +782,7 @@ function Gallery({ s }: { s: GameState }) {
     <View>
       <Text style={ph.lTitle}>{L("Galeri")}</Text>
       <Text style={ph.lSub}>{L("{0} FOTOĞRAF", [list.length])}</Text>
+      <FanArtStrip s={s} />
       {it ? (
         <View style={[ph.lCard, { padding: 12, marginBottom: 10 }]}>
           <Text style={ph.lT}>{it.ad}</Text>
@@ -800,6 +803,37 @@ function Gallery({ s }: { s: GameState }) {
       ) : (
         <Text style={[ph.lD, { textAlign: 'center', marginTop: 30 }]}>{L("Maçlar, tatiller ve aile anları burada birikecek.")}</Text>
       )}
+    </View>
+  );
+}
+
+// ---------- Hayran çizimleri ----------
+const FAN_BG: Record<FanArtStyle, [string, string]> = { pop: ['#ff3b8d', '#ffd23f'], karakalem: ['#f4f1ea', '#cfc8bb'], cizgiroman: ['#2f6bdc', '#ff5a3c'], suluboya: ['#7fd1c7', '#f6b0c8'] };
+const FAN_NAME: Record<FanArtStyle, () => string> = { pop: () => L("Pop art"), karakalem: () => L("Kara kalem"), cizgiroman: () => L("Çizgi roman"), suluboya: () => L("Suluboya") };
+function FanArtStrip({ s }: { s: GameState }) {
+  const list = s.ek?.fanArt ?? [];
+  const [sel, setSel] = useState(0);
+  if (!list.length) return null;
+  const a = list[Math.min(sel, list.length - 1)];
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <Text style={[ph.lSub, { marginTop: 4 }]}>{L("HAYRAN ÇİZİMLERİ · {0}", [list.length])}</Text>
+      <LinearGradient colors={FAN_BG[a.stil]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={ph.fanBig}>
+        {a.stil === 'cizgiroman' ? <View style={ph.fanBurst} /> : null}
+        <View style={a.stil === 'karakalem' ? { opacity: 0.75 } : undefined}>
+          <FighterAvatar look={s.fighter.gorunum} size={150} ring={a.stil === 'karakalem' ? '#3a3a3a' : '#ffffff'} />
+        </View>
+        <Text style={[ph.fanTitle, { color: a.stil === 'karakalem' ? '#2a2a2a' : '#fff' }]}>{upName(s.fighter.soyad, s.fighter.uyruk)}</Text>
+      </LinearGradient>
+      <Text style={ph.lD}>{`${a.hayran} · ${FAN_NAME[a.stil]()}`}</Text>
+      <Text style={[ph.lD, { fontStyle: 'italic' }]}>“{a.not}”</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
+        {list.map((f, i) => (
+          <Pressable key={i} onPress={() => setSel(i)}>
+            <LinearGradient colors={FAN_BG[f.stil]} style={[ph.fanThumb, i === sel && { borderWidth: 2, borderColor: '#007aff' }]} />
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
@@ -899,6 +933,10 @@ export function PhoneStrip({ s, onPress, sub }: { s: GameState; onPress: () => v
 }
 
 const ph = StyleSheet.create({
+  fanBig: { borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingVertical: 16, marginTop: 6, marginBottom: 6, overflow: 'hidden' },
+  fanBurst: { position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 18, borderColor: 'rgba(255,230,60,0.55)', borderStyle: 'dashed' },
+  fanTitle: { fontFamily: F.display, fontSize: 22, letterSpacing: 2, marginTop: 6, transform: [{ skewX: '-8deg' }] },
+  fanThumb: { width: 34, height: 34, borderRadius: 6 },
   notif: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, padding: 10, borderRadius: 16, backgroundColor: 'rgba(30,30,34,0.82)' },
   notifIc: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   notifT: { color: '#fff', fontFamily: F.semi, fontSize: 13 },
