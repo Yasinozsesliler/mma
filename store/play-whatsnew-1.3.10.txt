@@ -1,0 +1,100 @@
+<tr-TR>
+YOL 1.3.10
+• Mağaza artık telefonunda: Sepet, Ekipman, Yaşam, Emlak, Arabalar, Deneyim, Yatırım, Hayvan ve Tatil ayrı uygulamalar
+• Yeni karakter oluşturma ekranları, yeni ana menü ve daha net dövüşçü çizimleri
+• Dev mağaza: 1.200'den fazla ürün, evler, arabalar, tekneler ve deneyimler
+• Zorluk kartları: Tek Can ve 6 kart daha, efsane puanını katla
+• Salonlar Ligi: salonunla sezon boyu takım ligi
+• Basında sonucu önceden söyle, maç sonu kutlamanı seç
+</tr-TR>
+<en-US>
+YOL 1.3.10
+• The shop now lives in your phone: Cart, Equipment, Life, Real Estate, Cars, Experiences, Invest, Pets and Vacation are separate apps
+• New character creation screens, a new main menu and sharper fighter art
+• Huge store: 1,200+ items, homes, cars, boats and experiences
+• Difficulty cards: One Life and 6 more cards to multiply your legacy score
+• Gym League: a season-long team league with your gym
+• Call your shot at the press conference and pick your post-fight celebration
+</en-US>
+<es-ES>
+YOL 1.3.10
+• La tienda ahora está en tu teléfono: Cesta, Equipamiento, Vida, Inmuebles, Coches, Experiencias, Inversión, Mascotas y Vacaciones son apps separadas
+• Nueva creación de personaje, nuevo menú principal y luchadores más nítidos
+• Tienda enorme: más de 1.200 artículos, casas, coches, barcos y experiencias
+• Cartas de dificultad: Una sola vida y 6 cartas más
+• Liga de Gimnasios: una liga por equipos con tu gimnasio
+• Predice el resultado en la rueda de prensa y elige tu celebración
+</es-ES>
+<pt-BR>
+YOL 1.3.10
+• A loja agora fica no seu celular: Carrinho, Equipamentos, Vida, Imóveis, Carros, Experiências, Investir, Pets e Férias são apps separados
+• Nova criação de personagem, novo menu principal e lutadores mais nítidos
+• Loja gigante: mais de 1.200 itens, casas, carros, barcos e experiências
+• Cartas de dificuldade: Vida Única e mais 6 cartas
+• Liga das Academias: uma liga por equipes com a sua academia
+• Preveja o resultado na coletiva e escolha sua comemoração
+</pt-BR>
+<ru-RU>
+YOL 1.3.10
+• Магазин теперь в твоём телефоне: Корзина, Снаряжение, Жизнь, Недвижимость, Автомобили, Впечатления, Инвестиции, Питомцы и Отпуск — отдельные приложения
+• Новое создание персонажа, новое главное меню и более чёткие бойцы
+• Огромный магазин: более 1200 товаров, дома, машины, яхты и впечатления
+• Карты сложности: «Одна жизнь» и ещё 6 карт
+• Лига залов: командная лига на весь сезон с твоим залом
+• Предскажи исход на пресс-конференции и выбери празднование
+</ru-RU>
+<pl-PL>
+YOL 1.3.10
+• Sklep jest teraz w twoim telefonie: Koszyk, Sprzęt, Życie, Nieruchomości, Auta, Przeżycia, Inwestycje, Zwierzęta i Wakacje to osobne aplikacje
+• Nowe tworzenie postaci, nowe menu główne i wyraźniejsi zawodnicy
+• Ogromny sklep: ponad 1200 przedmiotów, domy, auta, łodzie i przeżycia
+• Karty trudności: Jedno życie i 6 innych kart
+• Liga Klubów: sezonowa liga drużynowa z twoim klubem
+• Przepowiedz wynik na konferencji i wybierz świętowanie
+</pl-PL>
+<de-DE>
+YOL 1.3.10
+• Der Shop ist jetzt in deinem Handy: Warenkorb, Ausrüstung, Leben, Immobilien, Autos, Erlebnisse, Investieren, Haustiere und Urlaub sind eigene Apps
+• Neue Charaktererstellung, neues Hauptmenü und schärfere Kämpfer
+• Riesiger Shop: über 1.200 Artikel, Häuser, Autos, Boote und Erlebnisse
+• Schwierigkeitskarten: Nur ein Leben und 6 weitere Karten
+• Gym-Liga: eine Teamliga über die ganze Saison mit deinem Gym
+• Sag das Ergebnis auf der Pressekonferenz voraus und wähle deinen Jubel
+</de-DE>
+<fr-FR>
+YOL 1.3.10
+• La boutique est maintenant dans ton téléphone : Panier, Équipement, Vie, Immobilier, Voitures, Expériences, Investir, Animaux et Vacances sont des applis séparées
+• Nouvelle création de personnage, nouveau menu et combattants plus nets
+• Boutique géante : plus de 1 200 articles, maisons, voitures, bateaux et expériences
+• Cartes de difficulté : Une seule vie et 6 autres cartes
+• Ligue des salles : une ligue par équipes avec ta salle
+</fr-FR>
+<it-IT>
+YOL 1.3.10
+• Il negozio ora è nel tuo telefono: Carrello, Attrezzatura, Vita, Immobili, Auto, Esperienze, Investimenti, Animali e Vacanza sono app separate
+• Nuova creazione del personaggio, nuovo menu e lottatori più nitidi
+• Negozio enorme: oltre 1.200 articoli, case, auto, barche ed esperienze
+• Carte difficoltà: Una sola vita e altre 6 carte
+• Lega delle palestre: una lega a squadre con la tua palestra
+• Predici il risultato in conferenza e scegli l'esultanza
+</it-IT>
+<id>
+YOL 1.3.10
+• Toko kini ada di ponselmu: Keranjang, Peralatan, Kehidupan, Properti, Mobil, Pengalaman, Investasi, Hewan, dan Liburan jadi aplikasi terpisah
+• Pembuatan karakter baru, menu utama baru, dan petarung lebih tajam
+• Toko raksasa: lebih dari 1.200 barang, rumah, mobil, kapal, dan pengalaman
+• Kartu tantangan: Satu Nyawa dan 6 kartu lainnya
+• Liga Sasana: liga tim sepanjang musim bersama sasanamu
+• Umumkan hasil di konferensi pers dan pilih selebrasimu
+</id>
+<ar>
+YOL 1.3.10
+• المتجر الآن في هاتفك: السلة والمعدات والحياة والعقارات والسيارات والتجارب والاستثمار والحيوانات والإجازة تطبيقات منفصلة
+• شاشات جديدة لإنشاء الشخصية وقائمة رئيسية جديدة ورسوم أوضح للمقاتلين
+• متجر ضخم: أكثر من 1200 منتج ومنازل وسيارات وقوارب وتجارب
+• بطاقات الصعوبة: حياة واحدة و6 بطاقات أخرى
+• دوري الأندية: دوري فرق طوال الموسم مع ناديك
+• توقّع النتيجة في المؤتمر الصحفي واختر احتفالك
+• أحداث جديدة: عروض مشبوهة ومهام الرعاة وأنقذ النادي
+• تدريب إعلامي ورسومات المعجبين
+</ar>
