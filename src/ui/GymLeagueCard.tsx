@@ -1,13 +1,15 @@
 // Salonlar Ligi kartı: salonunun takımı, son tur sonucu ve (dokununca) puan tablosu.
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { LIG_TUR, sirala } from '../engine/gymLeague';
+import { canRerunBout, LIG_TUR, rerunBout, sirala } from '../engine/gymLeague';
 import type { GameState } from '../engine/types';
 import { L } from '../i18n';
+import type { Act } from './GameScreens';
+import { AdOffer } from './AdOffer';
 import { Card } from './components';
 import { C, F } from './theme';
 
-export function GymLeagueCard({ s }: { s: GameState }) {
+export function GymLeagueCard({ s, act }: { s: GameState; act: Act }) {
   const [acik, setAcik] = useState(false);
   if (s.stage === 'amator') return null;
   const l = s.salonLig;
@@ -54,8 +56,12 @@ export function GymLeagueCard({ s }: { s: GameState }) {
             </View>
           </View>
         ) : null}
+        {son?.not && son.sezon === l.sezon ? <Text style={st.sub}>{son.not}</Text> : null}
         <Text style={st.more}>{acik ? L("Tabloyu gizle ▲") : L("Puan tablosu ▼")}</Text>
       </Pressable>
+      {canRerunBout(s) ? (
+        <AdOffer yer="lig_tekrar" icon="refresh" title={L("Takım dövüşünü yeniden oynat")} desc={L("Salonlar Ligi turunu kazanamadınız. Reklam izle, takım arkadaşının kaybettiği bir dövüş yeniden oynansın.")} onReward={() => act((x) => void rerunBout(x))} />
+      ) : null}
       {acik ? (
         <View style={{ gap: 4, marginTop: 6 }}>
           {tablo.map((t, i) => (

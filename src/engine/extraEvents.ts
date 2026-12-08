@@ -48,6 +48,40 @@ export interface ExtraState {
   /** Medya eğitimi seviyesi (0-3) ve son teklif haftası */
   medya?: number;
   medyaSon?: number;
+  /** Bu maçın sonunda reklamla ikiye katlanabilecek ödüller (sponsor, tahmin, lig primi) */
+  katla?: Katla[];
+  /** Kutlamada viral şansı reklamla artırıldı (maç numarası) */
+  viralArti?: number;
+}
+
+export type KatlaTip = 'sponsor' | 'tahmin' | 'lig';
+export interface Katla {
+  mac: number;
+  tip: KatlaTip;
+  miktar: number;
+  alindi?: boolean;
+}
+
+/** Maç sonunda kazanılan bir ödülü, reklamla bir kez daha alınabilecek şekilde kaydeder. */
+export function addDouble(s: GameState, tip: KatlaTip, miktar: number) {
+  const st = ex(s);
+  const mac = s.gecmis.length;
+  st.katla = (st.katla ?? []).filter((k) => k.mac === mac);
+  st.katla.push({ mac, tip, miktar });
+}
+/** Bu maçın henüz alınmamış ikiye katlama teklifleri. */
+export const doublesOf = (s: GameState) => (s.ek?.katla ?? []).filter((k) => k.mac === s.gecmis.length);
+export function claimDouble(s: GameState, tip: KatlaTip): string {
+  const k = doublesOf(s).find((x) => x.tip === tip && !x.alindi);
+  if (!k) return '';
+  k.alindi = true;
+  s.para += k.miktar;
+  return L("💰 Ödül ikiye katlandı: +{0}", [$(k.miktar)]);
+}
+/** Kutlama öncesi: viral şansını reklamla artır. */
+export const canBoostViral = (s: GameState) => canCelebrate(s) && ex(s).viralArti !== s.gecmis.length;
+export function boostViral(s: GameState) {
+  ex(s).viralArti = s.gecmis.length;
 }
 const ex = (s: GameState): ExtraState => (s.ek ??= {});
 const $ = (n: number) => `$${Math.round(n).toLocaleString(LOC)}`;
@@ -91,8 +125,11 @@ export const EXTRA_EVENTS: Record<string, ExtraEvent> = {
       const st = ex(s);
       st.medyaSon = s.hafta;
       if (i === 1) return L("Konuşmayı kafese bıraktın. Teklif kapıda bekleyecek.");
-      s.para -= Number(p.ucret);
+      // Reklamla: yarı fiyatına ve dersler akşamları (kondisyon cezası yok)
+      const reklam = Number(p.reklam ?? 0) === 1;
+      s.para -= reklam ? Math.round(Number(p.ucret) / 2) : Number(p.ucret);
       st.medya = Math.min(3, (st.medya ?? 0) + 1);
+      if (reklam) return L("Medya eğitimi seviye {0}/3, yarı fiyatına. Dersler akşamları, kamp aksamayacak.", [st.medya]);
       st.yorgunKose = true;
       return L("Medya eğitimi seviye {0}/3. Basın toplantılarında sözlerin daha çok yankı yapacak, röportajların daha çok sevilecek. Sıradaki maçta kondisyon -3.", [st.medya]);
     },
@@ -346,6 +383,7 @@ export function extraAfterFight(s: GameState, won: boolean, yontem?: string, rau
     const ok = won && (g.tur === 'kazan' || (g.tur === 'ko' && ko) || (g.tur === 'sub' && yontem === 'SUB') || (g.tur === 'r1' && raunt === 1 && yontem !== 'UD' && yontem !== 'SD' && yontem !== 'MD'));
     if (ok) {
       s.para += g.odul;
+      addDouble(s, 'sponsor', g.odul);
       out.push(L("📣 Sponsor görevi tamam! {0} bonusu yatırdı: {1}.", [g.marka, $(g.odul)]));
     } else out.push(L("📣 Sponsor görevi tutmadı ({0}). Bonus yok.", [GOREV[g.tur].ad()]));
   }
@@ -390,7 +428,8 @@ export function celebrate(s: GameState, c: Celebration): string {
 }
 function celebrateFx(s: GameState, c: Celebration): string {
   const f = followers(s);
-  const viral = chance(c === 'dans' ? 0.4 : c === 'meydan' ? 0.35 : c === 'kafes' ? 0.25 : 0.15);
+  const arti = ex(s).viralArti === s.gecmis.length ? 0.3 : 0;
+  const viral = chance((c === 'dans' ? 0.4 : c === 'meydan' ? 0.35 : c === 'kafes' ? 0.25 : 0.15) + arti);
   if (c === 'saygi') {
     pop(s, 2);
     if (s.hoca) s.hoca.bag = clamp(s.hoca.bag + 3, 0, 100);

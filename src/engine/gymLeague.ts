@@ -3,6 +3,7 @@
 // Her profesyonel maçından sonra bir tur oynanır; 6 takım, 5 tur. Sezon sonunda şampiyon salona kupa ve prim.
 import { L, LOC } from '../i18n';
 import { GYMS, gymsFor } from './gyms';
+import { addDouble } from './extraEvents';
 import { addMemento } from './memories';
 import { addPost, playerHandle } from './social';
 import { chance, clamp, pick } from './rng';
@@ -21,6 +22,12 @@ export interface LigTakim {
 }
 export interface LigTur {
   tur: number;
+  /** Reklamla bir dövüş yeniden oynandı */
+  tekrar?: boolean;
+  /** Yeniden oynanan dövüşün sonucu */
+  not?: string;
+  /** Bu turun oynandığı sezon */
+  sezon?: number;
   rakip: string;
   skor: [number, number];
   /** Takım arkadaşlarının maçları: sıklet ve sonuç */
@@ -133,7 +140,7 @@ export function gymLeagueAfterFight(s: GameState, won: boolean, draw: boolean): 
       const rakip = i === bi ? B : A;
       isle(biz, x, y);
       isle(rakip, y, x);
-      l.son = { tur: t + 1, rakip: rakip.ad, skor: [x, y], detay: r.detay };
+      l.son = { tur: t + 1, sezon: l.sezon, rakip: rakip.ad, skor: [x, y], detay: r.detay };
       out.push(
         x > y
           ? L("🏟️ Salonlar Ligi {0}. tur: {1}, {2} karşısında {3}-{4} kazandı!", [t + 1, biz.ad, rakip.ad, x, y])
@@ -156,6 +163,7 @@ export function gymLeagueAfterFight(s: GameState, won: boolean, draw: boolean): 
   if (sira === 1) {
     const prim = Math.round(purse * 0.8);
     s.para += prim;
+    addDouble(s, 'lig', prim);
     s.populerlik = clamp(s.populerlik + 3, 0, 100);
     s.motivasyon = clamp(s.motivasyon + 1, -2, 2);
     l.kupa = (l.kupa ?? 0) + 1;
@@ -167,10 +175,54 @@ export function gymLeagueAfterFight(s: GameState, won: boolean, draw: boolean): 
   } else if (sira <= 3) {
     const prim = Math.round(purse * 0.25);
     s.para += prim;
+    addDouble(s, 'lig', prim);
     out.push(L("🏟️ Salonlar Ligi sezonu bitti: {0} {1}. sırada. Takım primi {2}.", [biz.ad, sira, $(prim)]));
   } else {
     out.push(L("🏟️ Salonlar Ligi sezonu bitti: {0} {1}. sırada. Gelecek sezon daha güçlü dönecekler.", [biz.ad, sira]));
   }
   s.salonLig = yeniSezon(s, l.sezon + 1, { sira, sezon: l.sezon }, l.kupa ?? 0);
   return out;
+}
+
+function geri(t: LigTakim, ben: number, o: number) {
+  t.av -= ben - o;
+  if (ben > o) {
+    t.g--;
+    t.p -= 3;
+  } else if (ben === o) {
+    t.b--;
+    t.p -= 1;
+  } else t.m--;
+}
+
+/** Kaybedilen ya da berabere biten tur: reklamla, takım arkadaşının kaybettiği bir dövüş yeniden oynanır (turda bir kez). */
+export function canRerunBout(s: GameState) {
+  const son = s.salonLig?.son;
+  if (!son || son.tekrar || son.sezon !== s.salonLig!.sezon || s.salonLig!.tur === 0) return false;
+  return son.skor[0] <= son.skor[1] && son.detay.some((d) => !d.sen && d.g === false);
+}
+export function rerunBout(s: GameState): string {
+  if (!canRerunBout(s)) return '';
+  const l = s.salonLig!;
+  const son = l.son!;
+  son.tekrar = true;
+  const biz = l.takimlar.find((t) => t.biz)!;
+  const rakip = l.takimlar.find((t) => t.ad === son.rakip);
+  const d = son.detay.find((x) => !x.sen && x.g === false)!;
+  // Yeniden oynanan dövüşte takım arkadaşın biraz daha hazırlıklı: %15 avantaj
+  if (!chance(clamp(0.5 + (biz.kalite - (rakip?.kalite ?? biz.kalite)) * 0.05 + 0.15, 0.3, 0.9))) {
+    son.not = L("🔁 {0} sıkletinde dövüş yeniden oynandı ama sonuç değişmedi.", [d.sik]);
+    return son.not;
+  }
+  const [x, y] = son.skor;
+  geri(biz, x, y);
+  if (rakip) geri(rakip, y, x);
+  d.g = true;
+  son.skor = [x + 1, y - 1];
+  isle(biz, x + 1, y - 1);
+  if (rakip) isle(rakip, y - 1, x + 1);
+  son.not = x + 1 > y - 1
+    ? L("🔁 {0} sıkletinde dövüş yeniden oynandı ve kazanıldı! Tur {1}-{2} sizin.", [d.sik, x + 1, y - 1])
+    : L("🔁 {0} sıkletinde dövüş yeniden oynandı ve kazanıldı! Skor {1}-{2}.", [d.sik, x + 1, y - 1]);
+  return son.not;
 }

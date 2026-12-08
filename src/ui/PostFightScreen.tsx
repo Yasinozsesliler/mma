@@ -33,7 +33,8 @@ import type { Act } from './GameScreens';
 import { SkillPanel } from './SkillPanel';
 import { useLook } from '../lookPref';
 import { PostHero } from './NewPostFight';
-import { canCelebrate, celebrate, CELEBRATIONS } from '../engine/extraEvents';
+import { boostViral, canBoostViral, canCelebrate, celebrate, CELEBRATIONS, claimDouble, doublesOf, type KatlaTip } from '../engine/extraEvents';
+import { canRerunBout, rerunBout } from '../engine/gymLeague';
 import { NewGrowth } from './NewGrowth';
 import { C, F, R } from './theme';
 
@@ -135,6 +136,12 @@ function toRow(l: string): Row {
 }
 
 const SHOW = 4;
+
+const DOUBLE_NAME: Record<KatlaTip, () => string> = {
+  sponsor: () => L("Sponsor bonusu"),
+  tahmin: () => L("Tahmin bonusu"),
+  lig: () => L("Takım primi"),
+};
 
 export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
   const ps = s.pending.sonrasi!;
@@ -247,10 +254,31 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
       ) : null}
       {ps.galibiyetPrimi ? <Text style={pf.shootDone}>{L("💰 Galibiyet primi: +{0}", [money(ps.galibiyetPrimi)])}</Text> : null}
 
+      {/* Sponsor görevi, tahmin ve lig primi: reklamla bir kez daha */}
+      {doublesOf(s).map((k) =>
+        k.alindi ? (
+          <Text key={k.tip} style={pf.shootDone}>{L("💰 {0} ikiye katlandı: +{1}", [DOUBLE_NAME[k.tip](), money(k.miktar)])}</Text>
+        ) : (
+          <AdOffer key={k.tip} yer={`katla_${k.tip}`} icon="cash-multiple" title={L("{0} ×2", [DOUBLE_NAME[k.tip]()])} desc={L("Kısa bir reklam izle, aynı ödülü bir kez daha al: +{0}", [money(k.miktar)])} onReward={() => act((x) => void claimDouble(x, k.tip))} />
+        ),
+      )}
+
+      {/* Salonlar Ligi: kaybedilen turda takım arkadaşının dövüşü yeniden */}
+      {canRerunBout(s) ? (
+        <AdOffer yer="lig_tekrar" icon="refresh" title={L("Takım dövüşünü yeniden oynat")} desc={L("Salonlar Ligi turunu kazanamadınız. Reklam izle, takım arkadaşının kaybettiği bir dövüş yeniden oynansın.")} onReward={() => act((x) => void rerunBout(x))} />
+      ) : s.salonLig?.son?.not && s.salonLig.son.sezon === s.salonLig.sezon ? (
+        <Text style={pf.shootDone}>{s.salonLig.son.not}</Text>
+      ) : null}
+
       {/* Kutlama: galibiyetten sonra bir kez; viral olabilir */}
       {canCelebrate(s) ? (
         <LinearGradient colors={['#1a0d12', '#0d0d10']} style={pf.micDone}>
           <Text style={[pf.celK, SLANT]}>{L("KUTLAMANI SEÇ")}</Text>
+          {canBoostViral(s) ? (
+            <AdOffer yer="kutlama_viral" icon="fire" title={L("Viral şansını artır")} desc={L("Reklam izle, kameralar kutlamana kilitlensin: viral olma şansı +%30.")} onReward={() => act((x) => void boostViral(x))} />
+          ) : (
+            <Text style={pf.celBoost}>{L("📈 Kameralar sende: viral şansı +%30")}</Text>
+          )}
           <View style={{ gap: 6, marginTop: 6 }}>
             {CELEBRATIONS.map((c) => (
               <Pressable key={c.id} onPress={() => (buzz('orta'), sfx('roar', 0.6), act((x) => void celebrate(x, c.id)))} style={({ pressed }) => [pf.celBtn, pressed && { backgroundColor: '#2a1218' }]}>
@@ -361,6 +389,7 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
 const pf = StyleSheet.create({
   celK: { color: C.red, fontFamily: F.display, fontSize: 15, letterSpacing: 1 },
   celBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#3a1a22', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12 },
+  celBoost: { color: C.gold, fontFamily: F.semi, fontSize: 12, marginTop: 6 },
   celT: { flex: 1, color: C.text, fontFamily: F.semi, fontSize: 14 },
   tarih: { borderRadius: 12, borderWidth: 1, borderColor: C.gold, padding: 14, marginBottom: 10 },
   tarihText: { color: C.gold, fontFamily: F.semi, fontSize: 14, lineHeight: 20 },

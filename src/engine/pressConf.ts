@@ -3,7 +3,7 @@
 // maç gecesi seni takip eder: kazanırsan alkış, kaybedersen "sözünü yedi" manşetleri.
 import { L, LOC } from '../i18n';
 import { addHype } from './hype';
-import { mediaLevel } from './extraEvents';
+import { addDouble, mediaLevel } from './extraEvents';
 import { addFollowers, followers } from './fame';
 import { legendPress, legendPressPayout } from './legendRun';
 import { clamp, shuffle } from './rng';
@@ -445,6 +445,7 @@ export function pressAfterFight(s: GameState, won: boolean, yontem?: string, rau
     if (won && predHit(t, yontem, raunt)) {
       const bonus = Math.round(viralPay(s) * (1.5 + mediaLevel(s) * 0.25));
       s.para += bonus;
+      addDouble(s, 'tahmin', bonus);
       s.populerlik = clamp(s.populerlik + 5, 0, 100);
       addFollowers(s, Math.max(800, followers(s) * 0.04));
       s.haberler.unshift(L("🔮 Sonucu önceden söyledi ve tuttu! Manşetler onu konuşuyor."));

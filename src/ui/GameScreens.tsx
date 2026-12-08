@@ -413,7 +413,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
           <NotifyAsk s={s} />
           <ChampionHourCard />
           <LeagueCard s={s} compact />
-          <GymLeagueCard s={s} />
+          <GymLeagueCard s={s} act={act} />
           <RecordChase s={s} />
           <CareerDashboard s={s} />
           <LegacyPath s={s} />
@@ -617,7 +617,25 @@ export function EventScreen({ s, act }: { s: GameState; act: Act }) {
           <P style={{ marginBottom: 0 }}>{ev.sonuc}</P>
         </Card>
       ) : (
-        ev.secenekler.map((o, i) => <Choice key={i} n={i + 1} label={o} onPress={() => act((x) => chooseEvent(x, i))} />)
+        <>
+          {ev.secenekler.map((o, i) => (
+            <Choice key={i} n={i + 1} label={o} onPress={() => act((x) => chooseEvent(x, i))} />
+          ))}
+          {ev.id === 'ek:medyaKocu' ? (
+            <AdOffer
+              yer="medya_egitimi"
+              icon="microphone-variant"
+              title={L("Yarı fiyatına, kamp aksamadan")}
+              desc={L("Reklam izle: dersler yarı fiyatına ve akşamları olsun, kondisyon cezası olmasın.")}
+              onReward={() =>
+                act((x) => {
+                  x.pending.olay!.params.reklam = 1;
+                  chooseEvent(x, 0);
+                })
+              }
+            />
+          ) : null}
+        </>
       )}
     </Screen>
   );
