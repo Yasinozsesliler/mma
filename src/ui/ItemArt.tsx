@@ -13,18 +13,18 @@ const GOLD = '#f2c14e';
 const SILVER = '#c9ced6';
 
 /** Tüm nesneler 200×110 alanda, koyu vitrin zemini üzerinde çizilir. */
-function Stage({ children, tint = '#e63946', width }: { children: ReactNode; tint?: string; width: number }) {
+function Stage({ children, tint = '#e63946', width, light }: { children: ReactNode; tint?: string; width: number; light?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <Svg width={width} height={(width * 110) / 200} viewBox="0 0 200 110">
       <Defs>
         <RadialGradient id={`g${id}`} cx="50%" cy="45%" r="65%">
-          <Stop offset="0" stopColor={tint} stopOpacity={0.28} />
-          <Stop offset="1" stopColor="#07080b" stopOpacity={1} />
+          <Stop offset="0" stopColor={light ? '#ffffff' : tint} stopOpacity={light ? 1 : 0.28} />
+          <Stop offset="1" stopColor={light ? '#eef0f3' : '#07080b'} stopOpacity={1} />
         </RadialGradient>
       </Defs>
-      <Rect x={0} y={0} width={200} height={110} rx={8} fill={`url(#g${id})`} />
-      <Ellipse cx={100} cy={98} rx={60} ry={5} fill="#000" opacity={0.5} />
+      <Rect x={0} y={0} width={200} height={110} rx={light ? 0 : 8} fill={`url(#g${id})`} />
+      <Ellipse cx={100} cy={98} rx={60} ry={5} fill="#000" opacity={light ? 0.18 : 0.5} />
       {children}
     </Svg>
   );
@@ -398,18 +398,19 @@ const OBJ: Record<string, (c: string) => ReactNode> = {
 };
 
 /** Mağaza ürünü görseli: araba/ev kendi çizimlerini, diğerleri nesne çizimini kullanır. */
-export function ItemArt({ art, width = 260 }: { art: { kind: string; model: string; color?: string }; width?: number }) {
+/** light: açık zeminli ürün fotoğrafı (telefondaki alışveriş uygulamaları, Sepet/Arabalar gibi) */
+export function ItemArt({ art, width = 260, light }: { art: { kind: string; model: string; color?: string }; width?: number; light?: boolean }) {
   if (art.kind === 'car') return <CarArt model={art.model} color={art.color} width={width} />;
   if (art.kind === 'house') return <HouseArt model={art.model} width={width} />;
-  if (art.kind === 'watch') return <WatchArt {...(WATCH_STYLES[art.model] ?? WATCH_STYLES.celik)} width={width} tint={art.color} />;
+  if (art.kind === 'watch') return <WatchArt {...(WATCH_STYLES[art.model] ?? WATCH_STYLES.celik)} width={width} tint={art.color} light={light} />;
   const draw = OBJ[art.model];
-  return <Stage width={width} tint={art.color ?? '#e63946'}>{draw ? draw(art.color ?? '#e63946') : null}</Stage>;
+  return <Stage width={width} tint={art.color ?? '#e63946'} light={light}>{draw ? draw(art.color ?? '#e63946') : null}</Stage>;
 }
 
-export function WatchArt(props: Parameters<typeof Watch>[0] & { width?: number; tint?: string }) {
-  const { width = 260, tint = GOLD, ...w } = props;
+export function WatchArt(props: Parameters<typeof Watch>[0] & { width?: number; tint?: string; light?: boolean }) {
+  const { width = 260, tint = GOLD, light, ...w } = props;
   return (
-    <Stage width={width} tint={tint}>
+    <Stage width={width} tint={tint} light={light}>
       <Watch {...w} />
     </Stage>
   );

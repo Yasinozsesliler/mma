@@ -2,7 +2,7 @@
 import { L } from '../i18n';
 import { sfx } from '../audio';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CatalogPanel } from './CatalogPanel';
 import { money } from '../engine/career';
 import { VACATIONS } from '../engine/gyms';
@@ -28,53 +28,121 @@ const SUBS: [NonNullable<ShopItem['alt']>, string, IconName][] = [
   ['diger', L("DİĞER"), 'palette'],
 ];
 
-function ItemCard({ s, it, act, onMsg }: { s: GameState; it: ShopItem; act: Act; onMsg: (m: string) => void }) {
+/** Ekipman ve Yaşam ürünleri, Sepet/Arabalar gibi iki sütunlu açık kartlar; dokununca ayrıntı penceresi. */
+function ItemGrid({ s, items, act, onMsg }: { s: GameState; items: ShopItem[]; act: Act; onMsg: (m: string) => void }) {
+  const [w, setW] = useState(0);
+  const [open, setOpen] = useState<ShopItem | null>(null);
+  const cw = Math.floor(w * 0.485);
+  return (
+    <View>
+      <View style={sh.grid} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+        {w
+          ? items.map((it) => {
+              const have = owns(s, it.id);
+              const better = !have && outclassed(s, it);
+              const fx = itemEffects(it)[0];
+              return (
+                <Pressable key={it.id} onPress={() => setOpen(it)} style={({ pressed }) => [sh.gCard, { width: cw }, pressed && { transform: [{ scale: 0.97 }] }]}>
+                  <View style={[sh.gArt, { height: cw }]}>
+                    <Art it={it} width={cw} />
+                    {have ? (
+                      <View style={sh.own}>
+                        <Icon name="check-bold" size={12} color="#fff" />
+                      </View>
+                    ) : null}
+                    {better ? (
+                      <View style={sh.lock}>
+                        <Text style={sh.lockText}>{L("DAHA İYİSİ SENDE")}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  <View style={sh.gBody}>
+                    <Text style={sh.gName} numberOfLines={2}>
+                      {it.ad}
+                    </Text>
+                    {fx ? (
+                      <Text style={sh.gKind} numberOfLines={1}>
+                        {fx}
+                      </Text>
+                    ) : null}
+                    <Text style={[sh.gPrice, s.para < it.fiyat && !have && { color: '#9aa1aa' }]}>{money(it.fiyat)}</Text>
+                  </View>
+                </Pressable>
+              );
+            })
+          : null}
+      </View>
+      {open ? <ItemDetail s={s} it={open} act={act} onMsg={onMsg} onClose={() => setOpen(null)} /> : null}
+    </View>
+  );
+}
+
+function Art({ it, width }: { it: ShopItem; width: number }) {
+  if (it.art) return <ItemArt art={it.art} width={width} light />;
+  return <OctIcon name={it.ikon as IconName} color={it.kategori === 'ekipman' ? C.red : '#8e4fd6'} size={Math.round(width * 0.42)} />;
+}
+
+function ItemDetail({ s, it, act, onMsg, onClose }: { s: GameState; it: ShopItem; act: Act; onMsg: (m: string) => void; onClose: () => void }) {
+  const [w, setW] = useState(0);
   const have = owns(s, it.id);
   const better = !have && outclassed(s, it);
   const afford = s.para >= it.fiyat;
-  const color = it.kategori === 'ekipman' ? C.red : '#b57bff';
   return (
-    <View style={[sh.card, have && { borderColor: C.green }]}>
-      {it.art ? (
-        <View style={sh.art}>
-          <ItemArt art={it.art} width={280} />
-        </View>
-      ) : null}
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        {it.art ? null : <OctIcon name={it.ikon as IconName} color={have ? C.green : color} size={50} />}
-        <View style={{ flex: 1 }}>
-          <Text style={sh.name}>{it.ad}</Text>
-          <Text style={sh.desc}>{it.aciklama}</Text>
-        </View>
-      </View>
-      <View style={sh.effects}>
-        {itemEffects(it).map((e) => (
-          <Pill key={e} text={e} color={C.gold} />
-        ))}
-      </View>
-      <View style={sh.footer}>
-        <Text style={[sh.price, SLANT, !afford && !have && { color: C.faint }]}>{money(it.fiyat)}</Text>
-        {have ? (
-          <Pill text={L("SAHİPSİN")} icon="check-decagram" color={C.green} />
-        ) : better ? (
-          <Pill text={L("DAHA İYİSİ SENDE")} color={C.faint} />
-        ) : (
-          <Pressable
-            disabled={!afford}
-            onPress={() =>
-              act((x) => {
-                const before = x.para;
-                onMsg(buy(x, it.id));
-                if (x.para < before) sfx('cash');
-              })
-            }
-            style={({ pressed }) => [sh.buy, { opacity: !afford ? 0.35 : pressed ? 0.7 : 1 }]}
-          >
-            <Text style={sh.buyText}>{afford ? L("SATIN AL") : L("PARA YETMİYOR")}</Text>
+    <Modal transparent animationType="fade" visible onRequestClose={onClose}>
+      <Pressable style={sh.backdrop} onPress={onClose}>
+        <Pressable style={sh.sheet} onPress={() => undefined}>
+          <ScrollView contentContainerStyle={{ paddingBottom: 18 }}>
+            <View style={sh.bigArt} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+              {w ? <Art it={it} width={Math.min(w, 420)} /> : null}
+            </View>
+            <View style={{ paddingHorizontal: 16, gap: 4 }}>
+              <Text style={sh.dBrand}>{it.kategori === 'ekipman' ? L("EKİPMAN") : L("YAŞAM")}</Text>
+              <Text style={[sh.dTitle, SLANT]}>{it.ad}</Text>
+              <Text style={sh.dDesc}>{it.aciklama}</Text>
+              <View style={sh.chips}>
+                {itemEffects(it).map((e) => (
+                  <View key={e} style={sh.chip}>
+                    <Text style={sh.chipText}>{e}</Text>
+                  </View>
+                ))}
+              </View>
+              <Text style={sh.dPrice}>{money(it.fiyat)}</Text>
+              {have ? (
+                <View style={[sh.btn, { backgroundColor: '#2e9b5f' }]}>
+                  <Icon name="check-decagram" size={16} color="#fff" />
+                  <Text style={sh.btnText}>{L("SAHİPSİN")}</Text>
+                </View>
+              ) : better ? (
+                <View style={[sh.btn, { backgroundColor: '#6b7079' }]}>
+                  <Text style={sh.btnText}>{L("DAHA İYİSİ SENDE")}</Text>
+                </View>
+              ) : (
+                <Pressable
+                  disabled={!afford}
+                  onPress={() =>
+                    act((x) => {
+                      const before = x.para;
+                      onMsg(buy(x, it.id));
+                      if (x.para < before) {
+                        sfx('cash');
+                        onClose();
+                      }
+                    })
+                  }
+                  style={({ pressed }) => [sh.btn, { opacity: !afford ? 0.4 : pressed ? 0.8 : 1 }]}
+                >
+                  <Icon name="cart" size={16} color="#fff" />
+                  <Text style={sh.btnText}>{afford ? L("SATIN AL") : L("PARA YETMİYOR")}</Text>
+                </Pressable>
+              )}
+            </View>
+          </ScrollView>
+          <Pressable onPress={onClose} style={sh.close} accessibilityLabel={L("Kapat")}>
+            <Icon name="close" size={20} color="#111" />
           </Pressable>
-        )}
-      </View>
-    </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -153,7 +221,7 @@ export function ShopBody({ s, act, tab }: { s: GameState; act: Act; tab: Tab }) 
             );
           })
         : tab === 'ekipman' || tab === 'yasam'
-          ? items.map((it) => <ItemCard key={it.id} s={s} it={it} act={act} onMsg={setMsg} />)
+          ? <ItemGrid s={s} items={items} act={act} onMsg={setMsg} />
           : null}
     </View>
   );
@@ -164,6 +232,29 @@ const sh = StyleSheet.create({
   sub: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 3, paddingHorizontal: 10, paddingVertical: 7, transform: [{ skewX: '-8deg' }] },
   subOn: { backgroundColor: C.gold, borderColor: C.gold },
   subText: { color: C.dim, fontFamily: F.display, fontSize: 12, letterSpacing: 0.6 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
+  gCard: { backgroundColor: '#ffffff', borderRadius: 12, overflow: 'hidden' },
+  gArt: { backgroundColor: '#eef0f3', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  own: { position: 'absolute', left: 6, top: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#2e9b5f', alignItems: 'center', justifyContent: 'center' },
+  lock: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', backgroundColor: 'rgba(15,16,20,0.72)', paddingVertical: 4 },
+  lockText: { color: '#fff', fontFamily: F.semi, fontSize: 10.5 },
+  gBody: { padding: 9, gap: 1 },
+  gName: { color: '#111', fontFamily: F.bold, fontSize: 13.5 },
+  gKind: { color: '#8d939b', fontFamily: F.body, fontSize: 11 },
+  gPrice: { color: '#111', fontFamily: F.black, fontSize: 15, marginTop: 2 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  sheet: { maxHeight: '90%', backgroundColor: '#ffffff', borderTopLeftRadius: 18, borderTopRightRadius: 18, overflow: 'hidden', width: '100%', maxWidth: 560, alignSelf: 'center' },
+  bigArt: { width: '100%', aspectRatio: 1.25, backgroundColor: '#eef0f3', marginBottom: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  close: { position: 'absolute', right: 12, top: 12, width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
+  dBrand: { color: '#f07a2a', fontFamily: F.bold, fontSize: 12, letterSpacing: 1.5 },
+  dTitle: { color: '#111', fontFamily: F.display, fontSize: 26, lineHeight: 30 },
+  dDesc: { color: '#6b7079', fontFamily: F.body, fontSize: 13.5, lineHeight: 19 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  chip: { backgroundColor: '#f1f2f5', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 5 },
+  chipText: { color: '#3a3f47', fontFamily: F.semi, fontSize: 12 },
+  dPrice: { color: '#111', fontFamily: F.black, fontSize: 26, marginTop: 10 },
+  btn: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f07a2a', borderRadius: 12, paddingVertical: 14, marginTop: 12 },
+  btnText: { color: '#fff', fontFamily: F.display, fontSize: 16, letterSpacing: 0.8 },
   art: { alignItems: 'center', backgroundColor: '#07080b', borderRadius: 6, paddingVertical: 6, marginBottom: 10 },
   capBox: { backgroundColor: C.card, borderWidth: 1, borderColor: C.goldDeep, borderRadius: R, padding: 12, marginBottom: 12 },
   capLabel: { color: C.gold, fontFamily: F.display, fontSize: 12, letterSpacing: 1.5 },
