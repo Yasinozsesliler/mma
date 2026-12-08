@@ -1,0 +1,62 @@
+{
+ "productId": "ilk_kan_paketi",
+ "referenceName": "Ilk Kan Paketi",
+ "type": "NON_CONSUMABLE",
+ "usd": "0.99",
+ "reviewNote": "Offered once, for 48 hours, after the player's first career win (Career screen card and post-fight popup). Contents: $25,000 in-game cash, the exclusive First Blood shorts and gloves (Locker), the first defeated opponent's album card turns shiny, and a 3-day trial of the 10% shop discount and Premium-only shop items in the in-game phone. Screenshot shows the offer card on the Career screen.",
+ "screenshot": "store/iap/ilk_kan_paketi.png",
+ "yerel": {
+  "tr": [
+   "İlk Kan Paketi",
+   "Para, özel takım, parlak kart, Premium tadımı"
+  ],
+  "en-US": [
+   "First Blood Pack",
+   "Cash, exclusive kit, shiny card, Premium try"
+  ],
+  "en-GB": [
+   "First Blood Pack",
+   "Cash, exclusive kit, shiny card, Premium try"
+  ],
+  "de-DE": [
+   "First-Blood-Paket",
+   "Geld, Outfit, Glanzkarte, Premium-Test"
+  ],
+  "es-ES": [
+   "Pack Primera Sangre",
+   "Dinero, equipo, carta brillante, Premium"
+  ],
+  "es-MX": [
+   "Pack Primera Sangre",
+   "Dinero, equipo, carta brillante, Premium"
+  ],
+  "fr-FR": [
+   "Pack Premier Sang",
+   "Argent, tenue, carte brillante, essai Premium"
+  ],
+  "it": [
+   "Pacchetto Primo Sangue",
+   "Soldi, kit, carta brillante, prova Premium"
+  ],
+  "pt-BR": [
+   "Pacote Primeiro Sangue",
+   "Dinheiro, kit, carta brilhante, Premium"
+  ],
+  "ru": [
+   "Пакет «Первая кровь»",
+   "Деньги, комплект, карта, пробный Премиум"
+  ],
+  "pl": [
+   "Pakiet Pierwsza Krew",
+   "Pieniądze, strój, karta, próbne Premium"
+  ],
+  "id": [
+   "Paket Darah Pertama",
+   "Uang, kostum, kartu berkilau, coba Premium"
+  ],
+  "ar-SA": [
+   "حزمة الدم الأول",
+   "مال وطقم وبطاقة لامعة وتجربة بريميوم"
+  ]
+ }
+}

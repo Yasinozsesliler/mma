@@ -1,0 +1,54 @@
+# App Store Connect'te uygulama içi ürün oluşturur (store/iap/<ürün>.json): ad, diller, fiyat, ülkeler, inceleme görseli.
+# Çalıştırma: asc-iap dalına push (ya da Actions › "App Store ürünü oluştur" › Run workflow).
+# Gizli anahtar: IOS_CREDENTIALS_B64 (iOS derlemesiyle aynı; içindeki App Store Connect API anahtarı kullanılır).
+name: App Store ürünü oluştur
+
+on:
+  workflow_dispatch:
+    inputs:
+      urun:
+        description: 'Ürün dosyası'
+        default: 'store/iap/ilk_kan_paketi.json'
+      gonder:
+        description: 'Hemen incelemeye gönder'
+        type: boolean
+        default: false
+  push:
+    branches: [asc-iap]
+
+permissions:
+  contents: read
+
+jobs:
+  iap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: API anahtarı
+        env:
+          IOS_CREDENTIALS_B64: ${{ secrets.IOS_CREDENTIALS_B64 }}
+        run: |
+          if [ -z "$IOS_CREDENTIALS_B64" ]; then echo "IOS_CREDENTIALS_B64 gizli anahtarı eksik"; exit 1; fi
+          echo "$IOS_CREDENTIALS_B64" | base64 --decode | tar xzf -
+          ls credentials/*.p8 > /dev/null
+
+      - name: Ürünü oluştur
+        env:
+          SUBMIT: ${{ inputs.gonder && '1' || '0' }}
+        run: node scripts/asc-iap.mjs "${{ inputs.urun || 'store/iap/ilk_kan_paketi.json' }}" 2>&1 | tee iap.log; exit ${PIPESTATUS[0]}
+
+      - if: always()
+        run: rm -rf credentials credentials.json
+
+      - if: always()
+        run: |
+          echo '### Ürün günlüğü' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -n 60 iap.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
