@@ -11,8 +11,8 @@ import { FigureHD } from './rigBody';
 export { HIP_H, joints, lerpPose, POSES, type Pose, type PoseName } from './rigMath';
 
 /** bare: eldivensiz (ör. ip atlama); ref: hakem */
-export type ShortsPattern = 'alev' | 'simsek' | 'kaplan' | 'yildiz';
-export type Kit = { shorts: string; trim: string; glove: string; ref?: boolean; bare?: boolean; /** Şort deseni ve rengi */ desen?: ShortsPattern; desenRenk?: string; /** Üst giysi: güreş mayosu (singlet) ya da grappling rashguard'ı (şort renginde) */ ust?: 'singlet' | 'rash' };
+export type ShortsPattern = 'alev' | 'simsek' | 'kaplan' | 'yildiz' | 'damla';
+export type Kit = { shorts: string; trim: string; glove: string; /** Eldivenin bilek bandı rengi (yoksa eldiven renginin koyusu) */ gloveTrim?: string; ref?: boolean; bare?: boolean; /** Şort deseni ve rengi */ desen?: ShortsPattern; desenRenk?: string; /** Üst giysi: güreş mayosu (singlet) ya da grappling rashguard'ı (şort renginde) */ ust?: 'singlet' | 'rash' };
 
 type P2 = { x: number; y: number };
 /** Şort bacağı (kalça a → uyluk ortası b) üzerine desen. */
@@ -29,6 +29,32 @@ export function Pattern({ a, b, kind, color, op = 1 }: { a: P2; b: P2; kind: Sho
     // Paçadan yukarı yükselen üç alev dili
     const tongues = [-4.6, 0, 4.6].map((k, i) => P([at(1.05, k - 2.4), at(0.45 - (i === 1 ? 0.18 : 0), k + 1.2), at(0.72, k + 0.4), at(0.6, k + 2.6), at(1.05, k + 2.4)]) + ' Z');
     return <Path d={tongues.join(' ')} fill={color} opacity={0.92 * op} />;
+  }
+  if (kind === 'damla') {
+    // Bel bandından aşağı süzülen kan damlaları: farklı uzunlukta, uçları damla gibi şişkin
+    const drips = [
+      [-5.4, 0.5, 1.1],
+      [-2.9, 0.85, 1.3],
+      [-0.4, 0.38, 1.0],
+      [2.2, 0.7, 1.25],
+      [4.6, 0.3, 0.9],
+      [6.2, 0.58, 1.0],
+    ] as const;
+    const d0 = drips
+      .map(([k, t, w]) => {
+        const top1 = at(0.02, k - w * 0.6);
+        const top2 = at(0.02, k + w * 0.6);
+        const neck1 = at(t * 0.8, k - w * 0.32);
+        const neck2 = at(t * 0.8, k + w * 0.32);
+        const tip = at(t + 0.1, k);
+        const b1 = at(t, k - w * 0.62);
+        const b2 = at(t, k + w * 0.62);
+        return `M${top1.x.toFixed(2)} ${top1.y.toFixed(2)} L${neck1.x.toFixed(2)} ${neck1.y.toFixed(2)} Q${b1.x.toFixed(2)} ${b1.y.toFixed(2)} ${tip.x.toFixed(2)} ${tip.y.toFixed(2)} Q${b2.x.toFixed(2)} ${b2.y.toFixed(2)} ${neck2.x.toFixed(2)} ${neck2.y.toFixed(2)} L${top2.x.toFixed(2)} ${top2.y.toFixed(2)} Z`;
+      })
+      .join(' ');
+    // Bel hizasında kesintisiz kan şeridi
+    const band = P([at(0, -6.8), at(0, 6.8), at(0.06, 6.8), at(0.06, -6.8)]) + ' Z';
+    return <Path d={band + ' ' + d0} fill={color} opacity={0.95 * op} />;
   }
   if (kind === 'simsek') return <Path d={P([at(0.15, 3.5), at(0.5, -2.5), at(0.55, 2), at(0.95, -3.5)])} stroke={color} strokeWidth={1.8} fill="none" strokeLinejoin="round" opacity={0.95 * op} />;
   if (kind === 'kaplan')
@@ -72,7 +98,7 @@ function Limb({ a, b, w, color, muscle = 1.12 }: { a: { x: number; y: number }; 
   );
 }
 
-export function Glove({ at, dir, color, bare, skin }: { at: { x: number; y: number }; dir: number; color: string; bare?: boolean; skin: string }) {
+export function Glove({ at, dir, color, bare, skin, trim }: { at: { x: number; y: number }; dir: number; color: string; bare?: boolean; skin: string; trim?: string }) {
   if (bare) return <Circle cx={at.x} cy={at.y} r={3.4} fill={skin} />;
   const d = down(dir);
   const c = add(at, d, 2);
@@ -80,7 +106,7 @@ export function Glove({ at, dir, color, bare, skin }: { at: { x: number; y: numb
   return (
     <G>
       <Line x1={at.x} y1={at.y} x2={at.x - d.x * 2.5} y2={at.y - d.y * 2.5} stroke={shade(color, -40)} strokeWidth={5} />
-      <Line x1={at.x - d.x * 0.6} y1={at.y - d.y * 0.6} x2={at.x - d.x * 1.6} y2={at.y - d.y * 1.6} stroke="#f2f2f2" strokeOpacity={0.55} strokeWidth={5.2} />
+      <Line x1={at.x - d.x * 0.6} y1={at.y - d.y * 0.6} x2={at.x - d.x * 1.6} y2={at.y - d.y * 1.6} stroke={trim ?? '#f2f2f2'} strokeOpacity={trim ? 0.95 : 0.55} strokeWidth={5.2} />
       <Circle cx={c.x} cy={c.y} r={5.4} fill={shade(color, -45)} />
       <Circle cx={c.x - 0.3} cy={c.y - 0.3} r={5} fill={color} />
       <Ellipse cx={th.x} cy={th.y} rx={1.8} ry={2.4} fill={shade(color, -20)} />
@@ -211,7 +237,7 @@ function FigureClassic({ p, look, kit, hasar = 0, build = 0 }: { p: Pose; look: 
       <Ellipse cx={j.anR.x + 2.5} cy={j.anR.y + 1} rx={5} ry={2.4} fill={ref ? '#111' : skinD} />
       <Limb a={j.shR} b={j.elR} w={7.5 * lw} color={kit.ust === 'rash' ? shade(kit.shorts, -30) : shade(armC, -26)} />
       <Limb a={j.elR} b={j.wrR} w={6.5 * lw} color={shade(armC, -26)} />
-      <Glove at={j.wrR} dir={p.aR1 + p.aR2} color={shade(kit.glove, -25)} bare={ref || kit.bare} skin={skinD} />
+      <Glove at={j.wrR} dir={p.aR1 + p.aR2} color={shade(kit.glove, -25)} bare={ref || kit.bare} skin={skinD} trim={kit.gloveTrim && shade(kit.gloveTrim, -25)} />
 
       {/* Gövde */}
       <Path d={torsoPath} fill={shade(ref ? kit.shorts : skin, -70)} opacity={0.5} transform="translate(0.6 0.6)" />
@@ -290,7 +316,7 @@ function FigureClassic({ p, look, kit, hasar = 0, build = 0 }: { p: Pose; look: 
         <Line x1={j.shL.x + (j.elL.x - j.shL.x) * 0.2} y1={j.shL.y + (j.elL.y - j.shL.y) * 0.2} x2={j.shL.x + (j.elL.x - j.shL.x) * 0.85} y2={j.shL.y + (j.elL.y - j.shL.y) * 0.85} stroke="#1d1d1d" strokeWidth={2.6} strokeDasharray="2 1.5" opacity={0.5} />
       ) : null}
       <Limb a={j.elL} b={j.wrL} w={6.8 * lw} color={armC} />
-      <Glove at={j.wrL} dir={p.aL1 + p.aL2} color={kit.glove} bare={ref || kit.bare} skin={skin} />
+      <Glove at={j.wrL} dir={p.aL1 + p.aL2} color={kit.glove} bare={ref || kit.bare} skin={skin} trim={kit.gloveTrim} />
     </G>
   );
 }

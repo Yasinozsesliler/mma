@@ -49,6 +49,10 @@ export const UPGRADE_SKU = 'tam_paket_yukseltme';
  *  Tam Paket, Şampiyon Paketi ve Efsaneler Paketi'ne DAHİL DEĞİLDİR. Önerilen ≈ 2,99 $ (bütün ülkelerde aynı). */
 export const ANADOLU_SKU = 'anadolu_efsaneleri';
 
+/** İlk Kan Paketi: ilk galibiyetten sonra bir kez, 48 saat sunulan başlangıç paketi (0,99 $, her ülkede aynı).
+ *  İçinde: oyun parası, İlk Kan şort ve eldiveni, nadir kart, 3 günlük Premium tadımı (yalnız %10 indirim ve 👑 ürünler). */
+export const FIRSTBLOOD_SKU = 'ilk_kan_paketi';
+
 /** Sezon Kartı: o ayın sezonunun Şampiyon sırasını açar (tek seferlik, yalnız o sezon). Sezon numarası → mağaza ürünü.
  *  Ürünü olmayan ayda Şampiyon sırası yalnızca Şampiyon Paketi ile açılır. Önerilen 2,99 $. */
 export const SEASON_PASS_SKUS: Record<number, string> = { 3: 'sezon_karti_kis' };

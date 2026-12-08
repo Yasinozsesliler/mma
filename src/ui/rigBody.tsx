@@ -234,7 +234,7 @@ export function FigureHD({ p, look, kit, hasar = 0, build = 0 }: { p: Pose; look
             ) : null}
           </>
         ) : null}
-        {kit.bare || ref ? <Fist at={wr} dir={a1 + a2} skin={near ? skin : skinD} /> : lite ? <Glove at={wr} dir={a1 + a2} color={near ? kit.glove : shade(kit.glove, -25)} skin={skin} /> : <GloveHD at={wr} dir={a1 + a2} color={near ? kit.glove : shade(kit.glove, -25)} skin={near ? skin : skinD} />}
+        {kit.bare || ref ? <Fist at={wr} dir={a1 + a2} skin={near ? skin : skinD} /> : lite ? <Glove at={wr} dir={a1 + a2} color={near ? kit.glove : shade(kit.glove, -25)} skin={skin} trim={kit.gloveTrim && (near ? kit.gloveTrim : shade(kit.gloveTrim, -25))} /> : <GloveHD at={wr} dir={a1 + a2} color={near ? kit.glove : shade(kit.glove, -25)} skin={near ? skin : skinD} trim={kit.gloveTrim && (near ? kit.gloveTrim : shade(kit.gloveTrim, -25))} />}
       </G>
     );
   };

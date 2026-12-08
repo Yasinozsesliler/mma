@@ -144,7 +144,7 @@ export function HeadHD({ c, ang, look, skin, hasar = 0 }: { c: V; ang: number; l
 }
 
 /** Açık parmaklı MMA eldiveni: bilek bandı, dolgulu boğum, kıvrık parmaklar ve başparmak */
-export function GloveHD({ at, dir, color, skin }: { at: V; dir: number; color: string; skin: string }) {
+export function GloveHD({ at, dir, color, skin, trim }: { at: V; dir: number; color: string; skin: string; trim?: string }) {
   const d = down(dir);
   const n = { x: -d.y, y: d.x };
   const ang = (Math.atan2(d.y, d.x) * 180) / Math.PI;
@@ -156,8 +156,8 @@ export function GloveHD({ at, dir, color, skin }: { at: V; dir: number; color: s
   return (
     <G>
       {/* Bilek bandı */}
-      <Ellipse cx={cuff.x} cy={cuff.y} rx={2.4} ry={3.4} fill={shade(color, -45)} transform={rot(cuff)} />
-      <Ellipse cx={cuff.x - 0.2} cy={cuff.y - 0.2} rx={2.1} ry={3.1} fill={shade(color, -10)} transform={rot(cuff)} />
+      <Ellipse cx={cuff.x} cy={cuff.y} rx={2.4} ry={3.4} fill={shade(trim ?? color, -45)} transform={rot(cuff)} />
+      <Ellipse cx={cuff.x - 0.2} cy={cuff.y - 0.2} rx={2.1} ry={3.1} fill={trim ?? shade(color, -10)} transform={rot(cuff)} />
       <Line x1={add(cuff, n, 2.6).x} y1={add(cuff, n, 2.6).y} x2={add(cuff, n, -2.6).x} y2={add(cuff, n, -2.6).y} stroke="#f2f2f2" strokeWidth={0.9} opacity={0.5} />
       {/* Parmaklar (dolgunun altında, ten renginde) */}
       <Ellipse cx={fing.x} cy={fing.y} rx={2.6} ry={1.7} fill={shade(skin, -30)} transform={rot(fing)} />

@@ -42,18 +42,19 @@ function lockText(x: Cosmetic) {
   if (k.tur === 'basari') return k.aciklama;
   if (k.tur === 'sampiyon') return L("Şampiyon Paketi ile gelir");
   if (k.tur === 'anadolu') return L("Anadolu Efsaneleri paketi ile gelir");
+  if (k.tur === 'ilkkan') return L("İlk Kan Paketi ile gelir");
   if (k.tur === 'paket') return PACK_STORE ? L("{0} paketinde", [PACK_NAME[k.sku]]) : L("Tam Paket'te");
   if (k.tur === 'sezon') return k.pro ? L("Sezon Kemeri · {0}. basamak (Şampiyon)", [k.basamak]) : L("Sezon Kemeri · {0}. basamak", [k.basamak]);
   return '';
 }
 
 /** Kafesteki dövüşçü, seçili kıyafetle. */
-function KitPreview({ look, x, eldiven, size = 120 }: { look: Appearance; x: Cosmetic; eldiven: string; size?: number }) {
+function KitPreview({ look, x, eldiven, bilek, size = 120 }: { look: Appearance; x: Cosmetic; eldiven: string; bilek?: string; size?: number }) {
   return (
     <Svg width={size} height={size * 1.25} viewBox="0 0 100 125">
       <Ellipse cx={50} cy={118} rx={22} ry={4} fill="#000" opacity={0.35} />
       <G transform={`translate(50 ${118 - HIP_H * 1.1}) scale(1.1 1.1)`}>
-        <Figure p={POSES.stance} look={look} kit={{ shorts: x.renk[0], trim: x.renk[1], glove: eldiven, desen: x.desen, desenRenk: x.desenRenk }} />
+        <Figure p={POSES.stance} look={look} kit={{ shorts: x.renk[0], trim: x.renk[1], glove: eldiven, gloveTrim: bilek, desen: x.desen, desenRenk: x.desenRenk }} />
       </G>
     </Svg>
   );
@@ -63,7 +64,7 @@ const PLAIN: Cosmetic = { id: '_', slot: 'sort', ad: '', renk: ['#2a2d33', '#555
 
 export function Swatch({ x, look }: { x: Cosmetic; look: Appearance }) {
   if (x.slot === 'sort') return <KitPreview look={look} x={x} eldiven="#b8121f" size={64} />;
-  if (x.slot === 'eldiven') return <KitPreview look={look} x={PLAIN} eldiven={x.renk[0]} size={64} />;
+  if (x.slot === 'eldiven') return <KitPreview look={look} x={PLAIN} eldiven={x.renk[0]} bilek={x.renk[1]} size={64} />;
   if (x.slot === 'cerceve') return <FighterAvatar look={look} size={62} ring={x.renk[0] ?? C.red} />;
   if (x.slot === 'kemer') return <Belt org="ufc" width={110} skin={x.renk.length ? x.renk : null} />;
   if (x.slot === 'unvan' || x.slot === 'kafes' || x.slot === 'kart') {
@@ -155,7 +156,7 @@ function PackCard({ p, onTry, look }: { p: (typeof PACKS)[number]; onTry: () => 
   return (
     <LinearGradient colors={[`${p.renk}${big ? '40' : '26'}`, '#0c0d10']} style={[ls.pack, { borderColor: `${p.renk}88` }, big && { borderWidth: 1.5 }]}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        {sort ? <KitPreview look={look} x={sort} eldiven={eld?.renk[0] ?? '#b8121f'} size={big ? 84 : 62} /> : null}
+        {sort ? <KitPreview look={look} x={sort} eldiven={eld?.renk[0] ?? '#b8121f'} bilek={eld?.renk[1]} size={big ? 84 : 62} /> : null}
         <View style={{ flex: 1, gap: 4 }}>
           <RarityTag r={p.nadir} />
           <Text style={[ls.packTitle, SLANT, big && { fontSize: 21 }]}>{p.ad.toLocaleUpperCase(LOC)}</Text>
@@ -316,7 +317,7 @@ export function LockerScreen({ look = DEFAULT_LOOK, onExit }: { look?: Appearanc
   // Sezon ödülleri: yalnızca bu sezonunkiler ve sahip olunanlar (geçmiş sezonlar dolabı kalabalıklaştırmasın)
   // Bölgesel paket içerikleri yalnızca paketin satıldığı ülkelerde (ya da sahibine) görünür
   const anadoluVisible = useAnadoluVisible();
-  const visible = (x: Cosmetic) => (x.id !== 'eld_karacuma' && (x.kaynak.tur !== 'sezon' || x.kaynak.sezon === seasonIndex()) && (!x.bolge || anadoluVisible)) || unlocked(x);
+  const visible = (x: Cosmetic) => (x.id !== 'eld_karacuma' && x.kaynak.tur !== 'ilkkan' && (x.kaynak.tur !== 'sezon' || x.kaynak.sezon === seasonIndex()) && (!x.bolge || anadoluVisible)) || unlocked(x);
   const sayilan = COSMETICS.filter((x) => visible(x) && (PACK_STORE || (x.kaynak.tur !== 'paket' && x.kaynak.tur !== 'sampiyon') || unlocked(x)));
   const total = sayilan.length;
   const have = sayilan.filter(unlocked).length;
@@ -377,7 +378,7 @@ export function LockerScreen({ look = DEFAULT_LOOK, onExit }: { look?: Appearanc
         </Svg>
         {fx ? <WalkoutFx kind={fx} w={heroW} h={250} dense={0.6} /> : null}
         <View style={ls.heroRow}>
-          <KitPreview look={look} x={sort} eldiven={eld.renk[0]} size={150} />
+          <KitPreview look={look} x={sort} eldiven={eld.renk[0]} bilek={eld.renk[1]} size={150} />
           <View style={{ flex: 1, alignItems: 'center', gap: 10 }}>
             <FighterAvatar look={look} size={72} ring={cer.renk[0] ?? C.red} />
             <Belt org="ufc" width={136} skin={kem.renk.length ? kem.renk : null} />

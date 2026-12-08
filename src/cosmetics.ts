@@ -76,7 +76,7 @@ export function useUnlocked() {
 export function playerKit() {
   const o = ownedSet();
   const s = equipped('sort', o);
-  return { shorts: s.renk[0], trim: s.renk[1], glove: equipped('eldiven', o).renk[0], desen: s.desen, desenRenk: s.desenRenk };
+  return { shorts: s.renk[0], trim: s.renk[1], glove: equipped('eldiven', o).renk[0], gloveTrim: equipped('eldiven', o).renk[1], desen: s.desen, desenRenk: s.desenRenk };
 }
 
 /** Kafese giriş efekti (yoksa null). */

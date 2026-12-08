@@ -3,7 +3,7 @@
 import { L } from '../i18n';
 import type { Walkout } from '../audio/types';
 import type { CosmeticSku } from '../monetization/skus';
-import { ANADOLU_SKU, BUNDLE_SKU, PREMIUM_SKU } from '../monetization/skus';
+import { ANADOLU_SKU, BUNDLE_SKU, FIRSTBLOOD_SKU, PREMIUM_SKU } from '../monetization/skus';
 import type { DailyStore } from './daily';
 import { nemesisBeaten } from './nemesis';
 import type { GameState } from './types';
@@ -20,7 +20,7 @@ export const RARITY: Record<Rarity, { ad: () => string; renk: string; sira: numb
   epik: { ad: () => L("Epik"), renk: '#b388ff', sira: 2 },
   efsane: { ad: () => L("Efsanevi"), renk: '#f2c14e', sira: 3 },
 };
-export type Pattern = 'alev' | 'simsek' | 'kaplan' | 'yildiz';
+export type Pattern = 'alev' | 'simsek' | 'kaplan' | 'yildiz' | 'damla';
 export type FxKind = 'ates' | 'duman' | 'konfeti' | 'simsek' | 'kar';
 
 /** Açılma koşullarının okunduğu özet: bütün kariyerlerin ve günlük dövüşün en iyileri. */
@@ -33,6 +33,8 @@ type Source =
   | { tur: 'sampiyon' }
   /** Anadolu Efsaneleri paketi (yalnızca o paketle; başka paket açmaz) */
   | { tur: 'anadolu' }
+  /** İlk Kan Paketi (ilk galibiyetten sonra bir kez sunulan başlangıç paketi) */
+  | { tur: 'ilkkan' }
   /** Sezon Kemeri ödülü (season.ts): alınınca açılanlar listesine eklenir */
   | { tur: 'sezon'; sezon: number; basamak: number; pro: boolean };
 
@@ -40,7 +42,7 @@ export type Cosmetic = {
   id: string;
   slot: CosSlot;
   ad: string;
-  /** sort: [şort, şerit] · eldiven: [eldiven] · cerceve: [halka] · kemer: [metal açık, metal koyu, kayış, taş] · kafes: [vurgu, tel] · kart: [zemin, şerit, vurgu] */
+  /** sort: [şort, şerit] · eldiven: [eldiven, bilek bandı?] · cerceve: [halka] · kemer: [metal açık, metal koyu, kayış, taş] · kafes: [vurgu, tel] · kart: [zemin, şerit, vurgu] */
   renk: string[];
   giris?: Walkout;
   /** Şort deseni ve rengi */
@@ -63,6 +65,7 @@ const basari = (aciklama: string, kosul: (c: UnlockCtx) => boolean): Source => (
 
 export const COSMETICS: Cosmetic[] = [
   // Şort
+  { id: 'sort_ilkkan', slot: 'sort', ad: L("İlk Kan"), renk: ['#0b0b0e', '#c1121f'], desen: 'damla', desenRenk: '#c1121f', nadir: 'epik', kaynak: { tur: 'ilkkan' } },
   { id: 'sort_klasik', slot: 'sort', ad: L("Kırmızı Köşe"), renk: ['#c1121f', '#ffffff'], kaynak: hazir },
   { id: 'sort_gece', slot: 'sort', ad: L("Gece"), renk: ['#15161a', '#e63946'], kaynak: basari(L("Profesyonel kariyerde 5 galibiyet"), (c) => c.galibiyet >= 5) },
   { id: 'sort_seri', slot: 'sort', ad: L("Seri Ustası"), renk: ['#f77f00', '#15161a'], kaynak: basari(L("Günün Dövüşü'nde 7 günlük seri"), (c) => c.gunlukSeri >= 7) },
@@ -96,6 +99,7 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'sort_bogaz', slot: 'sort', ad: L("Boğaz"), renk: ['#0a2342', '#2ec4b6'], desen: 'kaplan', desenRenk: '#2ec4b6', nadir: 'efsane', bolge: 'anadolu', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Deniz Aydın']), (c) => c.ozel.includes('sort_bogaz')) },
   { id: 'sort_balkabagi', slot: 'sort', ad: L("Balkabağı"), renk: ['#f77f00', '#111111'], kaynak: basari(L("Korku Gecesi etkinliği (sınırlı süre)"), (c) => c.ozel.includes('sort_balkabagi')) },
   // Eldiven
+  { id: 'eld_ilkkan', slot: 'eldiven', ad: L("İlk Kan"), renk: ['#8e0b14', '#0b0b0e'], nadir: 'epik', kaynak: { tur: 'ilkkan' } },
   { id: 'eld_klasik', slot: 'eldiven', ad: L("Kırmızı"), renk: ['#b8121f'], kaynak: hazir },
   { id: 'eld_siyah', slot: 'eldiven', ad: L("Siyah"), renk: ['#1b1e24'], kaynak: basari(L("İlk nakavt galibiyeti"), (c) => c.ko >= 1) },
   { id: 'eld_beyaz', slot: 'eldiven', ad: L("Beyaz"), renk: ['#e8e8e8'], kaynak: basari(L("3 submission galibiyeti"), (c) => c.sub >= 3) },
@@ -228,6 +232,7 @@ export function isUnlocked(x: Cosmetic, earned: ReadonlySet<string>, owned: Read
   if (k.tur === 'basari' || k.tur === 'sezon') return earned.has(x.id);
   if (k.tur === 'sampiyon') return owned.has(PREMIUM_SKU);
   if (k.tur === 'anadolu') return owned.has(ANADOLU_SKU);
+  if (k.tur === 'ilkkan') return owned.has(FIRSTBLOOD_SKU);
   return packOwned(owned, k.sku);
 }
 
