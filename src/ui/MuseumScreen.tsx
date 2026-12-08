@@ -88,7 +88,7 @@ export function MuseumScreen({ s, act }: { s: GameState; act: Act }) {
         </View>
       ) : (
         <Text style={ms.empty}>
-          {tab === 'tatil' ? L("Henüz kartpostal yok. Mağaza › Tatil'den bir yere git, dönüşte kartpostalın burada olsun.") : L("Aile albümü boş. Evlilik, çocukların ve onların ilk anları burada birikir.")}
+          {tab === 'tatil' ? L("Henüz kartpostal yok. Telefon › Tatil'den bir yere git, dönüşte kartpostalın burada olsun.") : L("Aile albümü boş. Evlilik, çocukların ve onların ilk anları burada birikir.")}
         </Text>
       )}
       <Section>{L("NOT")}</Section>

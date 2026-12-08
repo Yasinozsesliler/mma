@@ -22,12 +22,15 @@ import { L, LOC } from '../i18n';
 import { usePremium } from '../monetization';
 import { NewsPaper } from './CareerDashboard';
 import { PhoneApp } from './PhoneApps';
+import { ShopPhoneApp, SHOP_APPS } from './PhoneShop';
+import type { ShopTab } from './ShopBody';
+import { usePhoneRequest } from './phoneBus';
 import { Icon, type IconName, upName } from './components';
 import type { Act } from './GameScreens';
 import { IgAvatar } from './SocialDm';
 import { F } from './theme';
 
-export type PhoneView = null | `app:${Phase}` | 'mesaj' | 'takvim' | 'cuzdan' | 'gazete' | 'ayarlar' | 'menajer' | 'tarti' | 'klip' | 'bahis' | 'saat' | 'galeri' | 'konum' | `chat:${string}`;
+export type PhoneView = null | `app:${Phase}` | `shop:${ShopTab}` | 'mesaj' | 'takvim' | 'cuzdan' | 'gazete' | 'ayarlar' | 'menajer' | 'tarti' | 'klip' | 'bahis' | 'saat' | 'galeri' | 'konum' | `chat:${string}`;
 type View_ = PhoneView;
 
 interface AppDef {
@@ -41,6 +44,8 @@ interface AppDef {
   feature?: Feature;
   badge?: (s: GameState) => number;
   show?: (s: GameState) => boolean;
+  /** Alışveriş uygulaması: kampta ve rakip seçerken gizlenir */
+  shop?: boolean;
 }
 
 const APPS: AppDef[] = [
@@ -56,8 +61,8 @@ const APPS: AppDef[] = [
   { id: 'konum', ad: () => L("Konum"), icon: 'map-marker-check', renk: ['#ff9f0a', '#b8650a'], ic: 'konum', show: (s) => s.stage !== 'amator', badge: (s) => (konumDue(s) ? 1 : 0) },
   { id: 'galeri', ad: () => L("Galeri"), icon: 'image-multiple', renk: ['#ffd25a', '#ff6a9a'], ic: 'galeri' },
   { id: 'cuzdan', ad: () => L("Cüzdan"), icon: 'wallet', renk: ['#2a2e35', '#0b0c0e'], ic: 'cuzdan' },
-  { id: 'magaza', ad: () => L("Mağaza"), icon: 'shopping', renk: ['#ffb547', '#f07a2a'], phase: 'magaza' },
-  { id: 'tatil', ad: () => L("Tatil"), icon: 'beach', renk: ['#4fd1ff', '#1f7fd6'], phase: 'tatil', feature: 'tatil' },
+  // Mağaza artık telefonda: her bölüm ayrı bir uygulama (Sepet, Ekipman, Yaşam, Emlak, Arabalar, Deneyim, Yatırım, Hayvan, Tatil)
+  ...SHOP_APPS.map((a): AppDef => ({ id: `shop_${a.id}`, ad: a.ad, icon: a.icon, renk: a.renk, ic: `shop:${a.id}`, feature: a.feature, shop: true })),
   { id: 'gece', ad: () => L("Gece"), icon: 'glass-cocktail', renk: ['#ff4f9a', '#8e1f63'], phase: 'gece', feature: 'gece' },
   { id: 'evim', ad: () => L("Evim"), icon: 'home-heart', renk: ['#25c2a0', '#0e7f6b'], phase: 'evim', feature: 'evim' },
   { id: 'pasaport', ad: () => L("Pasaport"), icon: 'passport', renk: ['#c2475a', '#6e1827'], phase: 'pasaport', feature: 'harita' },
@@ -112,13 +117,15 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
     setView(null);
   };
   const launch = (a: AppDef) => {
-    if (a.ic) return go(a.ic);
-    if (!a.phase) return;
     const f = a.feature;
     if (f) act((x) => seeFeature(x, f));
-    go(`app:${a.phase}`);
+    if (a.ic) return go(a.ic);
+    if (a.phase) go(`app:${a.phase}`);
   };
-  const apps = APPS.filter((a) => (!a.show || a.show(s)) && (inCamp || s.phase === 'rakipSecimi' ? !!a.ic || a.phase === 'sosyal' : !a.feature || featureOpen(s, a.feature)));
+  // Oyunun başka bir yerinden "telefonda şunu aç" isteği (ör. Evim › Ev bak → Emlak)
+  usePhoneRequest((v) => go(v as View_), open);
+  const apps = APPS.filter((a) => (!a.show || a.show(s)) && (inCamp || s.phase === 'rakipSecimi' ? (!!a.ic && !a.shop) || a.phase === 'sosyal' : !a.feature || featureOpen(s, a.feature)));
+  const shopView = !!view?.startsWith('shop:');
   const darkBg = view === 'mesaj' || view === 'menajer' || view?.startsWith('chat:');
   const light = view === 'gazete' || view === 'takvim' || view === 'ayarlar' || view === 'konum' || view === 'galeri';
 
@@ -128,7 +135,7 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
         {/* Arka plana dokununca kapanır; telefonun kendisi Pressable değil ki içindeki listeler kaydırılabilsin */}
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={L("Telefonu kapat")} />
         <View style={[ph.frame, { width: W, height: H, borderColor: model.cerceve }]}>
-          <View style={[ph.screen, { backgroundColor: light ? '#f2f2f6' : darkBg ? WA.bg : '#000' }]}>
+          <View style={[ph.screen, { backgroundColor: light ? '#f2f2f6' : darkBg ? WA.bg : shopView ? '#0c0d10' : '#000' }]}>
             {view == null ? <LinearGradient colors={wall.renk} style={StyleSheet.absoluteFill} /> : null}
             <StatusBar s={s} time={time} model={model} dark={light} />
             {view?.startsWith('app:') ? (
@@ -139,6 +146,8 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
                 <Home s={s} apps={apps} onLaunch={launch} time={time} inCamp={inCamp} onAlert={(v) => go(v as View_)} />
               ) : view === 'mesaj' ? (
                 <Messages s={s} onOpen={(id) => (act((x) => readDm(x, id)), go(`chat:${id}`))} />
+              ) : view.startsWith('shop:') ? (
+                <ShopPhoneApp s={s} act={act} id={view.slice(5) as ShopTab} />
               ) : view.startsWith('chat:') ? (
                 <Chat s={s} act={act} id={view.slice(5)} />
               ) : view === 'gazete' ? (
@@ -150,7 +159,7 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
               ) : view === 'takvim' ? (
                 <Calendar s={s} />
               ) : view === 'cuzdan' ? (
-                <Wallet s={s} onShop={inCamp ? undefined : () => go('app:magaza')} />
+                <Wallet s={s} onShop={inCamp || s.phase === 'rakipSecimi' ? undefined : () => go('shop:sepet')} />
               ) : view === 'ayarlar' ? (
                 <Settings s={s} act={act} premium={premium} />
               ) : view === 'menajer' ? (

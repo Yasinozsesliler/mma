@@ -11,7 +11,6 @@ import { HomeScreen } from './HomeScreen';
 import { LuxuryScreen } from './LuxuryScreen';
 import { NightlifeScreen } from './NightlifeScreen';
 import { PassportScreen } from './PassportScreen';
-import { ShopScreen } from './ShopScreen';
 import { SocialScreen } from './SocialScreen';
 
 // Telefon çerçevesinin içinde ek güvenli alan boşluğu olmasın
@@ -20,7 +19,7 @@ const NO_INSETS = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-export const EMBEDDED: Phase[] = ['sosyal', 'magaza', 'teklifler', 'tatil', 'gece', 'evim', 'pasaport', 'luks', 'album', 'basarimlar'];
+export const EMBEDDED: Phase[] = ['sosyal', 'teklifler', 'gece', 'evim', 'pasaport', 'luks', 'album', 'basarimlar'];
 
 /**
  * Bölümü telefonda çalıştırır. Oyunun gerçek ekranı değişmez: bölüm kendini kapatmak için
@@ -58,10 +57,6 @@ export function PhoneApp({ s, act, phase, onExit, onLeave }: { s: GameState; act
         <View style={{ flex: 1 }}>
           {phase === 'sosyal' ? (
             <SocialScreen {...props} />
-          ) : phase === 'magaza' ? (
-            <ShopScreen {...props} />
-          ) : phase === 'tatil' ? (
-            <ShopScreen {...props} start="tatil" />
           ) : phase === 'teklifler' ? (
             <OffersScreen {...props} />
           ) : phase === 'gece' ? (

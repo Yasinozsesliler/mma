@@ -8,6 +8,7 @@ import type { GameState } from '../engine/types';
 import { L } from '../i18n';
 import { Button, Icon, Screen, Section, Title, type IconName } from './components';
 import type { Act } from './GameScreens';
+import { openPhoneAt } from './phoneBus';
 import { C, F, R } from './theme';
 
 type Theme = { wall: [string, string]; floor: string; view: 'sehir' | 'bahce' | 'deniz' | 'gokyuzu'; brick?: boolean; trim: string };
@@ -200,7 +201,7 @@ export function HomeScreen({ s, act }: { s: GameState; act: Act }) {
           {ev.motivasyon ? <Text style={hs.perk}>{L("+{0} kamp motivasyonu", [ev.motivasyon])}</Text> : null}
         </View>
       ) : (
-        <Button label={L("Ev bak")} icon="home-search" tone="gold" onPress={() => go('magaza')} />
+        <Button label={L("Ev bak")} icon="home-search" tone="gold" onPress={() => (go('hub'), openPhoneAt('shop:emlak'))} />
       )}
 
       <Section>{L("ODALAR")}</Section>

@@ -49,7 +49,7 @@ import { refreshEvren } from './src/universe';
 import { peekRun } from './src/managerStore';
 import { readGhostFromUrl } from './src/ghost';
 import { SeasonScreen } from './src/ui/SeasonScreen';
-import { ShopScreen } from './src/ui/ShopScreen';
+import { ShopRedirect } from './src/ui/PhoneShop';
 import { ArcadeScreen } from './src/ui/ArcadeScreen';
 import { SocialScreen } from './src/ui/SocialScreen';
 import { TeamScreen } from './src/ui/TeamScreen';
@@ -563,7 +563,7 @@ export default function App() {
         content = <OffersScreen {...props} />;
         break;
       case 'magaza':
-        content = <ShopScreen {...props} />;
+        content = <ShopRedirect act={act} to="shop:sepet" />;
         break;
       case 'takim':
         content = <TeamScreen {...props} />;
@@ -647,7 +647,7 @@ export default function App() {
         content = <BodyScreen {...props} />;
         break;
       case 'tatil':
-        content = <ShopScreen {...props} start="tatil" />;
+        content = <ShopRedirect act={act} to="shop:tatil" />;
         break;
       case 'kutlama':
         content = game.kutlama ? <CelebrationScreen {...props} /> : <HubScreen {...props} />;
