@@ -3,6 +3,7 @@
 //  • Hoş Geldin: oyuncu 3. maçını bitirince (oyunu tanıdıktan sonra) 72 saat, bir kez.
 //  • Kara Cuma: Kara Cuma Gecesi etkinliği boyunca; etkinliğin penceresi şimdilik kapalı (specialEvent.ts).
 //  • Şampiyon: ilk UCC kemerinden sonra 24 saat, bir kez (Hoş Geldin bittiyse).
+//  • Doğum günü: dövüşçünün doğum gününde 24 saat (en fazla 45 günde bir, başka fırsat açık değilse).
 //  • Deneme sonu: Patron ya da Menajer Modu'nun ücretsiz denemesi bitince 24 saat, bir kez (başka fırsat açık değilse).
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { track } from '../analytics';
@@ -11,7 +12,7 @@ import { L } from '../i18n';
 import { getPref, setPref } from '../prefs';
 import { hasAll } from './premium';
 
-export type DealKind = 'hosgeldin' | 'karacuma' | 'kemer' | 'deneme';
+export type DealKind = 'hosgeldin' | 'karacuma' | 'kemer' | 'deneme' | 'dogumgunu';
 export type Deal = { kind: DealKind; ends: number; key: string };
 
 const KEY = 'yol_firsat';
@@ -19,12 +20,12 @@ const H = 3600 * 1000;
 const WELCOME_H = 72;
 const BELT_H = 24;
 
-type St = { hos?: number; kemer?: number; deneme?: number; goruldu: string[] };
+type St = { hos?: number; kemer?: number; deneme?: number; dogum?: number; dogumKey?: string; goruldu: string[] };
 
 function load(): St {
   try {
     const r = JSON.parse(getPref(KEY) || '{}') as Partial<St>;
-    return { hos: r.hos, kemer: r.kemer, deneme: r.deneme, goruldu: r.goruldu ?? [] };
+    return { hos: r.hos, kemer: r.kemer, deneme: r.deneme, dogum: r.dogum, dogumKey: r.dogumKey, goruldu: r.goruldu ?? [] };
   } catch {
     return { goruldu: [] };
   }
@@ -57,6 +58,7 @@ export function currentDeal(now = Date.now()): Deal | null {
   if (st.hos && now < st.hos + WELCOME_H * H) return { kind: 'hosgeldin', ends: st.hos + WELCOME_H * H, key: `hos-${st.hos}` };
   if (st.kemer && now < st.kemer + BELT_H * H) return { kind: 'kemer', ends: st.kemer + BELT_H * H, key: `kemer-${st.kemer}` };
   if (st.deneme && now < st.deneme + BELT_H * H) return { kind: 'deneme', ends: st.deneme + BELT_H * H, key: `deneme-${st.deneme}` };
+  if (st.dogum && now < st.dogum + BELT_H * H) return { kind: 'dogumgunu', ends: st.dogum + BELT_H * H, key: `dogum-${st.dogum}` };
   return null;
 }
 
@@ -81,6 +83,15 @@ export function maybeStartTrialDeal(ready: boolean, mod: string) {
   if (!ready || st.deneme || hasAll() || currentDeal()) return;
   commit({ ...st, deneme: Date.now() });
   track('deal_start', { tur: 'deneme', mod });
+  onStart?.();
+}
+
+/** Dövüşçünün doğum günü: 24 saatlik fırsat. key: aynı doğum günü için bir kez (kariyer + yaş). En fazla 45 günde bir. */
+export function maybeStartBirthdayDeal(ready: boolean, key: string) {
+  if (!ready || hasAll() || currentDeal() || st.dogumKey === key) return;
+  if (st.dogum && Date.now() - st.dogum < 45 * 24 * H) return;
+  commit({ ...st, dogum: Date.now(), dogumKey: key });
+  track('deal_start', { tur: 'dogumgunu' });
   onStart?.();
 }
 

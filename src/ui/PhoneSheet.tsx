@@ -25,6 +25,8 @@ import { PhoneApp } from './PhoneApps';
 import { ShopPhoneApp, SHOP_APPS } from './PhoneShop';
 import type { ShopTab } from './ShopBody';
 import { usePhoneRequest } from './phoneBus';
+import { ShopModal } from './ShopSheet';
+import { afterDmAnswer } from './OfferTriggers';
 import { Icon, type IconName, upName } from './components';
 import type { Act } from './GameScreens';
 import { IgAvatar } from './SocialDm';
@@ -187,6 +189,8 @@ export function PhoneSheet({ s, act, open, onClose, start }: { s: GameState; act
                 })}
               </View>
             ) : null}
+            {/* iOS pencere içinden ikinci pencere açamaz: paket mağazası telefonun kendi penceresinde çizilir */}
+            {open ? <ShopModal nested /> : null}
             <View style={[ph.nav, light && { backgroundColor: '#e4e4ea' }]}>
               <NavBtn icon="chevron-left" label={L("Geri")} onPress={back} dark={light} />
               <NavBtn icon="circle-outline" label={L("Ana ekran")} onPress={home} dark={light} />
@@ -367,7 +371,7 @@ function Chat({ s, act, id }: { s: GameState; act: Act; id: string }) {
         {dmExpired(s, m) ? <Text style={ph.waSys}>{L("Bu mesajın cevap süresi geçti.")}</Text> : null}
         {open
           ? m.secenek.map((o, i) => (
-              <Pressable key={o} onPress={() => act((x) => void answerDm(x, m.id, i))} style={({ pressed }) => [ph.waOpt, pressed && { backgroundColor: '#0f3b33' }]}>
+              <Pressable key={o} onPress={() => (act((x) => void answerDm(x, m.id, i)), afterDmAnswer(m, i))} style={({ pressed }) => [ph.waOpt, pressed && { backgroundColor: '#0f3b33' }]}>
                 <Icon name="reply" size={16} color={WA.green} />
                 <Text style={ph.waOptT}>{L(o)}</Text>
               </Pressable>

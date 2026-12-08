@@ -542,6 +542,8 @@ export interface FightState {
   nefesQ?: number;
   kesikRaunt?: number;
   kesikBakim?: boolean;
+  /** Köşe molası (son raunt öncesi, reklamla): kondisyon tazelendi */
+  koseMolasi?: boolean;
   yerde?: boolean;
   /** Oyuncunun bitirişte kullandığı teknik */
   pTeknik?: string;

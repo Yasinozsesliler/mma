@@ -104,7 +104,44 @@ const RESPECT_DM = [
   L("Basında ne derlerse desinler, sana saygım var. Maç günü görüşürüz."),
 ];
 
+/** Doğum günü hediyesi (aileden): yaş günü gelince hesaba yatar. */
+export const birthdayGift = (s: GameState) => STAGE_MONEY[s.stage] * 2;
+
 const TPLS: Tpl[] = [
+  // ---------- Elle gönderilenler (rastgele gelmez) ----------
+  {
+    id: 'dogum_gunu',
+    kind: 'aile',
+    an: 'hafta',
+    bekle: 0,
+    when: () => false,
+    build: (s) => ({
+      kimden: L("Annem"),
+      kullanici: 'anne',
+      metin: s.fighter.kadin ? L("İyi ki doğdun canım kızım! 🎂 {0} yaşına girdin, seninle gurur duyuyoruz. Küçük bir hediye yolladım, hesabına baktın mı? ❤️", [s.fighter.yas]) : L("İyi ki doğdun canım oğlum! 🎂 {0} yaşına girdin, seninle gurur duyuyoruz. Küçük bir hediye yolladım, hesabına baktın mı? ❤️", [s.fighter.yas]),
+      secenek: [L("Teşekkürler anne ❤️"), L("Hediye için sağ ol, maçta sana adayacağım")],
+      x: birthdayGift(s),
+    }),
+    resolve: (s, _m, i) => {
+      motiv(s, 1);
+      return i === 0 ? L("Annen çok sevindi. Motivasyon +1.") : L("Annen gözleri dolarak okudu. Motivasyon +1.");
+    },
+  },
+  {
+    id: 'iap_sponsor',
+    kind: 'sponsor',
+    an: 'hafta',
+    bekle: 0,
+    when: () => false,
+    build: () => ({
+      kimden: L("Kafes Enerji"),
+      kullanici: '@kafesenerji',
+      metin: L("Selam şampiyon! 👊 Seni markamızın yüzü yapmak istiyoruz. Teklifimiz Şampiyon Paketi: reklamsız oyun, ödüller reklamsız ve anında, 5 kariyer yuvası. (Uygulama içi satın alma, tek seferlik)"),
+      secenek: [L("Teklife bak"), L("Şimdilik hayır")],
+    }),
+    resolve: (_s, _m, i) => (i === 0 ? L("Teklif masada: paketi inceledin.") : L("Şimdilik geri çevirdin. Kapı açık, istediğinde yaz.")),
+  },
+
   // ---------- Kamp başı ----------
   {
     id: 'rakip_tehdit',
@@ -598,6 +635,24 @@ export function dmAfterFight(s: GameState, c: Ctx) {
 export function dmTick(s: GameState, weeks = 1) {
   const p = Math.min(0.8, (s.stage === 'amator' ? 0.15 : 0.3) * weeks);
   if (chance(p)) sendFrom(s, 'hafta', {}, 1);
+}
+
+/** Doğum günü: annenden mesaj ve hediye para (yaş gününde bir kez). */
+export function sendBirthdayDm(s: GameState) {
+  if (s.efsane || s.phase === 'emeklilik') return;
+  const t = TPLS.find((x) => x.id === 'dogum_gunu')!;
+  send(s, t, {});
+  const x = birthdayGift(s);
+  s.para += x;
+  s.haberler.unshift(L("🎂 Doğum günü hediyesi: annen {0} yolladı.", [money(x)]));
+}
+/** Sponsorun Şampiyon Paketi teklifi (Kafesgram DM). Kaç hafta önce gönderildi? */
+export const sponsorDealWeeks = (s: GameState) => {
+  const son = s.dm?.son['iap_sponsor'];
+  return son == null ? Infinity : s.hafta - son;
+};
+export function sendSponsorDeal(s: GameState) {
+  send(s, TPLS.find((x) => x.id === 'iap_sponsor')!, {});
 }
 
 export function readDm(s: GameState, id: string) {

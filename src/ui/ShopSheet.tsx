@@ -96,7 +96,7 @@ const FULL_ITEMS = (): [IconName, string][] => [
   ['tshirt-crew', L("6 kozmetik paket: {0} şort, eldiven, kemer, çerçeve ve giriş", [COSMETICS.filter((c) => c.kaynak.tur === 'paket').length])],
 ];
 
-function Items({ items, color = C.text }: { items: [IconName, string][]; color?: string }) {
+export function Items({ items, color = C.text }: { items: [IconName, string][]; color?: string }) {
   return (
     <View style={{ gap: 6 }}>
       {items.map(([ic, t]) => (
@@ -109,7 +109,7 @@ function Items({ items, color = C.text }: { items: [IconName, string][]; color?:
   );
 }
 
-function BigBuy({ label, sub, onPress, busy, tone = 'gold' }: { label: string; sub?: string; onPress: () => void; busy?: boolean; tone?: 'gold' | 'red' }) {
+export function BigBuy({ label, sub, onPress, busy, tone = 'gold' }: { label: string; sub?: string; onPress: () => void; busy?: boolean; tone?: 'gold' | 'red' }) {
   return (
     <Pressable onPress={onPress} disabled={busy} style={({ pressed }) => [{ opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}>
       <LinearGradient colors={tone === 'gold' ? ['#f7d57a', '#c8902e'] : ['#f0444f', '#a10f1e']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.bigBuy}>
@@ -125,12 +125,14 @@ const DEAL_TITLE: Record<Deal['kind'], () => string> = {
   karacuma: () => L("KARA CUMA FIRSATI"),
   kemer: () => L("ŞAMPİYON FIRSATI"),
   deneme: () => L("DENEME SONU FIRSATI"),
+  dogumgunu: () => L("DOĞUM GÜNÜ FIRSATI"),
 };
 const DEAL_LEAD: Record<Deal['kind'], () => string> = {
   hosgeldin: () => L("Yeni gelenlere özel, yalnızca bir kez: oyunun her şeyi tek pakette, indirimli."),
   karacuma: () => L("Yılın en büyük indirimi: Tam Paket yalnızca Kara Cuma boyunca bu fiyatta."),
   kemer: () => L("Kemeri kazandın. 24 saat boyunca Tam Paket şampiyonlara özel fiyatla."),
   deneme: () => L("Denemeyi bitirdin. 24 saat boyunca Tam Paket bu fiyatta: Patron, Menajer ve bütün modlar dahil."),
+  dogumgunu: () => L("İyi ki doğdun! 🎂 Hediyemiz: 24 saat boyunca Tam Paket doğum günü fiyatında."),
 };
 
 /** Süreli Tam Paket Fırsatı kartı (mağaza, duyuru ve menüde). */

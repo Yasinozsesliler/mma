@@ -21,6 +21,8 @@ export interface ManualCut {
   /** Vücut suyu tutuyor: ilk iki eylem yarı verimli (tartı beklenen hızda düşmez) */
   inatci?: number;
   sauna?: number;
+  /** Tartıda kurtarma (reklamla, bir kez): son gece özel kesim */
+  reklam?: boolean;
 }
 
 export const CUT_SLOTS = 4;
@@ -65,6 +67,20 @@ export function cutAction(s: GameState, a: CutAction) {
   if (a === 'su') c.suKesildi = true;
   c.log.push(L("{0} · {1}: {2} kg · enerji {3}", [slotName(c.dilim), d.ad(), kg > 0 ? `-${kg}` : `+${-kg}`, c.enerji]));
   c.dilim++;
+}
+
+/** Tartıda kurtarma: son dilimde ya da süre dolduğunda hâlâ fazlan varsa reklamla bir kez, enerji harcamadan 1,2 kiloya kadar. */
+export function canCutRescue(s: GameState) {
+  const c = s.pending.kamp?.kesim;
+  return !!c && !c.reklam && c.fazla > 0 && c.dilim >= CUT_SLOTS - 1;
+}
+export function cutRescue(s: GameState) {
+  const c = s.pending.kamp?.kesim;
+  if (!c || !canCutRescue(s)) return;
+  const kg = r1(Math.min(c.fazla, 1.2));
+  c.fazla = r1(c.fazla - kg);
+  c.reklam = true;
+  c.log.push(L("Diyetisyenin son gece planı: -{0} kg · enerji kaybı yok", [kg]));
 }
 
 /** Tartı sonucu (weighIn çağırır): satırlar ve kafes etkileri. */

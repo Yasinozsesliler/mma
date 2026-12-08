@@ -7,6 +7,7 @@ import { askReview } from '../review';
 import { maybeInterstitial, maybeStartWelcome, noteInterstitialShown, usePrice } from '../monetization';
 import { DEAL_SKU } from '../monetization/skus';
 import { DealPopup } from './ShopSheet';
+import { FirstBloodPopup } from './FirstBlood';
 import { adShootAmount, canWinBonus, careerFights, claimAdShoot, claimWinBonus, winBonusAmount } from '../engine/rewards';
 import { AdOffer } from './AdOffer';
 import { FullVersionNudge } from './PremiumCard';
@@ -33,7 +34,7 @@ import type { Act } from './GameScreens';
 import { SkillPanel } from './SkillPanel';
 import { useLook } from '../lookPref';
 import { PostHero } from './NewPostFight';
-import { boostViral, canBoostViral, canCelebrate, celebrate, CELEBRATIONS, claimDouble, doublesOf, type KatlaTip } from '../engine/extraEvents';
+import { boostViral, canBoostViral, canCelebrate, canRequestRematch, celebrate, CELEBRATIONS, claimDouble, doublesOf, requestRematch, type KatlaTip } from '../engine/extraEvents';
 import { canRerunBout, rerunBout } from '../engine/gymLeague';
 import { NewGrowth } from './NewGrowth';
 import { C, F, R } from './theme';
@@ -248,11 +249,18 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
       {/* Maç sonrası analiz raporu: metrikler, sonuç ve hasar haritası */}
       {s.pending.dovus?.sonuc ? <PostFightAnalytics s={s} fs={s.pending.dovus} /> : null}
 
-      {/* Galibiyet primi: yalnızca galibiyette, bir kez (ödüllü reklam; Şampiyon Paketi'nde anında) */}
+      {/* Keseni ikiye katla: her maçtan sonra bir kez (ödüllü reklam; Şampiyon Paketi'nde anında) */}
       {canWinBonus(s) ? (
-        <AdOffer icon="cash-plus" title={L("Galibiyet primi")} desc={L("Organizasyon bu geceki performansını ödüllendiriyor: +{0}", [money(winBonusAmount(s))])} onReward={() => act((x) => void claimWinBonus(x))} />
+        <AdOffer yer="kese_x2" icon="cash-plus" title={L("Keseni ikiye katla")} desc={L("Kısa bir reklam izle, bu maçın ücreti bir kez daha: +{0}", [money(winBonusAmount(s))])} onReward={() => act((x) => void claimWinBonus(x))} />
       ) : null}
-      {ps.galibiyetPrimi ? <Text style={pf.shootDone}>{L("💰 Galibiyet primi: +{0}", [money(ps.galibiyetPrimi)])}</Text> : null}
+      {ps.galibiyetPrimi ? <Text style={pf.shootDone}>{L("💰 Kese ikiye katlandı: +{0}", [money(ps.galibiyetPrimi)])}</Text> : null}
+
+      {/* Rövanş hakkı: bitirilerek yenildiysen aynı rakiple hemen rövanş */}
+      {canRequestRematch(s) ? (
+        <AdOffer yer="rovans" icon="sword-cross" title={L("Rövanş iste")} desc={L("Reklam izle, {0} bir sonraki teklif listende ilk sırada olsun. İntikam zamanı.", [s.pending.rakip ? `${s.pending.rakip.ad} ${s.pending.rakip.soyad}` : ''])} onReward={() => act((x) => void x.haberler.unshift(requestRematch(x)))} />
+      ) : s.ek?.rovansRakip && s.ek.rovansMac === s.gecmis.length ? (
+        <Text style={pf.shootDone}>{L("🔁 Rövanş istendi: bir sonraki teklif listende.")}</Text>
+      ) : null}
 
       {/* Sponsor görevi, tahmin ve lig primi: reklamla bir kez daha */}
       {doublesOf(s).map((k) =>
@@ -334,6 +342,7 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
       ))}
       {ps.roportajSonucu ? <FullVersionNudge /> : null}
       {ps.roportajSonucu && key === 'win' ? <WelcomeDeal fights={careerFights(s)} /> : null}
+      {ps.roportajSonucu && key === 'win' ? <FirstBloodPopup s={s} act={act} /> : null}
 
       {ps.roportajSonucu && s.puan > 0 ? (
         gelisim ? (

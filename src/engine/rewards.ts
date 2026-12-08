@@ -31,11 +31,12 @@ export function claimAdShoot(s: GameState): number {
 export function winBonusAmount(s: GameState): number {
   const ps = s.pending.sonrasi;
   const ucret = (ps?.ozet?.kazanc ?? 0) - (s.pending.gece?.tahminSonuc?.para ?? 0);
-  return Math.max(MIN_SHOOT[s.stage], Math.round((ucret * 0.5) / 100) * 100);
+  return Math.max(MIN_SHOOT[s.stage], Math.round(ucret / 100) * 100);
 }
+/** Keseni ikiye katla: her maçtan sonra (iptal hariç) bir kez, maç ücretinin tamamı kadar. */
 export const canWinBonus = (s: GameState) => {
   const ps = s.pending.sonrasi;
-  return !!ps && ps.kazandi && !ps.berabere && !ps.ozet?.nc && !ps.galibiyetPrimi;
+  return !!ps && !ps.ozet?.nc && !ps.galibiyetPrimi && (ps.ozet?.kazanc ?? 0) > 0;
 };
 export function claimWinBonus(s: GameState): number {
   const ps = s.pending.sonrasi;

@@ -3,7 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { GameState } from '../engine/types';
-import { CUT_ACTIONS, CUT_SLOTS, cutLimit, slotName, type CutAction } from '../engine/weightCut';
+import { canCutRescue, CUT_ACTIONS, CUT_SLOTS, cutLimit, slotName, type CutAction } from '../engine/weightCut';
+import { AdOffer } from './AdOffer';
 import { buzz } from '../haptics';
 import { L } from '../i18n';
 import { Button, Icon, Screen, SLANT, type IconName } from './components';
@@ -73,6 +74,9 @@ export function WeightCutStep({ s, header, choose }: { s: GameState; header: Rea
       ) : (
         <Text style={st.ask}>{over ? L("Süre doldu ve hâlâ fazlan var… Tartıda göreceğiz.") : L("Hazırsın. Tartıya çık!")}</Text>
       )}
+      {canCutRescue(s) ? (
+        <AdOffer yer="tarti_kurtar" icon="scale-bathroom" title={L("Tartıda kurtarma")} desc={L("Reklam izle, diyetisyenin son gece planı devreye girsin: 1,2 kiloya kadar, enerji kaybı olmadan.")} onReward={() => choose('reklam')} />
+      ) : null}
       {c.log.length ? (
         <View style={st.log}>
           {c.log.map((l) => (

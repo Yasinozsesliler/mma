@@ -90,6 +90,8 @@ import { RecordChase } from './RecordsPanel';
 import { LegacyPath } from './LegacyPath';
 import { OfferPhone, PhoneSheet, PhoneStrip, type PhoneView } from './PhoneSheet';
 import { takePhoneRequest, usePhoneRequest } from './phoneBus';
+import { FirstBloodCard, FirstBloodGrant } from './FirstBlood';
+import { OfferTriggers } from './OfferTriggers';
 import { chooseTreatment, treatmentCostText, treatmentOptions } from '../engine/treatment';
 import { ContractTablePanel } from './ContractTablePanel';
 import { openTable } from '../engine/contractTable';
@@ -271,10 +273,13 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
     <Screen key={tab} footer={<HubNav items={nav} value={tab} onChange={setTab} />}>
       {tab !== 'ana' ? <MiniHero s={s} /> : yeni ? <CareerStage s={s} fight={fight} onSocial={() => act((x) => (x.phase = 'sosyal'))} /> : <HubHero s={s} />}
 
+      <FirstBloodGrant act={act} />
+      <OfferTriggers s={s} act={act} />
       <PhoneSheet s={s} act={act} open={phoneOpen} start={phoneStart} onClose={() => (setPhoneOpen(false), setPhoneStart(undefined))} />
       {tab === 'ana' ? (
         <>
           <PhoneStrip s={s} onPress={() => setPhoneOpen(true)} />
+          <FirstBloodCard s={s} act={act} compact />
           <CoachTip s={s} act={act} id="hub" />
           <RewardCard s={s} act={act} />
           <DailyGoals s={s} act={act} />

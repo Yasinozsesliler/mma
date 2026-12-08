@@ -12,7 +12,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { finishFight } from '../engine/career';
 import { currentOrg, fullName } from '../engine/character';
 import { ORGS, WEIGHT_CLASSES } from '../engine/data';
-import { applyLiveRound, chooseTactic, cornerBreath, cornerCut, nextRound, resolveCritical, resolveDecision, startLiveRound, YAKIN_RAUNT } from '../engine/fight';
+import { applyLiveRound, canCornerBoost, chooseTactic, cornerBoost, cornerBreath, cornerCut, nextRound, resolveCritical, resolveDecision, startLiveRound, YAKIN_RAUNT } from '../engine/fight';
 import { setLive, useLive } from '../livePref';
 import { LiveFight, SPECIAL_NAMES, type Special } from './LiveFight';
 import { SPECIAL_FOR } from '../engine/liveFight';
@@ -29,6 +29,7 @@ const specialOf = (s: GameState, kural?: Sport): Special => {
   return { kind, imza: !!s.imza, ad: s.imza?.ad ?? SPECIAL_NAMES[kind]() };
 };
 import { CornerMoment } from './CornerMoment';
+import { AdOffer } from './AdOffer';
 import { FightNotes } from './FightNotes';
 import { speakCoach, stopAnnounce } from '../announcer';
 import { criticalChoices, criticalLabel, TACTICS, tacticText } from '../engine/narration';
@@ -559,6 +560,11 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
             ))}
           </Card>
           <CornerMoment fs={fs} onBreath={(q) => setFs((f) => cornerBreath(f, q))} onCut={(ok) => setFs((f) => cornerCut(f, ok))} />
+          {canCornerBoost(fs) ? (
+            <AdOffer yer="kose_molasi" icon="lightning-bolt" title={L("Köşe molası")} desc={L("Son raunt geliyor. Reklam izle, köşen seni toparlasın: kondisyon +25.")} onReward={() => setFs((f) => cornerBoost(f))} />
+          ) : fs.koseMolasi && fs.durum === 'rauntSonu' && fs.raunt + 1 === fs.maxRaunt ? (
+            <P>{L("⚡ Köşe molası: kondisyonun tazelendi, son raunda dinç giriyorsun.")}</P>
+          ) : null}
           <TacticList fs={fs} title={L("{0}. RAUNT İÇİN PLANI DEĞİŞTİR", [fs.raunt + 1])} onPick={(t) => setFs((f) => begin(nextRound(f), t))} />
         </>
       )}

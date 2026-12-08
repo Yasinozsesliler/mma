@@ -1,4 +1,5 @@
 import { applyCards } from './modifiers';
+import { sendBirthdayDm } from './dm';
 import { newLig } from './amateurLeague';
 import { beltCrisisTick } from './beltCrisis';
 import { newsTick } from './worldNews';
@@ -182,6 +183,7 @@ export function advanceWeeks(s: GameState, weeks: number): string[] {
   while (s.fighter.yas < yeniYas) {
     s.fighter.yas++;
     notes.push(L("🎂 {0} yaşına girdin.", [s.fighter.yas]));
+    sendBirthdayDm(s);
     if (s.fighter.yas >= 34) {
       // Yaş: 34-35 hafif, 36-38 belirgin, 39+ sert düşüş. Rakipler zirve gücüne göre seçildiği için hissedilir.
       const st = s.fighter.stats;

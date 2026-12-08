@@ -7,7 +7,7 @@ import { addHype } from './hype';
 import { mmAdd } from './matchmakerRel';
 import { addMemento } from './memories';
 import { chance, clamp, pick } from './rng';
-import type { GameState, StatKey } from './types';
+import type { GameState, Opponent, StatKey } from './types';
 
 type Params = Record<string, string | number>;
 export interface ExtraEvent {
@@ -52,6 +52,10 @@ export interface ExtraState {
   katla?: Katla[];
   /** Kutlamada viral şansı reklamla artırıldı (maç numarası) */
   viralArti?: number;
+  /** Rövanş hakkı: nakavt ya da submission yenilgisinden sonra reklamla istenen rövanş (bir sonraki teklif listesinin başına) */
+  rovansRakip?: Opponent;
+  /** Rövanş istenen maç (gecmis uzunluğu): aynı maç için bir kez */
+  rovansMac?: number;
 }
 
 export type KatlaTip = 'sponsor' | 'tahmin' | 'lig';
@@ -78,6 +82,22 @@ export function claimDouble(s: GameState, tip: KatlaTip): string {
   s.para += k.miktar;
   return L("💰 Ödül ikiye katlandı: +{0}", [$(k.miktar)]);
 }
+/** Rövanş hakkı: bitirilerek (KO, TKO, submission) yenildiysen, aynı rakiple hemen rövanş istenebilir (bir kez). */
+export function canRequestRematch(s: GameState) {
+  const ps = s.pending.sonrasi;
+  const o = ps?.ozet;
+  if (!ps || !o || ps.kazandi || ps.berabere || o.nc || !s.pending.rakip) return false;
+  if (!['KO', 'TKO', 'SUB'].includes(o.kod)) return false;
+  return ex(s).rovansMac !== s.gecmis.length && !ex(s).rovansRakip;
+}
+export function requestRematch(s: GameState): string {
+  if (!canRequestRematch(s)) return '';
+  const st = ex(s);
+  st.rovansRakip = JSON.parse(JSON.stringify(s.pending.rakip)) as Opponent;
+  st.rovansMac = s.gecmis.length;
+  return L("🔁 Rövanş istendi: {0} bir sonraki teklif listende seni bekliyor.", [`${st.rovansRakip.ad} ${st.rovansRakip.soyad}`]);
+}
+
 /** Kutlama öncesi: viral şansını reklamla artır. */
 export const canBoostViral = (s: GameState) => canCelebrate(s) && ex(s).viralArti !== s.gecmis.length;
 export function boostViral(s: GameState) {

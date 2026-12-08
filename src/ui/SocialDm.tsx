@@ -11,6 +11,7 @@ import { L } from '../i18n';
 import { useState } from 'react';
 import { Icon, type IconName } from './components';
 import type { Act } from './GameScreens';
+import { afterDmAnswer } from './OfferTriggers';
 import { C, F } from './theme';
 
 const KIND: Record<DmKind, { icon: IconName; color: string; label: () => string }> = {
@@ -141,9 +142,10 @@ export function DmChat({ s, act, id, onBack }: { s: GameState; act: Act; id: str
             <Pressable
               key={o}
               onPress={() =>
-                act((x) => {
+                (act((x) => {
                   answerDm(x, m.id, i);
-                })
+                }),
+                afterDmAnswer(m, i))
               }
               style={({ pressed }) => [st.reply, pressed && { borderColor: '#3a86ff', backgroundColor: '#3a86ff22' }]}
             >
@@ -333,7 +335,7 @@ function IgChat({ s, act, id, onBack }: { s: GameState; act: Act; id: string; on
       {open ? (
         <View style={ig.quick}>
           {m.secenek.map((o, i) => (
-            <Pressable key={o} onPress={() => act((x) => void answerDm(x, m.id, i))} style={({ pressed }) => [ig.pill, pressed && { backgroundColor: '#3897f033', borderColor: BLUE }]}>
+            <Pressable key={o} onPress={() => (act((x) => void answerDm(x, m.id, i)), afterDmAnswer(m, i))} style={({ pressed }) => [ig.pill, pressed && { backgroundColor: '#3897f033', borderColor: BLUE }]}>
               <Text style={ig.pillText}>{tx(o)}</Text>
             </Pressable>
           ))}

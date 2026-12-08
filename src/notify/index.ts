@@ -8,6 +8,7 @@ import { dreamName, dreamSpec } from '../engine/dreamFight';
 import { L } from '../i18n';
 import { getPref, setPref } from '../prefs';
 import { currentDeal, onDealStart } from '../monetization/deals';
+import { firstBloodEnds, onFirstBloodStart } from '../monetization/firstBlood';
 import { hasAll } from '../monetization/premium';
 import { seasonDaysLeft, tierOf } from '../engine/season';
 import { currentSeasonXp } from '../season';
@@ -118,11 +119,14 @@ export async function rescheduleNotifications(daily: DailyStore, fighter?: strin
     // Süreli fırsat bitmeden bir kez, sezon bitmeden bir kez
     const deal = currentDeal();
     if (deal && !hasAll()) await schedule(new Date(deal.ends - 6 * 3600 * 1000), L("⏳ Tam Paket fırsatın bitiyor"), L("Son 6 saat. Sonra normal fiyatına döner."), 'kariyer');
+    const ilk = firstBloodEnds();
+    if (ilk && ilk - Date.now() > 25 * 3600 * 1000) await schedule(new Date(ilk - 24 * 3600 * 1000), L("🩸 İlk Kan Paketi'n 24 saat sonra bitiyor"), L("İlk galibiyetine özel paket bir daha gelmeyecek."), 'kariyer');
     const sezon = seasonDaysLeft();
     if (sezon > 2 && tierOf(currentSeasonXp()) > 0) await schedule(at(sezon - 2, 18, 0), L("🏆 Sezon bitiyor"), L("İki gün kaldı: Sezon Kemeri ödüllerini almayı unutma."), 'kariyer');
   } catch {}
 }
 onDealStart(rescheduleLast);
+onFirstBloodStart(rescheduleLast);
 
 /** Bildirime dokunulunca hangi ekran açılsın. */
 export function onNotificationOpen(fn: (hedef: 'gunluk' | 'kariyer' | 'hayali') => void) {

@@ -138,6 +138,13 @@ export function findNextFight(s: GameState) {
       list[slot] = o;
     }
   }
+  // Rövanş hakkı (maç sonu, reklamla): seni bitiren rakip listenin başına gelir
+  const rv = s.ek?.rovansRakip;
+  if (rv && !gpOpp) {
+    s.ek!.rovansRakip = undefined;
+    const o = { ...rv, etiket: tL("🔁 RÖVANŞ"), riskMetni: tL("Seni bitiren rakip. Rövanş hakkını kullandın: intikam zamanı.") };
+    s.pending.secenekler = [o, ...s.pending.secenekler.filter((x) => x.id !== o.id)].slice(0, Math.max(1, s.pending.secenekler.length));
+  }
   if (isComebackFight(s)) s.pending.secenekler.forEach((o) => (o.etiket = tL("🔥 DÖNÜŞ MAÇI")));
   // İlan edilmiş veda maçı her şeyin yerine geçer: tek rakip, kariyerin son maçı.
   if (isFarewellFight(s)) {

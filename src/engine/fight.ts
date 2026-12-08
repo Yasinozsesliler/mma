@@ -1358,6 +1358,22 @@ export function cornerBreath(prev: FightState, q: number): FightState {
   return fs;
 }
 
+/** Köşe molası: son raunttan önce geride ya da yorgunsan reklamla bir kez teklif edilir. */
+export function canCornerBoost(fs: FightState) {
+  if (fs.durum !== 'rauntSonu' || fs.koseMolasi || fs.raunt + 1 !== fs.maxRaunt) return false;
+  const lost = fs.rauntFarklari.filter((d) => d < 0).length;
+  const won = fs.rauntFarklari.filter((d) => d > 0).length;
+  return lost > won || fs.pKondisyon < 50;
+}
+/** Köşe molası ödülü: kondisyon +25 (en fazla 100). */
+export function cornerBoost(prev: FightState): FightState {
+  if (!canCornerBoost(prev)) return prev;
+  const fs = clone(prev);
+  fs.koseMolasi = true;
+  fs.pKondisyon = clamp(fs.pKondisyon + 25, 5, 100);
+  return fs;
+}
+
 /** Cutman'e yardım: başarılıysa bir sonraki doktor kontrolünde durdurma riski yarıya iner. */
 export function cornerCut(prev: FightState, ok: boolean): FightState {
   if (prev.kesikRaunt === prev.raunt) return prev;

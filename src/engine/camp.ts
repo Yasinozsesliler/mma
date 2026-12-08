@@ -12,7 +12,7 @@ import { addHype, initHype } from './hype';
 import { perkCamp, perkFightMods } from './perks';
 import { familyMods } from './family';
 import { hometownMods } from './hometown';
-import { cutAction, CUT_SLOTS, manualCutResult, startManualCut, type CutAction } from './weightCut';
+import { cutAction, cutRescue, CUT_SLOTS, manualCutResult, startManualCut, type CutAction } from './weightCut';
 import { choosePartner, closePartnerMoment, ensurePartner, partnerCorner } from './partner';
 import { addStat, currentOrg, growthMultiplier, fullName } from './character';
 import { ORGS, WEIGHT_CLASSES } from './data';
@@ -341,7 +341,8 @@ export function campChoose(s: GameState, value: string | number) {
     case 'kesim':
       if (value === 'tarti') {
         if ((k.kesim?.dilim ?? 0) >= CUT_SLOTS) weighIn(s);
-      } else cutAction(s, value as CutAction);
+      } else if (value === 'reklam') cutRescue(s);
+      else cutAction(s, value as CutAction);
       return;
     case 'tarti':
       if (k.iptal) {

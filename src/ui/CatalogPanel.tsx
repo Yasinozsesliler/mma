@@ -28,7 +28,7 @@ import {
 import { hashStr } from '../engine/catalogArt';
 import type { GameState } from '../engine/types';
 import { L, LOC } from '../i18n';
-import { openShop, usePremium } from '../monetization';
+import { fmtLeft, markTasteEndSeen, openShop, tasteEnds, tasteJustEnded, useFirstBloodState, useNow, usePremium } from '../monetization';
 import { Icon, SLANT, type IconName } from './components';
 import type { Act } from './GameScreens';
 import { C, F } from './theme';
@@ -158,7 +158,7 @@ function Detail({ it, s, act, premium, onClose, onMsg }: { it: CatItem; s: GameS
                   <Text style={cs.btnText}>{L("{0} kademesinde açılır", [LVL_NAMES()[it.lvl]])}</Text>
                 </View>
               ) : needPrem ? (
-                <Pressable onPress={() => openShop('katalog')} style={[cs.btn, { backgroundColor: '#c8902e' }]}>
+                <Pressable onPress={() => (onClose(), openShop('katalog'))} style={[cs.btn, { backgroundColor: '#c8902e' }]}>
                   <Text style={cs.btnText}>{L("👑 PREMIUM'A ÖZEL · PAKETİ GÖR")}</Text>
                 </Pressable>
               ) : own ? (
@@ -199,7 +199,12 @@ function Detail({ it, s, act, premium, onClose, onMsg }: { it: CatItem; s: GameS
 }
 
 export function CatalogPanel({ s, act, app, onMsg }: { s: GameState; act: Act; app: CatApp | 'deneyim'; onMsg: (m: string) => void }) {
-  const premium = usePremium();
+  const realPremium = usePremium();
+  // İlk Kan Paketi'nin 3 günlük Premium tadımı: YALNIZCA buradaki %10 indirim ve 👑 ürünler (diğer Premium özellikleri değil)
+  useFirstBloodState();
+  const now = useNow(60_000);
+  const taste = realPremium ? null : tasteEnds(now);
+  const premium = realPremium || !!taste;
   const [dept, setDept] = useState<Dept | 'hepsi'>('hepsi');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -265,7 +270,15 @@ export function CatalogPanel({ s, act, app, onMsg }: { s: GameState; act: Act; a
         <Icon name={app === 'sepet' ? 'cart' : app === 'emlak' ? 'home-city' : 'car-sports'} size={18} color="#f07a2a" />
         <Text style={cs.headText}>{L("Kademen: {0} · {1} ürün", [LVL_NAMES()[lvl], list.length.toLocaleString(LOC)])}</Text>
       </View>
-      {!premium ? (
+      {taste ? (
+        <Pressable onPress={() => openShop('ilkkan_tadim')} style={cs.premBar}>
+          <Text style={cs.premBarText}>{L("👑 Premium tadımı açık · {0} kaldı. Kalıcı yapmak için dokun.", [fmtLeft(taste - now)])}</Text>
+        </Pressable>
+      ) : !premium && tasteJustEnded(now) ? (
+        <Pressable onPress={() => (markTasteEndSeen(), openShop('ilkkan_tadim_bitti'))} style={[cs.premBar, { borderColor: '#f3cf6b' }]}>
+          <Text style={cs.premBarText}>{L("👑 Premium tadımın bitti. %10 indirim ve 👑 ürünler kalıcı olsun mu? Dokun, Premium'a bak.")}</Text>
+        </Pressable>
+      ) : !premium ? (
         <Pressable onPress={() => openShop('katalog')} style={cs.premBar}>
           <Text style={cs.premBarText}>{L("👑 Premium ile her şeye %10 indirim ve yalnız Premium'a özel ürünler")}</Text>
         </Pressable>
