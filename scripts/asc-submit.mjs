@@ -33,11 +33,23 @@ function token() {
 
 async function api(method, path, data) {
   if (DRY && method !== 'GET') { console.log('[DRY]', method, path, JSON.stringify(data ?? {}).slice(0, 200)); return { data: { id: 'dry' } }; }
-  const r = await fetch('https://api.appstoreconnect.apple.com' + path, {
-    method,
-    headers: { Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
-    body: data ? JSON.stringify({ data }) : undefined,
-  });
+  // Apple'ın sunucusuna bağlantı ara sıra zaman aşımına düşüyor: ağ hatasında birkaç kez yeniden dene
+  let r;
+  for (let n = 1; ; n++) {
+    try {
+      r = await fetch('https://api.appstoreconnect.apple.com' + path, {
+        method,
+        headers: { Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
+        body: data ? JSON.stringify({ data }) : undefined,
+        signal: AbortSignal.timeout(60000),
+      });
+      break;
+    } catch (err) {
+      if (n >= 6) throw err;
+      console.log(`  bağlantı hatası (${err.cause?.code ?? err.name}), ${n}. yeniden deneme…`);
+      await new Promise((res) => setTimeout(res, 5000 * n));
+    }
+  }
   const txt = await r.text();
   if (!r.ok) {
     const e = new Error(`${method} ${path} → ${r.status}: ${txt.slice(0, 1500)}`);
