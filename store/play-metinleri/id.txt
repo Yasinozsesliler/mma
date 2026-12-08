@@ -1,22 +1,22 @@
 ﻿PLAY CONSOLE · id · Bahasa Indonesia
 Görseller: store\graphics\id   ·   Simge: public\icon-512.png
 
-=== UYGULAMA ADI (20/30) ===
-YOL: Game Tarung MMA
+=== UYGULAMA ADI (28/30) ===
+YOL: Game Tarung MMA & Tinju
 
-=== KISA AÇIKLAMA (74/80) ===
-Simulasi karier MMA: sabuk UCC, mode manajer & promotor, tinju, muay thai.
+=== KISA AÇIKLAMA (77/80) ===
+Game MMA & tinju: karier petarung, mode manajer, dan promosi milikmu sendiri.
 
-=== TAM AÇIKLAMA (3902/4000) ===
+=== TAM AÇIKLAMA (3968/4000) ===
 Simulasi karier MMA dari jalanan ke sabuk UCC! Di YOL kamu menyusun kamp, memilih lawan, menegosiasikan kontrak, dan setiap pilihan membentuk kariermu. Mulai dari nol dan jadilah legenda.
 
 🆕 BARU
-• Ponselmu: pesan, panggilan masuk, timbangan, klip lawan, odds, jam pintar, dan galeri di sakumu
-• Mode Manajer: kelola petarung, negosiasi, dan rebut sabuk bersama
-• Mode Promotor: bangun organisasimu sendiri dan susun kartu laga
-• 4 liga olahraga tarung: tinju, muay thai, grappling, dan gulat, langsung di ring juga
-• Jalan Muda: mulai di usia 12, pindah ke MMA di usia 18
-• Bahasa Arab
+• Pembuatan karakter baru, menu utama baru, dan petarung lebih tajam
+• Toko raksasa: lebih dari 1.200 barang, rumah, mobil, kapal, dan pengalaman
+• Kartu tantangan: Satu Nyawa dan 6 kartu lainnya
+• Liga Sasana: liga tim sepanjang musim bersama sasanamu
+• Umumkan hasil di konferensi pers dan pilih selebrasimu
+• Event baru: tawaran gelap, tugas sponsor, selamatkan sasana
 
 🥊 LAGA LIVE
 Mainkan ronde secara real time: jab, cross, tendangan, menghindar, dan garda. Baca serangan lawan, hindari di saat yang tepat, lalu serang balik. Sergap untuk takedown atau tahan dengan sprawl; pukul dari atas, kunci submission, atau lolos dari bawah. Tidak suka game refleks? Pilih rencanamu di mode "Lihat Taktik" dan tonton laganya.
@@ -61,6 +61,8 @@ Main di kesulitan Mudah, Normal, Legenda, atau Mimpi Buruk dan uji dirimu dengan
 • Loker: celana, sarung tangan, sabuk, musik walkout, dan efek. Tanpa pay to win
 • Bisa dimainkan offline
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
+
+Cari game MMA atau game tinju? YOL adalah game tarung dan simulasi karier petarung.
 
 Semua promosi, orang, dan merek dalam game ini fiktif.
 

@@ -1,22 +1,24 @@
 ﻿PLAY CONSOLE · it-IT · Italiano
 Görseller: store\graphics\it   ·   Simge: public\icon-512.png
 
-=== UYGULAMA ADI (23/30) ===
-YOL: Gioco di Lotta MMA
+=== UYGULAMA ADI (30/30) ===
+YOL: Gioco di Lotta MMA e Boxe
 
-=== KISA AÇIKLAMA (76/80) ===
-Simulatore di carriera MMA: cintura UCC, modalità manager, boxe e muay thai.
+=== KISA AÇIKLAMA (72/80) ===
+Gioco di MMA e boxe: carriera da lottatore, modalità manager e promoter.
 
-=== TAM AÇIKLAMA (3677/4000) ===
+=== TAM AÇIKLAMA (3933/4000) ===
 Un simulatore di carriera MMA dalla strada alla cintura UCC! In YOL prepari il camp, scegli gli avversari, tratti i contratti e ogni scelta plasma la tua carriera. Parti da zero e diventa leggenda.
 
 🆕 NOVITÀ
-• Il tuo telefono: messaggi, chiamate, bilancia, clip dell'avversario, quote, smartwatch e galleria in tasca
+• Nuova creazione del personaggio, nuovo menu e lottatori più nitidi
+• Negozio enorme: oltre 1.200 articoli, case, auto, barche ed esperienze
+• Carte difficoltà: Una sola vita e altre 6 carte
+• Lega delle palestre: una lega a squadre con la tua palestra
+• Predici il risultato in conferenza e scegli l'esultanza
+• Nuovi eventi: offerte losche, sfide degli sponsor, salva la palestra
 • Modalità Manager: gestisci lottatori, tratta e vincete la cintura insieme
 • Modalità Promoter: fonda la tua organizzazione e crea la card
-• 4 leghe di sport da combattimento: boxe, muay thai, grappling e lotta, dal vivo anche sul ring
-• Strada Giovanile: inizia a 12 anni, passa alle MMA a 18
-• Lingua araba
 
 🥊 COMBATTIMENTI DAL VIVO
 Gioca i round in tempo reale: jab, diretto, calcio, schivata e guardia. Leggi l'attacco dell'avversario, schiva al momento giusto e contrattacca. Tenta l'atterramento o difenditi con lo sprawl; colpisci dall'alto, chiudi una sottomissione o liberati da sotto. Non ami i giochi di riflessi? Scegli il tuo piano in modalità "Guarda la tattica" e goditi l'incontro.
@@ -51,6 +53,8 @@ Appesi i guantoni, fonda la tua promozione: ingaggia lottatori, organizza eventi
 
 ⚔️ SFIDE E OBIETTIVI GIORNALIERI
 Gioca a difficoltà Facile, Normale, Leggenda o Incubo e mettiti alla prova con le sfide. Completa gli obiettivi giornalieri, mantieni la serie e apri lo scrigno del giorno. Condividi il tuo punteggio nell'"Incontro del Giorno", uguale per tutti.
+
+Cerchi un gioco di MMA, un gioco di boxe o un simulatore di carriera da lottatore? YOL unisce carriera, manager e promoter in un unico gioco di lotta.
 
 === SÜRÜM NOTU ===
 YOL 1.3.0

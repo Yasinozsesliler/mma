@@ -1,22 +1,25 @@
 ﻿PLAY CONSOLE · fr-FR · Français
 Görseller: store\graphics\fr   ·   Simge: public\icon-512.png
 
-=== UYGULAMA ADI (22/30) ===
-YOL: Jeu de Combat MMA
+=== UYGULAMA ADI (29/30) ===
+YOL: Jeu de Combat MMA & Boxe
 
-=== KISA AÇIKLAMA (76/80) ===
-Simulateur de carrière MMA : ceinture UCC, modes manager et promoteur, boxe.
+=== KISA AÇIKLAMA (74/80) ===
+Jeu de MMA et de boxe : carrière de combattant, mode manager et promoteur.
 
-=== TAM AÇIKLAMA (3509/4000) ===
+=== TAM AÇIKLAMA (3884/4000) ===
 Un simulateur de carrière MMA, de la rue à la ceinture UCC ! Dans YOL, tu prépares ton camp, choisis tes adversaires, négocies tes contrats et chaque choix façonne ta carrière. Pars de zéro et deviens une légende.
 
 🆕 NOUVEAU
-• Ton téléphone : messages, appels, balance, vidéos de l'adversaire, cotes, montre connectée et galerie dans ta poche
+• Nouvelle création de personnage, nouveau menu et combattants plus nets
+• Boutique géante : plus de 1 200 articles, maisons, voitures, bateaux et expériences
+• Cartes de difficulté : Une seule vie et 6 autres cartes
+• Ligue des salles : une ligue par équipes avec ta salle
+• Annonce le résultat en conférence et choisis ta célébration
+• Nouveaux événements : offres louches, défis de sponsors, sauver la salle
 • Mode Manager : gère des combattants, négocie et gagnez la ceinture ensemble
 • Mode Promoteur : fonde ta propre organisation et compose la carte
 • 4 ligues de sports de combat : boxe, muay thai, grappling et lutte, en direct sur le ring aussi
-• Voie de la jeunesse : commence à 12 ans, passe au MMA à 18
-• Langue arabe
 
 🥊 COMBATS EN DIRECT
 Joue les rounds en temps réel : jab, direct, coup de pied, esquive et garde. Lis l'attaque de ton adversaire, esquive au bon moment et contre. Tente l'amenée au sol ou sprawle ; frappe du dessus, place une soumission ou échappe-toi par le bas. Pas fan des jeux de réflexes ? Choisis ton plan en mode « Regarder la tactique » et suis le combat.
@@ -52,6 +55,8 @@ Commence en Facile, Normal ou Légende et teste-toi dans les modes défi. Partag
 • Vestiaire : shorts, gants, ceintures, musique et effets d'entrée. Pas de pay-to-win
 • Jouable hors ligne
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
+
+Tu cherches un jeu de MMA, un jeu de boxe ou un simulateur de carrière de combattant ? YOL réunit carrière, manager et promoteur dans un seul jeu de combat.
 
 Toutes les organisations, personnes et marques du jeu sont fictives.
 

@@ -4,25 +4,28 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (24/30) ===
 YOL: Juego de Peleas MMA
 
-=== ALT BAŞLIK (Subtitle) (30/30) ===
-Simulador de carrera y mánager
+=== ALT BAŞLIK (Subtitle) (28/30) ===
+Simulador de boxeo y mánager
 
-=== TANITIM METNİ (Promotional Text) (157/170) ===
-De la calle al cinturón de la UCC: forja tu carrera, gestiona tu teléfono, prueba 11 modos con Mánager y Promotor y 4 ligas de combate. Sin pagar para ganar.
+=== TANITIM METNİ (Promotional Text) (126/170) ===
+Tu carrera de MMA de la calle al cinturón UCC. Nuevo: Liga de Gimnasios, cartas de dificultad y una tienda de 1.200 artículos.
 
-=== ANAHTAR KELİMELER (Keywords) (99/100) ===
-lucha,jaula,boxeo,kickboxing,muay thai,campeón,nocaut,jiu jitsu,mánager,entrenador,árbitro,cinturón
+=== ANAHTAR KELİMELER (Keywords) (100/100) ===
+lucha,jaula,kickboxing,muay thai,campeón,nocaut,jiu jitsu,entrenador,cinturón,luchador,carrera,pelea
 
-=== AÇIKLAMA (Description) (3548/4000) ===
+=== AÇIKLAMA (Description) (3924/4000) ===
 ¡Un simulador de carrera MMA de la calle al cinturón de la UCC! En YOL preparas tu campamento, eliges rivales, negocias contratos y cada decisión moldea tu carrera. Empieza desde cero y conviértete en leyenda.
 
 NOVEDADES
-• Tu teléfono: mensajes, llamadas, báscula, clips del rival, cuotas, reloj inteligente y galería en tu bolsillo
+• Nueva creación de personaje, nuevo menú principal y luchadores más nítidos
+• Tienda enorme: más de 1.200 artículos, casas, coches, barcos y experiencias
+• Cartas de dificultad: Una sola vida y 6 cartas más
+• Liga de Gimnasios: una liga por equipos con tu gimnasio
+• Predice el resultado en la rueda de prensa y elige tu celebración
+• Nuevos eventos: ofertas turbias, retos de patrocinadores, salva el gimnasio
 • Modo Mánager: dirige luchadores, negocia y ganad el cinturón juntos
 • Modo Promotor: crea tu propia promotora y arma la cartelera
 • 4 ligas de deportes de combate: boxeo, muay thai, grappling y lucha, también en vivo en el ring
-• Camino Juvenil: empieza a los 12 y pasa a MMA a los 18
-• Idioma árabe
 
 PELEAS EN VIVO
 Juega los asaltos en tiempo real: jab, directo, patada, esquiva y guardia. Lee el ataque de tu rival, esquiva en el momento justo y contraataca. Busca el derribo o haz sprawl; golpea desde arriba, aplica sumisiones o escapa desde abajo. ¿No te van los juegos de reflejos? Elige tu plan en el modo "Ver táctica" y mira la pelea.
@@ -60,6 +63,8 @@ CARACTERÍSTICAS
 • Vestuario: pantalones, guantes, cinturones, música y efectos de entrada. Sin pagar para ganar
 • Se puede jugar sin conexión
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
+
+¿Buscas un juego de MMA, un juego de boxeo o un simulador de carrera de luchador? YOL une carrera, mánager y promotora en un solo juego de peleas.
 
 Todas las promotoras, personas y marcas del juego son ficticias.
 

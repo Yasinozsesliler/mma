@@ -4,25 +4,28 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (30/30) ===
 YOL: MMA Dövüş & Kariyer Oyunu
 
-=== ALT BAŞLIK (Subtitle) (30/30) ===
-Kariyer Simülasyonu ve Menajer
+=== ALT BAŞLIK (Subtitle) (26/30) ===
+Boks & Kariyer Simülasyonu
 
-=== TANITIM METNİ (Promotional Text) (142/170) ===
-Sokaktan UCC kemerine: kariyerini kur, telefonunu yönet, Menajer ve Patron Modu ile 11 modu dene, 4 dövüş sporu liginde ter dök. Güç satılmaz.
+=== TANITIM METNİ (Promotional Text) (102/170) ===
+Sokaktan UCC kemerine MMA kariyerin. Yeni: Salonlar Ligi, zorluk kartları ve 1.200 ürünlük dev mağaza.
 
 === ANAHTAR KELİMELER (Keywords) (99/100) ===
-boks,güreş,kickboks,muay thai,şampiyon,nakavt,jiu jitsu,menajer,antrenör,hakem,patron,dövüşçü,kemer
+kafes,güreş,kickboks,muay thai,jiu jitsu,menajer,patron,kemer,şampiyon,nakavt,antrenör,dövüşçü,oyun
 
-=== AÇIKLAMA (Description) (3167/4000) ===
+=== AÇIKLAMA (Description) (3567/4000) ===
 Sokaktan UCC kemerine uzanan bir MMA kariyer simülasyonu! YOL'da kampını kurar, rakibini seçer, sözleşmeni pazarlık eder ve her kararınla kariyerini şekillendirirsin. Sıfırdan başla, efsane ol.
 
 YENİ
-• Telefon: mesajlar, gelen aramalar, tartı, rakip klipleri, bahis oranları, akıllı saat ve galeri tek cepte
+• Yeni karakter oluşturma ekranları, yeni ana menü ve daha net dövüşçü çizimleri
+• Dev mağaza: 1.200'den fazla ürün, evler, arabalar, tekneler ve deneyimler
+• Zorluk kartları: Tek Can ve 6 kart daha, efsane puanını katla
+• Salonlar Ligi: salonunla sezon boyu takım ligi
+• Basında sonucu önceden söyle, maç sonu kutlamanı seç
+• Yeni olaylar: karanlık teklifler, sponsor görevleri, salonu kurtar, çöl ligi
 • Menajer Modu: dövüşçü yönet, pazarlık yap, kemeri birlikte kazanın
 • Patron Modu: kendi organizasyonunu kur, kartı sen belirle
 • 4 dövüş sporu ligi: boks, muay thai, grappling ve güreş, ringde de canlı
-• Gençlik Yolu: 12 yaşında başla, 18'inde MMA'ya geç
-• Arapça dil desteği
 
 CANLI DÖVÜŞ
 Rauntları gerçek zamanlı oyna: jab, direkt, tekme, kaç ve gard. Rakibin saldırısını oku, tam zamanında sıyrıl ve kontra vur. Takedown'a dal ya da sprawl yap; yerde üstten vur, submission'a yat ya da alttan kurtul. Refleks oyunlarını sevmiyorsan "Taktik izle" modunda planını seç, dövüşü izle.
@@ -60,6 +63,8 @@ Kolay, Normal ya da Efsane zorlukta başla; meydan okuma modlarıyla kendini sı
 • Dolap: şort, eldiven, kemer, giriş müziği ve efekti. Kazanmak için ödeme yok
 • İnternetsiz oynanabilir
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
+
+MMA oyunu, boks oyunu ya da kafes dövüşü oyunu arıyorsan YOL tam sana göre: dövüşçü kariyerini, menajerliği ve organizasyon yönetimini tek bir dövüş simülasyonunda birleştirir.
 
 Oyundaki organizasyonlar, kişiler ve markalar kurgusaldır.
 

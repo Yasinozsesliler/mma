@@ -1,22 +1,25 @@
 ﻿PLAY CONSOLE · pt-BR · Português (BR)
 Görseller: store\graphics\pt   ·   Simge: public\icon-512.png
 
-=== UYGULAMA ADI (21/30) ===
-YOL: Jogo de Luta MMA
+=== UYGULAMA ADI (28/30) ===
+YOL: Jogo de Luta MMA e Boxe
 
-=== KISA AÇIKLAMA (78/80) ===
-Simulador de carreira MMA: cinturão do UCC, modo empresário, boxe e muay thai.
+=== KISA AÇIKLAMA (75/80) ===
+Jogo de MMA e boxe: carreira de lutador, modo empresário e sua organização.
 
-=== TAM AÇIKLAMA (3394/4000) ===
+=== TAM AÇIKLAMA (3770/4000) ===
 Um simulador de carreira de MMA das ruas ao cinturão do UCC! No YOL você monta seu camp, escolhe rivais, negocia contratos e cada decisão molda sua carreira. Comece do zero e vire uma lenda.
 
 🆕 NOVIDADES
-• Seu celular: mensagens, ligações, balança, clipes do rival, odds, relógio inteligente e galeria no bolso
+• Nova criação de personagem, novo menu principal e lutadores mais nítidos
+• Loja gigante: mais de 1.200 itens, casas, carros, barcos e experiências
+• Cartas de dificuldade: Vida Única e mais 6 cartas
+• Liga das Academias: uma liga por equipes com a sua academia
+• Preveja o resultado na coletiva e escolha sua comemoração
+• Novos eventos: propostas suspeitas, missões de patrocinador, salve a academia
 • Modo Empresário: gerencie lutadores, negocie e conquistem o cinturão juntos
 • Modo Promotor: crie sua organização e monte o card
 • 4 ligas de esportes de combate: boxe, muay thai, grappling e luta livre, ao vivo no ringue também
-• Caminho Jovem: comece aos 12 e vá para o MMA aos 18
-• Idioma árabe
 
 🥊 LUTAS AO VIVO
 Jogue os rounds em tempo real: jab, direto, chute, esquiva e guarda. Leia o ataque do rival, esquive na hora certa e contra-ataque. Vá para a queda ou faça o sprawl; bata por cima, encaixe finalizações ou escape por baixo. Não curte jogos de reflexo? Escolha seu plano no modo "Assistir tática" e acompanhe a luta.
@@ -54,6 +57,8 @@ Comece no Fácil, Normal ou Lenda e se teste nos modos de desafio. Compartilhe s
 • Vestiário: calções, luvas, cinturões, música e efeitos de entrada. Sem pagar para vencer
 • Jogável offline
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
+
+Procurando um jogo de MMA, um jogo de boxe ou um simulador de carreira de lutador? YOL junta carreira, empresário e promotor em um só jogo de luta.
 
 Todas as organizações, pessoas e marcas do jogo são fictícias.
 

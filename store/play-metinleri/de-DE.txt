@@ -4,19 +4,22 @@ Görseller: store\graphics\de   ·   Simge: public\icon-512.png
 === UYGULAMA ADI (30/30) ===
 YOL: MMA Kampfspiel & Karriere
 
-=== KISA AÇIKLAMA (80/80) ===
-MMA-Karriere-Simulator: UCC-Gürtel, Manager- und Promoter-Modus, Boxen und mehr.
+=== KISA AÇIKLAMA (75/80) ===
+MMA- und Boxspiel: Kämpfer-Karriere, Manager-Modus und eigene Organisation.
 
-=== TAM AÇIKLAMA (3512/4000) ===
+=== TAM AÇIKLAMA (3886/4000) ===
 Ein MMA-Karriere-Simulator von der Straße bis zum UCC-Gürtel! In YOL stellst du dein Camp auf, wählst Gegner, verhandelst Verträge und jede Entscheidung formt deine Karriere. Starte bei null und werde zur Legende.
 
 🆕 NEU
-• Dein Handy: Nachrichten, Anrufe, Waage, Gegnerclips, Wettquoten, Smartwatch und Galerie in der Tasche
+• Neue Charaktererstellung, neues Hauptmenü und schärfere Kämpfer
+• Riesiger Shop: über 1.200 Artikel, Häuser, Autos, Boote und Erlebnisse
+• Schwierigkeitskarten: Nur ein Leben und 6 weitere Karten
+• Gym-Liga: eine Teamliga über die ganze Saison mit deinem Gym
+• Sag das Ergebnis auf der Pressekonferenz voraus und wähle deinen Jubel
+• Neue Ereignisse: dunkle Angebote, Sponsoraufgaben, rette das Gym
 • Manager-Modus: führe Kämpfer, verhandle Verträge, holt den Gürtel gemeinsam
 • Promoter-Modus: gründe deine eigene Organisation und stelle die Fight Card zusammen
 • 4 Kampfsportligen: Boxen, Muay Thai, Grappling und Ringen, auch live im Ring
-• Jugendweg: starte mit 12, wechsle mit 18 ins MMA
-• Arabisch als Sprache
 
 🥊 LIVE-KÄMPFE
 Spiele Runden in Echtzeit: Jab, Gerade, Kick, Ausweichen und Deckung. Lies den Angriff deines Gegners, weiche im richtigen Moment aus und konter. Geh zum Takedown oder sprawle; schlag von oben, setz Submissions an oder befrei dich von unten. Keine Lust auf Reflexspiele? Wähle im Modus "Taktik ansehen" deinen Plan und schau dem Kampf zu.
@@ -52,6 +55,8 @@ Starte auf Leicht, Normal oder Legende und teste dich in Herausforderungsmodi. T
 • Spind: Shorts, Handschuhe, Gürtel, Einlaufmusik und Effekte. Kein Pay-to-win
 • Offline spielbar
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
+
+Du suchst ein MMA-Spiel, ein Boxspiel oder einen Karriere-Simulator für Kämpfer? YOL vereint Karriere, Manager und Promoter in einem Kampfsportspiel.
 
 Alle Organisationen, Personen und Marken im Spiel sind fiktiv.
 

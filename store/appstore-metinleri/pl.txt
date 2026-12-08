@@ -1,28 +1,31 @@
 ﻿APP STORE CONNECT · pl
 Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: https://mma-five-psi.vercel.app
 
-=== AD (Name) (22/30) ===
-YOL: Gra MMA i Kariera
+=== AD (Name) (29/30) ===
+YOL: Gra MMA, Walki i Kariera
 
-=== ALT BAŞLIK (Subtitle) (29/30) ===
-Symulator kariery i menedżera
+=== ALT BAŞLIK (Subtitle) (27/30) ===
+Symulator boksu i menedżera
 
-=== TANITIM METNİ (Promotional Text) (136/170) ===
-Z ulicy po pas UCC: buduj karierę, zarządzaj telefonem, graj w 11 trybach z Menedżerem i Promotorem oraz 4 ligach walki. Bez pay-to-win.
+=== TANITIM METNİ (Promotional Text) (105/170) ===
+Twoja kariera MMA od ulicy do pasa UCC. Nowość: Liga Klubów, karty trudności i sklep z 1200 przedmiotami.
 
-=== ANAHTAR KELİMELER (Keywords) (98/100) ===
-walka,zawodnik,zapasy,kickboxing,muay thai,mistrz,nokaut,jiu jitsu,menedżer,trener,sędzia,promotor
+=== ANAHTAR KELİMELER (Keywords) (97/100) ===
+zawodnik,zapasy,kickboxing,muay thai,mistrz,nokaut,jiu jitsu,trener,promotor,klatka,boks,bijatyka
 
-=== AÇIKLAMA (Description) (3274/4000) ===
+=== AÇIKLAMA (Description) (3592/4000) ===
 Symulator kariery MMA z ulicy po pas UCC! W YOL układasz obóz, wybierasz rywali, negocjujesz kontrakty, a każda decyzja kształtuje twoją karierę. Zacznij od zera i zostań legendą.
 
 NOWOŚCI
-• Twój telefon: wiadomości, połączenia, waga, klipy rywala, kursy, smartwatch i galeria w kieszeni
+• Nowe tworzenie postaci, nowe menu główne i wyraźniejsi zawodnicy
+• Ogromny sklep: ponad 1200 przedmiotów, domy, auta, łodzie i przeżycia
+• Karty trudności: Jedno życie i 6 innych kart
+• Liga Klubów: sezonowa liga drużynowa z twoim klubem
+• Przepowiedz wynik na konferencji i wybierz świętowanie
+• Nowe wydarzenia: mroczne propozycje, zadania sponsorów, ratuj klub
 • Tryb Menedżera: prowadź zawodników, negocjuj i zdobądźcie pas razem
 • Tryb Promotora: zbuduj własną federację i ułóż kartę walk
 • 4 ligi sportów walki: boks, muay thai, grappling i zapasy, także na żywo w ringu
-• Droga Młodzika: zacznij w wieku 12 lat, przejdź do MMA w wieku 18
-• Język arabski
 
 WALKI NA ŻYWO
 Rozgrywaj rundy w czasie rzeczywistym: jab, prosty, kopnięcie, unik i garda. Czytaj atak rywala, schodź w porę i kontruj. Idź po obalenie albo rób sprawl; bij z góry, zakładaj dźwignie i duszenia lub uciekaj z dołu. Nie lubisz gier na refleks? Wybierz plan w trybie „Oglądaj taktykę” i patrz na walkę.
@@ -60,6 +63,8 @@ FUNKCJE
 • Szatnia: spodenki, rękawice, pasy, muzyka i efekty wejścia. Bez płacenia za zwycięstwo
 • Gra offline
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
+
+Szukasz gry MMA, gry bokserskiej albo symulatora kariery zawodnika? YOL łączy karierę, menedżera i promotora w jednej grze o walkach.
 
 Wszystkie federacje, osoby i marki w grze są fikcyjne.
 

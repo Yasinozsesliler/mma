@@ -1,28 +1,31 @@
 ﻿APP STORE CONNECT · en-US
 Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: https://mma-five-psi.vercel.app
 
-=== AD (Name) (28/30) ===
-YOL: MMA Fighter Career Game
+=== AD (Name) (29/30) ===
+YOL: MMA Career & Manager Sim
 
 === ALT BAŞLIK (Subtitle) (28/30) ===
-Career Sim, Manager & Boxing
+Boxing Fighter Game & Tycoon
 
-=== TANITIM METNİ (Promotional Text) (151/170) ===
-From the streets to the UCC belt: build your career, run your phone, try 11 modes incl. Manager and Promoter, sweat in 4 combat leagues. No pay-to-win.
+=== TANITIM METNİ (Promotional Text) (107/170) ===
+Your MMA career from the streets to the UCC belt. New: Gym League, difficulty cards and a 1,200-item store.
 
 === ANAHTAR KELİMELER (Keywords) (99/100) ===
-fighting,wrestling,kickboxing,muay thai,manager,promoter,champion,knockout,bjj,grappling,coach,belt
+fighting,simulator,cage,wrestling,kickboxing,muay thai,bjj,champion,knockout,promoter,coach,offline
 
-=== AÇIKLAMA (Description) (3336/4000) ===
+=== AÇIKLAMA (Description) (3753/4000) ===
 An MMA career sim from the streets to the UCC belt! In YOL you build your camp, pick your opponents, negotiate your contracts and shape your career with every choice. Start from nothing and become a legend.
 
 NEW
-• Your phone: messages, incoming calls, scale, opponent clips, betting odds, smartwatch and gallery in your pocket
+• New character creation screens, a new main menu and sharper fighter art
+• Huge store: 1,200+ items, homes, cars, boats and experiences
+• Difficulty cards: One Life and 6 more cards to multiply your legacy score
+• Gym League: a season-long team league with your gym
+• Call your shot at the press conference and pick your post-fight celebration
+• New events: shady offers, sponsor tasks, save the gym, the desert league
 • Manager Mode: run fighters, cut deals, win the belt together
 • Promoter Mode: build your own promotion and book the card
 • 4 combat sports leagues: boxing, muay thai, grappling and wrestling, live in the ring too
-• Youth Road: start at 12, move to MMA at 18
-• Arabic language
 
 LIVE FIGHTS
 Play rounds in real time: jab, cross, kick, slip and guard. Read your opponent's attack, slip at the right moment and counter. Shoot for takedowns or sprawl; strike from the top, lock in submissions or escape from the bottom. Not into reflex games? Pick your plan in "Watch tactics" mode and watch the fight.
@@ -60,6 +63,8 @@ FEATURES
 • Locker: shorts, gloves, belts, walkout music and effects. No pay to win
 • Playable offline
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
+
+Looking for an MMA game, a boxing game or a fighter career simulator? YOL brings fighter career, MMA manager and promoter tycoon gameplay together in one offline sports sim.
 
 All promotions, people and brands in the game are fictional.
 

@@ -83,6 +83,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
   // Sayfa açılışı: önce ağ (yeni sürüm gelsin), internet yoksa önbellekteki oyun.
+  // Tanıtım sayfaları (arama motorları için) oyunun bir parçası değil: service worker karışmaz, önbelleğe de yazılmaz
+  if (req.mode === 'navigate' && /^\/(mma-oyunu|mma-game|juego-mma|jogo-mma|indir)(\.html)?$|\.html$/.test(new URL(req.url).pathname)) return;
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)

@@ -1,28 +1,31 @@
 ﻿APP STORE CONNECT · pt-BR
 Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: https://mma-five-psi.vercel.app
 
-=== AD (Name) (21/30) ===
-YOL: Jogo de Luta MMA
+=== AD (Name) (28/30) ===
+YOL: Jogo de Luta MMA e Boxe
 
-=== ALT BAŞLIK (Subtitle) (28/30) ===
-Simulador de carreira e boxe
+=== ALT BAŞLIK (Subtitle) (30/30) ===
+Lutador: carreira e empresário
 
-=== TANITIM METNİ (Promotional Text) (148/170) ===
-Das ruas ao cinturão do UCC: monte sua carreira, use seu celular, jogue 11 modos com Empresário e Promotor e 4 ligas de luta. Sem pagar para ganhar.
+=== TANITIM METNİ (Promotional Text) (122/170) ===
+Sua carreira no MMA, das ruas ao cinturão UCC. Novo: Liga das Academias, cartas de dificuldade e uma loja com 1.200 itens.
 
-=== ANAHTAR KELİMELER (Keywords) (98/100) ===
-octógono,boxe,jiu jitsu,muay thai,campeão,nocaute,kickboxing,empresário,treinador,árbitro,cinturão
+=== ANAHTAR KELİMELER (Keywords) (99/100) ===
+jiu jitsu,muay thai,vale tudo,campeão,nocaute,kickboxing,treinador,cinturão,simulador,briga,esporte
 
-=== AÇIKLAMA (Description) (3369/4000) ===
+=== AÇIKLAMA (Description) (3745/4000) ===
 Um simulador de carreira de MMA das ruas ao cinturão do UCC! No YOL você monta seu camp, escolhe rivais, negocia contratos e cada decisão molda sua carreira. Comece do zero e vire uma lenda.
 
 NOVIDADES
-• Seu celular: mensagens, ligações, balança, clipes do rival, odds, relógio inteligente e galeria no bolso
+• Nova criação de personagem, novo menu principal e lutadores mais nítidos
+• Loja gigante: mais de 1.200 itens, casas, carros, barcos e experiências
+• Cartas de dificuldade: Vida Única e mais 6 cartas
+• Liga das Academias: uma liga por equipes com a sua academia
+• Preveja o resultado na coletiva e escolha sua comemoração
+• Novos eventos: propostas suspeitas, missões de patrocinador, salve a academia
 • Modo Empresário: gerencie lutadores, negocie e conquistem o cinturão juntos
 • Modo Promotor: crie sua organização e monte o card
 • 4 ligas de esportes de combate: boxe, muay thai, grappling e luta livre, ao vivo no ringue também
-• Caminho Jovem: comece aos 12 e vá para o MMA aos 18
-• Idioma árabe
 
 LUTAS AO VIVO
 Jogue os rounds em tempo real: jab, direto, chute, esquiva e guarda. Leia o ataque do rival, esquive na hora certa e contra-ataque. Vá para a queda ou faça o sprawl; bata por cima, encaixe finalizações ou escape por baixo. Não curte jogos de reflexo? Escolha seu plano no modo "Assistir tática" e acompanhe a luta.
@@ -60,6 +63,8 @@ RECURSOS
 • Vestiário: calções, luvas, cinturões, música e efeitos de entrada. Sem pagar para vencer
 • Jogável offline
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية
+
+Procurando um jogo de MMA, um jogo de boxe ou um simulador de carreira de lutador? YOL junta carreira, empresário e promotor em um só jogo de luta.
 
 Todas as organizações, pessoas e marcas do jogo são fictícias.
 

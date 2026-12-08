@@ -19,6 +19,8 @@ function walk(dir) {
 const all = walk(dist)
   .map((p) => relative(dist, p).split(sep).join('/'))
   .filter((p) => !SKIP.has(p) && !p.endsWith('.map'))
+  // Tanıtım sayfaları ve görselleri oyunun çevrimdışı paketine girmez
+  .filter((p) => !/^(img\/yol-|mma-oyunu|mma-game|juego-mma|jogo-mma|llms\.txt|robots\.txt|sitemap\.xml|[0-9a-f]{32}\.txt)/.test(p))
   .sort();
 
 // Dil sözlükleri (en-*.js, es-*.js …) herkese indirilmez: SW yalnızca oyuncunun seçtiği dilinkini önbelleğe alır.
