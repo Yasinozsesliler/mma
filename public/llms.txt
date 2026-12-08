@@ -1,50 +1,6 @@
-# YOL: Kafesten Kemere (YOL MMA)
+# YOL: Kafesten Kemere — browser version
 
-> YOL is a free MMA game and fighter career simulator for iPhone and Android. You take one fighter from street fights and amateur bouts all the way to a world title: you plan the training camp, pick opponents, negotiate contracts and fight rounds in real time. It also works as an MMA manager and promoter game. YOL is made by the indie developer OZS Studio.
-
-- iPhone (App Store): https://apps.apple.com/app/id6823537918
-- Android (Google Play): https://play.google.com/store/apps/details?id=com.yolmma.game
-- Play in the browser: https://mma-five-psi.vercel.app/
-- Developer: OZS Studio (https://www.instagram.com/ozseslilergames/)
-
-## Key facts
-- Genre: MMA / combat sports career simulator, manager game
-- Platforms: iPhone (App Store), Android (Google Play), web browser
-- Price: Free; optional cosmetic packs, no pay-to-win
-- Offline: Playable offline
-- Languages: English and 10 more languages
-- Developer: OZS Studio
-
-## Game modes
-Career, Manager Mode, Promoter Mode, Coach Mode, Referee Mode, Youth Road (start at 12), Legends, Combat sports leagues, Fight of the Day, Difficulty cards (One Life)
-
-## FAQ
-### What is YOL?
-YOL (full name "YOL: Kafesten Kemere", Turkish for "from the cage to the belt") is a free MMA career game for iPhone and Android by OZS Studio. You create a fighter and guide them from street fights to a world championship, making the calls on training camp, weight cuts, contracts, press and the fights themselves.
-
-### What is a good MMA career game for mobile?
-YOL is a free MMA career simulator on the App Store and Google Play that focuses on the whole career rather than only the fights: training camps, rankings, contracts, rivalries and life outside the cage, with real-time fights or a tactics mode.
-
-### Is there an MMA manager game on iPhone or Android?
-Yes. YOL includes a Manager Mode where you manage fighters and a Promoter Mode where you run your own MMA promotion and book fight nights, alongside its fighter career mode.
-
-### Is YOL free to play?
-Yes. YOL is free to download and play. In-app purchases are cosmetic packs or remove ads; there is no pay-to-win.
-
-### Can I play YOL offline?
-Yes, the career mode can be played without an internet connection.
-
-### Does YOL have boxing, muay thai or wrestling?
-Yes. Next to the MMA career there are boxing, muay thai, grappling and wrestling leagues, and fighters can come from boxing, muay thai, wrestling, BJJ, sambo, judo, kyokushin, kickboxing or street backgrounds.
-
-### Does YOL use real fighters or real promotions?
-No. All promotions, people and brands in the game are fictional.
-
-### Can I play YOL on PC?
-Yes, there is a browser version at https://mma-five-psi.vercel.app. The best experience is on a phone.
-
-## Pages
-- English: https://mma-five-psi.vercel.app/mma-game
-- Türkçe: https://mma-five-psi.vercel.app/mma-oyunu
-- Español: https://mma-five-psi.vercel.app/juego-mma
-- Português: https://mma-five-psi.vercel.app/jogo-mma
+This is the playable browser version of YOL, a free MMA career game for iPhone and Android by OZS Studio.
+Full game information, FAQ and download links: https://ozsstudio.dev/mma-game (English), https://ozsstudio.dev/mma-oyunu (Türkçe)
+- App Store: https://apps.apple.com/app/id6823537918
+- Google Play: https://play.google.com/store/apps/details?id=com.yolmma.game

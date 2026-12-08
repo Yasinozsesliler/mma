@@ -1,15 +1,20 @@
 # Arama motorları ve yapay zekâ asistanları (ChatGPT/Bing, Perplexity, Gemini) için YOL tanıtım sayfaları.
 # Sunucuda hazır HTML (JavaScript gerektirmez), schema.org JSON-LD (VideoGame + MobileApplication + FAQPage),
 # dil alternatifleri (hreflang), robots.txt, sitemap.xml, llms.txt ve IndexNow anahtarı üretir.
-# Çalıştırma: python3 scripts/seo/landing.py   (çıktı public/ altına; Vercel dist'e kopyalar)
+# Sayfalar OZS Studio sitesinde (ozsstudio.dev, Coolify/nginx) yayınlanır; çıktı stüdyo sitesi deposunun site/ klasörüne yazılır.
+# Çalıştırma: python3 scripts/seo/landing.py /home/claude/yasinozsesliler.github.io/site
 import html, json, pathlib, datetime
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PUB = ROOT / 'public'
-BASE = 'https://mma-five-psi.vercel.app'  # Özel alan adı bağlanınca burası değişir, sayfalar yeniden üretilir
+import sys
+if len(sys.argv) < 2:
+    raise SystemExit('Kullanım: python3 scripts/seo/landing.py <stüdyo sitesi deposu>/site')
+PUB = pathlib.Path(sys.argv[1])
+BASE = 'https://ozsstudio.dev'
+GAME = 'https://mma-five-psi.vercel.app'  # tarayıcı sürümü ve gizlilik politikası
 IOS = 'https://apps.apple.com/app/id6823537918'
 PLAY = 'https://play.google.com/store/apps/details?id=com.yolmma.game'
-WEB = BASE + '/'
+WEB = GAME + '/'
 INSTA = 'https://www.instagram.com/ozseslilergames/'
 DEV = 'OZS Studio'
 TODAY = datetime.date.today().isoformat()
@@ -40,7 +45,7 @@ PAGES = {
             ('Boks, muay thai veya güreş de var mı?', 'Var. MMA kariyerinin yanında boks, muay thai, grappling ve güreş ligleri bulunur. Dövüşçünün geçmişi boks, muay thai, güreş, BJJ, sambo, judo, kyokushin, kickboks ya da sokak olabilir.'),
             ('MMA menajer oyunu olarak oynanabilir mi?', 'Evet. Menajer Modu\'nda dövüşçü yönetirsin, Patron Modu\'nda kendi organizasyonunu kurup dövüş geceleri düzenlersin.'),
             ('Gerçek dövüşçüler ve organizasyonlar var mı?', 'Hayır. Oyundaki organizasyonlar, kişiler ve markalar kurgusaldır.'),
-            ('Bilgisayarda oynanır mı?', 'Evet, tarayıcı sürümü ' + BASE + ' adresinde açılır. En iyi deneyim telefondadır.'),
+            ('Bilgisayarda oynanır mı?', 'Evet, tarayıcı sürümü ' + GAME + ' adresinde açılır. En iyi deneyim telefondadır.'),
         ],
         cta=('App Store\'dan indir', 'Google Play\'den indir', 'Tarayıcıda oyna'), shots='Ekran görüntüleri', facts_h='Kısaca', feats_h='Neler var?', modes_h='Modlar', faq_h='Sık sorulan sorular',
         alt=['Şampiyonluk kemeri ekranı', 'Canlı dövüş', 'Menajer modu', 'Oyun içi telefon'],
@@ -70,7 +75,7 @@ PAGES = {
             ('Can I play YOL offline?', 'Yes, the career mode can be played without an internet connection.'),
             ('Does YOL have boxing, muay thai or wrestling?', 'Yes. Next to the MMA career there are boxing, muay thai, grappling and wrestling leagues, and fighters can come from boxing, muay thai, wrestling, BJJ, sambo, judo, kyokushin, kickboxing or street backgrounds.'),
             ('Does YOL use real fighters or real promotions?', 'No. All promotions, people and brands in the game are fictional.'),
-            ('Can I play YOL on PC?', 'Yes, there is a browser version at ' + BASE + '. The best experience is on a phone.'),
+            ('Can I play YOL on PC?', 'Yes, there is a browser version at ' + GAME + '. The best experience is on a phone.'),
         ],
         cta=('Download on the App Store', 'Get it on Google Play', 'Play in your browser'), shots='Screenshots', facts_h='At a glance', feats_h='What you can do', modes_h='Game modes', faq_h='FAQ',
         alt=['Championship belt screen', 'Live fight', 'Manager mode', 'In-game phone'],
@@ -153,7 +158,7 @@ def jsonld(k, p):
         'author': {'@id': f'{BASE}/#org'}, 'publisher': {'@id': f'{BASE}/#org'}, 'sameAs': [IOS, PLAY],
         'installUrl': [IOS, PLAY],
     }
-    org = {'@type': 'Organization', '@id': f'{BASE}/#org', 'name': DEV, 'url': BASE, 'sameAs': [INSTA]}
+    org = {'@type': 'Organization', '@id': f'{BASE}/#org', 'name': DEV, 'url': BASE, 'logo': f'{BASE}/favicon.png', 'sameAs': [INSTA]}
     faq = {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in p['faq']]}
     page = {'@type': 'WebPage', 'url': url, 'name': p['title'], 'inLanguage': p['htmllang'], 'about': {'@id': f'{BASE}/#game'}, 'dateModified': TODAY}
     return json.dumps({'@context': 'https://schema.org', '@graph': [game, org, page, faq]}, ensure_ascii=False, indent=1)
@@ -199,8 +204,7 @@ def page(k, p):
 <meta property="og:image" content="{BASE}/img/yol-og-{k}.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-itunes-app" content="app-id=6823537918">
-<link rel="icon" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/img/yol-icon.png">
 <script type="application/ld+json">
 {jsonld(k, p)}
 </script>
@@ -208,10 +212,10 @@ def page(k, p):
 </head>
 <body>
 <main>
-<header><img src="/icon-192.png" alt="YOL" width="64" height="64"><div><strong>YOL: Kafesten Kemere</strong><br><span style="color:#9c988f">{e(DEV)}</span></div></header>
+<header><a href="/"><img src="/img/yol-icon.png" alt="YOL" width="64" height="64"></a><div><strong>YOL: Kafesten Kemere</strong><br><span style="color:#9c988f">{e(DEV)}</span></div></header>
 <h1>{e(p['h1'])}</h1>
 <p class="lead">{e(p['lead'])}</p>
-<div class="cta"><a href="{IOS}" rel="noopener">{e(c[0])}</a><a href="{PLAY}" rel="noopener">{e(c[1])}</a><a class="alt" href="/">{e(c[2])}</a></div>
+<div class="cta"><a href="{IOS}" rel="noopener">{e(c[0])}</a><a href="{PLAY}" rel="noopener">{e(c[1])}</a><a class="alt" href="{WEB}" rel="noopener">{e(c[2])}</a></div>
 <h2>{e(p['facts_h'])}</h2>
 <dl>{facts}</dl>
 <h2>{e(p['shots'])}</h2>
@@ -224,7 +228,7 @@ def page(k, p):
 {faq}
 <div class="cta"><a href="{IOS}" rel="noopener">{e(c[0])}</a><a href="{PLAY}" rel="noopener">{e(c[1])}</a></div>
 <nav class="langs">{langs}</nav>
-<footer>{e(p['foot'])} · © {datetime.date.today().year} {e(DEV)} · <a href="/gizlilik.html">Privacy</a></footer>
+<footer>{e(p['foot'])} · © {datetime.date.today().year} {e(DEV)} · <a href="/">ozsstudio.dev</a> · <a href="{GAME}/gizlilik.html">Privacy</a></footer>
 </main>
 </body>
 </html>
@@ -234,7 +238,7 @@ def page(k, p):
 for k, p in PAGES.items():
     (PUB / f'{p["path"]}.html').write_text(page(k, p))
 
-urls = [('/', '1.0')] + [(f'/{p["path"]}', '0.9') for p in PAGES.values()] + [('/indir', '0.5'), ('/gizlilik.html', '0.2')]
+urls = [('/', '1.0')] + [(f'/{p["path"]}', '0.9') for p in PAGES.values()] + [('/son-duduk/support.html', '0.3')]
 (PUB / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{BASE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n' for u, pr in urls) + '</urlset>\n')
 
@@ -267,7 +271,11 @@ Sitemap: {BASE}/sitemap.xml
 """)
 
 en = PAGES['en']
-(PUB / 'llms.txt').write_text(f"""# YOL: Kafesten Kemere (YOL MMA)
+(PUB / 'llms.txt').write_text(f"""# OZS Studio — YOL: Kafesten Kemere (YOL MMA)
+
+OZS Studio is an independent mobile game studio from Türkiye ({BASE}). Games: YOL: Kafesten Kemere (MMA career game), Bit Pazarı (antiques trading sim), Refmania (football referee sim).
+
+## YOL: Kafesten Kemere
 
 > {en['lead']}
 

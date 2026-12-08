@@ -179,7 +179,7 @@ if (yeni.length && VID !== 'dry') {
         relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } },
       });
     }
-    const attrs = { description: noEmoji(p.full), keywords: a.keywords, promotionalText: NOTES[loc]?.promotionalText ?? a.promo, whatsNew: NOTES[loc]?.whatsNew ?? p.releaseNotes, supportUrl: SITE, marketingUrl: SITE };
+    const attrs = { description: noEmoji(p.full), keywords: a.keywords, promotionalText: NOTES[loc]?.promotionalText ?? a.promo, whatsNew: NOTES[loc]?.whatsNew ?? p.releaseNotes, supportUrl: SITE, marketingUrl: 'https://ozsstudio.dev/mma-game' };
     let vl = locs.find((l) => l.attributes.locale === loc);
     if (!vl) {
       try {
@@ -245,7 +245,7 @@ if (YENILE && VID !== 'dry') {
     if (!vl) { console.log(` ! ${loc}: sürüm sayfası yok, atlandı`); continue; }
     await api('PATCH', `/v1/appStoreVersionLocalizations/${vl.id}`, {
       type: 'appStoreVersionLocalizations', id: vl.id,
-      attributes: { description: noEmoji(p.full), keywords: a.keywords, promotionalText: a.promo, whatsNew: NOTES[loc]?.whatsNew ?? p.releaseNotes, supportUrl: SITE, marketingUrl: SITE },
+      attributes: { description: noEmoji(p.full), keywords: a.keywords, promotionalText: a.promo, whatsNew: NOTES[loc]?.whatsNew ?? p.releaseNotes, supportUrl: SITE, marketingUrl: 'https://ozsstudio.dev/mma-game' },
     });
     // Ekran görüntüleri: 6,7" setindekiler silinir, yenileri yüklenir
     const dir = `store/graphics-ios/${SHOT_DIR[loc] ?? loc}`;

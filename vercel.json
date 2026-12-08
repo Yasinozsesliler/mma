@@ -6,22 +6,6 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/mma-oyunu",
-      "destination": "/mma-oyunu.html"
-    },
-    {
-      "source": "/mma-game",
-      "destination": "/mma-game.html"
-    },
-    {
-      "source": "/juego-mma",
-      "destination": "/juego-mma.html"
-    },
-    {
-      "source": "/jogo-mma",
-      "destination": "/jogo-mma.html"
-    },
-    {
       "source": "/indir",
       "destination": "/indir.html"
     },
@@ -70,6 +54,28 @@
           "value": "text/plain; charset=utf-8"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/mma-oyunu",
+      "destination": "https://ozsstudio.dev/mma-oyunu",
+      "permanent": true
+    },
+    {
+      "source": "/mma-game",
+      "destination": "https://ozsstudio.dev/mma-game",
+      "permanent": true
+    },
+    {
+      "source": "/juego-mma",
+      "destination": "https://ozsstudio.dev/juego-mma",
+      "permanent": true
+    },
+    {
+      "source": "/jogo-mma",
+      "destination": "https://ozsstudio.dev/jogo-mma",
+      "permanent": true
     }
   ]
 }
