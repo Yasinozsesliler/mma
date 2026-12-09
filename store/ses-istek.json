@@ -1,12 +1,7 @@
 {"islem":"karakter","roller":[
  {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35},"replikler":[
-  {"ad":"b3n1","metin":"Annesi uyurken... Can, sabahın altısında sessizce evden çıktı."},
-  {"ad":"b3n2","metin":"Haftalarca her sabah aynı yalan, aynı salon. Ve Can her gün biraz daha güçlendi."},
-  {"ad":"b3n3","metin":"O akşam annesi, çantasında bir şey buldu."},
-  {"ad":"b3n4","metin":"Sen olsan ne yapardın? Özür dileyip bırakacağına söz mü verirdin, yoksa annesini salona götürüp kendi gözüyle görmesini mi isterdin?"},
-  {"ad":"b3n5","metin":"Yorumlara yaz. Çoğunluk ne derse, dördüncü bölüm öyle başlayacak."}]},
- {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","replikler":[{"ad":"b3c1","metin":"Bir daha olmayacak hocam."}]},
- {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","replikler":[{"ad":"b3m1","metin":"Annen biliyor mu buraya geldiğini?"}]},
- {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","replikler":[{"ad":"b3h1","metin":"Geç kaldın evlat."}]},
- {"rol":"anne","ses":"uvU9jrgGLWNPeNA4NgNT","replikler":[{"ad":"b3a1","metin":"Bu eldivenler ne Can? Bana yalan mı söyledin?"}]}
+  {"ad":"b3n0","metin":"Üç hafta önce..."},
+  {"ad":"b3n6","metin":"Peki... annesine kim söyledi?"}]},
+ {"rol":"anne","ses":"uvU9jrgGLWNPeNA4NgNT","replikler":[{"ad":"b3a2","metin":"Biri bana her şeyi anlattı, Can. Her şeyi."}]},
+ {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","replikler":[{"ad":"b3m2","metin":"Görürüz bakalım."}]}
 ]}
