@@ -35,6 +35,17 @@ const BOLUMLER = {
     ['b2bkura', 4.9, [['ses:anlatici-b2bn3', 0.2, 1.6], ['heavy', 1.6, 0.45], ['ses:can-b2bc1', 3.3, 1.7]]],
     ['b2bkarar', 13.0, [['swell', 0.25, 0.35], ['ses:anlatici-b2bn4', 0.6, 1.6], ['tap', 1.2, 0.4], ['tap', 1.8, 0.4], ['ses:anlatici-b2n5', 7.6, 1.6], ['chime', 7.45, 0.35]]],
   ],
+  // Bölüm 3 (ringe çık → gizlice git): Gizli Antrenman
+  3: [
+    ['b3soguk', 3.4, [['kalp', 0.0, 0.9], ['ses:anne-b3a1-ilk', 0.15, 1.6], ['heavy', 1.6, 0.6], ['tik', 1.9, 0.5], ['tik', 2.4, 0.5], ['tik', 2.9, 0.5], ['ses:anlatici-b3n0', 1.8, 1.6]]],
+    ['b3gece', 5.0, [['ses:anlatici-b3n1', 0.3, 1.6], ['kalp', 0.4, 0.6], ['kalp', 1.4, 0.6], ['kalp', 2.4, 0.6], ['kalp', 3.4, 0.6], ['tik', 0.9, 0.35], ['tik', 1.9, 0.35], ['tik', 2.9, 0.35], ['tik', 3.9, 0.35]]],
+    ['b3salon', 3.6, [['ses:hoca-b3h1', 0.3, 1.6], ['ses:can-b3c1', 1.6, 1.7]]],
+    ['b3montaj', 5.6, [['ses:anlatici-b3n2', 0.2, 1.6], ['whoosh', 0.3, 0.25], ['whoosh', 0.86, 0.25], ['whoosh', 1.42, 0.25], ['punch1', 2.05, 0.45], ['punch2', 2.45, 0.45], ['punch3', 2.85, 0.45], ['tap', 3.9, 0.5], ['tap', 4.3, 0.5], ['tap', 4.7, 0.5], ['tap', 5.1, 0.5]]],
+    ['b3mert', 4.2, [['punch2', 0.05, 0.45], ['swell', 0.3, 0.3], ['ses:mert-b3m1', 0.4, 1.6], ['kalp', 2.0, 0.8], ['ses:mert-b3m2', 2.4, 1.6], ['kalp', 3.0, 0.8], ['kalp', 3.8, 0.9]]],
+    ['b3ev', 8.6, [['ses:anlatici-b3n3', 0.2, 1.6], ['whoosh', 1.6, 0.35], ['heavy', 2.1, 0.4], ['ses:anne-b3a1', 3.0, 1.6], ['heavy', 5.7, 0.5], ['ses:anne-b3a2', 5.8, 1.6]]],
+    ['b3kim', 3.0, [['swell', 0.0, 0.4], ['ses:anlatici-b3n6', 0.15, 1.6], ['kalp', 0.8, 0.8], ['heavy', 1.3, 0.6]]],
+    ['b3karar', 13.3, [['heavy', 0.25, 0.5], ['swell', 0.3, 0.35], ['ses:anlatici-b3n4', 0.5, 1.6], ['tap', 1.2, 0.4], ['tap', 1.8, 0.4], ['ses:anlatici-b3n5', 8.6, 1.6], ['chime', 8.45, 0.35]]],
+  ],
   // Sinematik fragman (reklam)
   fr: [
     ['fr1', 3.0, [['heavy', 0.0, 0.45], ['ses:anlatici-f1', 0.3, 1.6]]],
