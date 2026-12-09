@@ -1,0 +1,38 @@
+# RevenueCat raporu: genel bakış ve son 60 günün günlük gelir, yeni oyuncu, dönüşüm ve satış grafikleri (sadece okur).
+# Çalıştırma: rc-report dalına push ya da Actions › "RevenueCat raporu" › Run workflow.
+# Gizli anahtarlar: REVENUECAT_API_KEY (v2, sadece okuma), isteğe bağlı REVENUECAT_PROJECT_ID.
+name: RevenueCat raporu
+
+on:
+  workflow_dispatch:
+    inputs:
+      gun:
+        description: 'Kaç günlük'
+        default: '60'
+  push:
+    branches: [rc-report]
+
+permissions:
+  contents: read
+
+jobs:
+  rapor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Rapor
+        env:
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
+          REVENUECAT_PROJECT_ID: ${{ secrets.REVENUECAT_PROJECT_ID }}
+          GUN: ${{ inputs.gun || '60' }}
+        run: node scripts/rc-report.mjs 2>&1 | tee rapor.log; exit ${PIPESTATUS[0]}
+      - if: always()
+        run: |
+          echo '### RevenueCat raporu' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -v '^RAW ' rapor.log | tail -n 300 >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
