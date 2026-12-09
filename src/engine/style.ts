@@ -6,6 +6,9 @@ import type { Appearance, GameState } from './types';
 
 export type Tattoo = 'omuz' | 'gogus' | 'kol' | 'boyun';
 export const TATTOOS: Tattoo[] = ['omuz', 'gogus', 'kol', 'boyun'];
+/** 👑 Premium dövme desenleri: yalnız Premium (Şampiyon Paketi) sahipleri yaptırabilir; ücret normal dövmenin 2 katı. */
+export type TattooArt = 'bozkurt' | 'kartal' | 'ejderha' | 'kaplan' | 'gul' | 'oni';
+export const TATTOO_ARTS: TattooArt[] = ['bozkurt', 'kartal', 'ejderha', 'kaplan', 'gul', 'oni'];
 
 const MULT: Record<GameState['stage'], number> = { amator: 1, bolgesel: 2, buyuk: 5, ufc: 12 };
 export const STYLE_PRICES = { sac: 150, sacRenk: 200, sakal: 80, dovme: 900, lazer: 1800 };
@@ -26,6 +29,10 @@ export function styleCost(s: GameState, draft: Appearance) {
     if (!a && b) c += stylePrice(s, 'dovme');
     if (a && !b) c += stylePrice(s, 'lazer');
   });
+  if (draft.desen !== cur.desen) {
+    if (draft.desen) c += stylePrice(s, 'dovme') * 2;
+    if (cur.desen) c += stylePrice(s, 'lazer');
+  }
   return c;
 }
 
@@ -34,7 +41,7 @@ export function applyStyle(s: GameState, draft: Appearance): string {
   if (!cost) return '';
   if (s.para < cost) return L("Bunun için paran yetmiyor.");
   const cur = s.fighter.gorunum ?? draft;
-  const yeniDovme = TATTOOS.some((t) => !hasTattoo(cur, t) && hasTattoo(draft, t));
+  const yeniDovme = TATTOOS.some((t) => !hasTattoo(cur, t) && hasTattoo(draft, t)) || (!!draft.desen && draft.desen !== cur.desen);
   s.para -= cost;
   s.fighter.gorunum = { ...draft };
   if (yeniDovme) lifestylePost(s, L("yeni dövmesi"));

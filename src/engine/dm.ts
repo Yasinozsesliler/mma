@@ -106,6 +106,8 @@ const RESPECT_DM = [
 
 /** Doğum günü hediyesi (aileden): yaş günü gelince hesaba yatar. */
 export const birthdayGift = (s: GameState) => STAGE_MONEY[s.stage] * 2;
+/** Geri dönüş hediyesi (13+ gün aradan sonra, comeback.ts) */
+export const comebackGift = (s: GameState) => STAGE_MONEY[s.stage] * 5;
 
 const TPLS: Tpl[] = [
   // ---------- Elle gönderilenler (rastgele gelmez) ----------

@@ -8,7 +8,9 @@ import { buzz } from '../haptics';
 import { L } from '../i18n';
 import { Button, Screen, Section, Title } from './components';
 import { BEARDS, DEFAULT_LOOK, FighterAvatar, HAIR_COLORS, HAIR_STYLES, NATURAL_HAIR } from './FighterAvatar';
-import { PURCHASES, usePremium } from '../monetization';
+import { openShop, PURCHASES, usePremium } from '../monetization';
+import Svg from 'react-native-svg';
+import { TATTOO_ART, TattooGlyph } from './tattooArt';
 import type { Act } from './GameScreens';
 import { C, F } from './theme';
 
@@ -97,6 +99,28 @@ export function StyleScreen({ s, act }: { s: GameState; act: Act }) {
           );
         })}
       </View>
+      <Section>{L("👑 PREMIUM DESENLER · {0}", [money(stylePrice(s, 'dovme') * 2)])}</Section>
+      <Text style={st.premNote}>{pro ? L("Göğsüne büyük bir desen. Yalnız Premium dövüşçüler yaptırabilir.") : L("Bu desenler Premium dövüşçülere özel. Dokun, Premium'a bak.")}</Text>
+      <View style={st.arts}>
+        {TATTOO_ART.map((t) => {
+          const on = draft.desen === t.id;
+          return (
+            <Pressable
+              key={t.id}
+              onPress={() => (pro ? set({ desen: on ? undefined : t.id }) : openShop('dovme'))}
+              style={[st.art, on && st.artOn, !pro && { opacity: 0.55 }]}
+            >
+              <Svg width={40} height={40} viewBox="0 0 40 40">
+                <TattooGlyph id={t.id} x={20} y={20} size={30} color={on ? '#fff' : C.text} opacity={0.95} />
+              </Svg>
+              <Text style={[st.artText, on && { color: '#fff' }]} numberOfLines={1}>
+                {pro ? '' : '👑 '}
+                {t.ad()}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </Screen>
   );
 }
@@ -111,4 +135,9 @@ const st = StyleSheet.create({
   chipText: { color: C.dim, fontFamily: F.semi, fontSize: 12 },
   swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: 'transparent' },
   swatchOn: { borderColor: C.gold },
+  premNote: { color: C.dim, fontFamily: F.body, fontSize: 12, marginBottom: 8 },
+  arts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  art: { width: '31%', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#5b4a1f', borderRadius: 12, paddingVertical: 10, backgroundColor: C.card },
+  artOn: { backgroundColor: '#8a6a12', borderColor: C.gold },
+  artText: { color: C.dim, fontFamily: F.semi, fontSize: 11.5 },
 });

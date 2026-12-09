@@ -44,6 +44,22 @@ export const EXIT_SKU = 'sampiyon_paketi_indirim';
 /** Tam Paket'e Yükseltme: yalnızca Şampiyon Paketi sahibine sunulur, Tam Paket'in kalanını verir. Önerilen 2,99 $. */
 export const UPGRADE_SKU = 'tam_paket_yukseltme';
 
+/** Tam Paket Son Şans: Tam Paket Fırsatı penceresini almadan kapatan oyuncuya, fırsat bittikten sonraki bir oturumda
+ *  ömür boyu bir kez 24 saat. Fırsattan yalnızca biraz ucuz (makul indirim): 2,49 $. Oyuncuların yarısında açık (deney). */
+export const LASTCHANCE_SKU = 'tam_paket_son_sans';
+
+/** Haftanın Vitrini: tek tek satılan, yalnız vitrinde bulunan kozmetikler (0,99 $, tek seferlik). Her hafta 4'ü vitrinde;
+ *  iki grup dönüşümlü (çift/tek hafta). Tam Paket'e dahil değildir. Kozmetik tanımları: engine/cosmetics.ts (kaynak 'vitrin'). */
+export const VITRIN_SKUS = ['vitrin_kobra', 'vitrin_okyanus', 'vitrin_altin', 'vitrin_derin', 'vitrin_lav', 'vitrin_panter', 'vitrin_zehir', 'vitrin_kanay'] as const;
+export type VitrinSku = (typeof VITRIN_SKUS)[number];
+const WEEK = 7 * 24 * 3600 * 1000;
+/** Bu haftanın vitrini (pazartesi 00:00 UTC'de değişir) ve bitişi. */
+export function vitrinNow(now = Date.now()): { skus: VitrinSku[]; ends: number } {
+  const monday0 = Date.UTC(2026, 0, 5); // bir pazartesi
+  const w = Math.floor((now - monday0) / WEEK);
+  return { skus: VITRIN_SKUS.slice(w % 2 === 0 ? 0 : 4, w % 2 === 0 ? 4 : 8), ends: monday0 + (w + 1) * WEEK };
+}
+
 /** Anadolu Efsaneleri: 5 kurgusal Türk efsanesinin hikâyesi + Kırmızı-Beyaz şort, Ay Yıldız eldiveni ve çerçevesi.
  *  Yalnızca Türkiye ve gurbetçi ülkelerinde satılır (mağazada bölge seçimi: TR, DE, NL, AT, BE, AZ, CY).
  *  Tam Paket, Şampiyon Paketi ve Efsaneler Paketi'ne DAHİL DEĞİLDİR. Önerilen ≈ 2,99 $ (bütün ülkelerde aynı). */
@@ -57,4 +73,4 @@ export const FIRSTBLOOD_SKU = 'ilk_kan_paketi';
  *  Ürünü olmayan ayda Şampiyon sırası yalnızca Şampiyon Paketi ile açılır. Önerilen 2,99 $. */
 export const SEASON_PASS_SKUS: Record<number, string> = { 3: 'sezon_karti_kis' };
 
-export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, FIRSTBLOOD_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU, EXIT_SKU, ...Object.values(SEASON_PASS_SKUS)];
+export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, FIRSTBLOOD_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU, EXIT_SKU, LASTCHANCE_SKU, ...VITRIN_SKUS, ...Object.values(SEASON_PASS_SKUS)];

@@ -221,6 +221,9 @@ const OFFER_TEXT: Record<OfferReason, () => [string, string]> = {
   ligKemer: () => [L("İKİ SPORDA ŞAMPİYON"), L("Başka bir ringde de kemer senin. Şampiyon Paketi ile 5 kariyer yuvası, bütün efsaneler ve reklamsız oyun.")],
   genclik: () => [L("GENÇLİKTEN KAFESE"), L("Bir efsanenin ilk yılları geride kaldı. Şampiyon Paketi ile bu kariyeri reklamsız yaşa; 5 yuvayla başka hikâyeler de başlat.")],
   seri7: () => [L("7 GÜNLÜK SERİ!"), L("Her gün buradasın. Şampiyon Paketi ile sandık ve bütün ödüller reklam izlemeden, anında ikiye katlanır.")],
+  ilkKO: () => [L("İLK NAKAVTIN!"), L("Kafesi salladın. Şampiyon Paketi ile bu kariyeri reklamsız yaşa, ödüller anında gelsin, 5 yuvada yeni hikâyeler başlat.")],
+  seri3: () => [L("3 MAÇLIK GALİBİYET SERİSİ"), L("Durdurulamıyorsun. Şampiyon Paketi ile seriyi reklam arası vermeden sürdür.")],
+  galibiyet5: () => [L("5 PROFESYONEL GALİBİYET"), L("Artık adın konuşuluyor. Şampiyon Paketi ile reklamsız oyun, anında ödüller ve 5 kariyer yuvası.")],
   sezon: () => [L("SEZON BİTMEK ÜZERE"), L("Şampiyon sırasındaki ödüller sezonla birlikte kaybolacak. Şampiyon Paketi ile hepsini şimdi al.")],
 };
 

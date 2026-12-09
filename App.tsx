@@ -265,6 +265,10 @@ export default function App() {
     if (next.phase === 'hub' && cur.phase !== 'hub' && next.gecmis[0]?.sonuc === 'G' && next.gecmis.length > (cur.gecmis.length || 0) - 1) {
       if (next.stage !== 'amator' && next.rekor.g >= 10) milestoneOffer('galibiyet10', 'yol_teklif_g10');
       else if (next.stage === 'ufc') milestoneOffer('ucc', 'yol_teklif_ucc');
+      // Daha erken, iyi anlar (her biri ömür boyu bir kez; oturumda en fazla bir pencere kuralı geçerli)
+      else if (next.stage !== 'amator' && next.rekor.g >= 5) milestoneOffer('galibiyet5', 'yol_teklif_g5');
+      else if (next.gecmis.length >= 4 && next.gecmis.slice(0, 3).every((h) => h.sonuc === 'G')) milestoneOffer('seri3', 'yol_teklif_seri3', 1200);
+      else if (next.gecmis.length >= 3 && /KO/.test(next.gecmis[0]?.yontem ?? '') && !next.gecmis.slice(1).some((h) => h.sonuc === 'G' && /KO/.test(h.yontem ?? ''))) milestoneOffer('ilkKO', 'yol_teklif_ilkko', 1200);
     }
     if (next.phase === 'emeklilik' && cur.phase !== 'emeklilik') milestoneOffer('emeklilik', 'yol_teklif_emekli', 1500);
     // Olaylar, sosyal medya, gece hayatı…: popülerlik değişimi takipçiye yansır (maç sonucu kendi hesabını yapar).

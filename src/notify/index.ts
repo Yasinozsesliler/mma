@@ -111,6 +111,11 @@ export async function rescheduleNotifications(daily: DailyStore, fighter?: strin
       await schedule(at(2, 18, 30), L("📖 Bölüm {0} seni bekliyor", [legendCtx.bolum]), L("{0}: hikâye kaldığın yerden devam ediyor.", [legendCtx.baslik]), 'kariyer');
     else if (fighter)
       await schedule(at(3, 18, 0), L("Kafes seni bekliyor"), L("{0} bir sonraki dövüşü için hazır. Kampı başlat!", [fighter]), 'kariyer');
+    // Kayıp oyuncu: 7 ve 14 gün oynamayana farklı mesaj; 14. günde geri dönüş hediyesi (comeback.ts)
+    if (fighter) {
+      await schedule(at(7, 18, 30), L("🥊 Rakiplerin boş durmuyor"), L("Bir haftadır yoksun, sıralamada rakiplerin yükseliyor. {0} geri dönmeye hazır.", [fighter]), 'kariyer');
+      await schedule(at(14, 18, 30), L("🎁 Geri dönüş hediyen hazır"), L("Kariyerine dön, hoş geldin hediyesi hesabına yatırılsın."), 'kariyer');
+    }
     // Hayalî Maçlar: önümüzdeki iki günün eşleşmesi öğlen duyurulur
     for (let i = 1; i <= 2; i++) {
       const d = dreamSpec(gun + i);

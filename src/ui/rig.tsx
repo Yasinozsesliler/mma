@@ -7,6 +7,7 @@ import { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, S
 import type { Appearance } from '../engine/types';
 import { HAIR_COLORS, SKIN_TONES } from './FighterAvatar';
 import { add, down, joints, LEN, shade, type Pose } from './rigMath';
+import { TattooGlyph } from './tattooArt';
 import { FigureHD } from './rigBody';
 export { HIP_H, joints, lerpPose, POSES, type Pose, type PoseName } from './rigMath';
 
@@ -254,7 +255,8 @@ function FigureClassic({ p, look, kit, hasar = 0, build = 0 }: { p: Pose; look: 
           <Ellipse cx={pt(sC, 6).x} cy={pt(sC, 6).y + 2} rx={4} ry={2.4} fill="url(#sheen)" />
           <Ellipse cx={pt(chest, 5).x} cy={pt(chest, 5).y} rx={3} ry={1.8} fill="url(#sheen)" />
           {look.dovme ? <Path d={L("M{0} {1} q3 5 -1 9", [pt(chest, -6).x, pt(chest, -6).y])} stroke="#1d1d1d" strokeWidth={1.3} fill="none" opacity={0.55} /> : null}
-          {look.dovmeler?.includes('gogus') ? <Path d={`M${pt(chest, 5).x} ${pt(chest, 5).y} q3 -3 6 0 q-3 2 -6 0 M${pt(chest, 2).x} ${pt(chest, 2).y} l0 3`} stroke="#1d1d1d" strokeWidth={1.2} fill="none" opacity={0.6} /> : null}
+          {look.desen ? <TattooGlyph id={look.desen} x={pt(chest, 3).x} y={pt(chest, 3).y} size={7} opacity={0.6} /> : null}
+          {look.dovmeler?.includes('gogus') && !look.desen ? <Path d={`M${pt(chest, 5).x} ${pt(chest, 5).y} q3 -3 6 0 q-3 2 -6 0 M${pt(chest, 2).x} ${pt(chest, 2).y} l0 3`} stroke="#1d1d1d" strokeWidth={1.2} fill="none" opacity={0.6} /> : null}
           {look.dovmeler?.includes('boyun') ? <Circle cx={pt(j.neck, 2.5).x} cy={pt(j.neck, 2.5).y} r={1.1} fill="#1d1d1d" opacity={0.6} /> : null}
           {look.kadin ? (
             <>

@@ -7,6 +7,7 @@ import { askReview } from '../review';
 import { maybeInterstitial, maybeStartWelcome, noteInterstitialShown, usePrice } from '../monetization';
 import { DEAL_SKU } from '../monetization/skus';
 import { DealPopup } from './ShopSheet';
+import { canNeuroCheck, neuroCheck } from '../engine/campOffers';
 import { FirstBloodPopup } from './FirstBlood';
 import { adShootAmount, canWinBonus, careerFights, claimAdShoot, claimWinBonus, winBonusAmount } from '../engine/rewards';
 import { AdOffer } from './AdOffer';
@@ -254,6 +255,11 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
         <AdOffer yer="kese_x2" icon="cash-plus" title={L("Keseni ikiye katla")} desc={L("Kısa bir reklam izle, bu maçın ücreti bir kez daha: +{0}", [money(winBonusAmount(s))])} onReward={() => act((x) => void claimWinBonus(x))} />
       ) : null}
       {ps.galibiyetPrimi ? <Text style={pf.shootDone}>{L("💰 Kese ikiye katlandı: +{0}", [money(ps.galibiyetPrimi)])}</Text> : null}
+
+      {/* Nörolog kontrolü: nakavtla yenildiysen beyin hasarı -4 */}
+      {canNeuroCheck(s) ? (
+        <AdOffer yer="norolog" icon="brain" title={L("Nörolog kontrolü")} desc={L("Ağır bir nakavt yedin. Reklam izle, erken tedaviyle beyin hasarı -4.")} onReward={() => act(neuroCheck)} />
+      ) : null}
 
       {/* Rövanş hakkı: bitirilerek yenildiysen aynı rakiple hemen rövanş */}
       {canRequestRematch(s) ? (

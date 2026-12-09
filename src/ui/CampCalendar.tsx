@@ -21,6 +21,8 @@ import { lookFor } from '../engine/tale';
 import { C, F, R } from './theme';
 import { useLook } from '../lookPref';
 import { CampCalendarHero } from './NewCamp';
+import { AdOffer } from './AdOffer';
+import { canEliteSparring, canPressTour, canSecretTactic, eliteSparring, pressTour, secretTactic, secretTacticStat } from '../engine/campOffers';
 import { NewGrowth } from './NewGrowth';
 
 type Choose = (v: string | number) => void;
@@ -329,6 +331,19 @@ export function CampSummary({ s, act, choose }: { s: GameState; act: Act; choose
         ) : null}
       </LinearGradient>
 
+      {/* Maç öncesi son hazırlık: ödüllü reklamla, her biri bu kampta bir kez */}
+      {canSecretTactic(s) ? (
+        <AdOffer yer="gizli_taktik" icon="lightbulb-on" title={L("Hocanın gizli taktiği")} desc={L("Reklam izle, hocan {0}'in en zayıf yanını bulsun: rakip o alanda -2.", [o.soyad])} onReward={() => act((x) => void secretTactic(x))} />
+      ) : secretTacticStat(s) ? (
+        <Text style={cc.offerDone}>{L("🧠 Gizli taktik hazır: rakibin {0} zaafı hedefte.", [STAT_LABELS[secretTacticStat(s)!]])}</Text>
+      ) : null}
+      {canEliteSparring(s) ? (
+        <AdOffer yer="elit_sparring" icon="account-multiple" title={L("Elit sparring seansı")} desc={L("Reklam izle, şampiyon bir sparring partneri en zayıf yanını çalıştırsın: bu maç için +1.")} onReward={() => act(eliteSparring)} />
+      ) : null}
+      {canPressTour(s) ? (
+        <AdOffer yer="basin_turu" icon="microphone" title={L("Basın turu")} desc={L("Unvan maçı öncesi reklam izle, üç şehirde basın turu: hype +10, kese büyür.")} onReward={() => act(pressTour)} />
+      ) : null}
+
       {r ? (
         <View style={cc.tiles}>
           <Tile label={r.focus ? STAT_LABELS[r.focus].toLocaleUpperCase(LOC) : L('ODAK')} icon="trending-up" value={`+${r.artis}`} sub={r.focus ? L("Şimdi {0}", [r.yeni]) : undefined} color={C.green} />
@@ -391,6 +406,7 @@ export function CampSummary({ s, act, choose }: { s: GameState; act: Act; choose
 }
 
 const cc = StyleSheet.create({
+  offerDone: { color: C.gold, fontFamily: F.semi, fontSize: 13, textAlign: 'center', marginVertical: 8 },
   hero: { borderRadius: R + 4, borderWidth: 1, borderColor: '#3a1a20', padding: 14, marginBottom: 12, alignItems: 'center' },
   kicker: { color: C.faint, fontFamily: F.display, fontSize: 11, letterSpacing: 3 },
   big: { color: C.text, fontFamily: F.display, fontSize: 40, lineHeight: 46 },

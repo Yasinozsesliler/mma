@@ -21,13 +21,14 @@ export function offerAppeal(s: GameState, yontem: string, won: boolean, draw: bo
   s.itiraz = { rakip, rakipId, dovus: s.gecmis.length };
 }
 
-export function appeal(s: GameState): string {
+/** free: avukat ücretini ödüllü reklam karşıladı (campOffers.canAdAppeal). */
+export function appeal(s: GameState, free = false): string {
   const a = s.itiraz;
   if (!a || a.dovus !== s.gecmis.length) {
     s.itiraz = undefined;
     return '';
   }
-  const fee = appealFee(s);
+  const fee = free ? 0 : appealFee(s);
   if (s.para < fee) return L("Avukat ücreti için paran yetmiyor.");
   s.para -= fee;
   s.itiraz = undefined;

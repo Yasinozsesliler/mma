@@ -9,6 +9,7 @@ import { lowPerf } from '../perfPref';
 import { SKIN_TONES } from './FighterAvatar';
 import { Glove, Head, Pattern, type Kit } from './rig';
 import { GloveHD, HeadHD } from './rigHeadHD';
+import { TattooGlyph } from './tattooArt';
 import { add, down, joints, LEN, shade, type Pose } from './rigMath';
 
 type V = { x: number; y: number };
@@ -299,7 +300,8 @@ export function FigureHD({ p, look, kit, hasar = 0, build = 0 }: { p: Pose; look
           <Circle cx={P(add(abs, j.td, -1.5), 4 * bw).x} cy={P(add(abs, j.td, -1.5), 4 * bw).y} r={0.5} fill="#ffffff" opacity={0.5} />
           <Circle cx={P(add(abs, j.td, 5.5), 6.8 * bw).x} cy={P(add(abs, j.td, 5.5), 6.8 * bw).y} r={0.45} fill="#ffffff" opacity={0.45} />
           {look.dovme ? <Path d={`M${pt(P(chest, -6))} q3 5 -1 9`} stroke="#1d1d1d" strokeWidth={1.3} fill="none" opacity={0.55} /> : null}
-          {look.dovmeler?.includes('gogus') ? <Path d={`M${pt(P(chest, 5))} q3 -3 6 0 q-3 2 -6 0`} stroke="#1d1d1d" strokeWidth={1.2} fill="none" opacity={0.6} /> : null}
+          {look.desen ? <TattooGlyph id={look.desen} x={P(chest, 3).x} y={P(chest, 3).y} size={7} opacity={0.6} /> : null}
+          {look.dovmeler?.includes('gogus') && !look.desen ? <Path d={`M${pt(P(chest, 5))} q3 -3 6 0 q-3 2 -6 0`} stroke="#1d1d1d" strokeWidth={1.2} fill="none" opacity={0.6} /> : null}
           {look.dovmeler?.includes('boyun') ? <Circle cx={P(j.neck, 2.5).x} cy={P(j.neck, 2.5).y} r={1.1} fill="#1d1d1d" opacity={0.6} /> : null}
         </>
       ) : null}

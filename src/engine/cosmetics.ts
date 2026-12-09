@@ -35,6 +35,8 @@ type Source =
   | { tur: 'anadolu' }
   /** İlk Kan Paketi (ilk galibiyetten sonra bir kez sunulan başlangıç paketi) */
   | { tur: 'ilkkan' }
+  /** Haftanın Vitrini: tek tek satılır (skus.ts VITRIN_SKUS) */
+  | { tur: 'vitrin'; sku: string }
   /** Sezon Kemeri ödülü (season.ts): alınınca açılanlar listesine eklenir */
   | { tur: 'sezon'; sezon: number; basamak: number; pro: boolean };
 
@@ -65,6 +67,11 @@ const basari = (aciklama: string, kosul: (c: UnlockCtx) => boolean): Source => (
 
 export const COSMETICS: Cosmetic[] = [
   // Şort
+  // Haftanın Vitrini (tek tek satılır; vitrinde değilken dolapta yalnız sahibine görünür)
+  { id: 'sort_vitrin_kobra', slot: 'sort', ad: L("Kobra"), renk: ['#0f3d2e', '#d9b24a'], desen: 'kaplan', desenRenk: '#d9b24a', nadir: 'epik', kaynak: { tur: 'vitrin', sku: 'vitrin_kobra' } },
+  { id: 'sort_vitrin_okyanus', slot: 'sort', ad: L("Okyanus"), renk: ['#0b3a75', '#e8f4ff'], desen: 'simsek', desenRenk: '#7fd3ff', nadir: 'epik', kaynak: { tur: 'vitrin', sku: 'vitrin_okyanus' } },
+  { id: 'sort_vitrin_lav', slot: 'sort', ad: L("Lav"), renk: ['#120a08', '#ff6a1a'], desen: 'alev', desenRenk: '#ff6a1a', nadir: 'epik', kaynak: { tur: 'vitrin', sku: 'vitrin_lav' } },
+  { id: 'sort_vitrin_panter', slot: 'sort', ad: L("Pembe Panter"), renk: ['#d6337a', '#111111'], desen: 'kaplan', desenRenk: '#111111', nadir: 'epik', kaynak: { tur: 'vitrin', sku: 'vitrin_panter' } },
   { id: 'sort_ilkkan', slot: 'sort', ad: L("İlk Kan"), renk: ['#0b0b0e', '#c1121f'], desen: 'damla', desenRenk: '#c1121f', nadir: 'epik', kaynak: { tur: 'ilkkan' } },
   { id: 'sort_klasik', slot: 'sort', ad: L("Kırmızı Köşe"), renk: ['#c1121f', '#ffffff'], kaynak: hazir },
   { id: 'sort_gece', slot: 'sort', ad: L("Gece"), renk: ['#15161a', '#e63946'], kaynak: basari(L("Profesyonel kariyerde 5 galibiyet"), (c) => c.galibiyet >= 5) },
@@ -99,6 +106,10 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'sort_bogaz', slot: 'sort', ad: L("Boğaz"), renk: ['#0a2342', '#2ec4b6'], desen: 'kaplan', desenRenk: '#2ec4b6', nadir: 'efsane', bolge: 'anadolu', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Deniz Aydın']), (c) => c.ozel.includes('sort_bogaz')) },
   { id: 'sort_balkabagi', slot: 'sort', ad: L("Balkabağı"), renk: ['#f77f00', '#111111'], kaynak: basari(L("Korku Gecesi etkinliği (sınırlı süre)"), (c) => c.ozel.includes('sort_balkabagi')) },
   // Eldiven
+  { id: 'eld_vitrin_altin', slot: 'eldiven', ad: L("Altın Yumruk"), renk: ['#d9b24a', '#111111'], nadir: 'epik', kaynak: { tur: 'vitrin', sku: 'vitrin_altin' } },
+  { id: 'eld_vitrin_derin', slot: 'eldiven', ad: L("Derin Mavi"), renk: ['#1d5fd1', '#f2f2f2'], nadir: 'epik', kaynak: { tur: 'vitrin', sku: 'vitrin_derin' } },
+  { id: 'eld_vitrin_zehir', slot: 'eldiven', ad: L("Zehir"), renk: ['#6fe03a', '#111111'], nadir: 'epik', kaynak: { tur: 'vitrin', sku: 'vitrin_zehir' } },
+  { id: 'eld_vitrin_kanay', slot: 'eldiven', ad: L("Kan Ay"), renk: ['#6e0d16', '#c9ced6'], nadir: 'epik', kaynak: { tur: 'vitrin', sku: 'vitrin_kanay' } },
   { id: 'eld_ilkkan', slot: 'eldiven', ad: L("İlk Kan"), renk: ['#8e0b14', '#0b0b0e'], nadir: 'epik', kaynak: { tur: 'ilkkan' } },
   { id: 'eld_klasik', slot: 'eldiven', ad: L("Kırmızı"), renk: ['#b8121f'], kaynak: hazir },
   { id: 'eld_siyah', slot: 'eldiven', ad: L("Siyah"), renk: ['#1b1e24'], kaynak: basari(L("İlk nakavt galibiyeti"), (c) => c.ko >= 1) },
@@ -233,6 +244,7 @@ export function isUnlocked(x: Cosmetic, earned: ReadonlySet<string>, owned: Read
   if (k.tur === 'sampiyon') return owned.has(PREMIUM_SKU);
   if (k.tur === 'anadolu') return owned.has(ANADOLU_SKU);
   if (k.tur === 'ilkkan') return owned.has(FIRSTBLOOD_SKU);
+  if (k.tur === 'vitrin') return owned.has(k.sku);
   return packOwned(owned, k.sku);
 }
 

@@ -70,6 +70,8 @@ import {
   removeBout,
   setDate,
   signCandidate,
+  canAdStar,
+  adStarTransfer,
   signChance,
   SPONSOR_SART,
   TANITIM,
@@ -1156,6 +1158,7 @@ function Market({ r, onMsg }: { r: PatronRun; onMsg: (m: string) => void }) {
   return (
     <View style={{ gap: 10 }}>
       <Text style={ps.hint}>{L("Piyasa 4 haftada bir yenilenir. Rakip organizasyonlar da aynı adayların peşinde.")}</Text>
+      {canAdStar(r) ? <AdOffer yer="patron_yildiz" icon="star-shooting" title={L("Yıldız transferi")} desc={L("Reklam izle, bir yıldızın menajeri seni arasın: imzaya en yakın aday piyasanın başına düşer.")} onReward={() => onMsg(actPatron(adStarTransfer) ?? '')} /> : null}
       {canAdMarket(r) ? <AdOffer yer="patron_piyasa" icon="account-search" title={L("Yeni adaylar")} desc={L("Gözcün bir tur daha atsın: piyasa şimdi yenilensin.")} onReward={() => onMsg(actPatron(adRefreshMarket) ?? '')} /> : null}
       {!potVisible(r) ? <AdOffer yer="patron_rapor" icon="file-search" title={L("Gözlemci raporu")} desc={L("Bu hafta adayların ve dövüşçülerinin gizli potansiyelini gör.")} onReward={() => onMsg(actPatron(adScoutReport) ?? '')} /> : null}
       <View style={ps.wrap}>

@@ -358,7 +358,7 @@ export interface PatronRun {
   gecilen: OrgId[];
   akademiHafta: number;
   /** Ödüllü reklam teklifleri: kullanıldığı hafta / gece */
-  rw?: { piyasa?: number; rapor?: number; foto?: number; tekrar?: number };
+  rw?: { piyasa?: number; rapor?: number; foto?: number; tekrar?: number; yildiz?: number };
 }
 
 // ---------- Yardımcılar ----------
@@ -626,12 +626,12 @@ export function openDivision(r: PatronRun, siklet: WeightClass, kadin: boolean):
 
 // ---------- Serbest piyasa ----------
 
-function makeAday(r: PatronRun, o: { siklet?: WeightClass; kadin?: boolean } = {}): PAday {
+function makeAday(r: PatronRun, o: { siklet?: WeightClass; kadin?: boolean; tip?: 'genc' | 'normal' | 'veteran' | 'yildiz' } = {}): PAday {
   const b = o.siklet ? null : pick(r.bolumler);
   const siklet = o.siklet ?? b!.siklet;
   const kadin = o.kadin ?? b!.kadin;
   const lvl = 40 + r.itibar * 0.42 + r.tesis.scout * 2;
-  const tip = weighted<'genc' | 'normal' | 'veteran' | 'yildiz'>([
+  const tip = o.tip ?? weighted<'genc' | 'normal' | 'veteran' | 'yildiz'>([
     ['genc', 30],
     ['normal', 45],
     ['veteran', 15 + (r.itibar >= 30 ? 10 : 0)],
@@ -2037,6 +2037,17 @@ export function adRefreshMarket(r: PatronRun): string {
   r.rw = { ...r.rw, piyasa: r.hafta };
   refreshCandidates(r, true);
   return L("Gözcün yeni bir tur attı: piyasada {0} aday var.", [r.adaylar.length]);
+}
+/** Yıldız transferi (ödüllü reklam, 6 haftada bir): menajeri arar, piyasanın başına ilgisi yüksek bir yıldız düşer. */
+export const canAdStar = (r: PatronRun) => r.kadro.length < KADRO_MAX && r.hafta - (r.rw?.yildiz ?? -99) >= 6;
+export function adStarTransfer(r: PatronRun): string {
+  if (!canAdStar(r)) return '';
+  r.rw = { ...r.rw, yildiz: r.hafta };
+  const a = makeAday(r, { tip: 'yildiz' });
+  a.ilgi = clamp(a.ilgi + 0.25, 0.3, 0.95);
+  a.rakipOrg = undefined;
+  r.adaylar = [a, ...r.adaylar].slice(0, 13);
+  return L("⭐ {0}'in menajeri aradı: müvekkili organizasyonunla görüşmek istiyor. Piyasada en üstte.", [pFullName(a)]);
 }
 /** Gözlemci raporu: bu hafta adayların ve dövüşçülerin gizli potansiyeli görünür */
 export const potVisible = (r: PatronRun) => r.tesis.scout >= 2 || r.rw?.rapor === r.hafta;

@@ -3,6 +3,7 @@
 import { useId, useMemo } from 'react';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 import type { Appearance } from '../engine/types';
+import { TattooGlyph } from './tattooArt';
 import { DEFAULT_LOOK, EYE_COLORS, FACE_GEO, facePath, HAIR_COLORS, octPoints, shade, SKIN_TONES } from './avatarCore';
 
 type Props = { look?: Appearance; size?: number; ring?: string; bg?: string; /** 'kare': çerçevesiz kare büst (hazır yüz ızgarası) */ frame?: 'oct' | 'kare' | 'bas' };
@@ -365,7 +366,8 @@ export function AvatarHD({ look = DEFAULT_LOOK, size = 72, ring = '#e63946', bg 
             <Path d="M16 90 q4 -4 8 0 q-4 4 -8 0 Z" />
           </G>
         ) : null}
-        {look.dovmeler?.includes('gogus') ? (
+        {look.desen ? <TattooGlyph id={look.desen} x={50} y={91} size={17} opacity={0.8} /> : null}
+        {look.dovmeler?.includes('gogus') && !look.desen ? (
           <G fill="#141418" opacity={0.72}>
             <Path d="M50 90 q-8 -7 -16 -3 q6 1 9 5 q3 -2 7 -2 Z M50 90 q8 -7 16 -3 q-6 1 -9 5 q-3 -2 -7 -2 Z" />
             <Path d="M50 88 l-1.5 4 l1.5 3 l1.5 -3 Z" />

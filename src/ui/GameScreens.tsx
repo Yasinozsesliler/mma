@@ -76,6 +76,7 @@ import { watchCountdown } from '../engine/hype';
 import { canStream, startStream, STREAM_MIN_FOLLOWERS } from '../engine/stream';
 import { fmtFollowers, followers } from '../engine/fame';
 import { appeal, appealChance, appealFee, appealFeeText, dismissAppeal } from '../engine/appeal';
+import { canAdAppeal, canPhysio, markAdAppeal, physio } from '../engine/campOffers';
 import { acceptCrossover, declineCrossover } from '../engine/crossover';
 import { LegendPanel } from './LegendPanel';
 import { PerkTree } from './PerkTree';
@@ -91,6 +92,8 @@ import { LegacyPath } from './LegacyPath';
 import { OfferPhone, PhoneSheet, PhoneStrip, type PhoneView } from './PhoneSheet';
 import { takePhoneRequest, usePhoneRequest } from './phoneBus';
 import { FirstBloodCard, FirstBloodGrant } from './FirstBlood';
+import { PackStrip } from './ShopSheet';
+import { firstBloodEnds } from '../monetization';
 import { OfferTriggers } from './OfferTriggers';
 import { chooseTreatment, treatmentCostText, treatmentOptions } from '../engine/treatment';
 import { ContractTablePanel } from './ContractTablePanel';
@@ -280,6 +283,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
         <>
           <PhoneStrip s={s} onPress={() => setPhoneOpen(true)} />
           <FirstBloodCard s={s} act={act} compact />
+          {!firstBloodEnds() ? <PackStrip /> : null}
           <CoachTip s={s} act={act} id="hub" />
           <RewardCard s={s} act={act} />
           <DailyGoals s={s} act={act} />
@@ -342,6 +346,9 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <View style={{ flex: 1 }}>
                     <Button label={L("İtiraz et · {0}", [appealFeeText(s)])} icon="gavel" tone="gold" disabled={s.para < appealFee(s)} onPress={() => act((x) => { appeal(x); })} />
+                    {canAdAppeal(s) ? (
+                      <AdOffer yer="itiraz" icon="gavel" title={L("Avukatı reklam ödesin")} desc={L("Kısa bir reklam izle, itiraz ücretsiz olsun.")} onReward={() => act((x) => { markAdAppeal(x); appeal(x, true); })} />
+                    ) : null}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Button label={L("Kabullen")} icon="close" tone="ghost" onPress={() => act(dismissAppeal)} />
@@ -1000,6 +1007,9 @@ export function CampScreen({ s, act }: { s: GameState; act: Act }) {
             {k.sakatlik!.ad}{L(". Doktor")}{' '}{k.sakatlik!.hafta} {L("haftalık iyileşme öngörüyor. Dövüşürsen")}{' '}{STAT_LABELS[k.sakatlik!.stat]} -{k.sakatlik!.ceza} {L("ile çıkarsın.")}
           </P>
         </Card>
+        {canPhysio(s) ? (
+          <AdOffer yer="fizyo" icon="medical-bag" title={L("Fizyoterapist çağır")} desc={L("Reklam izle, uzman fizyoterapist gelsin: iyileşme süresi ve maç cezası yarıya insin.")} onReward={() => act(physio)} />
+        ) : null}
         <CampChoice icon="boxing-glove" label={L("Yine de dövüş")} desc={L("Ücret ve sıralama fırsatı kaçmasın.")} onPress={() => choose(0)} />
         <CampChoice icon="medical-bag" label={L("Maçtan çekil")} desc={L("Ücret yok, popülerlik -3. Ama sağlığın önemli.")} tone="plain" onPress={() => choose(1)} />
       </Screen>

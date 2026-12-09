@@ -43,6 +43,8 @@ export interface Appearance {
   dovme: boolean;
   /** Ek dövmeler (berber ve dövmeci): göğüs, kol, boyun */
   dovmeler?: ('gogus' | 'kol' | 'boyun')[];
+  /** 👑 Premium dövme deseni (göğüste büyük desen; style.ts TattooArt) */
+  desen?: string;
   /** Kadın dövüşçü görünümü (sakal yok, spor sütyeni) */
   kadin?: boolean;
   /** Yüz hatları (yoksa varsayılan): yüz şekli 0-4, burun 0-3, göz 0-2, dudak 0-2, kaş 0-2, dövüşçü kulağı 0-1 */

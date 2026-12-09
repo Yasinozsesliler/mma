@@ -29,12 +29,14 @@ import {
   useShop,
   useShopHost,
   type Deal,
+  noteDealDismissed,
 } from '../monetization';
 import { track } from '../analytics';
 import { BUNDLE_SKU, COACH_SKU, DEAL_SKU, MGR_SKU, PATRON_SKU, PREMIUM_SKU, REF_SKU, ULTIMATE_SKU, UPGRADE_SKU } from '../monetization/skus';
 import { Icon, type IconName } from './components';
 import { PremiumCompare } from './PremiumCard';
-import { C, F } from './theme';
+import { WeeklyShowcase } from './Vitrin';
+import { C, F, R } from './theme';
 
 type Amt = { n: number; cur: string } | null;
 
@@ -126,6 +128,8 @@ const DEAL_TITLE: Record<Deal['kind'], () => string> = {
   kemer: () => L("ŞAMPİYON FIRSATI"),
   deneme: () => L("DENEME SONU FIRSATI"),
   dogumgunu: () => L("DOĞUM GÜNÜ FIRSATI"),
+  kemergeri: () => L("KEMERİ GERİ AL"),
+  sonsans: () => L("SON ŞANS"),
 };
 const DEAL_LEAD: Record<Deal['kind'], () => string> = {
   hosgeldin: () => L("Yeni gelenlere özel, yalnızca bir kez: oyunun her şeyi tek pakette, indirimli."),
@@ -133,14 +137,17 @@ const DEAL_LEAD: Record<Deal['kind'], () => string> = {
   kemer: () => L("Kemeri kazandın. 24 saat boyunca Tam Paket şampiyonlara özel fiyatla."),
   deneme: () => L("Denemeyi bitirdin. 24 saat boyunca Tam Paket bu fiyatta: Patron, Menajer ve bütün modlar dahil."),
   dogumgunu: () => L("İyi ki doğdun! 🎂 Hediyemiz: 24 saat boyunca Tam Paket doğum günü fiyatında."),
+  kemergeri: () => L("Kemer gitti ama hikâye bitmedi. 24 saat boyunca Tam Paket geri dönüş fiyatında: bütün modlar ve kozmetikler."),
+  sonsans: () => L("Fırsatı kaçırdın ama sana bir kez daha soruyoruz: 24 saat boyunca Tam Paket bu fiyatta. Bir daha gelmeyecek."),
 };
 
 /** Süreli Tam Paket Fırsatı kartı (mağaza, duyuru ve menüde). */
 export function DealCard({ deal, compact, onBought }: { deal: Deal; compact?: boolean; onBought?: () => void }) {
   const now = useNow(1000);
-  const price = usePrice(DEAL_SKU);
+  const sku = deal.sku ?? DEAL_SKU;
+  const price = usePrice(sku);
   const fullPrice = usePrice(ULTIMATE_SKU);
-  const [dealAmt, fullAmt] = useAmounts([DEAL_SKU, ULTIMATE_SKU]);
+  const [dealAmt, fullAmt] = useAmounts([sku, ULTIMATE_SKU]);
   const sep = useSeparateTotal();
   const { busy, msg, go } = useBuy(onBought);
   if (!price) return null;
@@ -166,7 +173,7 @@ export function DealCard({ deal, compact, onBought }: { deal: Deal; compact?: bo
         {was ? <Text style={s.was}>{was}</Text> : sep ? <Text style={s.was}>{sep.text}</Text> : null}
         <Text style={s.now}>{price}</Text>
       </View>
-      <BigBuy label={L("Fırsatı yakala")} sub={L("Tek seferlik alım · abonelik yok")} tone="red" busy={busy} onPress={() => go(DEAL_SKU)} />
+      <BigBuy label={L("Fırsatı yakala")} sub={L("Tek seferlik alım · abonelik yok")} tone="red" busy={busy} onPress={() => go(sku)} />
       {msg ? <Text style={s.msg}>{msg}</Text> : null}
     </LinearGradient>
   );
@@ -283,7 +290,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
   const top = useShopHost(nested);
   const owned = useOwned();
   const deal = useDeal();
-  const dealPrice = usePrice(DEAL_SKU);
+  const dealPrice = usePrice(deal?.sku ?? DEAL_SKU);
   const ins = useSafeAreaInsets();
   const [rmsg, setRmsg] = useState('');
   const visible = !!src && PURCHASES && top;
@@ -317,6 +324,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
+            {all ? <WeeklyShowcase /> : null}
             {all ? (
               <View style={[s.card, { alignItems: 'center' }]}>
                 <Icon name="crown" size={28} color={C.gold} />
@@ -328,6 +336,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
                 {deal && dealPrice && !prem ? <DealCard deal={deal} onBought={closeShop} /> : null}
                 {prem ? <CompleteCard owned={owned} /> : <FullPackCard onBought={closeShop} />}
                 {!prem ? <ChampionCard onBought={closeShop} /> : null}
+                <WeeklyShowcase />
               </>
             )}
             <Text style={s.small}>{L("Hepsi tek seferlik alım; abonelik yok. Oyunun kendisi ücretsiz kalır.")}</Text>
@@ -345,7 +354,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
 /** Fırsat penceresi açılınca bir kez çıkan duyuru (menüde ve maç sonunda çizilir; araya girmez). */
 export function DealPopup() {
   const deal = useDeal();
-  const price = usePrice(DEAL_SKU);
+  const price = usePrice(deal?.sku ?? DEAL_SKU);
   const owned = useOwned();
   const shopOpen = useShop();
   const [shown, setShown] = useState<string | null>(null);
@@ -360,12 +369,17 @@ export function DealPopup() {
   }, [eligible, deal]);
   if (!deal || shown !== deal.key || owned.has(ULTIMATE_SKU)) return null;
   const close = () => setShown(null);
+  // "Şimdi değil": ilk kapatma Son Şans deneyine yazılır (bought olursa sayılmaz)
+  const later = () => {
+    noteDealDismissed(deal.kind);
+    close();
+  };
   return (
-    <Modal transparent animationType="fade" onRequestClose={close}>
+    <Modal transparent animationType="fade" onRequestClose={later}>
       <View style={[s.wrap, { justifyContent: 'center', paddingHorizontal: 14 }]}>
         <View>
           <DealCard deal={deal} onBought={close} />
-          <Pressable onPress={close} hitSlop={10} style={{ alignSelf: 'center', marginTop: 12 }}>
+          <Pressable onPress={later} hitSlop={10} style={{ alignSelf: 'center', marginTop: 12 }}>
             <Text style={s.later}>{L("Şimdi değil")}</Text>
           </Pressable>
         </View>
@@ -398,6 +412,10 @@ export function FullPackLink({ kaynak, text }: { kaynak: string; text?: string }
 }
 
 const s = StyleSheet.create({
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#17130a', borderWidth: 1, borderColor: '#5b4a1f', borderRadius: R, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 },
+  stripHot: { backgroundColor: '#24090c', borderColor: '#c1121f' },
+  stripT: { color: C.gold, fontFamily: F.display, fontSize: 14, letterSpacing: 1 },
+  stripS: { color: C.dim, fontFamily: F.body, fontSize: 12 },
   wrap: { flex: 1, backgroundColor: '#000000cc', justifyContent: 'flex-end' },
   sheet: { maxHeight: '92%', backgroundColor: '#08090b', borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 1, borderColor: C.goldDeep, paddingHorizontal: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
@@ -437,3 +455,27 @@ const s = StyleSheet.create({
   fullLink: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.goldDeep, backgroundColor: '#140f05', borderRadius: 12, padding: 12, marginTop: 10 },
   fullLinkT: { color: C.gold, fontFamily: F.bold, fontSize: 13 },
 });
+
+/** Kariyer ekranında her zaman duran küçük paket şeridi (Tam Paket'i alana kadar). Açık bir fırsat varsa onu gösterir.
+ *  Pencere açmaz, araya girmez: yalnızca dokununca paketler açılır. */
+export function PackStrip() {
+  const owned = useOwned();
+  const deal = useDeal();
+  const now = useNow(60_000);
+  const full = usePrice(ULTIMATE_SKU);
+  const dealPrice = usePrice(deal?.sku ?? DEAL_SKU);
+  if (!PURCHASES || !full || owned.has(ULTIMATE_SKU)) return null;
+  const hot = !!deal && !!dealPrice && !owned.has(PREMIUM_SKU);
+  return (
+    <Pressable onPress={() => openShop('hub_serit')} style={({ pressed }) => [s.strip, hot && s.stripHot, pressed && { opacity: 0.85 }]}>
+      <Icon name={hot ? 'fire' : 'crown'} size={20} color={hot ? '#ff6b74' : C.gold} />
+      <View style={{ flex: 1 }}>
+        <Text style={[s.stripT, hot && { color: '#ff8a91' }]}>{hot ? `${DEAL_TITLE[deal!.kind]()} · ${fmtLeft(deal!.ends - now)}` : L("TAM PAKET")}</Text>
+        <Text style={s.stripS} numberOfLines={1}>
+          {hot ? L("Tam Paket şimdi {0}", [dealPrice!]) : owned.has(PREMIUM_SKU) ? L("Kalan her şeyi aç: modlar ve bütün kozmetikler") : L("Reklamsız oyun, bütün modlar ve kozmetikler · {0}", [full])}
+        </Text>
+      </View>
+      <Icon name="chevron-right" size={20} color={C.faint} />
+    </Pressable>
+  );
+}
