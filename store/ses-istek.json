@@ -1,8 +1,12 @@
-{"islem":"uret","ses":"nPczCjzI2devNBz1zQrb","parcalar":[
- {"ad":"bp1","metin":"Her eşyanın bir hikâyesi var..."},
- {"ad":"bp2","metin":"Çukurcuma'da kendi antika dükkânını aç."},
- {"ad":"bp3","metin":"Müşterilerle pazarlık et... ama kurnazlara kanma!"},
- {"ad":"bp4","metin":"Eşyayı her açıdan incele, sahtesini gerçeğinden ayır."},
- {"ad":"bp5","metin":"Kazıya çık, toprağın altındaki hazineleri bul."},
- {"ad":"bp6","metin":"Ucuza al, pahalıya sat... ustalığını konuştur."},
- {"ad":"bp7","metin":"Bit Pazarı. Şimdi App Store'da, ücretsiz!"}]}
+{"islem":"karakter","roller":[
+ {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35},"replikler":[
+  {"ad":"b3n1","metin":"Annesi uyurken... Can, sabahın altısında sessizce evden çıktı."},
+  {"ad":"b3n2","metin":"Haftalarca her sabah aynı yalan, aynı salon. Ve Can her gün biraz daha güçlendi."},
+  {"ad":"b3n3","metin":"O akşam annesi, çantasında bir şey buldu."},
+  {"ad":"b3n4","metin":"Sen olsan ne yapardın? Özür dileyip bırakacağına söz mü verirdin, yoksa annesini salona götürüp kendi gözüyle görmesini mi isterdin?"},
+  {"ad":"b3n5","metin":"Yorumlara yaz. Çoğunluk ne derse, dördüncü bölüm öyle başlayacak."}]},
+ {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","replikler":[{"ad":"b3c1","metin":"Bir daha olmayacak hocam."}]},
+ {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","replikler":[{"ad":"b3m1","metin":"Annen biliyor mu buraya geldiğini?"}]},
+ {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","replikler":[{"ad":"b3h1","metin":"Geç kaldın evlat."}]},
+ {"rol":"anne","ses":"uvU9jrgGLWNPeNA4NgNT","replikler":[{"ad":"b3a1","metin":"Bu eldivenler ne Can? Bana yalan mı söyledin?"}]}
+]}
