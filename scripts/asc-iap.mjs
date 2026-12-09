@@ -133,7 +133,12 @@ async function one(P) {
   let hasShot = false;
   try {
     const sh = await api('GET', `/v2/inAppPurchases/${ID}/appStoreReviewScreenshot`);
-    hasShot = !!sh.data;
+    const st = sh.data?.attributes?.assetDeliveryState?.state;
+    console.log(`  inceleme görseli: ${st ?? 'yok'} ${JSON.stringify(sh.data?.attributes?.assetDeliveryState?.errors ?? [])}`);
+    if (sh.data && (st === 'FAILED' || process.env.YENI_GORSEL === '1')) {
+      await api('DELETE', `/v1/inAppPurchaseAppStoreReviewScreenshots/${sh.data.id}`);
+      console.log('  eski görsel silindi');
+    } else hasShot = !!sh.data;
   } catch {}
   if (hasShot) console.log('İnceleme ekran görüntüsü zaten var');
   else {

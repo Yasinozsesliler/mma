@@ -9,6 +9,10 @@ on:
       urun:
         description: 'Ürün dosyası'
         default: 'store/iap/*.json'
+      yeni_gorsel:
+        description: 'İnceleme görselini yeniden yükle'
+        type: boolean
+        default: false
       gonder:
         description: 'Hemen incelemeye gönder'
         type: boolean
@@ -41,6 +45,7 @@ jobs:
       - name: Ürünü oluştur
         env:
           SUBMIT: ${{ inputs.gonder && '1' || '0' }}
+          YENI_GORSEL: ${{ inputs.yeni_gorsel && '1' || '0' }}
         run: node scripts/asc-iap.mjs ${{ inputs.urun || 'store/iap/*.json' }} 2>&1 | tee iap.log; exit ${PIPESTATUS[0]}
 
       - if: always()
