@@ -1,0 +1,22 @@
+{
+ "productId": "tam_paket_son_sans",
+ "referenceName": "Tam Paket Son Sans",
+ "type": "NON_CONSUMABLE",
+ "usd": "2.49",
+ "reviewNote": "Same content as the Full Pack (sampiyon_koleksiyon_v2) at a one-time discount. Offered once per player, for 24 hours, in a later session after the player closed the Full Pack Deal popup without buying. Shown in the Packages sheet and as a popup.",
+ "screenshot": "store/iap/tam_paket_son_sans.png",
+ "yerel": {
+  "tr": [
+   "Tam Paket (Son Şans)",
+   "Tam Paket'in tamamı, bir kezlik indirimle"
+  ],
+  "en-US": [
+   "Full Pack (Last Chance)",
+   "The whole Full Pack, one-time discount"
+  ],
+  "en-GB": [
+   "Full Pack (Last Chance)",
+   "The whole Full Pack, one-time discount"
+  ]
+ }
+}

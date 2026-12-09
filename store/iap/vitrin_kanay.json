@@ -1,0 +1,22 @@
+{
+ "productId": "vitrin_kanay",
+ "referenceName": "Vitrin Blood Moon Gloves",
+ "type": "NON_CONSUMABLE",
+ "usd": "0.99",
+ "reviewNote": "Single cosmetic item (fighter shorts or gloves) sold in the 'This Week's Showcase' section of the Packages sheet and the Locker. Four items are on sale each week; once bought it stays in the Locker forever. Cosmetic only, no gameplay effect.",
+ "screenshot": "store/iap/vitrin.png",
+ "yerel": {
+  "tr": [
+   "Kan Ay Eldiven",
+   "Haftanın Vitrini'nden kalıcı kozmetik"
+  ],
+  "en-US": [
+   "Blood Moon Gloves",
+   "Permanent cosmetic from the weekly showcase"
+  ],
+  "en-GB": [
+   "Blood Moon Gloves",
+   "Permanent cosmetic from the weekly showcase"
+  ]
+ }
+}

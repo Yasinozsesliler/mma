@@ -2047,7 +2047,7 @@ export function adStarTransfer(r: PatronRun): string {
   a.ilgi = clamp(a.ilgi + 0.25, 0.3, 0.95);
   a.rakipOrg = undefined;
   r.adaylar = [a, ...r.adaylar].slice(0, 13);
-  return L("⭐ {0}'in menajeri aradı: müvekkili organizasyonunla görüşmek istiyor. Piyasada en üstte.", [pFullName(a)]);
+  return L("⭐ Bir yıldızın menajeri aradı: {0} organizasyonunla görüşmek istiyor. Piyasada en üstte.", [pFullName(a)]);
 }
 /** Gözlemci raporu: bu hafta adayların ve dövüşçülerin gizli potansiyeli görünür */
 export const potVisible = (r: PatronRun) => r.tesis.scout >= 2 || r.rw?.rapor === r.hafta;

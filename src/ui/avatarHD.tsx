@@ -366,7 +366,7 @@ export function AvatarHD({ look = DEFAULT_LOOK, size = 72, ring = '#e63946', bg 
             <Path d="M16 90 q4 -4 8 0 q-4 4 -8 0 Z" />
           </G>
         ) : null}
-        {look.desen ? <TattooGlyph id={look.desen} x={50} y={91} size={17} opacity={0.8} /> : null}
+        {look.desen ? <TattooGlyph id={look.desen} x={50} y={89} size={20} opacity={0.8} /> : null}
         {look.dovmeler?.includes('gogus') && !look.desen ? (
           <G fill="#141418" opacity={0.72}>
             <Path d="M50 90 q-8 -7 -16 -3 q6 1 9 5 q3 -2 7 -2 Z M50 90 q8 -7 16 -3 q-6 1 -9 5 q-3 -2 -7 -2 Z" />

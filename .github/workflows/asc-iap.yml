@@ -8,7 +8,7 @@ on:
     inputs:
       urun:
         description: 'Ürün dosyası'
-        default: 'store/iap/ilk_kan_paketi.json'
+        default: 'store/iap/*.json'
       gonder:
         description: 'Hemen incelemeye gönder'
         type: boolean
@@ -41,7 +41,7 @@ jobs:
       - name: Ürünü oluştur
         env:
           SUBMIT: ${{ inputs.gonder && '1' || '0' }}
-        run: node scripts/asc-iap.mjs "${{ inputs.urun || 'store/iap/ilk_kan_paketi.json' }}" 2>&1 | tee iap.log; exit ${PIPESTATUS[0]}
+        run: node scripts/asc-iap.mjs ${{ inputs.urun || 'store/iap/*.json' }} 2>&1 | tee iap.log; exit ${PIPESTATUS[0]}
 
       - if: always()
         run: rm -rf credentials credentials.json

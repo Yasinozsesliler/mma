@@ -333,7 +333,7 @@ export function CampSummary({ s, act, choose }: { s: GameState; act: Act; choose
 
       {/* Maç öncesi son hazırlık: ödüllü reklamla, her biri bu kampta bir kez */}
       {canSecretTactic(s) ? (
-        <AdOffer yer="gizli_taktik" icon="lightbulb-on" title={L("Hocanın gizli taktiği")} desc={L("Reklam izle, hocan {0}'in en zayıf yanını bulsun: rakip o alanda -2.", [o.soyad])} onReward={() => act((x) => void secretTactic(x))} />
+        <AdOffer yer="gizli_taktik" icon="lightbulb-on" title={L("Hocanın gizli taktiği")} desc={L("Reklam izle, hocan rakibin en zayıf yanını bulsun: rakip o alanda -2.")} onReward={() => act((x) => void secretTactic(x))} />
       ) : secretTacticStat(s) ? (
         <Text style={cc.offerDone}>{L("🧠 Gizli taktik hazır: rakibin {0} zaafı hedefte.", [STAT_LABELS[secretTacticStat(s)!]])}</Text>
       ) : null}

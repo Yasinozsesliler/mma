@@ -24,7 +24,7 @@ export function physio(s: GameState) {
   k.sakatlik.ceza = Math.max(1, Math.ceil(k.sakatlik.ceza / 2));
   k.sakatlik.hafta = Math.max(1, Math.ceil(k.sakatlik.hafta / 2));
   flags(s).fizyo = true;
-  k.ozet.push(L("🩺 Fizyoterapist geldi: iyileşme {0} haftaya, maç cezası -{1}'e indi.", [k.sakatlik.hafta, k.sakatlik.ceza]));
+  k.ozet.push(L("🩺 Fizyoterapist geldi: iyileşme {0} hafta, maç cezası artık yalnız -{1}.", [k.sakatlik.hafta, k.sakatlik.ceza]));
 }
 
 // 2) Elit sparring (kamp sonu)
