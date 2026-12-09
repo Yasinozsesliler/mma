@@ -49,29 +49,51 @@ try {
   const ov = await api(`/projects/${PROJ}/metrics/overview?currency=USD`);
   console.log('\n## Genel bakış');
   for (const m of ov.metrics ?? []) console.log(`  ${m.name}: ${m.value} ${m.unit ?? ''} (${m.period ?? ''})`);
-  console.log('RAW overview ' + JSON.stringify(ov));
 } catch (e) {
   console.log('! genel bakış: ' + e.message);
 }
 
-const CHARTS = ['revenue', 'customers_new', 'conversion_to_paying', 'initial_conversion', 'non-subscription_purchases', 'refund_rate', 'actives', 'ad_revenue'];
-const WANT_SEG = ['store', 'platform', 'country', 'product', 'product_identifier', 'app_version', 'app'];
+const CHARTS = (process.env.CHARTS || 'revenue,customers_new,actives,initial_conversion,conversion_to_paying,non-subscription_purchases,refund_rate,ad_revenue').split(',');
+const WANT_SEG = (process.env.SEG || 'platform,country,product,product_identifier,app_version').split(',');
 
 function table(name, c) {
+  // values: [{cohort (saniye), measure, segment?, value}]. Günlük toplam (segment 0 / segmentsiz) + segment başına haftalık toplam.
   const vals = c.values ?? [];
-  // Değerler [{cohort, value, measure?}] ya da segmentli: aynı cohort için birden çok measure
-  const byDay = new Map();
-  for (const v of vals) {
-    const d = typeof v.cohort === 'number' ? day(new Date(v.cohort * 1000)) : String(v.cohort ?? v.date ?? '');
-    const k = v.measure ?? 0;
-    if (!byDay.has(d)) byDay.set(d, {});
-    byDay.get(d)[k] = v.value;
-  }
-  const segs = (c.segments ?? []).map((s) => s.display_name ?? s.id ?? s.name);
+  const segs = (c.segments ?? []).map((x) => x.display_name ?? x.id ?? x.name);
   const meas = (c.measures ?? []).map((m) => m.display_name ?? m.name);
-  console.log(`\n## ${c.display_name ?? name}${segs.length ? ' · ' + segs.join(' | ') : meas.length ? ' · ' + meas.join(' | ') : ''}`);
-  for (const [d, row] of byDay) console.log(`  ${d}  ${Object.values(row).map((x) => (typeof x === 'number' ? Math.round(x * 100) / 100 : x)).join('  ')}`);
-  if (c.summary) console.log('  özet: ' + JSON.stringify(c.summary).slice(0, 600));
+  const isRate = (c.yaxis ?? '').includes('%') || /rate|conversion/i.test(name);
+  console.log(`\n## ${name} · ${c.display_name ?? ''} · ölçüler: ${meas.join(', ') || '-'}${segs.length ? ' · kırılım: ' + segs.join(' | ') : ''}`);
+  if (!segs.length) {
+    const rows = new Map();
+    for (const v of vals) {
+      const d = day(new Date(v.cohort * 1000));
+      if (!rows.has(d)) rows.set(d, []);
+      rows.get(d)[v.measure ?? 0] = Math.round((v.value ?? 0) * 100) / 100;
+    }
+    for (const [d, r] of [...rows].slice(-45)) console.log(`  ${d}  ${r.join('  ')}`);
+  } else {
+    // Haftalık (pazartesi başlangıçlı), ölçü 0; oran grafiklerinde ortalama, diğerlerinde toplam
+    const wk = (t) => {
+      const d = new Date(t * 1000);
+      const m = new Date(d);
+      m.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+      return day(m);
+    };
+    const agg = new Map();
+    for (const v of vals) {
+      if ((v.measure ?? 0) !== 0) continue;
+      const k = wk(v.cohort);
+      if (!agg.has(k)) agg.set(k, segs.map(() => ({ s: 0, n: 0 })));
+      const cell = agg.get(k)[v.segment ?? 0];
+      if (cell) {
+        cell.s += v.value ?? 0;
+        cell.n += 1;
+      }
+    }
+    console.log(`  hafta       ${segs.map((x) => String(x).slice(0, 12).padStart(12)).join('')}`);
+    for (const [k, cells] of agg) console.log(`  ${k}  ${cells.map((x) => String(Math.round((isRate ? x.s / (x.n || 1) : x.s) * 10) / 10).padStart(12)).join('')}`);
+  }
+  if (c.summary) console.log('  özet: ' + JSON.stringify(c.summary).slice(0, 900));
 }
 
 for (const ch of CHARTS) {
@@ -87,7 +109,6 @@ for (const ch of CHARTS) {
   try {
     const c = await api(`/projects/${PROJ}/charts/${ch}?${q}`);
     table(ch, c);
-    console.log(`RAW ${ch} ` + JSON.stringify(c));
   } catch (e) {
     console.log(`\n! ${ch}: ${e.message}`);
     continue;
@@ -97,11 +118,10 @@ for (const ch of CHARTS) {
     try {
       const c = await api(`/projects/${PROJ}/charts/${ch}?${q}&segment=${sg}&limit_num_segments=8`);
       table(`${ch}/${sg}`, c);
-      console.log(`RAW ${ch}/${sg} ` + JSON.stringify(c));
     } catch (e) {
       console.log(`  ! ${ch}/${sg}: ${e.message.slice(0, 200)}`);
     }
   }
-  if (ch === 'revenue') console.log('RAW options/revenue ' + segNames);
+  if (ch === 'revenue') console.log('kırılım seçenekleri: ' + segNames.slice(0, 1500));
 }
 console.log('\n✅ Rapor bitti');
