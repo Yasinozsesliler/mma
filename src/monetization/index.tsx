@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 // Yerel (Android): AdMob ödüllü + geçiş reklamları ve Google Play satın alma (Şampiyon Paketi).
 // Web sürümü reklamsızdır (index.web.tsx).
 import { isUserCancelledError, useIAP } from 'expo-iap';
@@ -222,9 +221,8 @@ export const rewardedAvailable = () => isPremium() || (canAds && rewardedReady);
  *  reklam dövüş sürerken yüklenir ve maç bitince hazır olur. Gösterilmeyecek maçlarda istek atılmaz. */
 export async function prepareInterstitial(careerFights: number) {
   if (isAdFree() || hourActive() || !canAds) return;
-  await loadAdCounter();
-  // maybeInterstitial maç bitince sayacı bir artırıp aynı kuralı uygular
-  const due = careerFights + 1 >= 3 && fightsSinceAd + 1 >= 3 && Date.now() - lastAdAt > 180_000;
+  // maybeInterstitial maç bitince sayacı bir artırıp aynı kuralı uygular (ilk 5 maç reklamsız, 4 maçta ve 6 dakikada bir)
+  const due = careerFights + 1 >= 5 && fightsSinceAd + 1 >= 4 && Date.now() - lastAdAt > 300_000;
   if (!due) return;
   wantInterstitial = true;
   loadNow(iSlot, interstitialReady, loadInterstitial);
@@ -239,32 +237,15 @@ export async function showAdPrivacyOptions() {
   } catch {}
 }
 
-// Sayaç oturumlar arasında saklanır: kısa oturumlarla oynayan oyuncu da reklam anına ulaşır
-const AD_KEY = 'yol.adSayac';
 let fightsSinceAd = 0;
 let lastAdAt = 0;
-let adLoaded = false;
-async function loadAdCounter() {
-  if (adLoaded) return;
-  adLoaded = true;
-  try {
-    const v = JSON.parse((await AsyncStorage.getItem(AD_KEY)) ?? 'null');
-    if (v) {
-      fightsSinceAd = Math.max(fightsSinceAd, Number(v.n) || 0);
-      lastAdAt = Math.max(lastAdAt, Number(v.t) || 0);
-    }
-  } catch {}
-}
-const saveAdCounter = () => AsyncStorage.setItem(AD_KEY, JSON.stringify({ n: fightsSinceAd, t: lastAdAt })).catch(() => {});
 
-/** Maç sonrası geçiş reklamı (oyuncuyu bunaltmadan): ilk 3 dövüş reklamsız, sonra en az 3 dövüşte ve 4 dakikada bir;
+/** Maç sonrası geçiş reklamı (oyuncuyu bunaltmadan): ilk 5 dövüş reklamsız, sonra en az 4 dövüşte ve 6 dakikada bir;
  *  mağlubiyetten hemen sonra hiç gösterilmez (kötü anı reklamla bölmeyiz). */
 export async function maybeInterstitial(careerFights: number, afterLoss = false): Promise<boolean> {
   if (isAdFree() || hourActive() || !canAds) return false;
-  await loadAdCounter();
   fightsSinceAd++;
-  saveAdCounter();
-  if (afterLoss || careerFights < 3 || fightsSinceAd < 3 || Date.now() - lastAdAt < 240_000) return false;
+  if (afterLoss || careerFights < 5 || fightsSinceAd < 4 || Date.now() - lastAdAt < 360_000) return false;
   const ad = interstitial;
   if (!ad || !interstitialReady) return false; // hazır değil: bir sonraki maçın dövüş ekranında yeniden istenir
   await new Promise<void>((resolve) => {
@@ -281,7 +262,6 @@ export async function maybeInterstitial(careerFights: number, afterLoss = false)
   });
   fightsSinceAd = 0;
   lastAdAt = Date.now();
-  saveAdCounter();
   noteAdShown();
   track('interstitial_shown', { mac_no: careerFights });
   interstitial = null;

@@ -53,12 +53,13 @@ export type SeasonReward = { basamak: number; pro: boolean; id: string; deneme?:
 export function seasonTrials(idx: number): SeasonReward[] {
   const mods: TrialReward['mod'][] = ['hakem', 'patron', 'menajer', 'antrenor'];
   const m = (i: number) => mods[(((idx + i) % 4) + 4) % 4];
+  // Aralık 2026: denemeler mod satışını yiyordu; her deneme 1 saat (önceden 1-3 saat)
   const plan: [number, boolean, number][] = [
     [2, false, 1],
-    [4, true, 2],
+    [4, true, 1],
     [8, false, 1],
-    [15, true, 3],
-    [18, false, 2],
+    [15, true, 1],
+    [18, false, 1],
   ];
   return plan.map(([basamak, pro, saat], i) => ({ basamak, pro, id: `szd${idx}_${basamak}`, deneme: { mod: m(i), saat } }));
 }
