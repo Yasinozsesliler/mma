@@ -156,7 +156,7 @@ export function TrashTalkDuel({ s, header, choose }: { s: GameState; header: Rea
           <View style={st.timer}>
             <View style={[st.timerFill, { width: `${Math.max(0, left / ANSWER_MS) * 100}%`, backgroundColor: left < 2000 ? C.red : C.gold }]} />
           </View>
-          {d.secenekler[tur].map((c) => (
+          {(d.secenekler[tur] ?? []).map((c) => (
             <Pressable key={c.tarz} {...INSTANT} onPress={() => answer(c.tarz)} style={({ pressed }) => [st.opt, { borderColor: STYLE[c.tarz].renk }, pressed && { opacity: 0.7 }]}>
               <View style={[st.optIc, { backgroundColor: STYLE[c.tarz].renk }]}>
                 <Icon name={STYLE[c.tarz].icon} size={18} color="#0b0b0e" />

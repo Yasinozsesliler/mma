@@ -26,7 +26,9 @@ const THEMES: Theme[] = [
 
 /** Sahip olunan en iyi ev (0 = ev yok). */
 export function houseLevel(s: GameState) {
-  return Math.max(0, ...(s.envanter ?? []).map(itemById).filter((x) => x?.grup === 'ev').map((x) => x!.seviye ?? 0));
+  // Katalog evlerinin seviyesi sıralama için kesirli (ör. 2.03); oda teması ve kilitler tam sayı seviyeyle çalışır
+  const lv = Math.max(0, ...(s.envanter ?? []).map(itemById).filter((x) => x?.grup === 'ev').map((x) => Number(x!.seviye) || 0));
+  return Math.min(THEMES.length - 1, Math.floor(lv));
 }
 
 function View_({ kind, x, y, w, h }: { kind: Theme['view']; x: number; y: number; w: number; h: number }) {
@@ -76,7 +78,7 @@ function View_({ kind, x, y, w, h }: { kind: Theme['view']; x: number; y: number
 
 function Room({ s, w }: { s: GameState; w: number }) {
   const lvl = houseLevel(s);
-  const t = THEMES[Math.min(lvl, THEMES.length - 1)];
+  const t = THEMES[Math.min(lvl, THEMES.length - 1)] ?? THEMES[0];
   const H = w * 0.66;
   const belts = (s.kemerler ?? []).slice(0, 3);
   const kupa = Math.min(7, (s.oduller ?? []).length + (s.hatiralar ?? []).filter((h) => h.tur === 'kupa' || h.tur === 'madalya').length + (s.unvanlar ?? []).length);
