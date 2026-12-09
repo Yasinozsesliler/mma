@@ -328,3 +328,29 @@ for (let i = 0; ; i++) {
   }
 }
 console.log(`✅ ${VERSION} (derleme ${build.attributes.version}) App Store incelemesine gönderildi`);
+
+// Uygulama içi ürünler: store/iap/*.json'daki ürünlerden "gönderilmeye hazır" olanlar bu sürümle birlikte incelemeye
+// gönderilir (yeni ürünler ilk kez bir sürümle incelenir; ürünü kullanan kod bu derlemede). Hata gönderimi bozmaz.
+try {
+  const files = readdirSync('store/iap').filter((f) => f.endsWith('.json'));
+  for (const f of files) {
+    const pid = JSON.parse(readFileSync(`store/iap/${f}`, 'utf8')).productId;
+    const iap = (await api('GET', `/v1/apps/${APP}/inAppPurchasesV2?filter[productId]=${pid}&limit=5`)).data[0];
+    if (!iap || iap.attributes.state !== 'READY_TO_SUBMIT') {
+      console.log(`  · ${pid}: ${iap?.attributes.state ?? 'yok'}`);
+      continue;
+    }
+    if (DRY) {
+      console.log(`[DRY] ${pid} incelemeye gönderilecekti`);
+      continue;
+    }
+    try {
+      await api('POST', '/v1/inAppPurchaseSubmissions', { type: 'inAppPurchaseSubmissions', relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iap.id } } } });
+      console.log(`  ✓ ${pid} incelemeye gönderildi`);
+    } catch (e) {
+      console.log(`  ! ${pid}: ${String(e.message).slice(0, 300)}`);
+    }
+  }
+} catch (e) {
+  console.log('Ürün gönderimi atlandı: ' + String(e.message).slice(0, 300));
+}
