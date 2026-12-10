@@ -1,0 +1,41 @@
+# App Store'da bir ürün için ücretsiz teklif kodları (offer code) oluşturur. Kodlar şifreli eser olarak kaydedilir.
+name: App Store teklif kodu
+on:
+  workflow_dispatch:
+    inputs:
+      urun:
+        description: 'Ürün kimliği'
+        default: 'sampiyon_koleksiyon_v2'
+      adet:
+        description: 'Kod sayısı'
+        default: '5'
+  push:
+    branches: [asc-kod]
+permissions:
+  contents: read
+jobs:
+  kod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: API anahtarı
+        env:
+          IOS_CREDENTIALS_B64: ${{ secrets.IOS_CREDENTIALS_B64 }}
+        run: |
+          echo "$IOS_CREDENTIALS_B64" | base64 --decode | tar xzf -
+      - name: Kodları oluştur
+        env:
+          URUN: ${{ inputs.urun || 'sampiyon_koleksiyon_v2' }}
+          ADET: ${{ inputs.adet || '5' }}
+        run: node scripts/asc-offer-codes.mjs
+      - if: always()
+        run: rm -rf credentials credentials.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kodlar-sifreli
+          path: kodlar.enc
+          retention-days: 3

@@ -1,0 +1,110 @@
+// App Store Connect'te bir uygulama içi ürün için ÜCRETSİZ teklif kodu (offer code) oluşturur ve tek kullanımlık kodları üretir.
+// Kullanım (GitHub Actions'ta, asc-kod iş akışında): URUN=sampiyon_koleksiyon_v2 ADET=5 node scripts/asc-offer-codes.mjs
+// Kodlar günlüğe YAZILMAZ (depo herkese açık): store/kod/genel-anahtar.txt ile şifrelenip kodlar.enc olarak kaydedilir;
+// yalnızca özel anahtarın sahibi açabilir.
+import { createSign, publicEncrypt, constants } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const eas = JSON.parse(readFileSync('eas.json', 'utf8')).submit.production.ios;
+const APP = eas.ascAppId;
+const KEY = readFileSync(eas.ascApiKeyPath, 'utf8');
+const URUN = process.env.URUN || 'sampiyon_koleksiyon_v2';
+const ADET = Number(process.env.ADET || 5);
+const TEKLIF = process.env.TEKLIF || `Hediye ${URUN} ${new Date().toISOString().slice(0, 10)}`;
+
+const b64u = (b) => Buffer.from(b).toString('base64url');
+function token() {
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64u(JSON.stringify({ alg: 'ES256', kid: eas.ascApiKeyId, typ: 'JWT' }));
+  const body = b64u(JSON.stringify({ iss: eas.ascApiKeyIssuerId, iat: now, exp: now + 15 * 60, aud: 'appstoreconnect-v1' }));
+  const sig = createSign('SHA256').update(`${head}.${body}`).sign({ key: KEY, dsaEncoding: 'ieee-p1363' });
+  return `${head}.${body}.${b64u(sig)}`;
+}
+async function api(method, path, body, raw = false) {
+  let r;
+  for (let n = 1; ; n++) {
+    try {
+      r = await fetch('https://api.appstoreconnect.apple.com' + path, {
+        method,
+        headers: { Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(60000),
+      });
+      break;
+    } catch (err) {
+      if (n >= 6) throw err;
+      await new Promise((res) => setTimeout(res, 5000 * n));
+    }
+  }
+  const txt = await r.text();
+  if (!r.ok) throw new Error(`${method} ${path} → ${r.status}: ${txt.slice(0, 1500)}`);
+  return raw ? txt : txt ? JSON.parse(txt) : {};
+}
+
+const iap = (await api('GET', `/v1/apps/${APP}/inAppPurchasesV2?filter[productId]=${URUN}&limit=5`)).data[0];
+if (!iap) throw new Error('Ürün bulunamadı: ' + URUN);
+console.log(`Ürün: ${URUN} (${iap.attributes.state})`);
+
+// Var olan teklif (aynı adla) varsa onu kullan
+let offer = (await api('GET', `/v2/inAppPurchases/${iap.id}/offerCodes?limit=50`).catch(() => ({ data: [] }))).data.find((o) => o.attributes?.name === TEKLIF);
+if (!offer) {
+  // Ürünün satıldığı bütün ülkelerde ücretsiz fiyat noktası
+  const terrs = [];
+  let next = `/v1/territories?limit=200`;
+  while (next) {
+    const r = await api('GET', next);
+    terrs.push(...r.data.map((t) => t.id));
+    next = r.links?.next ? r.links.next.replace('https://api.appstoreconnect.apple.com', '') : null;
+  }
+  const included = [];
+  let bos = 0;
+  for (const t of terrs) {
+    const pp = await api('GET', `/v2/inAppPurchases/${iap.id}/pricePoints?filter[territory]=${t}&limit=1`).catch(() => null);
+    const p = pp?.data?.[0];
+    if (!p || Number(p.attributes.customerPrice) !== 0) {
+      bos++;
+      if (t === 'USA' || t === 'TUR') console.log(`  ${t}: ücretsiz fiyat noktası yok (en düşük ${p?.attributes?.customerPrice})`);
+      continue;
+    }
+    included.push({ type: 'inAppPurchaseOfferPrices', id: `\${p${included.length}}`, relationships: { territory: { data: { type: 'territories', id: t } }, pricePoint: { data: { type: 'inAppPurchasePricePoints', id: p.id } } } });
+  }
+  console.log(`Ücretsiz fiyat: ${included.length} ülke (${bos} ülkede yok)`);
+  if (!included.length) throw new Error('Hiçbir ülkede ücretsiz fiyat noktası bulunamadı');
+  offer = (
+    await api('POST', '/v1/inAppPurchaseOfferCodes', {
+      data: {
+        type: 'inAppPurchaseOfferCodes',
+        attributes: { name: TEKLIF, customerEligibilities: ['NON_SPENDER', 'ACTIVE_SPENDER', 'CHURNED_SPENDER'] },
+        relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id: iap.id } }, prices: { data: included.map((x) => ({ type: x.type, id: x.id })) } },
+      },
+      included,
+    })
+  ).data;
+  console.log(`✓ Teklif oluşturuldu: ${TEKLIF}`);
+} else console.log(`Teklif zaten var: ${TEKLIF}`);
+
+// Tek kullanımlık kodlar: en uzun geçerlilik 6 ay
+const exp = new Date();
+exp.setMonth(exp.getMonth() + 6);
+exp.setDate(exp.getDate() - 1);
+const batch = (
+  await api('POST', '/v1/inAppPurchaseOfferCodeOneTimeUseCodes', {
+    data: {
+      type: 'inAppPurchaseOfferCodeOneTimeUseCodes',
+      attributes: { numberOfCodes: ADET, expirationDate: exp.toISOString().slice(0, 10), environment: 'PRODUCTION' },
+      relationships: { offerCode: { data: { type: 'inAppPurchaseOfferCodes', id: offer.id } } },
+    },
+  })
+).data;
+console.log(`✓ ${ADET} kod istendi, son geçerlilik ${exp.toISOString().slice(0, 10)}`);
+
+// Kodlar birkaç saniye içinde hazırlanır
+let csv = '';
+for (let n = 0; n < 20 && !csv.trim(); n++) {
+  await new Promise((r) => setTimeout(r, 6000));
+  csv = await api('GET', `/v1/inAppPurchaseOfferCodeOneTimeUseCodes/${batch.id}/values`, null, true).catch(() => '');
+}
+if (!csv.trim()) throw new Error('Kodlar henüz hazır değil; App Store Connect › ürün › Teklif kodları bölümünden indirilebilir');
+const enc = publicEncrypt({ key: readFileSync('store/kod/genel-anahtar.txt'), oaepHash: 'sha256', padding: constants.RSA_PKCS1_OAEP_PADDING }, Buffer.from(csv.trim()));
+writeFileSync('kodlar.enc', enc.toString('base64'));
+console.log(`✓ ${csv.trim().split('\n').length} satır şifrelendi (kodlar.enc)`);
