@@ -1,7 +1,20 @@
 {"islem":"karakter","roller":[
  {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35},"replikler":[
-  {"ad":"b3n0","metin":"Üç hafta önce..."},
-  {"ad":"b3n6","metin":"Peki... annesine kim söyledi?"}]},
- {"rol":"anne","ses":"uvU9jrgGLWNPeNA4NgNT","replikler":[{"ad":"b3a2","metin":"Biri bana her şeyi anlattı, Can. Her şeyi."}]},
- {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","replikler":[{"ad":"b3m2","metin":"Görürüz bakalım."}]}
+  {"ad":"c3n0","metin":"İki gün önce..."},
+  {"ad":"c3n1","metin":"Ertesi sabah... salonda herkes sustu."},
+  {"ad":"c3n2","metin":"Ve maç günü geldi."},
+  {"ad":"c3say1","metin":"Altı... yedi...","ayar":{"stability":0.35,"similarity_boost":0.8,"style":0.6}},
+  {"ad":"c3say2","metin":"Sekiz...","ayar":{"stability":0.35,"similarity_boost":0.8,"style":0.6}},
+  {"ad":"c3n3","metin":"Sence Can kalkacak mı? Bir: kalkar. İki: kalkamaz."},
+  {"ad":"c3n4","metin":"Yorumlara yaz. Çoğunluk ne derse, dördüncü bölüm öyle başlayacak."}]},
+ {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","replikler":[{"ad":"c3c1","metin":"Anne... sana yalan söylemeyeceğim. Her sabah o salona gidiyorum."}]},
+ {"rol":"anne","ses":"uvU9jrgGLWNPeNA4NgNT","replikler":[
+  {"ad":"c3a0","metin":"Can! Kalk!","ayar":{"stability":0.25,"similarity_boost":0.8,"style":0.8}},
+  {"ad":"c3a1","metin":"Yarın... beni o salona götür."},
+  {"ad":"c3a2","metin":"Oğluma bir şey olursa, karşında beni bulursun."},
+  {"ad":"c3a3","metin":"Bir maç. Kaybederse... her şey biter."}]},
+ {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","replikler":[
+  {"ad":"c3h1","metin":"Hanımefendi, oğlunuzda ben bir şey gördüm. Bir şans verin."},
+  {"ad":"c3h2","metin":"Rakibi... Mert."}]},
+ {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","replikler":[{"ad":"c3m1","metin":"Bu sefer kalkamayacaksın."}]}
 ]}
