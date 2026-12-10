@@ -235,7 +235,7 @@ function Baslik({ t, a, b, metin }: { t: number; a: number; b: number; metin: st
     </G>
   );
 }
-function KararKart({ t, a, k }: { t: number; a: number; k: [string, string][] }) {
+function KararKart({ t, a, k, soru }: { t: number; a: number; k: [string, string][]; soru?: [string, string] }) {
   if (t < a) return null;
   const u = (d: number) => ease(Math.max(0, Math.min(1, (t - a - d) / 0.35)));
   const kart = (i: number, ust: string, alt: string, y: number, d: number) => (
@@ -253,8 +253,8 @@ function KararKart({ t, a, k }: { t: number; a: number; k: [string, string][] })
       <G opacity={u(0)}>
         <Rect x={330} y={300} width={420} height={70} rx={14} fill="#f2c14e" />
         <SvgText x={540} y={352} fontFamily="Oswald_700Bold" fontSize={44} fill="#111" textAnchor="middle" letterSpacing={6}>KARAR ANI</SvgText>
-        <SvgText x={540} y={490} fontFamily="Oswald_700Bold" fontSize={92} fill="#ffffff" textAnchor="middle">SEN OLSAN</SvgText>
-        <SvgText x={540} y={600} fontFamily="Oswald_700Bold" fontSize={92} fill="#f2c14e" textAnchor="middle">NE YAPARDIN?</SvgText>
+        <SvgText x={540} y={490} fontFamily="Oswald_700Bold" fontSize={92} fill="#ffffff" textAnchor="middle">{soru ? soru[0] : 'SEN OLSAN'}</SvgText>
+        <SvgText x={540} y={600} fontFamily="Oswald_700Bold" fontSize={92} fill="#f2c14e" textAnchor="middle">{soru ? soru[1] : 'NE YAPARDIN?'}</SvgText>
       </G>
       {kart(1, k[0][0], k[0][1], 700, 0.9)}
       {kart(2, k[1][0], k[1][1], 900, 1.5)}
@@ -913,29 +913,155 @@ export const SAHNELER: Record<string, Sahne> = {
       </G>
     ),
   }),
+
+  // ===== BÖLÜM 3 (gerçeği anlat): Son Şans =====
+  // Ring gecesi (ortak): karanlık salon, spot ışığı; Can yerde, Mert köşede, annesi ring kenarında
+  c3ringYerde: (t) => {
+    const titre = Math.sin(t * 40) * 2;
+    return {
+      kam: { x: -40 + titre, y: -150, s: lin(t, 0, 3, 1.15, 1.25) },
+      el: (
+        <G>
+          <Arka src={ART.gym} iw={1200} ih={1000} dim={0.72} />
+          <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#fff3d6" opacity={0.16} />
+          <RingArka />
+          <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', o: { y: Math.abs(Math.sin(t * 4)) * -3 }, X: 920 }]} />
+          <Aktor kim="canE" f={1} t={t} floor={RING_Y} hasar={0.7} keys={[{ t: 0, p: 'knockedOut', o: { x: -6 }, X: 640 }]} />
+          <RingOn />
+          <Aktor kim="anne" f={1} t={t} floor={1700} keys={[{ t: 0, p: 'cagir', o: { aL1: 120, aL2: 30, aR1: 100, aR2: 40, head: -10 + kon(t, [[1.7, 2.7]]) }, X: 170 }]} />
+        </G>
+      ),
+    };
+  },
+  // 0) Soğuk açılış: sayım ve annesinin çığlığı, sonra "2 gün önce" (4.6 sn)
+  c3soguk: (t) => {
+    const v = SAHNELER.c3ringYerde(t);
+    return { kam: v.kam, el: <G>{v.el}{t > 2.9 ? <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" /> : null}</G> };
+  },
+  // 1) Gece mutfak: Can gerçeği anlatır, annesi sırtı dönük (6.0 sn; c1 0.3)
+  c3mutfak: (t) => ({
+    kam: { x: lin(t, 0, 6, 40, -20), y: 170, s: lin(t, 0, 6, 1.38, 1.5) },
+    el: (
+      <G>
+        <Arka src={ART.ev} iw={1200} ih={1000} dim={0.35} />
+        <Rect x={-200} y={1560} width={W + 400} height={360} fill="#2a1d14" />
+        <Aktor kim="can" t={t} hasar={0.3} keys={[{ t: 0, p: 'dur', o: { head: 16 }, X: 330 }, { t: 1.6, p: 'dur', o: { head: 4 + kon(t, [[1.6, 5.6]]) } }, { t: 6, p: 'dur', o: { head: 2 } }]} />
+        <Aktor kim="anne" f={t < 4.1 ? 1 : -1} t={t} keys={[{ t: 0, p: 'dur', o: { head: 10, torso: 6 }, X: 740 }, { t: 3.6, p: 'dur', o: { head: 10, torso: 6 } }, { t: 4.6, p: 'dur', o: { head: -6, torso: 2 } }]} />
+      </G>
+    ),
+  }),
+  // 2) Annesi döner: "Yarın... beni o salona götür." (3.0 sn; a1 0.5)
+  c3anne: (t) => ({
+    kam: { x: -260, y: 120, s: lin(t, 0, 3, 1.6, 1.75) },
+    el: (
+      <G>
+        <Arka src={ART.ev} iw={1200} ih={1000} dim={0.35} />
+        <Rect x={-200} y={1560} width={W + 400} height={360} fill="#2a1d14" />
+        <Aktor kim="anne" f={-1} t={t} keys={[{ t: 0, p: 'dur', o: { head: 6 }, X: 760 }, { t: 0.5, p: 'dur', o: { head: 2 + kon(t, [[0.5, 2.45]]) } }]} />
+      </G>
+    ),
+  }),
+  // 3) Ertesi sabah salon: herkes susar (3.4 sn; n1 0.2)
+  c3giris: (t) => ({
+    kam: { x: lin(t, 0, 3.4, 60, -40), y: 60, s: 1.1 },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.06} />
+        <Torba x={820} y={560} aci={t < 0.9 ? Math.sin(t * 9) * 7 : Math.sin(t * 9) * Math.exp(-(t - 0.9) * 3) * 7} />
+        <Aktor kim="mertE" f={t < 1.0 ? 1 : -1} t={t} keys={[{ t: 0, p: 'stance', X: 640 }, { t: 0.3, p: 'jab' }, { t: 0.5, p: 'stance' }, { t: 1.1, p: 'dur', o: { head: 8 } }]} />
+        <Aktor kim="hoca" f={-1} t={t} ol={0.9} floor={1480} keys={[{ t: 0, p: 'elBel', X: 950 }]} />
+        <Aktor kim="anne" t={t} keys={[...yuru(0.2, 1.7, -160, 230, 0.32), { t: 2.0, p: 'dur', o: { head: -4 }, X: 230 }]} />
+        <Aktor kim="can" t={t} keys={[...yuru(0.4, 1.9, -300, 70, 0.3), { t: 2.2, p: 'dur', o: { head: 14 }, X: 70 }]} />
+      </G>
+    ),
+  }),
+  // 4) Anne ve Rıza Hoca yüz yüze (8.4 sn; a2 0.2, h1 3.0)
+  c3yuzyuze: (t) => ({
+    kam: t < 2.9 ? { x: 150, y: 120, s: 1.35 } : { x: -150, y: 120, s: 1.35 },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.1} />
+        <Aktor kim="anne" t={t} keys={[{ t: 0, p: 'elBel', o: { head: kon(t, [[0.2, 2.75]]) }, X: 360 }, { t: 2.8, p: 'dur', o: { head: -2 } }]} />
+        <Aktor kim="hoca" f={-1} t={t} keys={[{ t: 0, p: 'dur', o: { head: 4 }, X: 720 }, { t: 3.0, p: 'cagir', o: { aL1: 40, aL2: 80, head: kon(t, [[3.0, 7.0]]) } }, { t: 5.5, p: 'dur', o: { head: kon(t, [[3.0, 7.0]]) } }, { t: 8.4, p: 'dur' }]} />
+      </G>
+    ),
+  }),
+  // 5) Şart: "Bir maç. Kaybederse... her şey biter." (3.2 sn; a3 0.3)
+  c3sart: (t) => ({
+    kam: { x: 280, y: 160, s: lin(t, 0, 3.2, 1.65, 1.95) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.25} />
+        <Aktor kim="anne" t={t} keys={[{ t: 0, p: 'dur', o: { head: -2 + kon(t, [[0.3, 2.7]]) }, X: 380 }, { t: 1.9, p: 'isaret', o: { aL1: 60, head: kon(t, [[0.3, 2.7]]) } }]} />
+      </G>
+    ),
+  }),
+  // 6) Rakip açıklanır: "Rakibi... Mert." / "Bu sefer kalkamayacaksın." (4.0 sn)
+  c3rakip: (t) => ({
+    kam: t < 1.2 ? { x: -160, y: 120, s: 1.4 } : { x: lin(t, 1.2, 2.2, -160, -330), y: lin(t, 1.2, 2.2, 120, 300), s: lin(t, 1.2, 2.2, 1.4, 1.9) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={t < 1.2 ? 0.1 : 0.35} />
+        <Aktor kim="hoca" f={-1} t={t} keys={[{ t: 0, p: 'isaret', o: { aL1: 20, head: kon(t, [[0.2, 1.65]]) }, X: 560 }]} />
+        <Aktor kim="mertE" f={-1} t={t} keys={[{ t: 0, p: 'dur', o: { head: 6 }, X: 860 }, { t: 2.2, p: 'elBel', o: { head: 10 + kon(t, [[2.3, 3.55]]) } }]} />
+        <Ellipse cx={860} cy={1000} rx={300} ry={520} fill="#c1121f" opacity={t > 1.2 ? 0.16 : 0} />
+      </G>
+    ),
+  }),
+  // 7) Maç günü → yerde, "Sekiz..." donma, karar (13 sn)
+  c3final: (t0) => {
+    if (t0 < 1.6) {
+      return {
+        kam: { x: 0, y: -40, s: lin(t0, 0, 1.6, 1.1, 1.18) },
+        el: (
+          <G>
+            <Arka src={ART.gym} iw={1200} ih={1000} dim={0.7} />
+            <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#fff3d6" opacity={0.16} />
+            <RingArka />
+            <Aktor kim="canE" f={1} t={t0} floor={RING_Y} keys={[{ t: 0, p: 'stance', o: { y: Math.abs(Math.sin(t0 * 4)) * -2 }, X: 300 }]} />
+            <Aktor kim="mertE" f={-1} t={t0} floor={RING_Y} keys={[{ t: 0, p: 'stance', o: { y: Math.abs(Math.sin(t0 * 5)) * -3 }, X: 780 }]} />
+            <RingOn />
+          </G>
+        ),
+      };
+    }
+    const v = SAHNELER.c3ringYerde(Math.min(t0 - 1.6, 1.3));
+    return { kam: v.kam, el: v.el };
+  },
 };
 
-type Bolum = { baslikSahne: string; baslik: string; kararSahne: string; kararAn: number; sonAn: number; kart: [string, string][]; sonraki: number; ek?: string };
+type Bolum = { baslikSahne: string; baslik: string; kararSahne: string; kararAn: number; sonAn: number; kart: [string, string][]; sonraki: number; ek?: string; soru?: [string, string] };
 const BOLUMLER: Bolum[] = [
   { baslikSahne: 'b2eldiven', baslik: 'BÖLÜM 2 · İLK DAYAK', kararSahne: 'b2karar', kararAn: 3.7, sonAn: 10.35, sonraki: 3, kart: [['GİZLİCE GİT', 'Annene yalan söyle, antrenmana kaç'], ['GERÇEĞİ ANLAT', 'Onu ikna etmeye çalış']] },
+  { baslikSahne: 'c3mutfak', baslik: 'BÖLÜM 3 · SON ŞANS', kararSahne: 'c3final', kararAn: 2.95, sonAn: 7.3, sonraki: 4, ek: 'KAYBEDERSE... HER ŞEY BİTER.', soru: ['SENCE CAN', 'KALKACAK MI?'], kart: [['KALKAR', 'Herkesi şaşırtır'], ['KALKAMAZ', 'Ve hikâye bambaşka döner']] },
   { baslikSahne: 'b3gece', baslik: 'BÖLÜM 3 · GİZLİ ANTRENMAN', kararSahne: 'b3karar', kararAn: 0.3, sonAn: 8.5, sonraki: 4, ek: 'VE SENCE ANNESİNE KİM SÖYLEDİ?', kart: [['ÖZÜR DİLE', 'Bırakacağına söz ver'], ['SALONA GÖTÜR', 'Annesi kendi gözüyle görsün']] },
   { baslikSahne: 'b2beldiven', baslik: 'BÖLÜM 2 · KORKAK MI?', kararSahne: 'b2bkarar', kararAn: 0.3, sonAn: 7.45, sonraki: 3, kart: [["MERT'İ GİZLİCE İZLE", 'Zayıf noktasını bul'], ['KENDİ OYUNUNA ODAKLAN', 'Hocanın planına güven']] },
   { baslikSahne: 'vitrin', baslik: 'BÖLÜM 1 · İLK GÜN', kararSahne: 'karar', kararAn: 4.3, sonAn: 9.75, sonraki: 2, kart: [['RİNGE ÇIK', 'Korkmadığını hemen göster'], ['BEKLE, ÖNCE ÖĞREN', 'Sabret, zamanı gelince çık']] },
 ];
 
-const ALT_Y: Record<string, number> = { b2dovus: 230 };
+const ALT_Y: Record<string, number> = { b2dovus: 230, c3soguk: 1640, c3final: 1640 };
 // Fragman yazıları: [başlangıç, bitiş, metin, y, boyut, renk]
 const FR: Record<string, [number, number, string, number, number?, string?][]> = {
   fr1: [[0.05, 1.5, 'HER EFSANE...', 1480, 104], [1.55, 3.0, 'BİR YERDEN BAŞLAR.', 1480, 104]],
   fr2: [[0.95, 2.4, 'YERE DÜŞERSİN.', 1480, 110]],
   fr3: [[0.0, 0.0, '', 0]],
   b3soguk: [[1.75, 3.4, '3 HAFTA ÖNCE', 990, 120]],
+  c3soguk: [[0.1, 1.15, '6', 640, 300, '#ffffff'], [1.19, 2.85, '7', 640, 300, '#ffffff'], [3.0, 4.6, '2 GÜN ÖNCE', 990, 120]],
+  c3final: [[2.0, 2.9, '8', 640, 300, '#e63946']],
   fr4: [[0.1, 0.85, 'KALKARSIN.', 1480, 110], [0.9, 1.75, 'ÇALIŞIRSIN.', 1480, 110], [1.8, 3.2, 'BİR DAHA. BİR DAHA.', 1480, 96]],
   fr5: [[0.2, 1.15, 'VE BİR GÜN...', 520, 104], [1.15, 2.9, 'KAFESİN ORTASINDASIN.', 1430, 92, '#ffffff']],
   fr6: [[0.15, 2.6, 'BÜTÜN DÜNYA', 1610, 92, '#f2c14e'], [0.7, 2.6, 'ADINI HAYKIRIYOR.', 1715, 92]],
   fr7: [[0.2, 2.6, 'BU HİKÂYEYİ', 880, 120], [1.55, 2.6, 'SEN YAZIYORSUN.', 1020, 120, '#e63946']],
 };
 const ALT: Record<string, Alt[]> = {
+  c3soguk: [[1.7, 2.66, 'anne', 'Can! Kalk!']],
+  c3mutfak: [[0.3, 0.77, 'can', 'Anne...'], [1.92, 3.35, 'can', 'Sana yalan söylemeyeceğim.'], [3.75, 5.61, 'can', 'Her sabah o salona gidiyorum.']],
+  c3anne: [[0.5, 0.89, 'anne', 'Yarın...'], [1.4, 2.42, 'anne', 'Yarın... beni o salona götür.']],
+  c3giris: [[0.2, 1.05, '', 'Ertesi sabah...'], [1.48, 2.72, '', 'Salonda herkes sustu.']],
+  c3yuzyuze: [[0.2, 1.43, 'anne', 'Oğluma bir şey olursa,'], [1.62, 2.74, 'anne', 'Karşında beni bulursun.'], [3.0, 3.85, 'hoca', 'Hanımefendi,'], [4.37, 6.0, 'hoca', 'Oğlunuzda ben bir şey gördüm.'], [6.26, 7.01, 'hoca', 'Bir şans verin.']],
+  c3sart: [[0.3, 0.88, 'anne', 'Bir maç.'], [1.03, 1.71, 'anne', 'Kaybederse...'], [2.0, 2.67, 'anne', 'Her şey biter.']],
+  c3rakip: [[0.2, 0.96, 'hoca', 'Rakibi...'], [1.28, 1.64, 'hoca', 'Rakibi... Mert.'], [2.3, 3.53, 'mert', 'Bu sefer kalkamayacaksın.']],
+  c3final: [[0.2, 1.45, '', 'Ve maç günü geldi.']],
   b3gece: [[0.3, 1.29, '', 'Annesi uyurken...'], [2.11, 4.53, '', 'Can, sabahın altısında sessizce evden çıktı.']],
   b3salon: [[0.3, 1.22, 'hoca', 'Geç kaldın evlat.'], [1.6, 2.95, 'can', 'Bir daha olmayacak hocam.']],
   b3montaj: [[0.2, 2.92, '', 'Haftalarca her sabah aynı yalan, aynı salon.'], [3.39, 5.23, '', 'Ve Can her gün biraz daha güçlendi.']],
@@ -1008,7 +1134,7 @@ export default function Studyo() {
         {BOLUMLER.map((b) => (
           <G key={b.baslikSahne}>
             {sahne === b.baslikSahne ? <Baslik t={t} a={0} b={2.4} metin={b.baslik} /> : null}
-            {sahne === b.kararSahne ? <KararKart t={t} a={b.kararAn} k={b.kart} /> : null}
+            {sahne === b.kararSahne ? <KararKart t={t} a={b.kararAn} k={b.kart} soru={b.soru} /> : null}
             {sahne === b.kararSahne ? <Son t={t} a={b.sonAn} sonraki={b.sonraki} ek={b.ek} /> : null}
           </G>
         ))}

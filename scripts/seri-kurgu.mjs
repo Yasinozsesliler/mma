@@ -46,6 +46,17 @@ const BOLUMLER = {
     ['b3kim', 3.0, [['swell', 0.0, 0.4], ['ses:anlatici-b3n6', 0.15, 1.6], ['kalp', 0.8, 0.8], ['heavy', 1.3, 0.6]]],
     ['b3karar', 13.3, [['heavy', 0.25, 0.5], ['swell', 0.3, 0.35], ['ses:anlatici-b3n4', 0.5, 1.6], ['tap', 1.2, 0.4], ['tap', 1.8, 0.4], ['ses:anlatici-b3n5', 8.6, 1.6], ['chime', 8.45, 0.35]]],
   ],
+  // Bölüm 3 (gerçeği anlat): Son Şans
+  '3g': [
+    ['c3soguk', 4.6, [['crowd_loop', 0.0, 0.35], ['kalp', 0.0, 0.9], ['ses:anlatici-c3say1', 0.1, 1.7], ['kalp', 1.0, 0.9], ['ses:anne-c3a0', 1.7, 1.8], ['heavy', 2.9, 0.7], ['ses:anlatici-c3n0', 3.1, 1.6], ['tik', 3.6, 0.4], ['tik', 4.1, 0.4]]],
+    ['c3mutfak', 6.0, [['tik', 0.1, 0.3], ['ses:can-c3c1', 0.3, 1.7], ['tik', 1.1, 0.3], ['tik', 2.1, 0.3], ['kalp', 3.5, 0.7], ['whoosh', 3.7, 0.25], ['kalp', 4.5, 0.8], ['kalp', 5.4, 0.9]]],
+    ['c3anne', 3.0, [['ses:anne-c3a1', 0.5, 1.7], ['heavy', 2.5, 0.6]]],
+    ['c3giris', 3.4, [['punch1', 0.35, 0.5], ['ses:anlatici-c3n1', 0.2, 1.6], ['swell', 1.0, 0.3], ['tap', 0.4, 0.3], ['tap', 0.75, 0.3], ['tap', 1.1, 0.3]]],
+    ['c3yuzyuze', 7.6, [['ses:anne-c3a2', 0.2, 1.7], ['heavy', 2.8, 0.4], ['ses:hoca-c3h1', 3.0, 1.7]]],
+    ['c3sart', 3.2, [['kalp', 0.0, 0.6], ['ses:anne-c3a3', 0.3, 1.8], ['heavy', 2.75, 0.7]]],
+    ['c3rakip', 4.0, [['ses:hoca-c3h2', 0.2, 1.7], ['swell', 1.2, 0.4], ['punch2', 1.25, 0.5], ['ses:mert-c3m1', 2.3, 1.8], ['kalp', 3.4, 0.9]]],
+    ['c3final', 13.0, [['bell', 0.05, 0.5], ['crowd_loop', 0.0, 0.4], ['ses:anlatici-c3n2', 0.2, 1.6], ['punch3', 1.5, 0.6], ['heavy', 1.55, 0.6], ['ses:anlatici-c3say2', 2.0, 1.8], ['kalp', 2.1, 0.9], ['heavy', 2.95, 0.6], ['swell', 3.0, 0.35], ['ses:anlatici-c3n3', 3.3, 1.6], ['tap', 4.9, 0.4], ['tap', 5.5, 0.4], ['chime', 7.45, 0.35], ['ses:anlatici-c3n4', 7.6, 1.6]]],
+  ],
   // Sinematik fragman (reklam)
   fr: [
     ['fr1', 3.0, [['heavy', 0.0, 0.45], ['ses:anlatici-f1', 0.3, 1.6]]],
