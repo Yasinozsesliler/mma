@@ -2,14 +2,15 @@
 // Kullanım (GitHub Actions'ta, asc-kod iş akışında): URUN=sampiyon_koleksiyon_v2 ADET=5 node scripts/asc-offer-codes.mjs
 // Kodlar günlüğe YAZILMAZ (depo herkese açık): store/kod/genel-anahtar.txt ile şifrelenip kodlar.enc olarak kaydedilir;
 // yalnızca özel anahtarın sahibi açabilir.
-import { createSign, publicEncrypt, constants } from 'node:crypto';
+import { createSign, publicEncrypt, constants, randomBytes, createCipheriv } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const eas = JSON.parse(readFileSync('eas.json', 'utf8')).submit.production.ios;
 const APP = eas.ascAppId;
 const KEY = readFileSync(eas.ascApiKeyPath, 'utf8');
 const URUN = process.env.URUN || 'sampiyon_koleksiyon_v2';
-const ADET = Number(process.env.ADET || 5);
+// Apple tek kullanımlık kodları yalnızca belirli adetlerde üretir (en az 500)
+const ADET = Math.max(500, Number(process.env.ADET || 500));
 const TEKLIF = process.env.TEKLIF || `Hediye ${URUN} ${new Date().toISOString().slice(0, 10)}`;
 
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -46,7 +47,8 @@ if (!iap) throw new Error('Ürün bulunamadı: ' + URUN);
 console.log(`Ürün: ${URUN} (${iap.attributes.state})`);
 
 // Var olan teklif (aynı adla) varsa onu kullan
-let offer = (await api('GET', `/v2/inAppPurchases/${iap.id}/offerCodes?limit=50`).catch(() => ({ data: [] }))).data.find((o) => o.attributes?.name === TEKLIF);
+const liste = await api('GET', `/v2/inAppPurchases/${iap.id}/offerCodes?limit=50`).catch((e) => (console.log('  teklif listesi okunamadı: ' + e.message.slice(0, 200)), { data: [] }));
+let offer = liste.data.find((o) => o.attributes?.name === TEKLIF);
 if (!offer) {
   // Ürünün satıldığı bütün ülkelerde ücretsiz fiyat noktası
   const terrs = [];
@@ -105,6 +107,10 @@ for (let n = 0; n < 20 && !csv.trim(); n++) {
   csv = await api('GET', `/v1/inAppPurchaseOfferCodeOneTimeUseCodes/${batch.id}/values`, null, true).catch(() => '');
 }
 if (!csv.trim()) throw new Error('Kodlar henüz hazır değil; App Store Connect › ürün › Teklif kodları bölümünden indirilebilir');
-const enc = publicEncrypt({ key: readFileSync('store/kod/genel-anahtar.txt'), oaepHash: 'sha256', padding: constants.RSA_PKCS1_OAEP_PADDING }, Buffer.from(csv.trim()));
-writeFileSync('kodlar.enc', enc.toString('base64'));
+// Karma şifreleme: kodlar rastgele bir AES anahtarıyla, o anahtar da genel anahtarla şifrelenir
+const aes = randomBytes(32), iv = randomBytes(12);
+const c = createCipheriv('aes-256-gcm', aes, iv);
+const govde = Buffer.concat([c.update(Buffer.from(csv.trim())), c.final()]);
+const kapali = publicEncrypt({ key: readFileSync('store/kod/genel-anahtar.txt'), oaepHash: 'sha256', padding: constants.RSA_PKCS1_OAEP_PADDING }, aes);
+writeFileSync('kodlar.enc', JSON.stringify({ anahtar: kapali.toString('base64'), iv: iv.toString('base64'), etiket: c.getAuthTag().toString('base64'), veri: govde.toString('base64') }));
 console.log(`✓ ${csv.trim().split('\n').length} satır şifrelendi (kodlar.enc)`);
