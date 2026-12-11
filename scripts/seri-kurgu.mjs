@@ -79,6 +79,17 @@ const BOLUMLER = {
     ['d4dikkat', 4.4, [['ses:can-d4c1', 0.3, 1.5], ['ses:anne-d4a3', 1.0, 1.6], ['kalp', 2.1, 0.6], ['ses:mert-d4m2', 2.4, 1.6], ['whoosh', 2.55, 0.45], ['heavy', 3.05, 0.8], ['swell', 3.07, 0.4]]],
     ['d4karar', 12.8, [['tap', 0.4, 0.4], ['ses:anlatici-d4n3', 0.6, 1.6], ['chime', 6.0, 0.3], ['ses:anlatici-d4n4', 6.2, 1.6]]],
   ],
+  // Bölüm 4 v3 (kalkar): Dokuz — tamamen dövüş, son 3 saniyede donan iki yumruk
+  '4d': [
+    ['d4acilis', 5.0, [['kalp', 0.0, 0.8], ['ses:anlatici-d4say', 0.3, 1.5], ['kalp', 0.9, 0.8], ['kalp', 1.8, 0.7], ['ses:anne-d4a1', 2.0, 1.5], ['kalp', 3.2, 0.8], ['kalp', 3.7, 0.8], ['kalp', 4.15, 0.8], ['swell', 4.1, 0.35], ['whoosh', 4.65, 0.3]]],
+    ['d4kalk', 3.8, [['roar', 0.3, 0.5], ['crowd_loop', 0.0, 0.3], ['slam', 0.7, 0.45], ['ses:mert-d4m1', 2.0, 1.6]]],
+    ['e4baski', 4.2, [['crowd_loop', 0.0, 0.3], ['ses:mert-e4m1', 0.2, 1.6], ['punch1', 0.47, 0.45], ['punch2', 0.77, 0.45], ['punch3', 1.07, 0.5], ['body', 1.52, 0.6], ['heavy', 2.02, 0.5], ['ses:hoca-e4h1', 2.0, 1.6], ['ses:anne-e4a1', 3.1, 1.6]]],
+    ['d4dovus', 5.4, [['crowd_loop', 0.0, 0.3], ['whoosh', 0.95, 0.35], ['ses:hoca-d4h1', 1.3, 1.6], ['punch1', 2.72, 0.5], ['punch2', 3.02, 0.5], ['punch3', 3.32, 0.5], ['heavy', 3.72, 0.55], ['roar', 3.9, 0.45]]],
+    ['e4kose', 5.8, [['bell', 0.05, 0.55], ['applause', 0.1, 0.25], ['ses:can-e4c1', 0.6, 1.6], ['ses:hoca-e4h2', 2.3, 1.6], ['kalp', 4.85, 0.7], ['swell', 4.85, 0.35]]],
+    ['e4son', 5.2, [['bell', 0.0, 0.5], ['crowd_loop', 0.0, 0.35], ['tik', 1.0, 0.35], ['punch1', 0.42, 0.45], ['whoosh', 1.0, 0.45], ['tik', 2.0, 0.35], ['heavy', 1.87, 0.6], ['kalp', 1.95, 0.7], ['tik', 3.0, 0.35], ['punch3', 3.02, 0.55], ['roar', 3.1, 0.4], ['tik', 4.0, 0.35], ['body', 3.65, 0.4]]],
+    ['e4final', 4.2, [['kalp', 0.0, 0.8], ['ses:anlatici-e4n2', 0.2, 1.6], ['kalp', 0.8, 0.8], ['kalp', 1.5, 0.8], ['whoosh', 1.75, 0.45], ['heavy', 2.6, 0.8], ['swell', 2.62, 0.4]]],
+    ['e4karar', 11.0, [['tap', 0.4, 0.4], ['ses:anlatici-e4n3', 0.6, 1.6], ['chime', 5.8, 0.3], ['ses:anlatici-e4n4', 6.0, 1.6]]],
+  ],
   // Sinematik fragman (reklam)
   fr: [
     ['fr1', 3.0, [['heavy', 0.0, 0.45], ['ses:anlatici-f1', 0.3, 1.6]]],
