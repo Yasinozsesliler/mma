@@ -1,17 +1,13 @@
 {"islem":"karakter","roller":[
  {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.6,"similarity_boost":0.8,"style":0.2,"use_speaker_boost":true},"replikler":[
-  {"ad":"d4say","metin":"Dokuz..."},
-  {"ad":"d4n1","metin":"Ama salonda biri... Can'ı izliyordu."},
-  {"ad":"d4n3","metin":"Sence Can bu yumruktan kurtulacak mı? Bir: kaçar. İki: yumruğu yer."},
-  {"ad":"d4n4","metin":"Peki o adam kim? Tahminini yorumlara yaz. Beşinci bölüm, çoğunluğun kararıyla başlayacak."}]},
- {"rol":"anne","ses":"uvU9jrgGLWNPeNA4NgNT","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.25,"use_speaker_boost":true},"replikler":[
-  {"ad":"d4a1","metin":"Kalk... oğlum."},
-  {"ad":"d4a2","metin":"Hayır... olamaz."},
-  {"ad":"d4a3","metin":"Can! Dikkat et!","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true}}]},
- {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.2},"replikler":[{"ad":"d4c1","metin":"Anne?"}]},
- {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[{"ad":"d4h1","metin":"Şimdi Can! Şimdi!"}]},
- {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.25},"replikler":[
-  {"ad":"d4m1","metin":"Bu... imkânsız."},
-  {"ad":"d4m2","metin":"Bitti!","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.35}}]},
- {"rol":"yabanci","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.6,"similarity_boost":0.8,"style":0.2},"replikler":[{"ad":"d4y1","metin":"Sonunda... buldum seni."}]}
+  {"ad":"e4n1","metin":"Son raunt."},
+  {"ad":"e4n2","metin":"Üç saniye... iki yumruk."},
+  {"ad":"e4n3","metin":"Sence hangi yumruk önce değecek? Bir: Can'ınki. İki: Mert'inki."},
+  {"ad":"e4n4","metin":"Yorumlara yaz. Beşinci bölüm, çoğunluğun kararıyla başlayacak."}]},
+ {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.2},"replikler":[{"ad":"e4c1","metin":"Hocam... onu yenebilirim."}]},
+ {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
+  {"ad":"e4h1","metin":"Gardını indirme!"},
+  {"ad":"e4h2","metin":"Biliyorum. Ya şimdi... ya hiç."}]},
+ {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3},"replikler":[{"ad":"e4m1","metin":"Yat artık yere!"}]},
+ {"rol":"anne","ses":"uvU9jrgGLWNPeNA4NgNT","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[{"ad":"e4a1","metin":"Hadi oğlum!"}]}
 ]}
