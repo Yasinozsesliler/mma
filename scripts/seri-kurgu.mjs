@@ -57,6 +57,17 @@ const BOLUMLER = {
     ['c3rakip', 4.0, [['ses:hoca-c3h2', 0.2, 1.7], ['swell', 1.2, 0.4], ['punch2', 1.25, 0.5], ['ses:mert-c3m1', 2.3, 1.8], ['kalp', 3.4, 0.9]]],
     ['c3final', 13.0, [['bell', 0.05, 0.5], ['crowd_loop', 0.0, 0.4], ['ses:anlatici-c3n2', 0.2, 1.6], ['punch3', 1.5, 0.6], ['heavy', 1.55, 0.6], ['ses:anlatici-c3say2', 2.0, 1.8], ['kalp', 2.1, 0.9], ['heavy', 2.95, 0.6], ['swell', 3.0, 0.35], ['ses:anlatici-c3n3', 3.3, 1.6], ['tap', 4.9, 0.4], ['tap', 5.5, 0.4], ['chime', 7.45, 0.35], ['ses:anlatici-c3n4', 7.6, 1.6]]],
   ],
+  // Bölüm 4 (kalkar): Dokuz
+  '4k': [
+    ['c4dokuz', 5.0, [['kalp', 0.0, 0.9], ['ses:anlatici-c4say', 0.2, 1.8], ['kalp', 0.9, 0.9], ['kalp', 1.8, 0.9], ['ses:anne-c4a1', 2.1, 1.7], ['kalp', 2.7, 0.9], ['kalp', 3.3, 0.9], ['kalp', 3.8, 0.9], ['kalp', 4.25, 0.9], ['swell', 4.2, 0.4], ['whoosh', 4.65, 0.35]]],
+    ['c4kalk', 3.8, [['roar', 0.3, 0.55], ['crowd_loop', 0.0, 0.4], ['slam', 0.7, 0.5], ['ses:mert-c4m1', 1.8, 1.8]]],
+    ['c4dovus', 6.0, [['crowd_loop', 0.0, 0.35], ['whoosh', 0.95, 0.4], ['ses:hoca-c4h1', 1.3, 1.8], ['punch1', 2.72, 0.6], ['punch2', 3.02, 0.6], ['punch3', 3.32, 0.6], ['heavy', 3.72, 0.7], ['body', 4.25, 0.6], ['roar', 4.3, 0.6], ['bell', 4.6, 0.45]]],
+    ['c4zafer', 4.0, [['applause', 0.0, 0.5], ['fanfare', 0.1, 0.35], ['ses:anne-c4a2', 0.6, 1.8]]],
+    ['c4yabanci', 5.4, [['ses:anlatici-c4n1', 0.2, 1.6], ['swell', 2.5, 0.35], ['kalp', 3.0, 0.8], ['kalp', 3.9, 0.8], ['kalp', 4.7, 0.8]]],
+    ['c4yuzles', 4.4, [['ses:anne-c4a3', 0.2, 1.8], ['kalp', 1.9, 0.7], ['ses:can-c4c1', 2.4, 1.8], ['tik', 3.9, 0.4]]],
+    ['c4baba', 3.6, [['ses:baba-c4b1', 0.2, 1.9], ['heavy', 1.6, 0.8], ['swell', 1.62, 0.4], ['kalp', 2.2, 0.9], ['kalp', 2.9, 0.9]]],
+    ['c4karar', 13.4, [['ses:anlatici-c4n2', 0.3, 1.6], ['heavy', 3.8, 0.5], ['swell', 3.85, 0.35], ['tap', 4.3, 0.4], ['tap', 4.9, 0.4], ['ses:anlatici-c4n3', 4.1, 1.6], ['chime', 8.75, 0.35], ['ses:anlatici-c4n4', 8.9, 1.6]]],
+  ],
   // Sinematik fragman (reklam)
   fr: [
     ['fr1', 3.0, [['heavy', 0.0, 0.45], ['ses:anlatici-f1', 0.3, 1.6]]],

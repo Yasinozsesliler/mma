@@ -32,6 +32,8 @@ export const KISI: Record<string, Kisi> = {
   mertE: { look: LOOK({ ten: 1, sac: 'yanayrik', sacRenk: 0, goz: 1, yuz: 1, kas: 2 }), kit: { shorts: '#b3262f', trim: '#ffffff', glove: '#1b1b1b', ust: 'rash' }, build: -0.55, k: 7.2 },
   // Can'ın annesi
   anne: { look: LOOK({ ten: 2, sac: 'topuz', sacRenk: 2, goz: 0, kadin: true, yuz: 0 }), kit: { shorts: '#6d3f5e', trim: '#ffffff', glove: '#000', ref: true }, build: 0, k: 7.3 },
+  // Can'ın babası: koyu palto, kirli sakal, yorgun bakış
+  baba: { look: LOOK({ ten: 2, sac: 'kisa', sacRenk: 1, goz: 0, sakal: 'kirli', yuz: 1, kas: 1, burun: 1 }), kit: { shorts: '#1b1d24', trim: '#3a3d47', glove: '#000', ref: true }, build: 0.35, k: 7.8 },
   // Rıza Hoca: gri saç, bıyık, koyu eşofman
   hoca: { look: LOOK({ ten: 3, sac: 'kisa', sacRenk: 7, goz: 0, sakal: 'biyik', yuz: 1, kas: 2, burun: 2 }), kit: { shorts: '#22314d', trim: '#ffffff', glove: '#000', ref: true }, build: 0.5, k: 8.2 },
 };
@@ -199,7 +201,7 @@ const Defsler = () => (
 // ---------- Yazılar (altyazı, başlık, karar kartı) ----------
 const fade = (t: number, a: number, b: number, f = 0.18) => Math.max(0, Math.min(1, (t - a) / f, (b - t) / f));
 const RENK: Record<string, string> = { can: '#6fa8ff', mert: '#ff6b6b', hoca: '#f2c14e', anne: '#e59bd0', '': '#ffffff' };
-const AD: Record<string, string> = { can: 'CAN', mert: 'MERT', hoca: 'RIZA HOCA', anne: 'ANNESİ', '': '' };
+const AD: Record<string, string> = { can: 'CAN', mert: 'MERT', hoca: 'RIZA HOCA', anne: 'ANNESİ', baba: 'YABANCI', '': '' };
 /** Altyazı: [başlangıç, bitiş, konuşan, metin] (sahne içi saniye) */
 type Alt = [number, number, string, string];
 function Altyazi({ t, list, y = 1330 }: { t: number; list: Alt[]; y?: number }) {
@@ -1028,24 +1030,142 @@ export const SAHNELER: Record<string, Sahne> = {
     const v = SAHNELER.c3ringYerde(Math.min(t0 - 1.6, 1.3));
     return { kam: v.kam, el: v.el };
   },
+
+  // ===== BÖLÜM 4 (kalkar): Dokuz =====
+  // 0) "Dokuz..." — Can yerde, annesinin sesi, gözler açılır (5.0 sn)
+  c4dokuz: (t) => {
+    const kalkis = t < 3.3 ? 'knockedOut' : t < 3.9 ? 'onBack' : 'sitUp';
+    return {
+      kam: { x: lin(t, 0, 5, 260, 160), y: lin(t, 0, 5, -470, -380), s: lin(t, 0, 5, 1.65, 1.45) },
+      el: (
+        <G>
+          <Arka src={ART.gym} iw={1200} ih={1000} dim={0.78} />
+          <Ellipse cx={600} cy={1420} rx={520} ry={220} fill="#fff3d6" opacity={0.18} />
+          <RingArka />
+          <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', o: { y: Math.abs(Math.sin(t * 4)) * -3 }, X: 920 }]} />
+          <Aktor kim="canE" f={1} t={t} floor={RING_Y} hasar={0.7} keys={[{ t: 0, p: 'knockedOut', o: { x: -6 }, X: 640 }, { t: 3.3, p: 'knockedOut', o: { x: -6 } }, { t: 3.8, p: 'onBack' }, { t: 4.5, p: 'sitUp' }]} />
+          <RingOn />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={kalkis === 'knockedOut' ? 0.25 + 0.15 * Math.sin(t * 7) : 0} />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#fff" opacity={flash(t, 4.7)} />
+        </G>
+      ),
+    };
+  },
+  // 1) Kalkış: seyirci ayakta, Mert şokta (3.8 sn)
+  c4kalk: (t) => ({
+    kam: { x: lin(t, 0, 3.8, -20, 20), y: -150, s: lin(t, 0, 3.8, 1.2, 1.32) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.6} />
+        <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#fff3d6" opacity={0.2} />
+        <RingArka />
+        <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', X: 880 }, { t: 0.9, p: 'stance' }, { t: 1.4, p: 'dur', o: { head: -14, torso: -8 }, X: 900 }, { t: 3.8, p: 'dur', o: { head: -10, torso: -6 } }]} />
+        <Aktor kim="canE" f={1} t={t} floor={RING_Y} hasar={0.7} keys={[{ t: 0, p: 'sitUp', X: 560 }, { t: 0.5, p: 'hurt' }, { t: 1.0, p: 'stance', o: { y: Math.abs(Math.sin(t * 3)) * -2 }, X: 480 }]} />
+        <RingOn />
+      </G>
+    ),
+  }),
+  // 2) Karşı atak: Mert saldırır, Can sıyrılır, kombinasyon, Mert yerde (6.0 sn)
+  c4dovus: (t) => {
+    const vur = [2.7, 3.0, 3.3, 3.7];
+    const sars = vur.reduce((a, v) => a + (t > v && t < v + 0.2 ? (1 - (t - v) / 0.2) * 14 : 0), 0);
+    return {
+      kam: { x: -40 + Math.sin(t * 60) * sars, y: -150 + Math.cos(t * 50) * sars, s: t < 2.6 ? 1.25 : lin(t, 2.6, 4.0, 1.25, 1.45) },
+      el: (
+        <G>
+          <Arka src={ART.gym} iw={1200} ih={1000} dim={0.6} />
+          <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#fff3d6" opacity={0.2} />
+          <RingArka />
+          <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', X: 880 }, { t: 0.3, p: 'stance', X: 860 }, { t: 0.85, p: 'stance', X: 700 }, { t: 1.0, p: 'cross', X: 680 }, { t: 1.3, p: 'stance', X: 690 }, { t: 2.6, p: 'stance', X: 690 }, { t: 2.8, p: 'hurt', X: 710 }, { t: 3.1, p: 'hurt', X: 730 }, { t: 3.4, p: 'reel', X: 760 }, { t: 3.85, p: 'reel', X: 790 }, { t: 4.2, p: 'knockedOut', X: 820 }]} />
+          <Aktor kim="canE" f={1} t={t} floor={RING_Y} hasar={0.7} keys={[{ t: 0, p: 'stance', X: 470 }, { t: 0.9, p: 'stance' }, { t: 1.05, p: 'stanceLow', o: { torso: 26, head: 20 }, X: 450 }, { t: 1.5, p: 'stance', X: 470 }, { t: 2.55, p: 'stance', X: 500 }, { t: 2.7, p: 'jab', X: 520 }, { t: 2.85, p: 'stance' }, { t: 3.0, p: 'cross', X: 540 }, { t: 3.15, p: 'stance' }, { t: 3.3, p: 'hook', X: 560 }, { t: 3.5, p: 'stance' }, { t: 3.7, p: 'upper', X: 580 }, { t: 4.3, p: 'stance', X: 570 }]} />
+          <RingOn />
+          <Aktor kim="hoca" f={1} t={t} floor={1700} keys={[{ t: 0, p: 'yumrukSik', X: 120 }, { t: 1.3, p: 'cagir', o: { aL1: 120, aL2: 30, head: -10 + kon(t, [[1.3, 2.6]]) } }, { t: 2.6, p: 'yumrukSik' }]} />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#fff" opacity={Math.max(...vur.map((v) => flash(t, v + 0.02))) * 0.6} />
+        </G>
+      ),
+    };
+  },
+  // 3) Zafer: kol havada, annesi koşar (4.0 sn)
+  c4zafer: (t) => ({
+    kam: { x: 40, y: -120, s: lin(t, 0, 4, 1.2, 1.3) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.5} />
+        <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#ffe08a" opacity={0.22} />
+        <RingArka />
+        <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'dejected', X: 880 }]} />
+        <Aktor kim="hoca" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'refRaise', X: 650 }]} />
+        <Aktor kim="canE" f={1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'win', X: 520 }, { t: 0.6, p: 'winHeld' }]} />
+        <RingOn />
+        <Aktor kim="anne" t={t} floor={1700} keys={[...yuru(0.0, 1.2, -120, 260, 0.2), { t: 1.4, p: 'gul', X: 260 }]} />
+      </G>
+    ),
+  }),
+  // 4) Ama biri daha vardı: karanlıkta bekleyen adam (5.4 sn)
+  c4yabanci: (t) => ({
+    kam: { x: lin(t, 0.3, 2.6, 280, -330), y: lin(t, 0.3, 2.6, 60, 160), s: lin(t, 0.3, 2.6, 1.15, 1.6) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.72} />
+        <Rect x={760} y={760} width={260} height={820} fill="#d9c7a0" opacity={0.22} />
+        <Aktor kim="anne" t={t} keys={[{ t: 0, p: 'gul', X: 230 }, { t: 3.4, p: 'gul' }, { t: 3.9, p: 'dur', o: { head: -6 } }]} />
+        <Aktor kim="can" t={t} keys={[{ t: 0, p: 'win', X: 90 }]} />
+        <Aktor kim="baba" f={-1} t={t} keys={[{ t: 0, p: 'dur', o: { head: 6 }, X: 890 }]} />
+        <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={0.25} />
+      </G>
+    ),
+  }),
+  // 5) Anne ve Can: "Sen... burada ne arıyorsun?" / "Anne... kim bu adam?" (4.4 sn)
+  c4yuzles: (t) => ({
+    kam: { x: 230, y: 140, s: lin(t, 0, 4.4, 1.5, 1.62) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.45} />
+        <Aktor kim="can" t={t} keys={[{ t: 0, p: 'dur', o: { head: -4 }, X: 260 }, { t: 2.3, p: 'dur', o: { head: -2 + kon(t, [[2.4, 3.7]]) } }]} />
+        <Aktor kim="anne" t={t} keys={[{ t: 0, p: 'dur', o: { head: -6 + kon(t, [[0.2, 1.75]]) }, X: 470 }, { t: 1.8, p: 'yumrukSik', o: { head: -4 } }]} />
+      </G>
+    ),
+  }),
+  // 6) "Oğlumu görmeye geldim." (3.6 sn)
+  c4baba: (t) => ({
+    kam: { x: -380, y: 260, s: lin(t, 0, 3.6, 1.85, 2.15) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.6} />
+        <Rect x={760} y={700} width={260} height={900} fill="#d9c7a0" opacity={0.2} />
+        <Aktor kim="baba" f={-1} t={t} keys={[{ t: 0, p: 'dur', o: { head: 4 + kon(t, [[0.2, 1.4]]) }, X: 890 }]} />
+        <Ellipse cx={890} cy={900} rx={260} ry={480} fill="#c1121f" opacity={t > 1.6 ? 0.14 : 0} />
+        <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#fff" opacity={flash(t, 1.6)} />
+      </G>
+    ),
+  }),
+  // 7) Karar (13.4 sn)
+  c4karar: (t) => {
+    const v = SAHNELER.c4baba(Math.min(t, 0.0) + 3.5);
+    return { kam: v.kam, el: <G>{v.el}<Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={lin(t, 0, 3.6, 0.15, 0.35)} /></G> };
+  },
 };
 
 type Bolum = { baslikSahne: string; baslik: string; kararSahne: string; kararAn: number; sonAn: number; kart: [string, string][]; sonraki: number; ek?: string; soru?: [string, string] };
 const BOLUMLER: Bolum[] = [
   { baslikSahne: 'b2eldiven', baslik: 'BÖLÜM 2 · İLK DAYAK', kararSahne: 'b2karar', kararAn: 3.7, sonAn: 10.35, sonraki: 3, kart: [['GİZLİCE GİT', 'Annene yalan söyle, antrenmana kaç'], ['GERÇEĞİ ANLAT', 'Onu ikna etmeye çalış']] },
+  { baslikSahne: 'c4kalk', baslik: 'BÖLÜM 4 · DOKUZ', kararSahne: 'c4karar', kararAn: 3.85, sonAn: 8.75, sonraki: 5, ek: 'NEDEN ŞİMDİ GERİ DÖNDÜ?', soru: ['SENCE CAN', 'NE YAPMALI?'], kart: [['DİNLESİN', 'Babasının hikâyesini öğrensin'], ['ARKASINI DÖNSÜN', 'Onu asla affetmesin']] },
   { baslikSahne: 'c3mutfak', baslik: 'BÖLÜM 3 · SON ŞANS', kararSahne: 'c3final', kararAn: 2.95, sonAn: 7.3, sonraki: 4, ek: 'KAYBEDERSE... HER ŞEY BİTER.', soru: ['SENCE CAN', 'KALKACAK MI?'], kart: [['KALKAR', 'Herkesi şaşırtır'], ['KALKAMAZ', 'Ve hikâye bambaşka döner']] },
   { baslikSahne: 'b3gece', baslik: 'BÖLÜM 3 · GİZLİ ANTRENMAN', kararSahne: 'b3karar', kararAn: 0.3, sonAn: 8.5, sonraki: 4, ek: 'VE SENCE ANNESİNE KİM SÖYLEDİ?', kart: [['ÖZÜR DİLE', 'Bırakacağına söz ver'], ['SALONA GÖTÜR', 'Annesi kendi gözüyle görsün']] },
   { baslikSahne: 'b2beldiven', baslik: 'BÖLÜM 2 · KORKAK MI?', kararSahne: 'b2bkarar', kararAn: 0.3, sonAn: 7.45, sonraki: 3, kart: [["MERT'İ GİZLİCE İZLE", 'Zayıf noktasını bul'], ['KENDİ OYUNUNA ODAKLAN', 'Hocanın planına güven']] },
   { baslikSahne: 'vitrin', baslik: 'BÖLÜM 1 · İLK GÜN', kararSahne: 'karar', kararAn: 4.3, sonAn: 9.75, sonraki: 2, kart: [['RİNGE ÇIK', 'Korkmadığını hemen göster'], ['BEKLE, ÖNCE ÖĞREN', 'Sabret, zamanı gelince çık']] },
 ];
 
-const ALT_Y: Record<string, number> = { b2dovus: 230, c3soguk: 1640, c3final: 1640 };
+const ALT_Y: Record<string, number> = { b2dovus: 230, c4dokuz: 1660, c4kalk: 1640, c4dovus: 1640, c4zafer: 1640, c4karar: 1500, c3soguk: 1640, c3final: 1640 };
 // Fragman yazıları: [başlangıç, bitiş, metin, y, boyut, renk]
 const FR: Record<string, [number, number, string, number, number?, string?][]> = {
   fr1: [[0.05, 1.5, 'HER EFSANE...', 1480, 104], [1.55, 3.0, 'BİR YERDEN BAŞLAR.', 1480, 104]],
   fr2: [[0.95, 2.4, 'YERE DÜŞERSİN.', 1480, 110]],
   fr3: [[0.0, 0.0, '', 0]],
   b3soguk: [[1.75, 3.4, '3 HAFTA ÖNCE', 990, 120]],
+  c4dokuz: [[0.2, 2.6, '9', 640, 320, '#e63946']],
+  c4kalk: [[0.7, 1.9, 'KALKTI!', 1720, 190, '#f2c14e']],
+  c4baba: [[1.65, 3.6, 'BABASI.', 520, 170, '#e63946']],
   c3soguk: [[0.1, 1.15, '6', 640, 300, '#ffffff'], [1.19, 2.85, '7', 640, 300, '#ffffff'], [3.0, 4.6, '2 GÜN ÖNCE', 990, 120]],
   c3final: [[2.0, 2.9, '8', 640, 300, '#e63946']],
   fr4: [[0.1, 0.85, 'KALKARSIN.', 1480, 110], [0.9, 1.75, 'ÇALIŞIRSIN.', 1480, 110], [1.8, 3.2, 'BİR DAHA. BİR DAHA.', 1480, 96]],
@@ -1054,6 +1174,14 @@ const FR: Record<string, [number, number, string, number, number?, string?][]> =
   fr7: [[0.2, 2.6, 'BU HİKÂYEYİ', 880, 120], [1.55, 2.6, 'SEN YAZIYORSUN.', 1020, 120, '#e63946']],
 };
 const ALT: Record<string, Alt[]> = {
+  c4dokuz: [[2.25, 3.35, 'anne', 'Kalk... oğlum.']],
+  c4kalk: [[2.05, 3.3, 'mert', 'Bu... imkânsız.']],
+  c4dovus: [[1.3, 2.65, 'hoca', 'Şimdi Can! Şimdi!']],
+  c4zafer: [[0.6, 1.3, 'anne', 'Oğlum!']],
+  c4yabanci: [[0.2, 1.5, '', 'Ama o gece salonda...'], [1.75, 2.9, '', '...biri daha vardı.']],
+  c4yuzles: [[0.2, 0.55, 'anne', 'Sen...'], [0.75, 1.8, 'anne', 'Sen... burada ne arıyorsun?'], [2.4, 2.8, 'can', 'Anne...'], [3.05, 3.8, 'can', 'Anne... kim bu adam?']],
+  c4baba: [[0.2, 1.45, 'baba', 'Oğlumu görmeye geldim.']],
+  c4karar: [[0.3, 2.1, '', 'On yıl önce kaybolan baba...'], [2.39, 3.65, '', '...neden şimdi geri döndü?']],
   c3soguk: [[1.7, 2.66, 'anne', 'Can! Kalk!']],
   c3mutfak: [[0.3, 0.77, 'can', 'Anne...'], [1.92, 3.35, 'can', 'Sana yalan söylemeyeceğim.'], [3.75, 5.61, 'can', 'Her sabah o salona gidiyorum.']],
   c3anne: [[0.5, 0.89, 'anne', 'Yarın...'], [1.4, 2.42, 'anne', 'Yarın... beni o salona götür.']],
