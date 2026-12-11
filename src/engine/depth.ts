@@ -131,6 +131,34 @@ export function shiftBudget(s: GameState, k: ButceId) {
   derin(s).butce = b;
 }
 
+/** Bütçe kalemini n paya ayarlar (0-4); toplam 4 kalır: artarken en büyük kalemden alır, azalırken en küçüğe verir. */
+export function setBudgetLevel(s: GameState, k: ButceId, n: number) {
+  const b = { ...butceOf(s) };
+  n = Math.max(0, Math.min(4, n));
+  let guard = 0;
+  while (b[k] !== n && guard++ < 8) {
+    const others = BUTCELER.filter((x) => x !== k);
+    if (b[k] < n) {
+      const from = others.filter((x) => b[x] > 0).sort((a, c) => b[c] - b[a])[0];
+      if (!from) break;
+      b[from]--;
+      b[k]++;
+    } else {
+      const to = others.sort((a, c) => b[a] - b[c])[0];
+      b[to]++;
+      b[k]--;
+    }
+  }
+  derin(s).butce = b;
+}
+/** Bütçe kaleminin o anki etkisi (kartta gösterilir). */
+export function budgetEffect(k: ButceId, n: number): { metin: string; yon: 1 | 0 | -1 } {
+  if (k === 'koc') return n === 0 ? { metin: L("IQ -1"), yon: -1 } : n >= 3 ? { metin: L("IQ +1"), yon: 1 } : { metin: L("Standart"), yon: 0 };
+  if (k === 'beslenme') return n === 0 ? { metin: L("Kondisyon -1"), yon: -1 } : n >= 2 ? { metin: L("Kondisyon +{0}", [n - 1]), yon: 1 } : { metin: L("Standart"), yon: 0 };
+  return n >= 2 ? { metin: L("Sağlık +{0}", [(n - 1) * 3]), yon: 1 } : { metin: L("Standart"), yon: 0 };
+}
+export const BUTCE_IKON: Record<ButceId, string> = { koc: 'whistle', beslenme: 'food-apple', toparlanma: 'spa' };
+
 export function toggleCoach(s: GameState, h: HocaId) {
   const d = derin(s);
   const cur = d.hocalar ?? [];

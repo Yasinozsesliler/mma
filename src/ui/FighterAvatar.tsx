@@ -118,8 +118,8 @@ function AvatarBase({ look = DEFAULT_LOOK, size = 72, ring = '#e63946', bg = '#0
         <Path d="M94 100 Q92 80 74 75" stroke={ring} strokeWidth={1.4} fill="none" opacity={0.55} />
 
         {/* Boyun: kaslar ve gölge */}
-        <Path d="M40 58 L60 58 L61.5 70 Q50 75 38.5 70 Z" fill={skin} />
-        <Path d="M40 58 L60 58 L60 63 Q50 67 40 63 Z" fill={skinDD} opacity={0.5} />
+        <Path d="M42 58 L58 58 L60.5 70 Q50 75 39.5 70 Z" fill={skin} />
+        <Path d="M42 58 L58 58 L58.5 63 Q50 67 41.5 63 Z" fill={skinDD} opacity={0.5} />
         <Path d="M43 62 L46 71 M57 62 L54 71" stroke={skinD} strokeWidth={1} opacity={0.6} />
 
         {/* Kulaklar (dövüşçü kulağı) */}

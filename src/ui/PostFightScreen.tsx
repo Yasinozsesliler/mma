@@ -286,7 +286,7 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
 
       {/* Kutlama: galibiyetten sonra bir kez; viral olabilir */}
       {canCelebrate(s) ? (
-        <LinearGradient colors={['#1a0d12', '#0d0d10']} style={pf.micDone}>
+        <LinearGradient colors={['#1a0d12', '#0d0d10']} style={pf.celCard}>
           <Text style={[pf.celK, SLANT]}>{L("KUTLAMANI SEÇ")}</Text>
           {canBoostViral(s) ? (
             <AdOffer yer="kutlama_viral" icon="fire" title={L("Viral şansını artır")} desc={L("Reklam izle, kameralar kutlamana kilitlensin: viral olma şansı +%30.")} onReward={() => act((x) => void boostViral(x))} />
@@ -402,6 +402,7 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
 }
 
 const pf = StyleSheet.create({
+  celCard: { borderRadius: R, borderWidth: 1, borderColor: C.goldDeep, padding: 12, marginBottom: 12, gap: 4 },
   celK: { color: C.red, fontFamily: F.display, fontSize: 15, letterSpacing: 1 },
   celBtn: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#3a1a22', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 12 },
   celBoost: { color: C.gold, fontFamily: F.semi, fontSize: 12, marginTop: 6 },

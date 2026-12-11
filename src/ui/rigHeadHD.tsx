@@ -68,11 +68,11 @@ export function HeadHD({ c, ang, look, skin, hasar = 0 }: { c: V; ang: number; l
       {s === 'uzun' || s === 'orgu' ? <Path d={`M${X(-7)} ${Y(-6)} q-5 10 -2 18 l4 0 q-2 -8 2 -16 z`} fill={hair} /> : null}
       {s === 'atkuyrugu' ? <Path d={`M${X(-6)} ${Y(-7)} q-9 1 -9 10 q0 5 -3 9 q7 -2 8 -9 q1 -5 5 -6 z`} fill={hair} /> : null}
 
-      {/* Boyun: kalın, arkada trapez, önde gırtlak ve boyun kası */}
-      <Path d={`M${X(4)} ${Y(6.5)} L${X(5.4)} ${Y(14.5)} L${X(-7.6)} ${Y(15)} Q${X(-7.6)} ${Y(8)} ${X(-6.2)} ${Y(3.6)} Z`} fill={`url(#hn${uid})`} />
-      <Path d={`M${X(-2.4)} ${Y(3.6)} Q${X(1)} ${Y(9)} ${X(4.2)} ${Y(13.6)}`} stroke={deep} strokeWidth={0.7} fill="none" opacity={0.45} />
-      <Path d={`M${X(3.6)} ${Y(8.6)} q0.9 1.2 0.6 2.6`} stroke={lite} strokeWidth={0.7} fill="none" opacity={0.35} />
-      <Path d={`M${X(-6.4)} ${Y(5)} Q${X(-7.4)} ${Y(9)} ${X(-7.3)} ${Y(14)}`} stroke="#ff5a3c" strokeWidth={0.9} fill="none" opacity={0.35} />
+      {/* Boyun: kaslı ama kafadan belirgin ince; arkada trapeze, önde gırtlak ve boyun kası */}
+      <Path d={`M${X(3)} ${Y(7)} L${X(4)} ${Y(14.5)} L${X(-5.4)} ${Y(15)} Q${X(-5.6)} ${Y(8.6)} ${X(-4.6)} ${Y(4.2)} Z`} fill={`url(#hn${uid})`} />
+      <Path d={`M${X(-1.6)} ${Y(4.4)} Q${X(0.8)} ${Y(9)} ${X(3.2)} ${Y(13.6)}`} stroke={deep} strokeWidth={0.7} fill="none" opacity={0.45} />
+      <Path d={`M${X(2.8)} ${Y(8.8)} q0.8 1.2 0.5 2.4`} stroke={lite} strokeWidth={0.7} fill="none" opacity={0.35} />
+      <Path d={`M${X(-4.8)} ${Y(5.4)} Q${X(-5.5)} ${Y(9.4)} ${X(-5.2)} ${Y(14)}`} stroke="#ff5a3c" strokeWidth={0.9} fill="none" opacity={0.35} />
 
       {/* Kafa: profil, gölge payı, ışık */}
       <Path d={profile({ x: c.x + 0.5, y: c.y + 0.5 })} fill={deep} opacity={0.45} />

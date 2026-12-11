@@ -138,7 +138,7 @@ export function FigureHD({ p, look, kit, hasar = 0, build = 0 }: { p: Pose; look
   // Sırt ve kanat kası gölgesi
   const back = `M${pt(P(sC, -10.5 * bw))} Q${pt(P(chest, -13 * bw))} ${pt(P(add(chest, j.td, -3), -12.2 * bw))} Q${pt(P(waist, -9.6 * bw))} ${pt(P(hip, -9.4 * bw))} L${pt(P(hip, -4 * bw))} Q${pt(P(waist, -5 * bw))} ${pt(P(chest, -6 * bw))} Z`;
   // Trapez: boyundan omuzlara inen eğim
-  const trap = `M${pt(add(j.neck, j.perp, 3))} Q${pt(add(add(j.neck, j.td, -1.5), j.perp, 7 * bw))} ${pt(P(sC, 11 * bw))} L${pt(P(sC, -10 * bw))} Q${pt(add(add(j.neck, j.td, -1.5), j.perp, -6 * bw))} ${pt(add(j.neck, j.perp, -3))} Z`;
+  const trap = `M${pt(add(j.neck, j.perp, 2.4))} Q${pt(add(add(j.neck, j.td, -1.5), j.perp, 6 * bw))} ${pt(P(sC, 11 * bw))} L${pt(P(sC, -10 * bw))} Q${pt(add(add(j.neck, j.td, -1.5), j.perp, -5.2 * bw))} ${pt(add(j.neck, j.perp, -2.4))} Z`;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const gT = `bt${uid}`;
   const gS = `bs${uid}`;

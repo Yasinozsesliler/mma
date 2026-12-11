@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { money } from '../engine/career';
-import { AJAN, BUTCE_AD, BUTCELER, basinOf, butceOf, fireAgent, GAZETECI, HOCA, HOCALAR, hocaUcret, hayranOf, loyaltyLabel, NEDEN, setAgent, setSpar, shiftBudget, SPAR, SPARLAR, sparUcret, toggleCoach, type AjanId } from '../engine/depth';
+import { AJAN, BUTCE_AD, BUTCE_IKON, BUTCELER, basinOf, budgetEffect, butceOf, fireAgent, GAZETECI, HOCA, HOCALAR, hocaUcret, hayranOf, loyaltyLabel, NEDEN, setAgent, setBudgetLevel, setSpar, SPAR, SPARLAR, sparUcret, toggleCoach, type AjanId, type ButceId } from '../engine/depth';
+import { LinearGradient } from 'expo-linear-gradient';
 import { legacyScore } from '../engine/legacy';
 import type { GameState } from '../engine/types';
 import { L } from '../i18n';
 import { loadAllSlots } from '../storage';
 import type { Act } from './GameScreens';
-import { Card } from './components';
+import { Card, Icon, type IconName } from './components';
 import { C, F } from './theme';
 
 function Chip({ on, label, onPress }: { on?: boolean; label: string; onPress: () => void }) {
@@ -78,6 +79,110 @@ function Compare({ s }: { s: GameState }) {
   );
 }
 
+
+const AJAN_IKON: Record<AjanId, IconName> = { yok: 'account-off', yerel: 'handshake', buyuk: 'office-building', kurnaz: 'tie' };
+const AJAN_SIRA: AjanId[] = ['yok', 'yerel', 'buyuk', 'kurnaz'];
+
+/** Menajer: dört kart, komisyon ve teklif etkisi; hırsızlık ortaya çıktıysa kırmızı uyarı ve kovma. */
+function AgentPanel({ s, act }: { s: GameState; act: Act }) {
+  const d = s.derin ?? {};
+  const cur = d.ajan ?? 'yok';
+  return (
+    <View>
+      <View style={st.secHead}>
+        <Icon name="briefcase-variant" size={16} color={C.gold} />
+        <Text style={st.secT}>{L("MENAJER")}</Text>
+      </View>
+      {d.ajanFark && cur === 'kurnaz' ? (
+        <LinearGradient colors={['#3a0b10', '#1a0608']} style={st.alert}>
+          <Icon name="alert-octagon" size={22} color={C.red} />
+          <View style={{ flex: 1 }}>
+            <Text style={st.alertT}>{L("HESAPLAR TUTMUYOR")}</Text>
+            <Text style={st.alertD}>{L("Menajerin bugüne kadar {0} çaldı.", [money(d.ajanKesinti ?? 0)])}</Text>
+          </View>
+          <Pressable onPress={() => act((x) => fireAgent(x))} style={st.fire}>
+            <Text style={st.fireT}>{L("KOV")}</Text>
+          </Pressable>
+        </LinearGradient>
+      ) : null}
+      <View style={st.grid}>
+        {AJAN_SIRA.map((a) => {
+          const on = cur === a;
+          const A = AJAN[a];
+          return (
+            <Pressable key={a} onPress={() => act((x) => (a === 'yok' ? fireAgent(x) : setAgent(x, a)))} style={st.cell}>
+              <LinearGradient colors={on ? ['#3b2c0c', '#16120a'] : ['#16181d', '#0d0e11']} style={[st.agent, on && st.agentOn]}>
+                <View style={st.agentTop}>
+                  <View style={[st.badge, on && { backgroundColor: C.gold }]}>
+                    <Icon name={AJAN_IKON[a]} size={16} color={on ? '#111' : C.gold} />
+                  </View>
+                  {on ? <Icon name="check-decagram" size={16} color={C.gold} /> : null}
+                </View>
+                <Text style={[st.agentN, on && { color: C.gold }]} numberOfLines={2}>
+                  {A.ad()}
+                </Text>
+                <View style={st.stats}>
+                  <View style={st.stat}>
+                    <Text style={st.statK}>{L("KOMİSYON")}</Text>
+                    <Text style={st.statV}>%{Math.round(A.komisyon * 100)}</Text>
+                  </View>
+                  <View style={st.stat}>
+                    <Text style={st.statK}>{L("TEKLİF")}</Text>
+                    <Text style={[st.statV, { color: A.teklif > 1 ? C.green : C.dim }]}>{A.teklif > 1 ? `+%${Math.round((A.teklif - 1) * 100)}` : '—'}</Text>
+                  </View>
+                </View>
+                {a === 'kurnaz' ? <Text style={st.risk}>{L("⚠ Risk: gizli kesinti")}</Text> : a === 'buyuk' ? <Text style={st.perk}>{L("★ Unvana hızlı yol")}</Text> : null}
+              </LinearGradient>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Kamp bütçesi: dört pay, her kalemde dokunulabilir dört kademe, anlık etki ve toplam göstergesi. */
+function BudgetPanel({ s, act }: { s: GameState; act: Act }) {
+  const b = butceOf(s);
+  return (
+    <View>
+      <View style={st.secHead}>
+        <Icon name="chart-donut" size={16} color={C.gold} />
+        <Text style={st.secT}>{L("KAMP BÜTÇESİ")}</Text>
+        <View style={{ flex: 1 }} />
+        <Text style={st.total}>{L("4 / 4 PAY")}</Text>
+      </View>
+      <LinearGradient colors={['#15130d', '#0b0c0f']} style={st.budget}>
+        {BUTCELER.map((k: ButceId, i) => {
+          const n = b[k];
+          const e = budgetEffect(k, n);
+          return (
+            <View key={k} style={[st.bRow, i > 0 && st.bSep]}>
+              <View style={st.bIcon}>
+                <Icon name={BUTCE_IKON[k] as IconName} size={18} color={C.gold} />
+              </View>
+              <View style={{ flex: 1, gap: 6 }}>
+                <View style={st.bHead}>
+                  <Text style={st.bName}>{BUTCE_AD[k]()}</Text>
+                  <Text style={[st.bEff, { color: e.yon > 0 ? C.green : e.yon < 0 ? C.red : C.dim }]}>{e.metin}</Text>
+                </View>
+                <View style={st.pips}>
+                  {[1, 2, 3, 4].map((lv) => (
+                    <Pressable key={lv} hitSlop={6} onPress={() => act((x) => setBudgetLevel(x, k, n === lv ? lv - 1 : lv))} style={{ flex: 1 }}>
+                      {lv <= n ? <LinearGradient colors={['#f7d57a', '#c8902e']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.pip} /> : <View style={[st.pip, st.pipOff]} />}
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            </View>
+          );
+        })}
+        <Text style={st.bNote}>{L("Kademeye dokun: pay diğer kalemlerden otomatik kaydırılır. Sıfırda kalan kalem ceza verir.")}</Text>
+      </LinearGradient>
+    </View>
+  );
+}
+
 export function KariyerMasasi({ s, act }: { s: GameState; act: Act }) {
   const [acik, setAcik] = useState(false);
   if (s.stage === 'amator' && !s.derin?.neden) return null;
@@ -85,7 +190,6 @@ export function KariyerMasasi({ s, act }: { s: GameState; act: Act }) {
   const sad = d.sadakat ?? 0;
   const h = hayranOf({ ...s, derin: { ...d } });
   const basin = basinOf({ ...s, derin: { ...d } });
-  const b = butceOf(s);
   const ajan = d.ajan ?? 'yok';
   return (
     <Card accent={C.gold}>
@@ -106,15 +210,7 @@ export function KariyerMasasi({ s, act }: { s: GameState; act: Act }) {
               <Text style={st.sub}>{NEDEN[d.neden].aciklama()}</Text>
             </View>
           ) : null}
-          <View>
-            <Text style={st.h}>{L("MENAJER")}</Text>
-            <View style={st.wrap}>
-              {(['yok', 'yerel', 'buyuk', 'kurnaz'] as AjanId[]).map((a) => (
-                <Chip key={a} on={ajan === a} label={AJAN[a].ad()} onPress={() => act((x) => (a === 'yok' ? fireAgent(x) : setAgent(x, a)))} />
-              ))}
-            </View>
-            <Text style={st.sub}>{AJAN[ajan].aciklama()}</Text>
-          </View>
+          <AgentPanel s={s} act={act} />
           <View>
             <Text style={st.h}>{L("BRANŞ HOCALARI (en fazla 2 · kamp başı {0})", [money(hocaUcret(s))])}</Text>
             <View style={st.wrap}>
@@ -133,21 +229,7 @@ export function KariyerMasasi({ s, act }: { s: GameState; act: Act }) {
             </View>
             <Text style={st.sub}>{SPAR[d.spar ?? 'yok'].aciklama()}</Text>
           </View>
-          <View>
-            <Text style={st.h}>{L("KAMP BÜTÇESİ (4 pay)")}</Text>
-            {BUTCELER.map((k) => (
-              <Pressable key={k} onPress={() => act((g) => shiftBudget(g, k))} style={st.budRow}>
-                <Text style={st.barL}>{BUTCE_AD[k]()}</Text>
-                <View style={{ flexDirection: 'row', gap: 4, flex: 1 }}>
-                  {[0, 1, 2, 3].map((i) => (
-                    <View key={i} style={[st.pip, i < b[k] && st.pipOn]} />
-                  ))}
-                </View>
-                <Text style={st.plus}>＋</Text>
-              </Pressable>
-            ))}
-            <Text style={st.sub}>{L("Antrenman 3+: IQ +1. Beslenme her pay için kondisyon. Toparlanma kamp başında sağlık. Sıfır bırakılan kalem ceza verir.")}</Text>
-          </View>
+          <BudgetPanel s={s} act={act} />
           <View>
             <Text style={st.h}>{L("HAYRAN KİTLESİ")}</Text>
             <Bar label={L("Yerel")} v={h.yerel} color={C.red} />
@@ -206,10 +288,38 @@ const st = StyleSheet.create({
   barBg: { flex: 1, height: 8, borderRadius: 4, backgroundColor: C.cardAlt, overflow: 'hidden' },
   barFg: { height: 8, borderRadius: 4 },
   barV: { color: C.dim, fontFamily: F.semi, fontSize: 11, width: 36, textAlign: 'right' },
-  budRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5 },
-  pip: { flex: 1, height: 10, borderRadius: 3, backgroundColor: C.cardAlt, borderWidth: 1, borderColor: C.border },
-  pipOn: { backgroundColor: C.gold, borderColor: C.gold },
-  plus: { color: C.gold, fontFamily: F.bold, fontSize: 16, width: 20, textAlign: 'center' },
+  secHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
+  secT: { color: C.text, fontFamily: F.display, fontSize: 14, letterSpacing: 1 },
+  total: { color: C.gold, fontFamily: F.bold, fontSize: 11, letterSpacing: 0.8 },
+  alert: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 10, borderWidth: 1, borderColor: C.red, padding: 10, marginBottom: 8 },
+  alertT: { color: C.red, fontFamily: F.display, fontSize: 13, letterSpacing: 0.8 },
+  alertD: { color: C.text, fontFamily: F.medium, fontSize: 12, marginTop: 2 },
+  fire: { backgroundColor: C.red, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
+  fireT: { color: '#fff', fontFamily: F.display, fontSize: 13, letterSpacing: 1 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
+  cell: { width: '50%', padding: 4 },
+  agent: { borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 10, minHeight: 132, gap: 6 },
+  agentOn: { borderColor: C.gold, borderWidth: 1.5 },
+  agentTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  badge: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.goldDeep, backgroundColor: 'rgba(242,193,78,0.08)' },
+  agentN: { color: C.text, fontFamily: F.bold, fontSize: 13, minHeight: 34 },
+  stats: { flexDirection: 'row', gap: 6 },
+  stat: { flex: 1, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 6, paddingVertical: 4, alignItems: 'center' },
+  statK: { color: C.faint, fontFamily: F.bold, fontSize: 9, letterSpacing: 0.6 },
+  statV: { color: C.text, fontFamily: F.display, fontSize: 15 },
+  risk: { color: C.orange, fontFamily: F.semi, fontSize: 10.5 },
+  perk: { color: C.gold, fontFamily: F.semi, fontSize: 10.5 },
+  budget: { borderRadius: 12, borderWidth: 1, borderColor: C.goldDeep, padding: 12 },
+  bRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
+  bSep: { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
+  bIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(242,193,78,0.1)', borderWidth: 1, borderColor: C.goldDeep },
+  bHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  bName: { color: C.text, fontFamily: F.bold, fontSize: 13 },
+  bEff: { fontFamily: F.bold, fontSize: 12 },
+  pips: { flexDirection: 'row', gap: 5 },
+  pip: { height: 12, borderRadius: 4 },
+  pipOff: { backgroundColor: '#1c1f25', borderWidth: 1, borderColor: '#2a2e36' },
+  bNote: { color: C.faint, fontFamily: F.body, fontSize: 11, marginTop: 6, lineHeight: 15 },
   cRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4, paddingHorizontal: 6, borderRadius: 6 },
   cMe: { backgroundColor: 'rgba(242,193,78,0.12)' },
   cRank: { color: C.faint, fontFamily: F.bold, fontSize: 12, width: 16 },

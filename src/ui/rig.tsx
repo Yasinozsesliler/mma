@@ -130,7 +130,7 @@ export function Head({ c, ang, look, skin, ref, hasar = 0 }: { c: { x: number; y
       {s === 'uzun' || s === 'orgu' ? <Path d={L("M{0} {1} q-5 10 -2 18 l4 0 q-2 -8 2 -16 z", [c.x - 7, c.y - 6])} fill={hair} /> : null}
       {s === 'atkuyrugu' ? <Path d={`M${c.x - 6} ${c.y - 7} q-9 1 -9 10 q0 5 -3 9 q7 -2 8 -9 q1 -5 5 -6 z`} fill={hair} /> : null}
       {/* Boyun */}
-      <Line x1={c.x - 1} y1={c.y + 6} x2={c.x - 2} y2={c.y + 13} stroke={dark} strokeWidth={7} strokeLinecap="round" />
+      <Line x1={c.x - 1} y1={c.y + 6} x2={c.x - 1.6} y2={c.y + 13} stroke={dark} strokeWidth={5.4} strokeLinecap="round" />
       {/* Kafa ve çene */}
       <Ellipse cx={c.x} cy={c.y} rx={8.6} ry={10} fill={shade(skin, -60)} opacity={0.45} />
       <Ellipse cx={c.x} cy={c.y} rx={8.2} ry={9.6} fill={skin} />

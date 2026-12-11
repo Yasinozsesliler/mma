@@ -380,8 +380,8 @@ export function AvatarHD({ look = DEFAULT_LOOK, size = 72, ring = '#e63946', bg 
           </>
         )}
         {/* Boyun: gradyan, kas çizgileri, çene altı gölgesi */}
-        <Path d="M39.5 57 L60.5 57 L62 70 Q50 75.5 38 70 Z" fill={url('neck')} />
-        <Path d="M43 61 L46.5 71.5 M57 61 L53.5 71.5" stroke={skinDD} strokeWidth={1.1} opacity={0.45} />
+        <Path d="M41.5 57 L58.5 57 L61 70 Q50 75.5 39 70 Z" fill={url('neck')} />
+        <Path d="M44.5 61 L47 71.5 M55.5 61 L53 71.5" stroke={skinDD} strokeWidth={1.1} opacity={0.45} />
         <Path d="M47.5 66 Q50 67.5 52.5 66" stroke={skinDD} strokeWidth={0.8} fill="none" opacity={0.4} />
 
         {/* Kulaklar */}
