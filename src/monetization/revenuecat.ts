@@ -46,15 +46,28 @@ export async function rcSync() {
 }
 
 /** Android yedek satın alma: ürünü RevenueCat'in Play bağlantısıyla çekip satın alır. */
+let lastErr = '';
+/** Son yedek yol hatasının nedeni (teşhis için Analytics'e yazılır). */
+export const rcLastErr = () => lastErr;
+
 export async function rcBuyAndroid(sku: string): Promise<'ok' | 'iptal' | 'hata'> {
-  if (!ready || Platform.OS !== 'android') return 'hata';
+  lastErr = '';
+  if (!ready || Platform.OS !== 'android') {
+    lastErr = 'hazir_degil';
+    return 'hata';
+  }
   try {
     const [p] = await Purchases.getProducts([sku], PRODUCT_CATEGORY.NON_SUBSCRIPTION);
-    if (!p) return 'hata';
+    if (!p) {
+      lastErr = 'urun_yok';
+      return 'hata';
+    }
     const r = await Purchases.purchaseStoreProduct(p);
     return r.productIdentifier === sku || r.customerInfo.allPurchasedProductIdentifiers.includes(sku) ? 'ok' : 'hata';
   } catch (e) {
-    return (e as { userCancelled?: boolean | null } | null)?.userCancelled ? 'iptal' : 'hata';
+    const x = e as { userCancelled?: boolean | null; code?: unknown } | null;
+    lastErr = String(x?.code ?? 'bilinmiyor');
+    return x?.userCancelled ? 'iptal' : 'hata';
   }
 }
 

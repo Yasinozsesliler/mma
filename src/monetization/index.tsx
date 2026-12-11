@@ -12,7 +12,7 @@ import { AD_IDS } from './ids';
 import { grant, isAdFree, isPremium, owns } from './premium';
 import { ALL_SKUS, PREMIUM_SKU } from './skus';
 
-import { initRevenueCat, rcBuyAndroid, rcOwnedAndroid, rcRecordPurchase, rcSync } from './revenuecat';
+import { initRevenueCat, rcBuyAndroid, rcLastErr, rcOwnedAndroid, rcRecordPurchase, rcSync } from './revenuecat';
 import { noteRewardedWatched } from './offers';
 import { noteAdShown } from './upsell';
 import { hourActive } from './hour';
@@ -286,8 +286,11 @@ let amounts: Record<string, { n: number; cur: string }> = {};
 const priceSubs = new Set<() => void>();
 let buyFn: ((sku: string) => Promise<unknown>) | null = null;
 let fetchFn: (() => Promise<unknown>) | null = null;
+/** Ürünler 15'lik gruplar halinde istenir: Play tek istekte çok ürünü bazı cihazlarda reddedebiliyor. */
+const CHUNKS: string[][] = Array.from({ length: Math.ceil(ALL_SKUS.length / 15) }, (_, i) => ALL_SKUS.slice(i * 15, i * 15 + 15));
+let fetchOneFn: ((sku: string) => Promise<unknown>) | null = null;
 let restoreFn: (() => Promise<unknown>) | null = null;
-let pending: { sku: string; resolve: (r: BuyResult) => void; retried?: boolean; rc?: boolean } | null = null;
+let pending: { sku: string; resolve: (r: BuyResult) => void; retried?: boolean; rc?: boolean; busy?: boolean } | null = null;
 
 const settle = (r: BuyResult) => {
   // Sonuç olay adında: Analytics'te özel boyut tanımlamadan vazgeçme ile hatayı ve ürünü ayırabilmek için
@@ -317,19 +320,52 @@ export function buyErrorText() {
 }
 
 /** Satın alma hatası: iptal mi, kurtarılabilir mi, gerçek hata mı? Kod olay adına yazılır (Analytics'te özel boyut gerekmez). */
+/** Mağazanın ham cevap kodu (Play BillingResponseCode / StoreKit), teşhis için olay adına yazılır. */
+function rawCode(e: unknown): string {
+  const x = e as { responseCode?: unknown; message?: unknown } | null;
+  if (x?.responseCode != null) return String(x.responseCode);
+  const m = String(x?.message ?? '').match(/"responseCode"\s*:\s*(-?\d+)/);
+  return m ? m[1] : 'x';
+}
+
 async function failPurchase(e: unknown) {
+  const cur = pending;
+  // Aynı hata iki kez gelir (hata dinleyicisi + reddedilen requestPurchase sözü). Kurtarma sürerken ya da bekleyen satın
+  // alma yokken gelen kopyalar yok sayılır; yoksa yedek yol ile yeniden deneme aynı anda iki ödeme penceresi açıyordu.
+  if (!cur) {
+    track(`iap_bg_${errCode(e)}`.slice(0, 40));
+    return;
+  }
+  if (cur.busy) return;
   if (isUserCancelledError(e)) return settle('iptal');
   const code = errCode(e);
   lastErr = code;
-  track(`iap_e_${code}`.slice(0, 40), { sku: pending?.sku ?? '', platform: Platform.OS });
-  const cur = pending;
-  if (!cur) return;
+  track(`iap_e_${code}`.slice(0, 40), { sku: cur.sku, platform: Platform.OS, rc: rawCode(e), fiyat: prices[cur.sku] ? 1 : 0 });
+  if (code === 'query_product' || code === 'sku_not_found') track(`iap_q_${Platform.OS}_${rawCode(e)}_${prices[cur.sku] ? 'f' : 'nf'}`.slice(0, 40));
+  cur.busy = true;
+  try {
+    await recover(cur, code);
+  } finally {
+    cur.busy = false;
+  }
+}
+
+async function recover(cur: NonNullable<typeof pending>, code: string) {
   // Mağaza "zaten sahipsin" diyorsa: daha önce alınmış ama açılmamış → geri yükle ve aç
   if (code === 'already_owned') {
     await restoreFn?.().catch(() => undefined);
     grant(cur.sku);
     void rcSync();
     return settle('ok');
+  }
+  // Mağaza bağlantısı / ürün listesi henüz hazır değilse: yalnız bu ürünü yeniden iste, bir kez daha dene
+  if (RETRY.has(code) && !cur.retried && buyFn) {
+    cur.retried = true;
+    await (fetchOneFn?.(cur.sku) ?? fetchFn?.() ?? Promise.resolve()).catch(() => undefined);
+    await new Promise((r) => setTimeout(r, code === 'query_product' ? 1500 : 800));
+    if (pending !== cur) return;
+    cur.busy = false;
+    return void buyFn(cur.sku).catch((x) => void failPurchase(x));
   }
   // Android: expo-iap Play'e ulaşamadıysa (çoğunlukla query_product) aynı satın alma RevenueCat'in kendi Play bağlantısıyla
   // bir kez denenir. Oyuncu yalnızca Google'ın ödeme penceresini görür.
@@ -338,20 +374,12 @@ async function failPurchase(e: unknown) {
     track('iap_rc_try', { sku: cur.sku });
     const r = await rcBuyAndroid(cur.sku);
     if (pending !== cur) return;
-    track(`iap_rc_${r}`, { sku: cur.sku });
+    track(`iap_rc_${r}`, { sku: cur.sku, neden: rcLastErr() });
     if (r === 'ok') {
       grant(cur.sku);
       return settle('ok');
     }
     return settle(r);
-  }
-  // Mağaza bağlantısı / ürün listesi henüz hazır değilse: ürünleri yeniden iste, bir kez daha dene
-  if (RETRY.has(code) && !cur.retried && buyFn) {
-    cur.retried = true;
-    await (fetchFn?.() ?? Promise.resolve()).catch(() => undefined);
-    await new Promise((r) => setTimeout(r, code === 'query_product' ? 1800 : 800));
-    if (pending !== cur) return;
-    return void buyFn(cur.sku).catch((x) => void failPurchase(x));
   }
   settle('hata');
 }
@@ -393,7 +421,8 @@ export function buy(sku: string): Promise<BuyResult> {
     // bağlantı yenilenince düşebiliyor (query_product hatası): satın almadan önce her seferinde tazelenir.
     lastErr = '';
     if (!buyFn) return void failPurchase({ code: 'not_prepared' });
-    const go = prices[sku] && Platform.OS !== 'android' ? Promise.resolve() : (fetchFn?.() ?? Promise.resolve()).catch(() => undefined);
+    // Play satın almadan hemen önce ürünü zaten tazeliyor; fiyat hiç gelmediyse yalnız bu ürün istenir (30 ürünlük toplu istek değil).
+    const go = prices[sku] ? Promise.resolve() : (fetchOneFn?.(sku) ?? Promise.resolve()).catch(() => undefined);
     void go.then(() => buyFn!(sku)).catch((e) => void failPurchase(e));
   });
 }
@@ -469,12 +498,14 @@ function StoreManager() {
     let n = 0;
     let t: ReturnType<typeof setTimeout> | undefined;
     const tryFetch = () => {
-      void fetchProducts({ skus: ALL_SKUS, type: 'in-app' }).catch(() => undefined);
+      for (const c of CHUNKS) void fetchProducts({ skus: c, type: 'in-app' }).catch(() => undefined);
       n++;
       if (n < 8) t = setTimeout(tryFetch, Math.min(30_000, 2_000 * 2 ** n));
     };
     tryFetch();
-    const sub = AppState.addEventListener('change', (st) => st === 'active' && void fetchProducts({ skus: ALL_SKUS, type: 'in-app' }).catch(() => undefined));
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') for (const c of CHUNKS) void fetchProducts({ skus: c, type: 'in-app' }).catch(() => undefined);
+    });
     return () => {
       if (t) clearTimeout(t);
       sub.remove();
@@ -503,7 +534,8 @@ function StoreManager() {
   useEffect(() => {
     buyFn = connected ? (sku) => requestPurchase({ request: { google: { skus: [sku] }, apple: { sku } }, type: 'in-app' }) : null;
     restoreFn = connected ? () => getAvailablePurchases() : null;
-    fetchFn = connected ? () => fetchProducts({ skus: ALL_SKUS, type: 'in-app' }) : null;
+    fetchFn = connected ? () => Promise.all(CHUNKS.map((c) => fetchProducts({ skus: c, type: 'in-app' }).catch(() => undefined))) : null;
+    fetchOneFn = connected ? (sku) => fetchProducts({ skus: [sku], type: 'in-app' }) : null;
     startPromoted();
   }, [connected, requestPurchase, getAvailablePurchases, fetchProducts]);
 
