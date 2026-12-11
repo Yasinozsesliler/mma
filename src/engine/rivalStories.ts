@@ -18,7 +18,7 @@ export function rivalState(s: GameState) {
   const o = s.pending.rakip;
   if (!o) return null;
   const h = hash(`${o.id}:${s.gecmis.length}`);
-  return { form: (h % 5) - 2, kilo: ((h >> 4) % 3) - 1, moral: ((h >> 8) % 3) - 1 };
+  return { form: (h % 5) - 2, kilo: ((h >>> 4) % 3) - 1, moral: ((h >>> 8) % 3) - 1 };
 }
 
 export interface StoryView {

@@ -25,5 +25,5 @@ export function fightReferee(s: GameState): { ad: string; stil: RefStyle } | nul
   if (!o || s.stage === 'amator') return null;
   const h = hash(`${o.id}:${s.gecmis.length}:ref`);
   const stil = (['erken', 'birak', 'kaldir'] as const)[h % 3];
-  return { ad: NAMES[(h >> 3) % NAMES.length], stil };
+  return { ad: NAMES[(h >>> 3) % NAMES.length], stil };
 }
