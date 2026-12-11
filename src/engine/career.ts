@@ -1,3 +1,4 @@
+import { clausedPay, depthAfterFight, depthOnSign, depthPurse, hasClause, offerMultiplier, superFightOpponent } from './depth';
 import { cardsAfterFight } from './modifiers';
 import { extraAfterFight } from './extraEvents';
 import { gymLeagueAfterFight } from './gymLeague';
@@ -55,7 +56,7 @@ import { istat } from './istat';
 import { leadWeeks } from './calendar';
 import { updateP4P } from './p4p';
 import { addFollowers, fightFollowers, fmtDelta, fmtFollowers, followers } from './fame';
-import { addTechXp, techById } from './techniques';
+import { addTechXp, muscleMemory, techById } from './techniques';
 import { banLabel, banned, banWeeksLeft, dopingFallout, dopingTest } from './doping';
 import { paySponsors, refreshSponsorOffers } from './sponsors';
 import { prAdjust } from './staff';
@@ -108,7 +109,11 @@ export function findNextFight(s: GameState) {
   // Organizasyon değiştiyse süren Grand Prix'den çekilmiş sayılır
   if (s.gp && !s.gp.bitti && s.gp.org !== currentOrg(s)) withdrawGp(s);
   const gpOpp = gpCurrentOpponent(s);
-  if (gpOpp) {
+  const sup = !gpOpp && s.sampiyon ? superFightOpponent(s, imposedOpponent(s)) : null;
+  if (sup) {
+    s.pending.secenekler = [sup];
+    s.pending.dayatma = true;
+  } else if (gpOpp) {
     s.pending.secenekler = [gpOpp];
     s.pending.dayatma = true;
   } else if (org.rakipSecimi && !s.kisaHaber) {
@@ -293,6 +298,8 @@ export function finishFight(s: GameState) {
   lines.push(...cardsAfterFight(s, !won && !draw));
   lines.push(...extraAfterFight(s, won && !caught, r.yontem, r.raunt));
   lines.push(...gymLeagueAfterFight(s, won && !caught, draw));
+  lines.push(...depthAfterFight(s, fs, opp, won && !caught, draw, finishMethod));
+  lines.push(...muscleMemory(s, r.teknik));
   // Bitiren hareket ustalık kazanır (maçı hangi teknikle bitirdiysen).
   let teknikNot: string | undefined;
   if (won && !caught && finishMethod && r.teknik) {
@@ -321,6 +328,7 @@ export function finishFight(s: GameState) {
     lines.push(...hometownAfter(s, opp, won && !caught, purse));
     lines.push(...tklAfter(s, opp, won && !caught, draw, purse));
     lines.push(...ppvPayout(s, opp, kamp.hype));
+    lines.push(...depthPurse(s, opp, purse, won && !caught, fs.anaMac, kamp.hype ?? 50));
     lines.push(...merchSales(s, won && !caught));
     lines.push(...familyCosts(s));
   } else if (won) {
@@ -836,7 +844,7 @@ function makeOffer(s: GameState, org: OrgId, dovus: number, raise = 1, not = '',
   const [lo, hi] = ORGS[org].ucret;
   // UCC öncesinde popülerlik ve galibiyet çarpanları daha ılımlı: büyük organizasyon maaşları gerçekçi kalsın
   const ucc = org === 'ufc';
-  const base = randInt(lo, hi) * (1 + s.populerlik / (ucc ? 150 : 300)) * (1 + s.rekor.g * (ucc ? 0.015 : 0.008)) * raise;
+  const base = randInt(lo, hi) * (1 + s.populerlik / (ucc ? 150 : 300)) * (1 + s.rekor.g * (ucc ? 0.015 : 0.008)) * raise * offerMultiplier(s, org, currentOrg(s));
   const ucret = Math.round(base / 100) * 100;
   return {
     id: uid(),
@@ -863,7 +871,7 @@ export function openOffers(s: GameState, kind: OfferKind, metin: string) {
     const c = s.contract;
     const fesih = Math.round((c.kalan * c.ucret * 0.5) / 1000) * 1000;
     const dw = makeOffer(s, 'dwcs', 1, 1, tL("Tek dövüş. Etkilersen UCC kontratı. Mevcut {0} kontratını feshetmen gerekiyor.", [ORGS[c.org].kisa]), tL("Kontrat fesih cezası: ${0}", [fesih.toLocaleString(LOC)]));
-    dw.fesih = fesih;
+    dw.fesih = hasClause(s, 'cikis') ? undefined : fesih;
     dw.pazarlikYapildi = true;
     offers.push(dw, {
       ...c,
@@ -948,7 +956,9 @@ export function acceptOffer(s: GameState, id: string) {
   }
   const prevOrg = currentOrg(s);
   const sameOrg = prevOrg === o.org;
-  s.contract = { org: o.org, kalan: o.dovus, ucret: o.ucret, bonus: o.bonus, munhasir: o.munhasir, ozel: o.ozel };
+  const pay = clausedPay(o);
+  s.contract = { org: o.org, kalan: o.dovus, ucret: pay.ucret, bonus: pay.bonus, munhasir: o.munhasir, ozel: o.ozel, maddeler: o.maddeler?.length ? o.maddeler : undefined };
+  depthOnSign(s, sameOrg, false);
   if (!sameOrg) {
     if (prevOrg === 'tkl') tklLeave(s);
     vacateOrg(s, prevOrg);

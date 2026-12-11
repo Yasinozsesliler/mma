@@ -89,8 +89,9 @@ export function upgradeTech(s: GameState, id: string) {
   s.teknik = s.teknik ?? {};
   const cur = s.teknik[id] ?? { sv: 0, xp: 0 };
   s.puan -= techCost(cur.sv);
-  s.teknik[id] = { sv: cur.sv + 1, xp: 0 };
+  s.teknik[id] = { sv: cur.sv + 1, xp: 0 };  touch(s, id);
 }
+
 
 /** Ustalık ekler; eşik dolunca seviye atlar. Dönen metin ekrana/habere yazılabilir. */
 export function addTechXp(s: GameState, id: string, n: number): string {
@@ -102,6 +103,7 @@ export function addTechXp(s: GameState, id: string, n: number): string {
     s.teknik[id] = cur;
     return L("{0} zaten ustalık seviyesinde.", [t.ad]);
   }
+  touch(s, id);
   cur.xp += n;
   let up = false;
   while (cur.sv < MAX_TECH && cur.xp >= xpNeed(cur.sv)) {
@@ -143,4 +145,40 @@ export function bestSpecial(levels: Record<string, number> | undefined): TechDef
 export function randomKnown(s: GameState, tur?: TechKind): TechDef | null {
   const known = TECHNIQUES.filter((t) => (!tur || t.tur === tur) && techLevel(s, t.id) > 0 && techLevel(s, t.id) < MAX_TECH);
   return known.length ? pick(known) : null;
+}
+
+// ---------- Kas hafızası ----------
+const fightNo = (s: GameState) => s.rekor.g + s.rekor.m + s.rekor.b;
+/** Teknik çalışıldı ya da kullanıldı: kas hafızası tazelenir. */
+function touch(s: GameState, id: string) {
+  s.teknikSon = { ...(s.teknikSon ?? {}), [id]: fightNo(s) };
+}
+/** Unutma eşiği: bu kadar maç kullanılmayan teknik paslanmaya başlar. */
+export const FORGET_AFTER = 8;
+/** Maçlar arası kullanılmayan son kullanım. */
+export const lastUsedAgo = (s: GameState, id: string) => fightNo(s) - (s.teknikSon?.[id] ?? fightNo(s));
+
+/** Maç sonu: kullanılan teknik tazelenir; uzun süre kullanılmayan 2+ seviyeli teknikler ustalık kaybeder, gerekirse seviye düşer. */
+export function muscleMemory(s: GameState, used?: string): string[] {
+  const out: string[] = [];
+  if (used) touch(s, used);
+  const n = fightNo(s);
+  s.teknikSon ??= {};
+  for (const [id, v] of Object.entries(s.teknik ?? {})) {
+    // Kayıtta hiç iz yoksa şimdiden başlat (eski kayıtlar cezasız başlar)
+    if (s.teknikSon[id] == null) {
+      s.teknikSon[id] = n;
+      continue;
+    }
+    if (v.sv < 2 || n - s.teknikSon[id] < FORGET_AFTER) continue;
+    v.xp -= 1;
+    if (v.xp < 0) {
+      v.sv -= 1;
+      v.xp = Math.max(0, xpNeed(v.sv) - 1);
+      s.teknikSon[id] = n - Math.floor(FORGET_AFTER / 2);
+      const t = techById(id);
+      if (t) out.push(L("🕸️ Kas hafızası: {0} uzun süredir çalışılmadı, paslandı → {1}/{2}.", [t.ad, v.sv, MAX_TECH]));
+    }
+  }
+  return out;
 }

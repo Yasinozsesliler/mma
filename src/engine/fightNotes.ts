@@ -1,6 +1,7 @@
 // "Neden?" notları: kampta ve dövüş haftasında verilen kararların maça etkisi. Dövüş ekranında
 // "Bu gece etkili olanlar" listesi ve raunt aralarında gösterilir; oyuncu kararlarının karşılığını görür.
 import { tapeNotes } from './tape';
+import { depthNotes } from './depth';
 import { L } from '../i18n';
 import { rareById } from './blackMarket';
 import { hypeEffects } from './hypeFight';
@@ -22,6 +23,7 @@ export function fightNotes(s: GameState): FightNote[] {
   if (!k) return out;
   const ref = fightReferee(s);
   if (s.pending.rakip) out.push(...tapeNotes(s, s.pending.rakip));
+  out.push(...depthNotes(s));
   if (ref) out.push({ ikon: REF_INFO[ref.stil].ikon, metin: L("Hakem {0}: {1}", [ref.ad, REF_INFO[ref.stil].ad()]), yon: 0 });
   for (const f of hypeEffects(s)) {
     const good = f.rakip ? f.v < 0 : f.v > 0;

@@ -29,11 +29,11 @@ export function fizikFor(s: GameState, opp: Opponent): Fizik {
 
 function edgeOne(erim: number, me: DurusId, them: DurusId, t: Tactic) {
   const cm = Math.max(-12, Math.min(12, erim));
-  let v = t === 'mesafe' || t === 'kontra' ? cm * 0.004 : -cm * 0.0025;
+  let v = t === 'mesafe' || t === 'kontra' ? cm * 0.0016 : -cm * 0.0012;
   if (t !== 'takedown') {
-    if (me === 'southpaw' && them === 'orthodox') v += 0.02;
-    else if (me === 'orthodox' && them === 'southpaw') v -= 0.012;
-    if (me === 'switch' && t === 'kontra') v += 0.015;
+    if (me === 'southpaw' && them === 'orthodox') v += 0.008;
+    else if (me === 'orthodox' && them === 'southpaw') v -= 0.005;
+    if (me === 'switch' && t === 'kontra') v += 0.008;
   }
   return v;
 }

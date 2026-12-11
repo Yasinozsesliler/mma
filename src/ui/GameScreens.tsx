@@ -86,6 +86,8 @@ import { SpecialEventCard } from './SpecialEventCard';
 import { LeagueCard } from './LeagueCard';
 import { GymLeagueCard } from './GymLeagueCard';
 import { StanceCard } from './StanceCard';
+import { KariyerMasasi } from './KariyerMasasi';
+import { ClausePanel } from './ClausePanel';
 import { ChampionHourCard } from './ChampionHourCard';
 import { NotifyAsk } from './NotifyAsk';
 import { RecordChase } from './RecordsPanel';
@@ -432,6 +434,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
           <ChampionHourCard />
           <LeagueCard s={s} compact />
           <GymLeagueCard s={s} act={act} />
+          <KariyerMasasi s={s} act={act} />
           <RecordChase s={s} />
           <CareerDashboard s={s} />
           <LegacyPath s={s} />
@@ -1100,6 +1103,7 @@ export function OffersScreen({ s, act }: { s: GameState; act: Act }) {
             <OfferCardNew key={o.id} s={s} o={o} all={offers}>
             <View style={{ gap: 8, marginTop: 14 }}>
                 {o.masa ? <ContractTablePanel s={s} o={o} act={act} setMsg={setMsg} /> : null}
+                {!o.devam && s.stage !== 'amator' ? <ClausePanel s={s} o={o} act={act} /> : null}
                 <Button label={o.devam ? L("Kontrata devam et") : o.fesih ? L("Kabul et (-{0})", [money(o.fesih)]) : L("Kabul et")} icon="file-sign" tone={ufc || o.org === 'dwcs' ? 'gold' : 'red'} disabled={!!o.fesih && s.para < o.fesih} onPress={() => (yeniLook && !o.devam ? setSigning(o) : act((x) => acceptOffer(x, o.id)))} />
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {!o.pazarlikYapildi && !o.masa ? (
@@ -1166,6 +1170,7 @@ export function OffersScreen({ s, act }: { s: GameState; act: Act }) {
             </View>
             <View style={{ gap: 8, marginTop: 14 }}>
               {o.masa ? <ContractTablePanel s={s} o={o} act={act} setMsg={setMsg} /> : null}
+              {!o.devam && s.stage !== 'amator' ? <ClausePanel s={s} o={o} act={act} /> : null}
               <Button label={o.devam ? L("Kontrata devam et") : o.fesih ? L("Kabul et (-{0})", [money(o.fesih)]) : L("Kabul et")} icon="file-sign" tone={ufc || o.org === 'dwcs' ? 'gold' : 'red'} disabled={!!o.fesih && s.para < o.fesih} onPress={() => (yeniLook && !o.devam ? setSigning(o) : act((x) => acceptOffer(x, o.id)))} />
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {!o.pazarlikYapildi && !o.masa ? (

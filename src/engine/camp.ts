@@ -1,4 +1,5 @@
 import { fizikFor } from './tape';
+import { analysisMod, depthCampMods } from './depth';
 import { cardFeeMult } from './modifiers';
 import { extraCampMods } from './extraEvents';
 import { applyWeekPlan } from './weekPlan';
@@ -235,6 +236,7 @@ export function startCamp(s: GameState) {
   initHype(s);
   scoutRival(s);
   extraCampMods(s, s.pending.kamp.mods);
+  depthCampMods(s, s.pending.kamp.mods, s.pending.kamp.oppMods);
   ensurePartner(s);
   socialCampStart(s);
 }
@@ -677,6 +679,7 @@ function beginFight(s: GameState) {
   scoutMods(s, k.oppMods);
   perkFightMods(s, mods);
   brainMods(s, mods);
+  analysisMod(s, mods);
   Object.entries(fightItemMods(s)).forEach(([st, v]) => (mods[st as StatKey] = (mods[st as StatKey] ?? 0) + (v ?? 0)));
   Object.entries(diseaseMods(s)).forEach(([st, v]) => (mods[st as StatKey] = (mods[st as StatKey] ?? 0) + (v ?? 0)));
   if (dopingActive(s)) {

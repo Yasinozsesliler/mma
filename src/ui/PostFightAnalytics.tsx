@@ -103,6 +103,17 @@ export function PostFightAnalytics({ s, fs }: { s: GameState; fs: FightState }) 
           </Text>
         </Inner>
       </Box>
+      {s.derin?.analiz ? (
+        <Box title={L("NE İŞE YARADI, NE YARAMADI")}>
+          <Inner>
+            {s.derin.analiz.satirlar.map((x, i) => (
+              <Text key={i} style={pa.dmg}>
+                {x}
+              </Text>
+            ))}
+          </Inner>
+        </Box>
+      ) : null}
     </Panel>
   );
 }

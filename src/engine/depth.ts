@@ -168,7 +168,6 @@ export function depthCampMods(s: GameState, mods: Partial<Record<StatKey, number
     add(mods, 'vurus', 1);
     add(mods, 'cene', 1);
   }
-  if (d.analiz && s.pending.kamp?.focus === d.analiz.odak) add(mods, d.analiz.odak, 1);
   if (cost > 0) {
     const paid = Math.min(cost, Math.max(0, s.para));
     s.para -= paid;
@@ -179,6 +178,12 @@ export function depthCampMods(s: GameState, mods: Partial<Record<StatKey, number
       s.haberler.unshift(L("💸 Kamp ekibinin ücretini ödeyemedin; hocalar ve sparring partneri bu kampa gelmedi."));
     } else s.haberler.unshift(L("🧾 Kamp ekibi: {0}", [money(cost)]));
   }
+}
+
+/** Maç günü: kampta geçen maçın analizine göre çalışıldıysa o özellik +1. */
+export function analysisMod(s: GameState, mods: Partial<Record<StatKey, number>>) {
+  const a = s.derin?.analiz;
+  if (a && s.pending.kamp?.focus === a.odak) mods[a.odak] = (mods[a.odak] ?? 0) + 1;
 }
 
 export function depthNotes(s: GameState): FightNote[] {

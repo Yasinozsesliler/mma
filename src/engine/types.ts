@@ -119,6 +119,8 @@ export interface Opponent {
   /** 0 = sıradan, 1+ = kalıcı rakip, 3+ = ezeli rakip */
   rivalry: number;
   karsilasma: number;
+  /** Süper maç: öteki organizasyonun şampiyonu (depth.ts) */
+  superMac?: boolean;
   kadin?: boolean;
   /** Hazır görünüm (efsaneler); yoksa id'den üretilir */
   gorunum?: Appearance;
@@ -181,6 +183,8 @@ export interface Contract {
   bonus: number;
   munhasir: boolean;
   ozel?: string;
+  /** Pazarlıkla eklenen kontrat maddeleri (depth.ts) */
+  maddeler?: import('./depth').MaddeId[];
 }
 
 export interface Offer extends Contract {
@@ -989,6 +993,10 @@ export interface GameState {
   /** Bir önceki teklifteki rakipler: aynı isimler üst üste gösterilmesin */
   sonTeklif?: string[];
   motivasyon: number; // -2..+2, bir sonraki kampı etkiler
+  /** Kariyer derinliği: neden, menajer, hocalar, sadakat, hayranlar, basın, analiz (depth.ts) */
+  derin?: import('./depth').DerinState;
+  /** Tekniklerin son kullanıldığı/çalışıldığı dövüş sayısı (kas hafızası) */
+  teknikSon?: Record<string, number>;
   trashTalk: boolean;
   kisaHaber: boolean;
   haberler: string[];
