@@ -201,7 +201,7 @@ const Defsler = () => (
 // ---------- Yazılar (altyazı, başlık, karar kartı) ----------
 const fade = (t: number, a: number, b: number, f = 0.18) => Math.max(0, Math.min(1, (t - a) / f, (b - t) / f));
 const RENK: Record<string, string> = { can: '#6fa8ff', mert: '#ff6b6b', hoca: '#f2c14e', anne: '#e59bd0', '': '#ffffff' };
-const AD: Record<string, string> = { can: 'CAN', mert: 'MERT', hoca: 'RIZA HOCA', anne: 'ANNESİ', baba: 'YABANCI', '': '' };
+const AD: Record<string, string> = { can: 'CAN', mert: 'MERT', hoca: 'RIZA HOCA', anne: 'ANNESİ', baba: 'YABANCI', yabanci: '???', '': '' };
 /** Altyazı: [başlangıç, bitiş, konuşan, metin] (sahne içi saniye) */
 type Alt = [number, number, string, string];
 function Altyazi({ t, list, y = 1330 }: { t: number; list: Alt[]; y?: number }) {
@@ -1144,11 +1144,106 @@ export const SAHNELER: Record<string, Sahne> = {
     const v = SAHNELER.c4baba(Math.min(t, 0.0) + 3.5);
     return { kam: v.kam, el: <G>{v.el}<Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={lin(t, 0, 3.6, 0.15, 0.35)} /></G> };
   },
+
+  // ===== BÖLÜM 4 v2 (kalkar): Dokuz — maç bitmez, yabancı gizli kalır =====
+  d4acilis: (t) => SAHNELER.c4dokuz(t),
+  d4kalk: (t) => SAHNELER.c4kalk(t),
+  // Gölgedeki adam: yüz kadraj dışında, yalnızca palto ve sıkılı yumruk (3.0 sn)
+  d4golge: (t) => ({
+    kam: { x: lin(t, 0, 3, -700, -720), y: lin(t, 0, 3, -1030, -1070), s: lin(t, 0, 3, 2.15, 2.3) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.8} />
+        <Rect x={770} y={640} width={240} height={940} fill="#d9c7a0" opacity={0.28} />
+        <Aktor kim="baba" f={-1} t={t} keys={[{ t: 0, p: 'dur', X: 890 }, { t: 1.4, p: 'dur' }, { t: 1.9, p: 'yumrukSik', o: { aL1: 20, aL2: 100 } }]} />
+        <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={0.3} />
+      </G>
+    ),
+  }),
+    d4dovus: (t) => {
+    const vur = [2.7, 3.0, 3.3, 3.7];
+    const sars = vur.reduce((a, v) => a + (t > v && t < v + 0.2 ? (1 - (t - v) / 0.2) * 14 : 0), 0);
+    return {
+      kam: { x: -40 + Math.sin(t * 60) * sars, y: -150 + Math.cos(t * 50) * sars, s: t < 2.6 ? 1.25 : lin(t, 2.6, 4.0, 1.25, 1.45) },
+      el: (
+        <G>
+          <Arka src={ART.gym} iw={1200} ih={1000} dim={0.6} />
+          <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#fff3d6" opacity={0.2} />
+          <RingArka />
+          <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', X: 880 }, { t: 0.3, p: 'stance', X: 860 }, { t: 0.85, p: 'stance', X: 700 }, { t: 1.0, p: 'cross', X: 680 }, { t: 1.3, p: 'stance', X: 690 }, { t: 2.6, p: 'stance', X: 690 }, { t: 2.8, p: 'hurt', X: 710 }, { t: 3.1, p: 'hurt', X: 730 }, { t: 3.4, p: 'reel', X: 760 }, { t: 3.85, p: 'reel', X: 800 }, { t: 4.5, p: 'hurt', X: 810 }, { t: 5.1, p: 'stance', X: 780 }]} />
+          <Aktor kim="canE" f={1} t={t} floor={RING_Y} hasar={0.7} keys={[{ t: 0, p: 'stance', X: 470 }, { t: 0.9, p: 'stance' }, { t: 1.05, p: 'stanceLow', o: { torso: 26, head: 20 }, X: 450 }, { t: 1.5, p: 'stance', X: 470 }, { t: 2.55, p: 'stance', X: 500 }, { t: 2.7, p: 'jab', X: 520 }, { t: 2.85, p: 'stance' }, { t: 3.0, p: 'cross', X: 540 }, { t: 3.15, p: 'stance' }, { t: 3.3, p: 'hook', X: 560 }, { t: 3.5, p: 'stance' }, { t: 3.7, p: 'upper', X: 580 }, { t: 4.3, p: 'stance', X: 570 }]} />
+          <RingOn />
+          <Aktor kim="hoca" f={1} t={t} floor={1700} keys={[{ t: 0, p: 'yumrukSik', X: 120 }, { t: 1.3, p: 'cagir', o: { aL1: 120, aL2: 30, head: -10 + kon(t, [[1.3, 2.6]]) } }, { t: 2.6, p: 'yumrukSik' }]} />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#fff" opacity={Math.max(...vur.map((v) => flash(t, v + 0.02))) * 0.6} />
+        </G>
+      ),
+    };
+  },
+  // Annesi o adamı görür (3.4 sn)
+  d4anne: (t) => ({
+    kam: { x: lin(t, 0, 3.4, 470, 490), y: lin(t, 0, 3.4, -240, -290), s: lin(t, 0, 3.4, 1.95, 2.15) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.55} />
+        <Aktor kim="anne" t={t} floor={1700} keys={[{ t: 0, p: 'gul', X: 300 }, { t: 0.9, p: 'gul' }, { t: 1.3, p: 'dur', o: { head: -2 } }, { t: 1.6, p: 'dur', o: { head: -2 + kon(t, [[1.6, 2.9]]) } }]} />
+        <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#c1121f" opacity={t > 1.25 ? 0.12 + 0.05 * Math.sin(t * 8) : 0} />
+      </G>
+    ),
+  }),
+  // "Sonunda... buldum seni." — yalnızca ağız ve çene görünür (2.6 sn)
+  d4golge2: (t) => ({
+    kam: { x: lin(t, 0, 2.6, -850, -880), y: lin(t, 0, 2.6, 40, 20), s: lin(t, 0, 2.6, 2.95, 3.1) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.8} />
+        <Rect x={770} y={640} width={240} height={940} fill="#d9c7a0" opacity={0.28} />
+        <Aktor kim="baba" f={-1} t={t} keys={[{ t: 0, p: 'dur', o: { head: 4 + kon(t, [[0.3, 1.75]]) }, X: 890 }]} />
+        <Defs>
+          <LinearGradient id="golgeYuz" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#030304" stopOpacity="1" />
+            <Stop offset="0.95" stopColor="#030304" stopOpacity="0.97" />
+            <Stop offset="1" stopColor="#030304" stopOpacity="0" />
+          </LinearGradient>
+        </Defs>
+        <Rect x={600} y={500} width={560} height={384} fill="url(#golgeYuz)" />
+        <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={0.28} />
+        <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#c1121f" opacity={t > 1.9 ? 0.16 : 0} />
+      </G>
+    ),
+  }),
+  // Dikkati dağılır: "Anne?" / "Can! Dikkat et!" / "Bitti!" — yumruk yüzüne santimler kala donar (4.4 sn)
+  d4dikkat: (t0) => {
+    const t = Math.min(t0, 3.05);
+    const donuk = t0 >= 3.05;
+    return {
+      kam: t < 2.3 ? { x: -40, y: -150, s: 1.25 } : { x: lin(t, 2.3, 3.05, -40, 130), y: lin(t, 2.3, 3.05, -150, 20), s: lin(t, 2.3, 3.05, 1.25, 1.7) },
+      el: (
+        <G>
+          <Arka src={ART.gym} iw={1200} ih={1000} dim={0.6} />
+          <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#fff3d6" opacity={0.2} />
+          <RingArka />
+          <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', X: 720 }, { t: 1.6, p: 'stance', X: 700 }, { t: 2.3, p: 'stance', o: { torso: -14, aL1: -30 }, X: 690 }, { t: 3.45, p: 'hook', X: 650 }]} />
+          <Aktor kim="canE" f={t < 0.25 ? 1 : -1} t={t} floor={RING_Y} hasar={0.6} keys={[{ t: 0, p: 'stance', X: 500 }, { t: 0.25, p: 'dur', o: { head: -6 } }, { t: 1.0, p: 'dur', o: { head: -10 } }]} />
+          <RingOn />
+          <Aktor kim="anne" t={t} floor={1700} keys={[{ t: 0, p: 'dur', X: 140 }, { t: 0.95, p: 'cagir', o: { aL1: 120, aL2: 30, aR1: 100, aR2: 40, head: -10 + kon(t, [[1.0, 2.3]]) } }]} />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={t > 2.3 ? lin(t, 2.3, 3.05, 0, 0.25) : 0} />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#c1121f" opacity={donuk ? 0.18 : 0} />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#fff" opacity={flash(t0, 3.05)} />
+        </G>
+      ),
+    };
+  },
+  // Karar: donmuş an (12.8 sn)
+  d4karar: (t) => {
+    const v = SAHNELER.d4dikkat(4.0);
+    return { kam: v.kam, el: <G>{v.el}<Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={lin(t, 0, 0.5, 0.1, 0.4)} /></G> };
+  },
 };
 
 type Bolum = { baslikSahne: string; baslik: string; kararSahne: string; kararAn: number; sonAn: number; kart: [string, string][]; sonraki: number; ek?: string; soru?: [string, string] };
 const BOLUMLER: Bolum[] = [
   { baslikSahne: 'b2eldiven', baslik: 'BÖLÜM 2 · İLK DAYAK', kararSahne: 'b2karar', kararAn: 3.7, sonAn: 10.35, sonraki: 3, kart: [['GİZLİCE GİT', 'Annene yalan söyle, antrenmana kaç'], ['GERÇEĞİ ANLAT', 'Onu ikna etmeye çalış']] },
+  { baslikSahne: 'd4kalk', baslik: 'BÖLÜM 4 · DOKUZ', kararSahne: 'd4karar', kararAn: 0.4, sonAn: 6.0, sonraki: 5, ek: 'PEKİ O ADAM KİM?', soru: ['SENCE CAN', 'KURTULACAK MI?'], kart: [['KAÇAR', 'Son anda sıyrılır'], ['YUMRUĞU YER', 'Ve her şey değişir']] },
   { baslikSahne: 'c4kalk', baslik: 'BÖLÜM 4 · DOKUZ', kararSahne: 'c4karar', kararAn: 3.85, sonAn: 8.75, sonraki: 5, ek: 'NEDEN ŞİMDİ GERİ DÖNDÜ?', soru: ['SENCE CAN', 'NE YAPMALI?'], kart: [['DİNLESİN', 'Babasının hikâyesini öğrensin'], ['ARKASINI DÖNSÜN', 'Onu asla affetmesin']] },
   { baslikSahne: 'c3mutfak', baslik: 'BÖLÜM 3 · SON ŞANS', kararSahne: 'c3final', kararAn: 2.95, sonAn: 7.3, sonraki: 4, ek: 'KAYBEDERSE... HER ŞEY BİTER.', soru: ['SENCE CAN', 'KALKACAK MI?'], kart: [['KALKAR', 'Herkesi şaşırtır'], ['KALKAMAZ', 'Ve hikâye bambaşka döner']] },
   { baslikSahne: 'b3gece', baslik: 'BÖLÜM 3 · GİZLİ ANTRENMAN', kararSahne: 'b3karar', kararAn: 0.3, sonAn: 8.5, sonraki: 4, ek: 'VE SENCE ANNESİNE KİM SÖYLEDİ?', kart: [['ÖZÜR DİLE', 'Bırakacağına söz ver'], ['SALONA GÖTÜR', 'Annesi kendi gözüyle görsün']] },
@@ -1156,13 +1251,15 @@ const BOLUMLER: Bolum[] = [
   { baslikSahne: 'vitrin', baslik: 'BÖLÜM 1 · İLK GÜN', kararSahne: 'karar', kararAn: 4.3, sonAn: 9.75, sonraki: 2, kart: [['RİNGE ÇIK', 'Korkmadığını hemen göster'], ['BEKLE, ÖNCE ÖĞREN', 'Sabret, zamanı gelince çık']] },
 ];
 
-const ALT_Y: Record<string, number> = { b2dovus: 230, c4dokuz: 1660, c4kalk: 1640, c4dovus: 1640, c4zafer: 1640, c4karar: 1500, c3soguk: 1640, c3final: 1640 };
+const ALT_Y: Record<string, number> = { b2dovus: 230, d4acilis: 1660, d4kalk: 1640, d4dovus: 1640, d4dikkat: 1660, d4golge: 1500, d4golge2: 1500, d4anne: 1560, c4dokuz: 1660, c4kalk: 1640, c4dovus: 1640, c4zafer: 1640, c4karar: 1500, c3soguk: 1640, c3final: 1640 };
 // Fragman yazıları: [başlangıç, bitiş, metin, y, boyut, renk]
 const FR: Record<string, [number, number, string, number, number?, string?][]> = {
   fr1: [[0.05, 1.5, 'HER EFSANE...', 1480, 104], [1.55, 3.0, 'BİR YERDEN BAŞLAR.', 1480, 104]],
   fr2: [[0.95, 2.4, 'YERE DÜŞERSİN.', 1480, 110]],
   fr3: [[0.0, 0.0, '', 0]],
   b3soguk: [[1.75, 3.4, '3 HAFTA ÖNCE', 990, 120]],
+  d4acilis: [[0.3, 2.4, '9', 640, 320, '#e63946']],
+  d4kalk: [[0.7, 1.9, 'KALKTI!', 1720, 190, '#f2c14e']],
   c4dokuz: [[0.2, 2.6, '9', 640, 320, '#e63946']],
   c4kalk: [[0.7, 1.9, 'KALKTI!', 1720, 190, '#f2c14e']],
   c4baba: [[1.65, 3.6, 'BABASI.', 520, 170, '#e63946']],
@@ -1174,6 +1271,13 @@ const FR: Record<string, [number, number, string, number, number?, string?][]> =
   fr7: [[0.2, 2.6, 'BU HİKÂYEYİ', 880, 120], [1.55, 2.6, 'SEN YAZIYORSUN.', 1020, 120, '#e63946']],
 };
 const ALT: Record<string, Alt[]> = {
+  d4acilis: [[2.0, 3.0, 'anne', 'Kalk... oğlum.']],
+  d4kalk: [[2.0, 3.25, 'mert', 'Bu... imkânsız.']],
+  d4golge: [[0.2, 1.4, '', 'Ama salonda biri...'], [1.65, 2.6, '', '...Can\'ı izliyordu.']],
+  d4dovus: [[1.3, 2.65, 'hoca', 'Şimdi Can! Şimdi!']],
+  d4anne: [[1.6, 2.95, 'anne', 'Hayır... olamaz.']],
+  d4golge2: [[0.3, 1.85, 'yabanci', 'Sonunda... buldum seni.']],
+  d4dikkat: [[0.3, 0.85, 'can', 'Anne?'], [1.0, 2.35, 'anne', 'Can! Dikkat et!'], [2.4, 2.95, 'mert', 'Bitti!']],
   c4dokuz: [[2.25, 3.35, 'anne', 'Kalk... oğlum.']],
   c4kalk: [[2.05, 3.3, 'mert', 'Bu... imkânsız.']],
   c4dovus: [[1.3, 2.65, 'hoca', 'Şimdi Can! Şimdi!']],

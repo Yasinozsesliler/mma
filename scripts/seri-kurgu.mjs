@@ -68,6 +68,17 @@ const BOLUMLER = {
     ['c4baba', 3.6, [['ses:baba-c4b1', 0.2, 1.9], ['heavy', 1.6, 0.8], ['swell', 1.62, 0.4], ['kalp', 2.2, 0.9], ['kalp', 2.9, 0.9]]],
     ['c4karar', 13.4, [['ses:anlatici-c4n2', 0.3, 1.6], ['heavy', 3.8, 0.5], ['swell', 3.85, 0.35], ['tap', 4.3, 0.4], ['tap', 4.9, 0.4], ['ses:anlatici-c4n3', 4.1, 1.6], ['chime', 8.75, 0.35], ['ses:anlatici-c4n4', 8.9, 1.6]]],
   ],
+  // Bölüm 4 v2 (kalkar): Dokuz — maç bitmez, yumruk donar
+  '4': [
+    ['d4acilis', 5.0, [['kalp', 0.0, 0.8], ['ses:anlatici-d4say', 0.3, 1.5], ['kalp', 0.9, 0.8], ['kalp', 1.8, 0.7], ['ses:anne-d4a1', 2.0, 1.5], ['kalp', 3.2, 0.8], ['kalp', 3.7, 0.8], ['kalp', 4.15, 0.8], ['swell', 4.1, 0.35], ['whoosh', 4.65, 0.3]]],
+    ['d4kalk', 3.8, [['roar', 0.3, 0.5], ['crowd_loop', 0.0, 0.3], ['slam', 0.7, 0.45], ['ses:mert-d4m1', 2.0, 1.6]]],
+    ['d4golge', 3.0, [['ses:anlatici-d4n1', 0.2, 1.5], ['kalp', 2.6, 0.7]]],
+    ['d4dovus', 5.4, [['crowd_loop', 0.0, 0.3], ['whoosh', 0.95, 0.35], ['ses:hoca-d4h1', 1.3, 1.6], ['punch1', 2.72, 0.5], ['punch2', 3.02, 0.5], ['punch3', 3.32, 0.5], ['heavy', 3.72, 0.55], ['roar', 3.9, 0.45]]],
+    ['d4anne', 3.4, [['applause', 0.0, 0.3], ['kalp', 1.2, 0.7], ['ses:anne-d4a2', 1.6, 1.6], ['kalp', 3.0, 0.7]]],
+    ['d4golge2', 2.6, [['ses:yabanci-d4y1', 0.3, 1.8], ['heavy', 1.9, 0.6]]],
+    ['d4dikkat', 4.4, [['ses:can-d4c1', 0.3, 1.5], ['ses:anne-d4a3', 1.0, 1.6], ['kalp', 2.1, 0.6], ['ses:mert-d4m2', 2.4, 1.6], ['whoosh', 2.55, 0.45], ['heavy', 3.05, 0.8], ['swell', 3.07, 0.4]]],
+    ['d4karar', 12.8, [['tap', 0.4, 0.4], ['ses:anlatici-d4n3', 0.6, 1.6], ['chime', 6.0, 0.3], ['ses:anlatici-d4n4', 6.2, 1.6]]],
+  ],
   // Sinematik fragman (reklam)
   fr: [
     ['fr1', 3.0, [['heavy', 0.0, 0.45], ['ses:anlatici-f1', 0.3, 1.6]]],
