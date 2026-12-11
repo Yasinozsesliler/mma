@@ -85,6 +85,8 @@ export interface Fighter {
   /** Oluştururken bir kez seçilir, kariyer boyunca değişmez (cm) */
   boy?: number;
   uzanma?: number;
+  /** Duruş: yoksa isimden türetilir (tale.ts); kampta değiştirilebilir */
+  durus?: import('./tale').DurusId;
   stats: Stats;
 }
 
@@ -444,6 +446,8 @@ export interface FightMods {
   ligAd?: string;
   /** Gençlik Yolu: 0 (12 yaş) … 1 (18 yaş); figür küçük ve ince çizilir */
   genc?: number;
+  /** Fizik ve duruş (tape.ts): uzanma farkı (cm), duruş avantajı, rakibin hedeflediği eski sakatlık */
+  fizik?: import('./tape').Fizik;
 }
 
 export interface FightResult {
@@ -535,6 +539,10 @@ export interface FightState {
   /** Her andan sonraki durum fotoğrafı: ekran, akışın gösterildiği noktaya kadar olan durumu çizer (sonucu önceden göstermez). */
   anlar?: FightSnap[];
   kesik: boolean;
+  /** Rakibin eski sakatlığı hedeflediği anlatıldı (tape.ts) */
+  izHedef?: boolean;
+  /** Maç içinde duruş değiştirildi */
+  durusDegisti?: boolean;
   /** Bölgesel hasar: gövde ve bacak (baş hasarı pHasar/oHasar) */
   pBolge?: Bolge;
   oBolge?: Bolge;

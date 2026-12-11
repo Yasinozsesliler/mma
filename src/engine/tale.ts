@@ -26,18 +26,26 @@ export function heightMods(boy: number, siklet: WeightClass): { vurus?: number; 
 export const reachFor = (boy: number, seed: string) => boy + ((hash(seed) >>> 5) % 9) - 2;
 
 /** Oyuncunun fiziği: kayıtlı boy/uzanma kullanılır, maçtan maça değişmez. */
-export function playerPhysique(f: { ad: string; soyad: string; siklet: WeightClass; boy?: number; uzanma?: number }) {
+export function playerPhysique(f: { ad: string; soyad: string; siklet: WeightClass; boy?: number; uzanma?: number; durus?: DurusId }) {
   const base = physique(f.ad + f.soyad, f.siklet);
   const boy = f.boy ?? base.boy;
-  return { ...base, boy, uzanma: f.uzanma ?? reachFor(boy, f.ad + f.soyad) };
+  const durusId = f.durus ?? base.durusId;
+  return { ...base, boy, uzanma: f.uzanma ?? reachFor(boy, f.ad + f.soyad), durusId, durus: DURUS_AD[durusId]() };
 }
+
+export type DurusId = 'orthodox' | 'southpaw' | 'switch';
+export const DURUS_AD: Record<DurusId, () => string> = { orthodox: () => L("Orthodox"), southpaw: () => L("Southpaw (solak)"), switch: () => L("Switch") };
+export const durusOf = (seed: string): DurusId => {
+  const h = hash(seed) >>> 9;
+  return h % 5 === 0 ? 'southpaw' : h % 7 === 0 ? 'switch' : 'orthodox';
+};
 
 export function physique(seed: string, siklet: WeightClass) {
   const h = hash(seed);
   const boy = BASE_BOY[siklet] + ((h % 11) - 5);
   const uzanma = boy + (((h >>> 5) % 13) - 4);
-  const durus = (h >>> 9) % 5 === 0 ? L("Southpaw (solak)") : (h >>> 9) % 7 === 0 ? L("Switch") : L("Orthodox");
-  return { boy, uzanma, durus };
+  const durusId = durusOf(seed);
+  return { boy, uzanma, durus: DURUS_AD[durusId](), durusId };
 }
 
 /** Rakibin yüzü: kimliğinden ve uyruğundan deterministik olarak üretilir. */

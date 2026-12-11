@@ -1,3 +1,4 @@
+import { tapeEdge } from './tape';
 import { L, LOC } from '../i18n';
 import { groundAllowed, legalTactic, SPORT_TACTICS, strikesAllowed } from './sportRules';
 import { SUBMISSIONS } from './data';
@@ -210,8 +211,16 @@ function addRegion(fs: FightState, victim: Side, dmg: number, t: Tactic) {
   const b: Bolge = (victim === 'o' ? fs.oBolge : fs.pBolge) ?? { govde: 0, bacak: 0 };
   const once = { ...b };
   const h = (x: 'bacakZayif' | 'govdeHassas') => (victim === 'o' && hasHabit(fs, x) ? 1.5 : 1);
-  b.bacak = clamp(b.bacak + dmg * bacakPay * 1.6 * SC * h('bacakZayif'), 0, 100);
-  b.govde = clamp(b.govde + dmg * govdePay * 1.6 * SC * h('govdeHassas'), 0, 100);
+  // Rakip oyuncunun eski sakatlığını hedefliyorsa o bölgeye daha çok iner (tape.ts).
+  const iz = victim === 'p' ? fs.mods.fizik?.hedefIz : undefined;
+  const izB = iz === 'hiz' || iz === 'gures' ? 1.4 : 1;
+  const izG = iz === 'kondisyon' ? 1.4 : 1;
+  if (iz && !fs.izHedef && dmg > 4) {
+    fs.izHedef = true;
+    fs.log.push(L("🎯 {0} hep aynı yere vuruyor: eski sakatlığını biliyor!", [fs.oAd]));
+  }
+  b.bacak = clamp(b.bacak + dmg * bacakPay * 1.6 * SC * h('bacakZayif') * izB, 0, 100);
+  b.govde = clamp(b.govde + dmg * govdePay * 1.6 * SC * h('govdeHassas') * izG, 0, 100);
   if (victim === 'o') fs.oBolge = b;
   else fs.pBolge = b;
   noteRegion(fs, victim, once, b);
@@ -242,7 +251,8 @@ function sideDom(fs: FightState, s: Side) {
 
 function addDmg(fs: FightState, victim: Side, d0: number) {
   // Puan planı: savunmaya öncelik, daha az hasar.
-  const d = d0 * SC * (victim === 'p' && fs.mods.plan === 'puan' ? (fs.mods.planUyum ? 0.85 : 0.92) : 1);
+  const iz = victim === 'p' ? fs.mods.fizik?.hedefIz : undefined;
+  const d = d0 * SC * (victim === 'p' && fs.mods.plan === 'puan' ? (fs.mods.planUyum ? 0.85 : 0.92) : 1) * (iz === 'cene' || iz === 'iq' ? 1.08 : 1);
   if (victim === 'p') fs.pHasar = clamp(fs.pHasar + d, 0, 100);
   else fs.oHasar = clamp(fs.oHasar + d, 0, 100);
   // Darbe almak nefesi de keser (özellikle gövdeye).
@@ -456,6 +466,7 @@ function takedownBeat(fs: FightState, shooter: Side, beat: number): boolean {
     p += planBonus(fs.mods, 'takedown', fs.raunt) - (fs.okunma ?? 0) * 1.5 + anlik(fs) * 1.5 - Math.min(0.2, Math.max(0, n - 3) * 0.022) + habitEdge(fs, 'takedown') * 1.5;
     if (n === 6) fs.log.push(L("🧠 {0} dalışlarını çözmeye başladı; kalçası hep geride, sprawl’a hazır.", [fs.oAd]));
   }
+  p += tapeEdge(fs.mods.fizik, 'takedown', shooter) * (shooter === 'p' ? 1.5 : -1.5);
   p = clamp(p, 0.08, 0.78);
   const ok = chance(p);
   const grapple = !strikesAllowed(fs.mods.kural);
@@ -479,7 +490,7 @@ function clinchBeat(fs: FightState, beat: number): boolean {
   const O = sideDom(fs, 'o');
   const pc = P.striking * 0.5 + P.wrestling * 0.5;
   const oc = O.striking * 0.5 + O.wrestling * 0.5;
-  let r = pc / (pc + oc) + ADV[fs.taktik!][fs.rakipTaktik!] - (fs.okunma ?? 0) + anlik(fs) + habitEdge(fs, fs.taktik!) + noise(0.09);
+  let r = pc / (pc + oc) + ADV[fs.taktik!][fs.rakipTaktik!] - (fs.okunma ?? 0) + anlik(fs) + habitEdge(fs, fs.taktik!) + tapeEdge(fs.mods.fizik, fs.taktik!) - tapeEdge(fs.mods.fizik, fs.rakipTaktik!, 'o') + noise(0.09);
   if (fs.taktik === 'clinch') r += planBonus(fs.mods, 'clinch', fs.raunt);
   const w: Side = r >= 0.5 ? 'p' : 'o';
   drain(fs, 'p', 'clinch');
@@ -523,7 +534,7 @@ function strikeBeat(fs: FightState, beat: number): boolean {
   const O = sideDom(fs, 'o');
   const pt = fs.taktik!;
   const ot = fs.rakipTaktik!;
-  let r = P.striking / (P.striking + O.striking) + ADV[pt][ot] + planBonus(fs.mods, pt, fs.raunt) - (fs.okunma ?? 0) + anlik(fs) + habitEdge(fs, pt) + noise(0.1);
+  let r = P.striking / (P.striking + O.striking) + ADV[pt][ot] + planBonus(fs.mods, pt, fs.raunt) - (fs.okunma ?? 0) + anlik(fs) + habitEdge(fs, pt) + tapeEdge(fs.mods.fizik, pt) - tapeEdge(fs.mods.fizik, ot, 'o') + noise(0.1);
   drain(fs, 'p', pt);
   drain(fs, 'o', ot);
   // Hakemler kafesi kontrol eden, ileri yürüyen tarafı ödüllendirir.
@@ -811,6 +822,27 @@ function specialMove(fs: FightState, t: TechDef): string {
 }
 
 const DECISIONS: DecDef[] = [
+  {
+    tip: 'durus',
+    // Ayakta kaybediyorsan ve duruşunu henüz değiştirmediysen: köşe "duruş değiştir" diye bağırır.
+    agirlik: (fs) => (!fs.durusDegisti && fs.mods.fizik && fs.raunt >= 2 && strikesAllowed(fs.mods.kural) && (fs.taktikBasari.baski ?? 0) + (fs.taktikBasari.kontra ?? 0) + (fs.taktikBasari.mesafe ?? 0) <= -2 ? 3 : 0),
+    metin: (fs) => L("🔄 {0} sağ elini hep aynı açıdan sokuyor. Köşen bağırıyor: \"Duruşunu değiştir!\"", [fs.oAd]),
+    secenekler: (fs) => [
+      {
+        ad: fs.mods.fizik?.pDurus === 'southpaw' ? L("Orthodox'a geç") : L("Solak duruşa geç"),
+        aciklama: L("Açıyı bozar. Alışık değilsen ilk anlar sakar geçer."),
+        apply: (f) => {
+          const z = f.mods.fizik!;
+          const usta = z.pDurus === 'switch' || pStatsOf(f).iq >= 65;
+          z.pDurus = z.pDurus === 'southpaw' ? 'orthodox' : 'southpaw';
+          f.durusDegisti = true;
+          boost(f, usta ? 0.07 : -0.02, 2);
+          return usta ? L("Duruş değiştirdin, {0} açıyı kaybetti!", [f.oAd]) : L("Duruş değiştirdin ama ayakların karıştı. Bir iki an sürer.");
+        },
+      },
+      { ad: L("Duruşunu koru"), aciklama: L("Bildiğin yerde kal, savunmayı sıkılaştır."), apply: (f) => ((f.durusDegisti = true), boost(f, 0.02, 1), L("Gardını yükselttin, aynı açıdan devam.")) },
+    ],
+  },
   {
     tip: 'ozel',
     agirlik: (fs) => (knownOf(fs, 'ozel').length && !fs.ozelKullanildi ? 1.4 + techLv(fs, bestSpecial(fs.mods.teknik)!.id) * 0.3 : 0),

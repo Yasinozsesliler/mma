@@ -85,6 +85,7 @@ import { perkPointsFree } from '../engine/perks';
 import { SpecialEventCard } from './SpecialEventCard';
 import { LeagueCard } from './LeagueCard';
 import { GymLeagueCard } from './GymLeagueCard';
+import { StanceCard } from './StanceCard';
 import { ChampionHourCard } from './ChampionHourCard';
 import { NotifyAsk } from './NotifyAsk';
 import { RecordChase } from './RecordsPanel';
@@ -1047,6 +1048,7 @@ export function CampScreen({ s, act }: { s: GameState; act: Act }) {
     <Screen footer={<Button label={k.iptal ? L("Geri dön") : L("Yüz yüze gel")} icon={k.iptal ? 'arrow-left' : 'account-multiple'} tone={k.iptal ? 'ghost' : 'gold'} onPress={() => choose(0)} />}>
       {header}
       <TaleOfTape s={s} />
+      <StanceCard s={s} act={act} />
       <Card accent={k.iptal || k.ucretCeza ? C.red : C.gold}>
         {k.tartiMetni!
           .split('\n')
