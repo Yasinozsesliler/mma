@@ -100,9 +100,17 @@ const MT_STRIKE: Partial<Record<Tactic, string[]>> = {
     L("{A} ensesinden çekip dizi yüze gönderdi!"),
   ],
 };
+/** Çıplak el: eldiven yok, kesik ve ezik çok */
+const CIPLAK_STRIKE: Partial<Record<Tactic, string[]>> = {
+  baski: [L("{A} çıplak yumruklarla üstüne yürüdü, {B} kaşından kan fışkırıyor!"), L("{A} kısa bir sağla {B} dövüşçüsünün burnunu ezdi!"), L("{A} iki yumrukla {B} dövüşçüsünü iplere dayadı; eklem eklem ses geliyor!")],
+  kontra: [L("{A} {B} gelirken çıplak sağ kroşeyi patlattı!"), L("{A} kaçıp kontrasını gönderdi; {B} elmacık kemiğini tutuyor!")],
+  mesafe: [L("{A} sert jablarla {B} dövüşçüsünün gözünü kapattı."), L("{A} mesafede kalıp {B} dövüşçüsünün kaşına uzun yumruklar gönderiyor.")],
+  clinch: [L("{A} klinçte serbest koluyla üç kısa yumruk gömdü!"), L("{A} ensesinden tutup kısa aparkatlarla {B} dövüşçüsünü yordu.")],
+};
+
 /** Ligde vuruş anlatımı: boks ve Muay Thai'ye özel cümleler (MMA'da STRIKE) */
 export function sportStrikeLine(kural: import('./sportRules').Sport | undefined, att: Side, tactic: Tactic, names: Record<Side, string>) {
-  const pool = kural === 'boks' ? BOKS_STRIKE[tactic] : kural === 'muaythai' ? MT_STRIKE[tactic] : undefined;
+  const pool = kural === 'ciplak' ? CIPLAK_STRIKE[tactic] ?? BOKS_STRIKE[tactic] : kural === 'boks' ? BOKS_STRIKE[tactic] : kural === 'muaythai' ? MT_STRIKE[tactic] : undefined;
   if (!pool?.length) return strikeLine(att, tactic, names);
   const def: Side = att === 'p' ? 'o' : 'p';
   return fill(pick(pool), { A: names[att], B: names[def] });
@@ -185,6 +193,12 @@ export const TACTICS: Record<Tactic, { ad: string; aciklama: string }> = {
 
 /** Dövüş sporları liginde taktiklerin o spora uygun adı ve açıklaması (MMA'da TACTICS). */
 const SPORT_TACTIC_TEXT: Partial<Record<import('./sportRules').Sport, Partial<Record<Tactic, () => { ad: string; aciklama: string }>>>> = {
+  ciplak: {
+    baski: () => ({ ad: L("Üstüne yürü"), aciklama: L("Çıplak yumruklar kaş açar. Çok hasar, çok kesik, çok yorgunluk.") }),
+    kontra: () => ({ ad: L("Kontra bekle"), aciklama: L("Gelirken çeneye: eldivensiz tek temiz yumruk yeter.") }),
+    mesafe: () => ({ ad: L("Jabla kaşı aç"), aciklama: L("Mesafede kal, uzun yumruklarla göz ve kaşı hedefle.") }),
+    clinch: () => ({ ad: L("Klinçte vur"), aciklama: L("Ensesinden tut, serbest kolla kısa yumruklar. Hakem kısa sürede ayırır.") }),
+  },
   boks: {
     baski: () => ({ ad: L("Baskı kur"), aciklama: L("İleri yürü, rakibi iplere daya. Çok hasar, çok yorgunluk.") }),
     kontra: () => ({ ad: L("Kontra bekle"), aciklama: L("Rakip gelsin, açığını kontra yumrukla cezalandır.") }),
@@ -211,14 +225,14 @@ export const tacticText = (kural: import('./sportRules').Sport | undefined, t: T
 
 /** Kritik an seçeneğinin o spordaki adı (boksta 'clinch' yerine sarılmak) */
 export function criticalLabel(kind: keyof typeof CRITICAL_OPTIONS, i: number, kural?: import('./sportRules').Sport): { ad: string; aciklama: string } {
-  if (kural === 'boks' && kind === 'sarsildin' && i === 0) return { ad: L("Sarıl, zaman kazan"), aciklama: L("Rakibine sarıl, hakem ayırana kadar kafanı toparla.") };
+  if ((kural === 'boks' || kural === 'ciplak') && kind === 'sarsildin' && i === 0) return { ad: L("Sarıl, zaman kazan"), aciklama: L("Rakibine sarıl, hakem ayırana kadar kafanı toparla.") };
   return CRITICAL_OPTIONS[kind][i];
 }
 
 /** Kritik anda bu maçta gösterilecek seçeneklerin sırası (boks ve Muay Thai'de 'yere indir' yok) */
 export function criticalChoices(kind: keyof typeof CRITICAL_OPTIONS, kural?: import('./sportRules').Sport): number[] {
   const all = CRITICAL_OPTIONS[kind].map((_, i) => i);
-  if ((kural === 'boks' || kural === 'muaythai') && kind === 'rakipSersem') return [0, 1];
+  if ((kural === 'boks' || kural === 'muaythai' || kural === 'ciplak') && kind === 'rakipSersem') return [0, 1];
   return all;
 }
 

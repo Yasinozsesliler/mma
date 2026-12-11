@@ -7,7 +7,7 @@ import { AJAN, BUTCE_AD, BUTCE_IKON, BUTCELER, basinOf, budgetEffect, butceOf, f
 import { LinearGradient } from 'expo-linear-gradient';
 import { legacyScore } from '../engine/legacy';
 import type { GameState } from '../engine/types';
-import { L } from '../i18n';
+import { L, LOC } from '../i18n';
 import { loadAllSlots } from '../storage';
 import type { Act } from './GameScreens';
 import { Card, Icon, type IconName } from './components';
@@ -248,6 +248,13 @@ export function KariyerMasasi({ s, act }: { s: GameState; act: Act }) {
               );
             })}
           </View>
+          {d.podcast || s.uluslar?.kupa ? (
+            <View>
+              <Text style={st.h}>{L("MEDYA VE MİLLİ TAKIM")}</Text>
+              {d.podcast ? <Text style={st.sub}>{L("🎙️ Podcast'in: {0} bölüm · {1} dinleyici", [d.podcast.bolum, d.podcast.dinleyici.toLocaleString(LOC)])}</Text> : null}
+              {s.uluslar?.kupa ? <Text style={st.sub}>{L("🌍 Ülkeler Kupası: {0} kupa", [s.uluslar.kupa])}</Text> : null}
+            </View>
+          ) : null}
           <View>
             <Text style={st.h}>{L("SADAKAT")}</Text>
             <Bar label={loyaltyLabel(sad)} v={Math.round((sad + 100) / 2)} color={C.gold} />

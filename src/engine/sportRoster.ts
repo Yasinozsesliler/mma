@@ -16,6 +16,7 @@ const HOME: Record<Sport, string[]> = {
   muaythai: ['Tayland', 'Hollanda', 'Brezilya', 'Japonya'],
   grappling: ['Brezilya', 'ABD', 'Japonya', 'Rusya'],
   gures: ['Türkiye', 'İran', 'Rusya', 'Gürcistan', 'ABD'],
+  ciplak: ['ABD', 'Birleşik Krallık', 'İrlanda', 'Rusya', 'Polonya', 'Brezilya'],
 };
 
 function person(s: GameState, sp: Sport, i: number, used: Set<string>): LigKisi {

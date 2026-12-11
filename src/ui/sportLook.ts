@@ -5,7 +5,7 @@ import type { Sport } from '../engine/sportRules';
 import type { Kit } from './rig';
 
 /** Grappling: eldivensiz, rashguard; güreş: eldivensiz, mayo (singlet) */
-export const sportKit = (kit: Kit, kural?: Sport): Kit => (kural === 'grappling' ? { ...kit, bare: true, ust: 'rash' } : kural === 'gures' ? { ...kit, bare: true, ust: 'singlet' } : kit);
+export const sportKit = (kit: Kit, kural?: Sport): Kit => (kural === 'ciplak' ? { ...kit, bare: true } : kural === 'grappling' ? { ...kit, bare: true, ust: 'rash' } : kural === 'gures' ? { ...kit, bare: true, ust: 'singlet' } : kit);
 export const youthLook = (look: Appearance, genc?: number): Appearance => (genc == null ? look : { ...look, sakal: 'yok', yara: false, dovme: false });
 /** Figürün boyu (1 = yetişkin) */
 export const youthScale = (genc?: number) => (genc == null ? 1 : 0.8 + 0.2 * Math.max(0, Math.min(1, genc)));

@@ -1,4 +1,6 @@
 // Kafes sahnesi: eklemli dövüşçüler ve hakem, maç akışındaki her olayı koreografiyle canlandırır.
+import { ringSport } from '../engine/sportRules';
+import { ArenaTheme } from './arenaTheme';
 import { sportKit, youthBuild, youthLook, youthScale } from './sportLook';
 import { L as tL, LOC } from '../i18n';
 import { announce } from '../announcer';
@@ -722,8 +724,9 @@ export function CageView({
             {/* Sabit katmanlar yalnızca genişlik değişince yeniden çizilir; seyirci yalnızca coşku anlarında hareket eder */}
             {art ? <ArtCrowd w={w} hp={low ? 0 : hp} t={!low && hp ? tNow : 0} tier={arena?.tier} tint={arena?.tint} /> : null}
             <Stands w={w} tier={arena?.tier} logo={arena?.logo} renk={arena?.renk} />
+            {(arena?.tier ?? 0) >= 1 && (arena?.sehir || arena?.logo) ? <ArenaTheme x={w / 2 - 38} y={3} w={76} sehir={arena?.sehir} renk={arena?.renk ?? '#e63946'} logo={arena?.logo} W={w} bannerTop={2} bannerH={46} /> : null}
             {art ? null : <Crowd w={w} hp={low ? 0 : hp} t={!low && hp ? tNow : 0} tier={arena?.tier} />}
-            <CageBack w={w} tint={tint} tier={arena?.tier} logo={arena?.logo} renk={arena?.renk} ring={fs.mods?.kural === 'boks' || fs.mods?.kural === 'muaythai'} mat={fs.mods?.kural === 'grappling' || fs.mods?.kural === 'gures'} />
+            <CageBack w={w} tint={tint} tier={arena?.tier} logo={arena?.logo} renk={arena?.renk} ring={ringSport(fs.mods?.kural)} mat={fs.mods?.kural === 'grappling' || fs.mods?.kural === 'gures'} />
             {stains.current.map((s2, i) => (
               <Ellipse key={`s${i}`} cx={s2.x} cy={s2.y} rx={s2.r * 1.4} ry={s2.r * 0.5} fill="#7a0d12" opacity={s2.o} />
             ))}

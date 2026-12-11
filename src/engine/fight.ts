@@ -171,6 +171,7 @@ export function startFight(opts: {
     kose: null,
     durum: 'taktik',
     kesik: false,
+    salon: clamp(45 + (opts.opp.memleket ? 20 : 0) + (opts.anaMac ? 10 : 0) + (opts.unvanMaci ? 10 : 0), 0, 90),
     mods: opts.mods,
     unvanMaci: opts.unvanMaci,
     anaMac: opts.anaMac,
@@ -252,18 +253,19 @@ function sideDom(fs: FightState, s: Side) {
 function addDmg(fs: FightState, victim: Side, d0: number) {
   // Puan planı: savunmaya öncelik, daha az hasar.
   const iz = victim === 'p' ? fs.mods.fizik?.hedefIz : undefined;
-  const d = d0 * SC * (victim === 'p' && fs.mods.plan === 'puan' ? (fs.mods.planUyum ? 0.85 : 0.92) : 1) * (iz === 'cene' || iz === 'iq' ? 1.08 : 1);
+  const ciplak = fs.mods.kural === 'ciplak';
+  const d = d0 * SC * (victim === 'p' && fs.mods.plan === 'puan' ? (fs.mods.planUyum ? 0.85 : 0.92) : 1) * (iz === 'cene' || iz === 'iq' ? 1.08 : 1) * (ciplak ? 1.2 : 1);
   if (victim === 'p') fs.pHasar = clamp(fs.pHasar + d, 0, 100);
   else fs.oHasar = clamp(fs.oHasar + d, 0, 100);
   // Darbe almak nefesi de keser (özellikle gövdeye).
   if (victim === 'p') fs.pKondisyon = clamp(fs.pKondisyon - d * 0.4, 5, 100);
   else fs.oKondisyon = clamp(fs.oKondisyon - d * 0.4, 5, 100);
-  if (victim === 'p' && !fs.kesik && fs.pHasar > 35 && chance(0.06 * (1 + (fs.mods.kesikRisk ?? 0)) * (1 - (fs.mods.cutman ?? 0) * 0.2))) {
+  if (victim === 'p' && !fs.kesik && fs.pHasar > (ciplak ? 20 : 35) && chance(0.06 * (ciplak ? 2.5 : 1) * (1 + (fs.mods.kesikRisk ?? 0)) * (1 - (fs.mods.cutman ?? 0) * 0.2))) {
     fs.kesik = true;
     fs.log.push(L("🩸 Kaşının üstünde kesik açıldı! Kan gözüne akıyor."));
     moment(fs, '🩸', L("Kaşın açıldı, gözüne akan kanla dövüşmeye devam ettin."), 3, false);
   }
-  if (victim === 'o' && !fs.oKesik && fs.oHasar > 35 && chance(0.05)) {
+  if (victim === 'o' && !fs.oKesik && fs.oHasar > (ciplak ? 20 : 35) && chance(ciplak ? 0.13 : 0.05)) {
     fs.oKesik = true;
     fs.log.push(L("🩸 {0} kaşından kan akıyor! Doktor gözünü ayırmıyor.", [fs.oAd]));
     moment(fs, '🩸', L("{0} rakibinin kaşını açtın.", [fs.oAd]), 3, true);
@@ -281,6 +283,19 @@ export function topMoments(fs: FightState) {
   const best = all.map((m, i) => ({ m, i })).sort((a, b) => b.m.puan - a.m.puan || a.i - b.i).slice(0, 3);
   return best.sort((a, b) => a.i - b.i).map((x) => x.m);
 }
+
+/** Salonun sesi: aksiyon coşturur, kaçış ve bekleyiş ıslıklatır. Eşik geçişleri bir kez anlatılır. */
+function crowd(fs: FightState, d: number) {
+  if (fs.salon == null) return;
+  fs.salon = clamp(fs.salon + d, 0, 100);
+  const durum: -1 | 0 | 1 = fs.salon >= 75 ? 1 : fs.salon <= 25 ? -1 : 0;
+  if (durum !== (fs.salonDurum ?? 0) && durum !== 0) {
+    fs.log.push(durum === 1 ? L("🏟️ Salon ayağa kalktı! Baskı yapan taraf coşkuyla besleniyor.") : L("📢 Salon ıslıklıyor! Jüri kaçan tarafı cezalandırabilir."));
+  }
+  fs.salonDurum = durum;
+}
+/** Ayakta salon baskı yapanı besler. */
+const crowdEdge = (fs: FightState, t: Tactic) => ((fs.salon ?? 50) >= 75 && t === 'baski' ? 0.02 : 0);
 
 function addPts(fs: FightState, s: Side, v0: number) {
   const v = v0 * SC;
@@ -355,6 +370,7 @@ function rockCheck(fs: FightState, victim: Side, dmg: number, beat: number): boo
   if (victim === 'o' && fs.mods.plan === 'puan') p *= 0.85;
   if (victim === 'o' && fs.mods.kimlik === 'nakavtci') p *= 1.05;
   if (!chance(p)) return false;
+  crowd(fs, 18);
   const att = other(victim);
   const kd = chance(0.5);
   if (kd) {
@@ -378,6 +394,8 @@ function rockCheck(fs: FightState, victim: Side, dmg: number, beat: number): boo
     return true;
   }
   setCritical(fs, victim === 'o' ? 'rakipSersem' : 'sarsildin');
+  fs.gongYakin = victim === 'p' && fs.vurusSira >= BEATS - 1 && !fs.sonuc;
+  if (fs.gongYakin) fs.kritikMetni += ' ' + L("⏱️ Rauntun bitmesine saniyeler var: dayan, gong seni kurtarsın!");
   return true;
 }
 
@@ -479,6 +497,7 @@ function takedownBeat(fs: FightState, shooter: Side, beat: number): boolean {
     if (!grapple) addDmg(fs, shooter, tD === 'kontra' || tD === 'mesafe' ? 4 : 2);
     return false;
   }
+  crowd(fs, 4);
   // Güreş ve grappling'de indirme ayrıca puan
   if (grapple) addPts(fs, shooter, 1.2);
   addPts(fs, shooter, 1);
@@ -510,7 +529,7 @@ function clinchBeat(fs: FightState, beat: number): boolean {
     drain(fs, other(w), 'clinch', 2);
     return false;
   }
-  if (chance(0.2) && W.wrestling > 35) {
+  if (kural !== 'ciplak' && chance(0.2) && W.wrestling > 35) {
     // Muay Thai: yere indirme yok; süpürme puan getirir
     if (!groundAllowed(kural)) {
       fs.log.push(L("{0} klinçte rakibini süpürüp mindere düşürdü! Puan.", [names(fs)[w]]));
@@ -534,7 +553,9 @@ function strikeBeat(fs: FightState, beat: number): boolean {
   const O = sideDom(fs, 'o');
   const pt = fs.taktik!;
   const ot = fs.rakipTaktik!;
-  let r = P.striking / (P.striking + O.striking) + ADV[pt][ot] + planBonus(fs.mods, pt, fs.raunt) - (fs.okunma ?? 0) + anlik(fs) + habitEdge(fs, pt) + tapeEdge(fs.mods.fizik, pt) - tapeEdge(fs.mods.fizik, ot, 'o') + noise(0.1);
+  let r = P.striking / (P.striking + O.striking) + ADV[pt][ot] + planBonus(fs.mods, pt, fs.raunt) - (fs.okunma ?? 0) + anlik(fs) + habitEdge(fs, pt) + tapeEdge(fs.mods.fizik, pt) - tapeEdge(fs.mods.fizik, ot, 'o') + crowdEdge(fs, pt) - crowdEdge(fs, ot) + noise(0.1);
+  if (pt === 'mesafe' && ot === 'mesafe') crowd(fs, -6);
+  else if (pt === 'baski' || ot === 'baski') crowd(fs, 3);
   drain(fs, 'p', pt);
   drain(fs, 'o', ot);
   // Hakemler kafesi kontrol eden, ileri yürüyen tarafı ödüllendirir.
@@ -542,6 +563,7 @@ function strikeBeat(fs: FightState, beat: number): boolean {
   if (ot === 'baski') addPts(fs, 'o', 0.25);
   const margin = Math.abs(r - 0.5);
   if (margin < 0.025) {
+    crowd(fs, -4);
     fs.log.push(evenLine());
     addPts(fs, 'p', 0.4);
     addPts(fs, 'o', 0.4);
@@ -571,7 +593,7 @@ function beat(fs: FightState, i: number): boolean {
   const kural = fs.mods.kural;
   // Boks: yalnızca ayakta vuruş; Muay Thai: vuruş ve klinç (indirme yok)
   if (kural === 'boks') return strikeBeat(fs, i);
-  if (kural === 'muaythai') return pt === 'clinch' || ot === 'clinch' ? clinchBeat(fs, i) : strikeBeat(fs, i);
+  if (kural === 'muaythai' || kural === 'ciplak') return pt === 'clinch' || ot === 'clinch' ? clinchBeat(fs, i) : strikeBeat(fs, i);
   // Grappling ve güreş: dalış, klinç ya da el kavgası (vuruş yok)
   if (kural) {
     if (pt === 'takedown' || ot === 'takedown') {
@@ -673,7 +695,7 @@ function oppTactic(fs: FightState): Tactic {
 /** Akış ekranı için durum fotoğrafı. */
 function snap(fs: FightState) {
   fs.anlar = fs.anlar ?? [];
-  fs.anlar.push({ i: fs.log.length, pP: fs.pPuan, oP: fs.oPuan, pH: fs.pHasar, oH: fs.oHasar, pK: fs.pKondisyon, oK: fs.oKondisyon, dk: fs.vurusSira });
+  fs.anlar.push({ i: fs.log.length, pP: fs.pPuan, oP: fs.oPuan, pH: fs.pHasar, oH: fs.oHasar, pK: fs.pKondisyon, oK: fs.oKondisyon, dk: fs.vurusSira, sl: fs.salon });
 }
 
 const anlik = (fs: FightState) => (fs.anlik && fs.anlik.kalan > 0 ? fs.anlik.v : 0);
@@ -702,6 +724,7 @@ function runBeats(fs: FightState) {
         fs.log.push(L("🔄 {0} oyununu değiştirdi: {1}.", [fs.oAd, tacticText(fs.mods.kural, yeni).ad.toLocaleLowerCase(LOC)]));
       }
     }
+    if (i === BEATS - 2 && lastSeconds(fs)) return;
     if (i < BEATS - 1 && maybeDecision(fs)) return;
   }
   endRound(fs);
@@ -822,6 +845,31 @@ function specialMove(fs: FightState, t: TechDef): string {
 }
 
 const DECISIONS: DecDef[] = [
+  {
+    tip: 'son30',
+    // Yalnızca lastSeconds() açar (rastgele havuzda yok)
+    agirlik: () => 0,
+    metin: (fs) => L("⏱️ SON 30 SANİYE! Raunt başa baş. Köşen bağırıyor: \"Jüriye son sözü sen söyle!\" ({0})", [fs.pPuan >= fs.oPuan ? L("hafif öndesin") : L("hafif geridesin")]),
+    secenekler: () => [
+      {
+        ad: L("Patla!"),
+        aciklama: L("Son saniyelerde her şeyini ver: jüri son izlenimi hatırlar. Nefesin gider, karşı atağa açılırsın."),
+        apply: (fs) => {
+          fs.pKondisyon = clamp(fs.pKondisyon - 10, 5, 100);
+          crowd(fs, 12);
+          if (chance(0.72 + (fs.pKondisyon - 50) / 250)) {
+            fs.pPuan += 1.6;
+            moment(fs, '⏱️', L("{0}. rauntun son saniyelerinde patladın, raundu çaldın.", [fs.raunt]), 3, true);
+            return strikesAllowed(fs.mods.kural) ? L("Son 30 saniyede kombinasyon üstüne kombinasyon! Salon ayakta, jüri not alıyor.") : L("Son 30 saniyede dalış üstüne dalış, pozisyon üstüne pozisyon! Salon ayakta, hakemler not alıyor.");
+          }
+          addDmg(fs, 'p', 6);
+          fs.oPuan += 0.8;
+          return strikesAllowed(fs.mods.kural) ? L("Patladın ama {0} kontrayla karşıladı. Son izlenim onun oldu.", [fs.oAd]) : L("Patladın ama {0} dalışını savunup seni çevirdi. Son izlenim onun oldu.", [fs.oAd]);
+        },
+      },
+      { ad: L("Sakin bitir"), aciklama: L("Gardını koru, nefesini topla. Raundu jüriye bırakırsın."), apply: (fs) => ((fs.pKondisyon = clamp(fs.pKondisyon + 4, 5, 100)), L("Rauntu temiz kapattın, nefesini topladın.")) },
+    ],
+  },
   {
     tip: 'durus',
     // Ayakta kaybediyorsan ve duruşunu henüz değiştirmediysen: köşe "duruş değiştir" diye bağırır.
@@ -1023,6 +1071,7 @@ const DEC_RULES: Record<import('./sportRules').Sport, Partial<Record<string, num
   muaythai: { kontra_firsat: [2], nefes: [], bacak_sok: [1], kes_zorla: [], rakip_yorgun: [1], acik: [], seyirci: [], provokasyon: [], kesik: [] },
   grappling: { nefes: [0], rakip_yorgun: [0, 2], seyirci: [], sub_karar: [] },
   gures: { nefes: [0], rakip_yorgun: [0, 2], seyirci: [] },
+  ciplak: { kontra_firsat: [2], nefes: [2], kes_zorla: [], rakip_yorgun: [1], acik: [], seyirci: [], provokasyon: [], kesik: [2] },
 };
 /** Karar anının bu maçtaki seçenekleri (lig kuralına göre süzülmüş; gösterim ve uygulama aynı listeyi kullanır) */
 function decOptions(fs: FightState, d: DecDef): DecOpt[] {
@@ -1036,6 +1085,18 @@ function decOptions(fs: FightState, d: DecDef): DecOpt[] {
 }
 
 /** Anlar arasında, bekleme süresi dolduysa ~%30 ihtimalle bağlama uygun bir karar anı çıkar. */
+/** Raunt çalma: başa baş giden rauntun son 30 saniyesinde köşe "patla mı, sakin mi?" diye sorar. */
+function lastSeconds(fs: FightState): boolean {
+  if (fs.sonSaniye === fs.raunt || fs.durum !== 'taktik') return false;
+  if (Math.abs(fs.pPuan - fs.oPuan) > 1.4 || !chance(0.5)) return false;
+  const d = DECISIONS.find((x) => x.tip === 'son30')!;
+  fs.sonSaniye = fs.raunt;
+  fs.karar = { tip: d.tip, metin: d.metin(fs), secenekler: decOptions(fs, d).map(({ ad, aciklama }) => ({ ad, aciklama })) };
+  fs.durum = 'karar';
+  fs.kararSayac = 0;
+  return true;
+}
+
 function maybeDecision(fs: FightState): boolean {
   if ((fs.kararSayac ?? 0) < 2 || !chance(0.3)) return false;
   const k = fs.mods.kural;
@@ -1241,13 +1302,20 @@ export function resolveCritical(prev: FightState, choice: number, q = 0.5): Figh
     if (choice === 0) survive = 0.62 + (P.wrestling - O.striking) / 180 + fs.pStats.cene / 400;
     else if (choice === 1) survive = 0.55 + (fs.pStats.hiz - o.hiz) / 150 + fs.pKondisyon / 500;
     else survive = 0.4;
+    // Gong yakın: hayatta kalmak için yalnızca birkaç saniye dayanmak yeter
+    const gong = !!fs.gongYakin;
+    fs.gongYakin = false;
+    if (gong && choice !== 2) survive += 0.25;
     if (choice === 2 && chance(0.3 + (P.power - O.power) / 250 + add * 0.7)) {
       fs.log.push(L("🔥 İnanılmaz! Sarsılmışken savurduğun sağ el {0} dövüşçüsünü de sarstı!", [fs.oAd]));
       moment(fs, '🔥', L("Sarsılmışken savurduğun sağ el {0} dövüşçüsünü de sarstı!", [fs.oAd]), 7, true);
       addDmg(fs, 'o', 13);
       if (rockCheck(fs, 'o', 16, b)) return fs;
     } else if (chance(clamp(survive + add, 0.12, 0.93))) {
-      moment(fs, '💪', L("Ağır sarsıldın ama dişini sıkıp raundu kurtardın."), 4, true);
+      if (gong) {
+        fs.log.push(L("🔔 GONG! Son saniyelere tutundun, gong seni kurtardı. Köşene yürürken bacakların titriyor."));
+        moment(fs, '🔔', L("{0}. rauntta yıkılmak üzereydin, gong seni kurtardı.", [fs.raunt]), 5, true);
+      } else moment(fs, '💪', L("Ağır sarsıldın ama dişini sıkıp raundu kurtardın."), 4, true);
       fs.log.push(
         choice === 0
           ? L("Rakibine sarıldın, kafanı yasladın. Saniyeler geçiyor… toparlanıyorsun.")
@@ -1324,6 +1392,14 @@ export function resolveCritical(prev: FightState, choice: number, q = 0.5): Figh
 }
 
 function endRound(fs: FightState) {
+  // Islıklayan salon: jüri kaçan, bekleyen tarafı cezalandırır.
+  if ((fs.salon ?? 50) <= 25 && fs.taktik !== fs.rakipTaktik && (fs.taktik === 'mesafe' || fs.rakipTaktik === 'mesafe')) {
+    const kacan: Side = fs.taktik === 'mesafe' ? 'p' : 'o';
+    if (kacan === 'p') fs.pPuan -= 0.8;
+    else fs.oPuan -= 0.8;
+    fs.log.push(kacan === 'p' ? L("📢 Islıklar sana: jüri geri çekilen tarafı cezalandırdı.") : L("📢 Islıklar {0} için: jüri geri çekilen tarafı cezalandırdı.", [fs.oAd]));
+  }
+  if (fs.salon != null) fs.salon = Math.round(fs.salon + (50 - fs.salon) * 0.3);
   const diff = fs.pPuan - fs.oPuan;
   fs.rauntFarklari.push(Math.round(diff * 10) / 10);
   // Taktik izlemede raunt raunt knockdown (canlı maçta applyLiveRound yazar): 10-8 için
@@ -1431,7 +1507,7 @@ export const YAKIN_RAUNT = 0.5;
 
 function decision(fs: FightState) {
   // Boks ve Muay Thai: her knockdown o raundu bir puan daha düşürür (10-8, 10-7)
-  const kdRule = fs.mods.kural === 'boks' || fs.mods.kural === 'muaythai';
+  const kdRule = fs.mods.kural === 'boks' || fs.mods.kural === 'muaythai' || fs.mods.kural === 'ciplak';
   const judges = [0, 1, 2].map(() => {
     let p = 0;
     let o = 0;
@@ -1493,12 +1569,13 @@ function decision(fs: FightState) {
 // ---------- Köşe ----------
 
 /** Ligde köşe zaafı söylerken bakılan istatistikler */
-const SPORT_STAT_KEYS: Record<import('./sportRules').Sport, import('./types').StatKey[]> = { boks: ['vurus', 'hiz', 'cene', 'kondisyon', 'iq'], muaythai: ['vurus', 'hiz', 'cene', 'kondisyon', 'iq'], grappling: ['gures', 'yer', 'kondisyon', 'iq'], gures: ['gures', 'kondisyon', 'iq', 'yer'] };
+const SPORT_STAT_KEYS: Record<import('./sportRules').Sport, import('./types').StatKey[]> = { boks: ['vurus', 'hiz', 'cene', 'kondisyon', 'iq'], muaythai: ['vurus', 'hiz', 'cene', 'kondisyon', 'iq'], grappling: ['gures', 'yer', 'kondisyon', 'iq'], gures: ['gures', 'kondisyon', 'iq', 'yer'], ciplak: ['vurus', 'cene', 'hiz', 'kondisyon', 'iq'] };
 /** Spora özel köşe cümleleri */
 const SPORT_CORNER: Record<import('./sportRules').Sport, () => string[]> = {
   boks: () => [L("Jabı unutma, her şey jabla başlar."), L("Çeneni göğsüne göm, ellerini yukarıda tut."), L("Gövdeye vur, kafa kendiliğinden gelir."), L("İplere yaslanma, ringin ortasında kal."), L("Vur ve çık; orada durma.")],
   muaythai: () => [L("Tekmesini yakala, süpür!"), L("Klinçte ensesini bırakma, dizle!"), L("Ön bacağına low kick, o bacağı öldür."), L("Dirsek mesafesi açıldığında gönder."), L("Teep ile mesafeyi sen belirle.")],
   grappling: () => [L("Önce pozisyon, sonra kilit!"), L("Sırtını mindere verme, kalçanı kaçır!"), L("Kolunu dışarıda bırakıyor, kimura'ya bak."), L("Ağırlığını ver, nefes aldırma."), L("Ayağa kalkmasına izin verme.")],
+  ciplak: () => [L("Kaşına vur, kan gözüne aksın!"), L("Yumruğunu sık, bileğini düz tut. Eldiven yok, el kırılır."), L("Klinçte serbest kolunla kısa vur!"), L("Çeneni sakla, burada tek temiz yumruk maçı bitirir."), L("Kesiklerini sil, gözünü açık tut.")],
   gures: () => [L("Bacaklarına dal, puan orada!"), L("Köprü kur, sırtını yere değdirme!"), L("Kafa pozisyonunu kaybetme."), L("Kolunu bağla, belinden kavra!"), L("Çevir onu! Tuşa bir adım kaldı.")],
 };
 

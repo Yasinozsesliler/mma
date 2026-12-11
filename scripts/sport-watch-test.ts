@@ -17,19 +17,21 @@ setSeed(21);
 const input = { ad: 'Test', soyad: 'Kişi', lakap: '', uyruk: 'tr', memleket: '', yas: 25, siklet: 'welter' as const, gecmis: 'gures' as const, hikaye: '' };
 // Anlatımda o sporda geçmemesi gereken ifadeler
 const BAD: Record<Sport, RegExp> = {
+  ciplak: /tekme|low kick|takedown|yere indir|bacaklara dal|çift bacak|tek bacağı|mount|guard|submission|kilid|tap att|dirsek|kafese|süpür/i,
   boks: /tekme|low kick|takedown|yere indir|bacaklara dal|çift bacak|tek bacağı|mount|guard|submission|kilid|tap att|clinch|klinç|dirsek|kafese|diz(?!ler)/i,
   muaythai: /takedown|yere indir|bacaklara dal|çift bacak|tek bacağı|mount|guard|ground|submission|kilid|tap att|kafese/i,
   grappling: /yumruk|jab|(?<!heel )hook|kros|tekme|dirsek|diz |dizle|nakavt|ground and pound|ground & pound|sağ el|sol el|kombinasyon|kafese/i,
   gures: /yumruk|jab|(?<!heel )hook|kros|tekme|dirsek|diz |dizle|nakavt|ground and pound|ground & pound|sağ el|sol el|kombinasyon|submission|kilid|kafese|guard/i,
 };
 const BAD_OPT: Record<Sport, RegExp> = {
+  ciplak: /takedown|yere indir|bacağa|dirsek ve diz|ground/i,
   boks: /takedown|yere indir|bacağa|clinch|dirsek ve diz|ground/i,
   muaythai: /takedown|yere indir|ground/i,
   grappling: /ground|pound|bas! şimdi|kapışma|jab/i,
   gures: /ground|pound|bas! şimdi|kapışma|jab|kilit/i,
 };
 const N = 120;
-for (const sp of ['boks', 'muaythai', 'grappling', 'gures'] as Sport[]) {
+for (const sp of ['boks', 'muaythai', 'grappling', 'gures', 'ciplak'] as Sport[]) {
   const bad: string[] = [];
   const badOpt: string[] = [];
   const methods: Record<string, number> = {};

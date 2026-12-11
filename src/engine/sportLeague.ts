@@ -17,7 +17,7 @@ import { SPORT_TACTICS, type Sport } from './sportRules';
 
 export type { Sport };
 /** Şimdilik açık olan ligler (diğerleri sonraki sürümlerde) */
-export const OPEN_SPORTS: Sport[] = ['boks', 'muaythai', 'grappling', 'gures'];
+export const OPEN_SPORTS: Sport[] = ['boks', 'muaythai', 'grappling', 'gures', 'ciplak'];
 
 export type SportRec = { g: number; m: number; ko: number; /** 1 = 1 numaralı yarışmacı, 11 = sıralama dışı */ sira: number; kemer: boolean; savunma: number; /** Verilen gelişim puanı */ bonus: number; /** Kazanılan kemer sayısı (kaybedip geri alınca artar) */ kemerler?: number; /** Kalıcı lig kadrosu (sportRoster.ts) */ kadro?: LigKisi[] };
 export type SportBout = { spor: Sport; rakip: Opponent; ucret: number; unvan: boolean; adim: 'hazir' | 'dovus' | 'sonuc'; dovus?: FightState; notlar?: string[]; kazandi?: boolean; /** Bu maçta kemer kazanıldı (kutlama sahnesi) */ yeniKemer?: boolean; /** Ödenen ücret ve ödüllü reklamla ek ücret alındı mı */ odenen?: number; katlandi?: boolean; /** Rakibin kadrodaki yeri */ kadroIdx?: number };
@@ -26,6 +26,7 @@ export const SPORTS: Record<Sport, { ad: () => string; spor: () => string; kisa:
   boks: { spor: () => L("Boks"), ad: () => L("Altın Eldiven Boks Ligi"), kisa: 'AEB', renk: '#d4a017', icon: 'boxing-glove', kural: () => L("Yalnızca yumruk: jab, direkt, kaç, gard. Tekme, indirme ve yer dövüşü yok.") },
   muaythai: { spor: () => L("Muay Thai"), ad: () => L("Sekiz Silah Muay Thai Ligi"), kisa: 'SSM', renk: '#e63946', icon: 'karate', kural: () => L("Yumruk, tekme, diz ve dirsek; indirme ve yer dövüşü yok.") },
   grappling: { spor: () => L("Grappling"), ad: () => L("Kilit Grappling Ligi"), kisa: 'KGL', renk: '#7b2cbf', icon: 'lock', kural: () => L("Vuruş yok: indir, pozisyon al, kilitle.") },
+  ciplak: { spor: () => L("Çıplak El"), ad: () => L("Demir Yumruk Çıplak El Ligi"), kisa: 'DYÇ', renk: '#b5651d', icon: 'hand-back-right', kural: () => L("Eldiven yok, yalnızca yumruk. Klinçte serbest kolla vuruş serbest; tekme ve indirme yok. Kesikler hızlı açılır, maçlar kısa sürer.") },
   gures: { spor: () => L("Güreş"), ad: () => L("Er Meydanı Güreş Ligi"), kisa: 'EMG', renk: '#2a9d8f', icon: 'human-handsup', kural: () => L("Vuruş yok: indirme ve çevirme puanı, tuşla biter.") },
 };
 
@@ -49,7 +50,7 @@ export const weeksToNext = (s: GameState) => Math.max(0, (s.sporSon ?? -99) + SP
 export const freeNow = (s: GameState) => sportsOpen(s) && !s.sporMac && !s.pending.kamp && !s.pending.dovus && !s.pending.rakip;
 export const canBook = (s: GameState) => freeNow(s) && weeksToNext(s) === 0;
 
-const BG: Partial<Record<GameState['fighter']['gecmis'], Sport>> = { boks: 'boks', kickboks: 'muaythai', muaythai: 'muaythai', gures: 'gures', bjj: 'grappling', judo: 'grappling', sambo: 'grappling' };
+const BG: Partial<Record<GameState['fighter']['gecmis'], Sport>> = { sokak: 'ciplak', boks: 'boks', kickboks: 'muaythai', muaythai: 'muaythai', gures: 'gures', bjj: 'grappling', judo: 'grappling', sambo: 'grappling' };
 
 /** MMA maçından sonra: ara sıra bir ligden davet (kökeni o sporsa daha sık). */
 export function maybeSportInvite(s: GameState) {
@@ -75,12 +76,12 @@ export function sportOpponent(s: GameState, sp: Sport, r: SportRec, unvan: boole
   const o = generateOpponent(s, { zorluk, org: 'cfc' });
   const st: Stats = { ...o.stats };
   const up = (k: keyof Stats, v: number) => (st[k] = clamp(st[k] + v, 20, 99));
-  if (sp === 'boks') {
+  if (sp === 'boks' || sp === 'ciplak') {
     // Uzmanlık sıralamayla artar: sıralama dışı rakipler başlangıç seviyesinde
     const k = unvan ? 1 : r.sira <= 3 ? 0.85 : r.sira <= 7 ? 0.6 : 0.3;
     up('vurus', Math.round(7 * k));
     up('hiz', Math.round(5 * k));
-    up('cene', Math.round(4 * k));
+    up('cene', Math.round((sp === 'ciplak' ? 6 : 4) * k));
     up('gures', -18);
     up('yer', -18);
   } else if (sp === 'grappling' || sp === 'gures') {
@@ -100,7 +101,7 @@ export function sportOpponent(s: GameState, sp: Sport, r: SportRec, unvan: boole
   const g = randInt(8, 26) + Math.round((UNRANKED - r.sira) * 1.5);
   return {
     ...o,
-    stil: sp === 'boks' ? 'boks' : sp === 'muaythai' ? 'muaythai' : sp === 'grappling' ? 'bjj' : 'gures',
+    stil: sp === 'ciplak' ? 'sokak' : sp === 'boks' ? 'boks' : sp === 'muaythai' ? 'muaythai' : sp === 'grappling' ? 'bjj' : 'gures',
     stats: st,
     rekor: { g, m: randInt(0, 5), b: randInt(0, 2) },
     rank: unvan && r.kemer ? randInt(1, 3) : unvan ? null : Math.max(1, r.sira - 1 - randInt(0, 2)),

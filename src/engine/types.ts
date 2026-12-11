@@ -119,6 +119,8 @@ export interface Opponent {
   /** 0 = sıradan, 1+ = kalıcı rakip, 3+ = ezeli rakip */
   rivalry: number;
   karsilasma: number;
+  /** Ülkeler Kupası ana maçı (nations.ts) */
+  uluslar?: boolean;
   /** Süper maç: öteki organizasyonun şampiyonu (depth.ts) */
   superMac?: boolean;
   kadin?: boolean;
@@ -474,6 +476,8 @@ export interface FightSnap {
   pK: number;
   oK: number;
   dk: number;
+  /** Salonun sesi */
+  sl?: number;
 }
 
 export interface FightMoment {
@@ -543,6 +547,14 @@ export interface FightState {
   /** Her andan sonraki durum fotoğrafı: ekran, akışın gösterildiği noktaya kadar olan durumu çizer (sonucu önceden göstermez). */
   anlar?: FightSnap[];
   kesik: boolean;
+  /** Salonun sesi 0-100 (sessiz … ayakta); aktif dövüşçüyü coşturur, ıslıkta kaçanı jüri cezalandırır */
+  salon?: number;
+  /** Salonun son bildirilen hali: 1 ayakta, -1 ıslık, 0 normal (tekrarlı anlatımı önler) */
+  salonDurum?: -1 | 0 | 1;
+  /** Son 30 saniye kararının sorulduğu raunt */
+  sonSaniye?: number;
+  /** Sarsılma rauntun son saniyelerinde: gong yakın */
+  gongYakin?: boolean;
   /** Rakibin eski sakatlığı hedeflediği anlatıldı (tape.ts) */
   izHedef?: boolean;
   /** Maç içinde duruş değiştirildi */
@@ -995,6 +1007,8 @@ export interface GameState {
   motivasyon: number; // -2..+2, bir sonraki kampı etkiler
   /** Kariyer derinliği: neden, menajer, hocalar, sadakat, hayranlar, basın, analiz (depth.ts) */
   derin?: import('./depth').DerinState;
+  /** Ülkeler Kupası (nations.ts) */
+  uluslar?: import('./nations').NationsState;
   /** Tekniklerin son kullanıldığı/çalışıldığı dövüş sayısı (kas hafızası) */
   teknikSon?: Record<string, number>;
   trashTalk: boolean;

@@ -156,7 +156,7 @@ export const ROUND_MS = 30_000;
 
 /** Kurala uygun özel hamle: boksta kombinasyon, Muay Thai'de yere götürenler yerine diz, grappling'de guard çekme, güreşte suplex */
 export function sportSpecial(kural: import('./sportRules').Sport | undefined, kind: SpecialKind): SpecialKind {
-  if (kural === 'boks') return 'kombo';
+  if (kural === 'boks' || kural === 'ciplak') return 'kombo';
   if (kural === 'muaythai') return kind === 'suplex' || kind === 'guardCek' ? 'diz' : kind;
   if (kural === 'grappling') return kind === 'suplex' ? 'suplex' : 'guardCek';
   if (kural === 'gures') return 'suplex';

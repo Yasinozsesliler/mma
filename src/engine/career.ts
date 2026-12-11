@@ -1,3 +1,4 @@
+import { nationsAfterFight, nationsOpponent } from './nations';
 import { clausedPay, depthAfterFight, depthOnSign, depthPurse, hasClause, offerMultiplier, superFightOpponent } from './depth';
 import { cardsAfterFight } from './modifiers';
 import { extraAfterFight } from './extraEvents';
@@ -151,6 +152,7 @@ export function findNextFight(s: GameState) {
     s.pending.secenekler = [o, ...s.pending.secenekler.filter((x) => x.id !== o.id)].slice(0, Math.max(1, s.pending.secenekler.length));
   }
   if (isComebackFight(s)) s.pending.secenekler.forEach((o) => (o.etiket = tL("🔥 DÖNÜŞ MAÇI")));
+  if (s.uluslar?.aktif && !gpOpp && !sup) s.pending.secenekler.forEach((o) => nationsOpponent(s, o));
   // İlan edilmiş veda maçı her şeyin yerine geçer: tek rakip, kariyerin son maçı.
   if (isFarewellFight(s)) {
     s.pending.secenekler = [farewellOpponent(s)];
@@ -329,6 +331,7 @@ export function finishFight(s: GameState) {
     lines.push(...tklAfter(s, opp, won && !caught, draw, purse));
     lines.push(...ppvPayout(s, opp, kamp.hype));
     lines.push(...depthPurse(s, opp, purse, won && !caught, fs.anaMac, kamp.hype ?? 50));
+    lines.push(...nationsAfterFight(s, opp, won && !caught, draw, purse));
     lines.push(...merchSales(s, won && !caught));
     lines.push(...familyCosts(s));
   } else if (won) {

@@ -1,6 +1,8 @@
 // Canlı dövüş ekranı: bir raunt gerçek zamanlı oynanır (motor: engine/liveFight.ts). Rakip ⚠️ ile saldırı hazırlar;
 // küçülen halka vuruş anını gösterir. KAÇ ile sıyrıl ve kontra penceresinde vur, DİREKT/TEKME ile hazırlığı kes,
 // GARD ile hasarı azalt. Raunt bitince sonuç dövüşe işlenir.
+import { ringSport } from '../engine/sportRules';
+import { ArenaTheme } from './arenaTheme';
 import { sportKit, youthBuild, youthLook, youthScale } from './sportLook';
 import { cageTintNow } from '../cosmetics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -114,7 +116,7 @@ const FANS = Array.from({ length: 90 }, (_, i) => ({ row: i % 3, u: hash(i), s: 
 
 /** Sabit arka plan: tribün, LED pano, kafes teli, yastıklı ray, dokulu kanvas, spotlar (her karede yeniden çizilmez). */
 /** Yeni görünümde tribün ve ışıklar çizilmiş görselden gelir (kafes, kanvas ve kafes rengi kozmetiği vektör kalır). */
-const ArenaBg = memo(function ArenaBg({ art, tier = 2, city, ring, mat }: { art?: boolean; tier?: ArenaTier; city?: string; /** Boks ringi: kafes yerine halatlar */ ring?: boolean; /** Güreş/grappling minderi: kafes ve halat yok */ mat?: boolean }) {
+const ArenaBg = memo(function ArenaBg({ art, tier = 2, city, ring, mat, sehir, renk, logo }: { art?: boolean; tier?: ArenaTier; city?: string; /** Boks ringi: kafes yerine halatlar */ ring?: boolean; /** Güreş/grappling minderi: kafes ve halat yok */ mat?: boolean; sehir?: string; renk?: string; logo?: string }) {
   const tint = cageTintNow();
   return (
     <Svg width="100%" height="100%" viewBox={VIEW} preserveAspectRatio="xMidYMid meet" style={StyleSheet.absoluteFill}>
@@ -166,6 +168,7 @@ const ArenaBg = memo(function ArenaBg({ art, tier = 2, city, ring, mat }: { art?
       <Rect x={0} y={0} width={VB_W} height={VB_H} fill="url(#lfSky)" />
       {art ? <SvgImage href={CROWD_ART[tier]} x={0} y={0} width={VB_W} height={100} preserveAspectRatio="xMidYMid slice" opacity={0.9} /> : null}
       {art && city ? <Rect x={0} y={0} width={VB_W} height={60} fill="url(#lfCity)" /> : null}
+      {tier >= 1 && (sehir || logo) ? <ArenaTheme x={VB_W / 2 - 26} y={2} w={52} sehir={sehir} renk={renk ?? city ?? C.red} logo={logo} W={VB_W} bannerTop={3} bannerH={34} /> : null}
       {art ? null : <>
       {/* LED pano ve tribün */}
       <Rect x={20} y={12} width={160} height={5} fill="#07080b" />
@@ -286,7 +289,7 @@ const GUIDE_TEXT: Record<GuideId, () => string> = {
   son: () => L("Gerisi sende! Sarı çubuk nefesin: bitince vuruşların zayıflar. DİREKT ve TEKME rakibin hazırlığını keser."),
 };
 
-export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightState; pLook?: Appearance; oLook: Appearance; onEnd: (r: LiveRoundResult) => void; ozel?: Special; /** Yeni görünüm yayın bandı: organizasyon, alt yazı, sıralamalar */ band?: { org: string; caption: string; pRank: string; oRank: string; tier?: ArenaTier; tint?: string } }) {
+export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightState; pLook?: Appearance; oLook: Appearance; onEnd: (r: LiveRoundResult) => void; ozel?: Special; /** Yeni görünüm yayın bandı: organizasyon, alt yazı, sıralamalar */ band?: { org: string; caption: string; pRank: string; oRank: string; tier?: ArenaTier; tint?: string; sehir?: string; renk?: string; logo?: string } }) {
   // Grappling ve güreşte ayakta güreş duruşu (alçak, öne eğik)
   const stance: PoseName = grapple(fs.mods.kural) ? 'stanceLow' : 'stance';
   const { width: W, height: H } = useWindowDimensions();
@@ -565,7 +568,7 @@ export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightSt
         shake.current = { t0: now(), amp: 5 };
         punch.current = { t0: now(), zoom: 0.14, flash: 0.55, ms: 700 };
         // Boks ve Muay Thai: hakem sayar (sarsılma süresi boyunca 1…8)
-        if (fs.mods.kural === 'boks' || fs.mods.kural === 'muaythai') {
+        if (ringSport(fs.mods.kural)) {
           for (let i = 1; i <= 8; i++) setTimeout(() => setBanner(L("SAYIM: {0}", [i])), 150 + i * 190);
           setTimeout(() => setBanner(null), 1850);
           return;
@@ -789,7 +792,7 @@ export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightSt
         {/* Sahne */}
         <View style={lf.middle} onLayout={(e) => setMid({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height - 8 })}>
         <View style={[lf.stage, { width: stageW, height: stageW / ASPECT }]} pointerEvents="none">
-          <ArenaBg art={yeni} tier={band?.tier} city={band?.tint} ring={fs.mods.kural === 'boks' || fs.mods.kural === 'muaythai'} mat={grapple(fs.mods.kural)} />
+          <ArenaBg art={yeni} tier={band?.tier} city={band?.tint} ring={ringSport(fs.mods.kural)} mat={grapple(fs.mods.kural)} sehir={band?.sehir} renk={band?.renk} logo={band?.logo} />
           <Svg width="100%" height="100%" viewBox={VIEW} preserveAspectRatio="xMidYMid meet" style={StyleSheet.absoluteFill}>
             {yeni ? (
               <Defs>
@@ -1004,6 +1007,8 @@ export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightSt
                   ? L("Halka altın olunca KAÇ. TEKME daha çok sayılır; DİZ klinçte kondisyon bitirir.")
                   : fs.mods.kural === 'boks'
                   ? L("Halka altın olunca KAÇ. DİREKT hazırlığı keser; yorulunca GARD al.")
+                  : fs.mods.kural === 'ciplak'
+                  ? L("Eldiven yok: her temiz yumruk kaş açar. Halka altın olunca KAÇ, DİREKT ile hazırlığı kes.")
                   : L("Halka altın olunca KAÇ (⬇️ takedown'a karşı da). DİREKT ve TEKME hazırlığı keser.")}
           </Text>
         </View>

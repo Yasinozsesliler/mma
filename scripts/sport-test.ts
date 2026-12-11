@@ -27,8 +27,8 @@ ok(!canBook(createGame(input, rollStartingStats(input))), 'amatörde ligler kapa
 
 const INPUTS: LiveInput[] = ['jab', 'direkt', 'tekme', 'kac', 'gard', 'indir', 'sub', 'kalk', 'ozel', 'direkt', 'indir'];
 const N = 30;
-const SPECIAL: Record<Sport, string> = { boks: 'kombo', muaythai: 'diz', grappling: 'guardCek', gures: 'suplex' };
-for (const sp of ['boks', 'muaythai', 'grappling', 'gures'] as Sport[]) {
+const SPECIAL: Record<Sport, string> = { boks: 'kombo', muaythai: 'diz', grappling: 'guardCek', gures: 'suplex', ciplak: 'kombo' };
+for (const sp of ['boks', 'muaythai', 'grappling', 'gures', 'ciplak'] as Sport[]) {
   const say: Record<string, number> = {};
   const add = (k: string, n = 1) => (say[k] = (say[k] ?? 0) + n);
   let wins = 0;

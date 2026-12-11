@@ -20,7 +20,7 @@ import { SPECIAL_FOR } from '../engine/liveFight';
 /** Oyuncunun tarza özel hamlesi (imza hareketi varsa onun adıyla). */
 const specialOf = (s: GameState, kural?: Sport): Special => {
   // Boksta tarz hamlesi yerine kombinasyon
-  if (kural === 'boks') return { kind: 'kombo', imza: false, ad: SPECIAL_NAMES.kombo() };
+  if (kural === 'boks' || kural === 'ciplak') return { kind: 'kombo', imza: false, ad: SPECIAL_NAMES.kombo() };
   const kind = SPECIAL_FOR[s.fighter.gecmis] ?? 'kombo';
   // Muay Thai'de yere götüren tarz hamleleri yerine diz
   if (kural === 'muaythai' && (kind === 'suplex' || kind === 'guardCek')) return { kind: 'diz', imza: false, ad: SPECIAL_NAMES.diz() };
@@ -348,7 +348,23 @@ function viewAt(fs: FightState, shown: number): FightState {
   if (shown >= fs.log.length || !fs.anlar?.length) return fs;
   const past = fs.anlar.filter((a) => a.i <= shown);
   const a = past[past.length - 1] ?? fs.anlar[0];
-  return { ...fs, pPuan: a.pP, oPuan: a.oP, pHasar: a.pH, oHasar: a.oH, pKondisyon: a.pK, oKondisyon: a.oK, vurusSira: a.dk };
+  return { ...fs, pPuan: a.pP, oPuan: a.oP, pHasar: a.pH, oHasar: a.oH, pKondisyon: a.pK, oKondisyon: a.oK, vurusSira: a.dk, salon: a.sl ?? fs.salon };
+}
+
+/** Salonun sesi: ıslık … ayakta. Ayakta salon baskı yapanı besler, ıslıkta jüri kaçanı cezalandırır. */
+function CrowdMeter({ v }: { v: number }) {
+  const lbl = v >= 75 ? L("AYAKTA") : v >= 55 ? L("ISINIYOR") : v > 25 ? L("İZLİYOR") : L("ISLIKLIYOR");
+  const col = v >= 75 ? C.gold : v > 25 ? C.dim : C.red;
+  return (
+    <View style={sb.crowd}>
+      <Icon name={v <= 25 ? 'bullhorn' : 'account-group'} size={14} color={col} />
+      <Text style={sb.crowdK}>{L("SALON")}</Text>
+      <View style={sb.crowdBg}>
+        <View style={[sb.crowdFg, { width: `${Math.max(4, v)}%`, backgroundColor: col }]} />
+      </View>
+      <Text style={[sb.crowdV, { color: col }]}>{lbl}</Text>
+    </View>
+  );
 }
 
 export function FightScreen({ s, act }: { s: GameState; act: Act }) {
@@ -379,6 +395,9 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
       }
     : {
     ...arenaLook(s),
+    sehir: fightCity(s),
+    renk: arenaForOrg(currentOrg(s)).renk,
+    logo: arenaForOrg(currentOrg(s)).logo,
     org: orgShort(s),
     caption: `${WEIGHT_CLASSES[s.fighter.siklet].ad.toLocaleUpperCase(LOC)} · ${fs.unvanMaci ? L("ÜNVAN MAÇI") : fs.anaMac ? L("ANA MAÇ") : s.pending.gece ? SLOT_LABEL[s.pending.gece.konum] : ORGS[currentOrg(s)].ad.toLocaleUpperCase(LOC)}`,
     pRank: s.sampiyon ? 'C' : s.rank ? String(s.rank) : '',
@@ -435,7 +454,7 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
         <View style={{ height: 252, marginBottom: 10 }} />
       ) : (
         <View>
-          <CageView fs={fs} shown={shown} speed={speed} pLook={s.fighter.gorunum} oLook={lookFor(fs.opp)} arena={lig ? { tier: fs.unvanMaci ? 3 : 1, logo: lig.kisa, renk: lig.renk } : { ...arenaForOrg(currentOrg(s)), tier: arenaTier(s), tint: cityTint(fightCity(s)) }} pBuild={buildOf(s.fighter.siklet, s.fighter.kadin)} oBuild={buildOf(s.fighter.siklet, s.fighter.kadin)} />
+          <CageView fs={fs} shown={shown} speed={speed} pLook={s.fighter.gorunum} oLook={lookFor(fs.opp)} arena={lig ? { tier: fs.unvanMaci ? 3 : 1, logo: lig.kisa, renk: lig.renk } : { ...arenaForOrg(currentOrg(s)), tier: arenaTier(s), tint: cityTint(fightCity(s)), sehir: fightCity(s) }} pBuild={buildOf(s.fighter.siklet, s.fighter.kadin)} oBuild={buildOf(s.fighter.siklet, s.fighter.kadin)} />
           {fs.durum !== 'bitti' && shown <= 1 ? <RoundBanner key={fs.raunt} raunt={fs.raunt} max={fs.maxRaunt} /> : null}
           {!flowing && fs.durum === 'rauntSonu' ? <BroadcastBar key={fs.raunt} fs={fs} org={lig ? lig.kisa : ORGS[currentOrg(s)].kisa} /> : null}
         </View>
@@ -443,6 +462,7 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
       {intro && kulis ? <FightNightIntro s={s} onDone={() => setKulis(false)} onPredict={(p) => act((x) => x.pending.gece && (x.pending.gece.tahmin = p))} /> : null}
       {intro && !kulis ? <WalkoutScene s={s} onDone={() => setIntro(false)} /> : null}
       {fresh ? <CoachTip s={s} act={act} id="dovus" /> : null}
+      {!fresh && view.salon != null ? <CrowdMeter v={view.salon} /> : null}
       {!fresh ? <Momentum fs={view} shown={shown} logLen={fs.log.length} /> : null}
 
       {fresh ? (
@@ -577,6 +597,11 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
 }
 
 const sb = StyleSheet.create({
+  crowd: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingHorizontal: 2 },
+  crowdK: { color: C.dim, fontFamily: F.bold, fontSize: 10, letterSpacing: 1 },
+  crowdBg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#1c1f25', overflow: 'hidden' },
+  crowdFg: { height: 6, borderRadius: 3 },
+  crowdV: { fontFamily: F.bold, fontSize: 10, letterSpacing: 0.8, minWidth: 70, textAlign: 'right' },
   newBelow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 6 },
   habitHead: { color: C.blue, fontFamily: F.display, fontSize: 12, letterSpacing: 1, marginBottom: 4 },
   habit: { color: C.text, fontFamily: F.body, fontSize: 12, lineHeight: 17 },

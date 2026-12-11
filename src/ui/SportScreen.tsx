@@ -71,7 +71,7 @@ function LeagueBeltMoment({ s, spor, w }: { s: GameState; spor: Sport; w: number
   );
 }
 
-const SOON = (['boks', 'muaythai', 'grappling', 'gures'] as Sport[]).filter((sp) => !OPEN_SPORTS.includes(sp));
+const SOON = (['boks', 'muaythai', 'grappling', 'gures', 'ciplak'] as Sport[]).filter((sp) => !OPEN_SPORTS.includes(sp));
 const rankText = (sira: number, kemer: boolean) => (kemer ? L("ŞAMPİYON") : sira >= 11 ? L("Sıralama dışı") : `#${sira}`);
 
 /** Ana ekranda davet kartı. */

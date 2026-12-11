@@ -43,6 +43,8 @@ export interface DerinState {
   /** Menajerin gizlice kestiği toplam (kurnaz menajer) */
   ajanKesinti?: number;
   ajanFark?: boolean;
+  /** Kendi podcast'in: bölüm sayısı, dinleyici, son bölüm haftası */
+  podcast?: { bolum: number; dinleyici: number; son: number };
 }
 
 export const derin = (s: GameState): DerinState => (s.derin ??= {});
@@ -400,7 +402,84 @@ interface DepthEvent {
 }
 const NEDEN_SIRA: Neden[] = ['para', 'intikam', 'aile', 'sohret'];
 
+const POD_KONUK = ['rakip', 'efsane', 'gazeteci', 'yalniz'] as const;
+type PodKonuk = (typeof POD_KONUK)[number];
+const podcastReady = (s: GameState) => !!s.derin?.podcast && s.hafta - (s.derin.podcast.son ?? -99) >= 6;
+
 export const DEPTH_EVENTS: Record<string, DepthEvent> = {
+  'dr:podcastAc': {
+    kosul: (s) => s.stage !== 'amator' && !s.derin?.podcast && s.populerlik >= 30 && s.para >= STAGE_COST[s.stage] * 2,
+    agirlik: 3,
+    kur: (s) => ({
+      baslik: L("🎙️ Kendi podcast'in"),
+      metin: L("Bir yapımcı kapını çaldı: \"Herkes senin sesini dinlemek istiyor. Stüdyo, kamera, mikrofon hazır. Kurulum {0}, sonra her bölüm reklam geliri getirir.\"", [money(STAGE_COST[s.stage] * 2)]),
+      secenekler: [L("Kayıt düğmesine bas"), L("Mikrofon bana göre değil")],
+      params: { ucret: STAGE_COST[s.stage] * 2 },
+    }),
+    uygula: (s, i, p) => {
+      if (i === 1) return L("Şimdilik kafeste konuşmayı tercih ettin.");
+      s.para -= Number(p.ucret);
+      derin(s).podcast = { bolum: 0, dinleyici: Math.round(500 + s.populerlik * 40), son: s.hafta - 6 };
+      return L("Podcast'in yayında! İlk bölüm için konuk seçme zamanı yakında gelecek.");
+    },
+  },
+  'dr:podcastBolum': {
+    kosul: podcastReady,
+    agirlik: 5,
+    kur: (s) => {
+      const pod = s.derin?.podcast ?? { bolum: 0, dinleyici: 0 };
+      const rakip = s.rakipler?.[0];
+      return {
+        baslik: L("🎙️ Podcast · {0}. bölüm", [pod.bolum + 1]),
+        metin: L("{0} dinleyici bekliyor. Bu bölümün konuğu kim olacak?", [pod.dinleyici.toLocaleString(LOC)]),
+        secenekler: [
+          rakip ? L("Ezeli rakibim {0}: canlı yayında yüzleşme", [rakip.soyad]) : L("Sıradaki rakibimi çağır: canlı yayında yüzleşme"),
+          L("Emekli bir efsane: hikâyeler ve tavsiyeler"),
+          L("Bir gazeteci: dürüst sohbet"),
+          L("Tek başıma: herkese laf sokacağım"),
+        ],
+        params: { rakip: rakip?.soyad ?? '' },
+      };
+    },
+    uygula: (s, i, p) => {
+      const d = derin(s);
+      const pod = (d.podcast ??= { bolum: 0, dinleyici: 500, son: s.hafta });
+      pod.bolum++;
+      pod.son = s.hafta;
+      const k: PodKonuk = POD_KONUK[i] ?? 'yalniz';
+      let buyume = 0.06;
+      let metin = '';
+      if (k === 'rakip') {
+        buyume = chance(0.45) ? 0.35 : 0.12;
+        s.populerlik = Math.min(100, s.populerlik + 2);
+        if (s.rakipler?.[0]) s.rakipler[0].rivalry = Math.min(5, (s.rakipler[0].rivalry ?? 0) + 1);
+        metin = buyume > 0.3 ? L("Yayın kontrolden çıktı, masalar devrildi! Bölüm her yerde: dinleyici patladı, husumet büyüdü.") : L("Gergin ama kontrollü bir yüzleşme. Husumet büyüdü.");
+      } else if (k === 'efsane') {
+        buyume = 0.1;
+        s.motivasyon = Math.min(2, s.motivasyon + 1);
+        metin = L("Efsane kariyerinin sırlarını anlattı. Dinleyiciler saygıyla dinledi, sen de motivasyon doldun (+1).");
+      } else if (k === 'gazeteci') {
+        buyume = 0.08;
+        const g = pick(GAZETECI);
+        const b = basinOf(s);
+        b[g.id] = clamp((b[g.id] ?? 0) + 1, -3, 3);
+        metin = L("{0} ile dürüst bir sohbet. Basınla ilişkin ısındı.", [g.ad]);
+      } else {
+        buyume = chance(0.55) ? 0.3 : -0.05;
+        const h = hayranOf(s);
+        h.sert += 4;
+        norm(h);
+        if (buyume > 0) s.populerlik = Math.min(100, s.populerlik + 1);
+        else s.populerlik = Math.max(0, s.populerlik - 2);
+        metin = buyume > 0 ? L("Herkese laf soktun, klipler viral oldu. Sert hayranların bayıldı.") : L("Laf sokarken çizgiyi aştın; sponsorlar ve basın rahatsız oldu.");
+      }
+      pod.dinleyici = Math.max(200, Math.round(pod.dinleyici * (1 + buyume)));
+      const gelir = Math.round((pod.dinleyici * 0.6) / 50) * 50;
+      s.para += gelir;
+      addFollowers(s, Math.round(pod.dinleyici * 0.15));
+      return L("{0} Bölüm geliri {1}, dinleyici {2}.", [metin, money(gelir), pod.dinleyici.toLocaleString(LOC)]);
+    },
+  },
   'dr:neden': {
     kosul: (s) => !s.derin?.neden && s.gecmis.length >= 1,
     agirlik: 50,

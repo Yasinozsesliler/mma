@@ -56,10 +56,10 @@ export type Youth = {
 
 const SPORT_OF: Partial<Record<Background, Sport>> = { boks: 'boks', sokak: 'boks', kickboks: 'muaythai', muaythai: 'muaythai', kyokushin: 'muaythai', bjj: 'grappling', judo: 'grappling', sambo: 'grappling', gures: 'gures' };
 export const youthSport = (g: Background): Sport => SPORT_OF[g] ?? 'boks';
-const STIL: Record<Sport, Background> = { boks: 'boks', muaythai: 'muaythai', grappling: 'bjj', gures: 'gures' };
+const STIL: Record<Sport, Background> = { boks: 'boks', muaythai: 'muaythai', grappling: 'bjj', gures: 'gures', ciplak: 'sokak' };
 
 /** Sporun geliştirdiği iki istatistik */
-const SPORT_STATS: Record<Sport, [StatKey, StatKey]> = { boks: ['vurus', 'hiz'], muaythai: ['vurus', 'kondisyon'], grappling: ['yer', 'gures'], gures: ['gures', 'kondisyon'] };
+const SPORT_STATS: Record<Sport, [StatKey, StatKey]> = { boks: ['vurus', 'hiz'], muaythai: ['vurus', 'kondisyon'], grappling: ['yer', 'gures'], gures: ['gures', 'kondisyon'], ciplak: ['vurus', 'cene'] };
 /** Toplam bonus tavanı (dengeli: yaşla gelen tecrübe bonusundan az) */
 export const YOUTH_BONUS_MAX = 12;
 const bonusTotal = (y: Youth) => Object.values(y.bonus).reduce((a, b) => a + (b ?? 0), 0);
