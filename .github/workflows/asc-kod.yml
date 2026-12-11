@@ -32,6 +32,7 @@ jobs:
           URUN: ${{ inputs.urun || 'sampiyon_koleksiyon_v2' }}
           ADET: ${{ inputs.adet || '500' }}
           TEKLIF: 'Hediye sampiyon_koleksiyon_v2 2026-12-10'
+          SADECE_OKU: '1'
         run: node scripts/asc-offer-codes.mjs
       - if: always()
         run: rm -rf credentials credentials.json

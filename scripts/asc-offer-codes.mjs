@@ -85,11 +85,19 @@ if (!offer) {
   console.log(`✓ Teklif oluşturuldu: ${TEKLIF}`);
 } else console.log(`Teklif zaten var: ${TEKLIF}`);
 
+// SADECE_OKU=1: yeni kod üretmeden son partinin kodlarını okur
+let batch;
+if (process.env.SADECE_OKU === '1') {
+  const b = (await api('GET', `/v1/inAppPurchaseOfferCodes/${offer.id}/oneTimeUseCodes?limit=50`)).data;
+  batch = b.sort((x, y) => String(y.attributes?.createdDate).localeCompare(String(x.attributes?.createdDate)))[0];
+  if (!batch) throw new Error('Bu teklifte kod partisi yok');
+  console.log(`Var olan parti okunuyor (${batch.attributes?.numberOfCodes} kod, son geçerlilik ${batch.attributes?.expirationDate})`);
+} else {
 // Tek kullanımlık kodlar: en uzun geçerlilik 6 ay
 const exp = new Date();
 exp.setMonth(exp.getMonth() + 6);
 exp.setDate(exp.getDate() - 1);
-const batch = (
+batch = (
   await api('POST', '/v1/inAppPurchaseOfferCodeOneTimeUseCodes', {
     data: {
       type: 'inAppPurchaseOfferCodeOneTimeUseCodes',
@@ -99,6 +107,7 @@ const batch = (
   })
 ).data;
 console.log(`✓ ${ADET} kod istendi, son geçerlilik ${exp.toISOString().slice(0, 10)}`);
+}
 
 // Kodlar birkaç saniye içinde hazırlanır
 let csv = '';
@@ -114,3 +123,5 @@ const govde = Buffer.concat([c.update(Buffer.from(csv.trim())), c.final()]);
 const kapali = publicEncrypt({ key: readFileSync('store/kod/genel-anahtar.txt'), oaepHash: 'sha256', padding: constants.RSA_PKCS1_OAEP_PADDING }, aes);
 writeFileSync('kodlar.enc', JSON.stringify({ anahtar: kapali.toString('base64'), iv: iv.toString('base64'), etiket: c.getAuthTag().toString('base64'), veri: govde.toString('base64') }));
 console.log(`✓ ${csv.trim().split('\n').length} satır şifrelendi (kodlar.enc)`);
+// Şifreli çıktı günlüğe de yazılır (yalnızca özel anahtarla açılır)
+console.log('SIFRELI_KODLAR ' + readFileSync('kodlar.enc', 'utf8'));
