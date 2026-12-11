@@ -124,4 +124,7 @@ const kapali = publicEncrypt({ key: readFileSync('store/kod/genel-anahtar.txt'),
 writeFileSync('kodlar.enc', JSON.stringify({ anahtar: kapali.toString('base64'), iv: iv.toString('base64'), etiket: c.getAuthTag().toString('base64'), veri: govde.toString('base64') }));
 console.log(`✓ ${csv.trim().split('\n').length} satır şifrelendi (kodlar.enc)`);
 // Şifreli çıktı günlüğe de yazılır (yalnızca özel anahtarla açılır)
-console.log('SIFRELI_KODLAR ' + readFileSync('kodlar.enc', 'utf8'));
+{
+  const s = Buffer.from(readFileSync('kodlar.enc', 'utf8')).toString('base64');
+  for (let i = 0; i < s.length; i += 1500) console.log(`SIFRELI_${String(i / 1500).padStart(3, '0')} ${s.slice(i, i + 1500)}`);
+}
