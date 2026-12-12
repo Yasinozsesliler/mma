@@ -120,6 +120,7 @@ type HubTab = 'ana' | 'gelisim' | 'hayat' | 'koleksiyon' | 'gecmis';
 type HubSub = 'bugun' | 'yol' | 'ekip' | 'haber';
 let lastHubTab: HubTab = 'ana';
 let lastHubSub: HubSub = 'bugun';
+let lastHubSubFight = -1;
 import { featureOpen, isNewFeature, seeFeature } from '../engine/onboarding';
 import { dmUnread } from '../engine/dm';
 import { canActivity, canFoundClub, members } from '../engine/fanClub';
@@ -206,7 +207,14 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
     setTabState(t);
   };
   // Kariyer sekmesi dört bölüm: Bugün (yapılacaklar, teklifler), Yol (lig, kemer, etkinlik), Ekip (masa, antrenman), Haberler
-  const [sub, setSubState] = useState<HubSub>(() => lastHubSub);
+  // Her maçtan sonra Bugün bölümüyle açılır (günlük kutu, ödüller, yeni teklifler orada); maç arasında son bölüm hatırlanır
+  const [sub, setSubState] = useState<HubSub>(() => {
+    if (lastHubSubFight !== s.gecmis.length) {
+      lastHubSubFight = s.gecmis.length;
+      lastHubSub = 'bugun';
+    }
+    return lastHubSub;
+  });
   const setSub = (v: HubSub) => {
     lastHubSub = v;
     setSubState(v);
@@ -314,18 +322,19 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
       <PhoneSheet s={s} act={act} open={phoneOpen} start={phoneStart} onClose={() => (setPhoneOpen(false), setPhoneStart(undefined))} />
       {tab === 'ana' ? (
         <>
+          {/* Premium ve süreli teklifler bölümlerin üstünde: hangi bölüm açık olursa olsun Kariyer sekmesinde görünür */}
+          <FirstBloodCard s={s} act={act} compact />
+          <MomentCard s={s} act={act} compact />
+          {!firstBloodEnds() ? <PackStrip /> : null}
+          <PersonalOffer s={s} />
           <HubSubTabs value={sub} onChange={setSub} items={subItems} />
           {sub === 'bugun' ? (
             <>
             <PhoneStrip s={s} onPress={() => setPhoneOpen(true)} />
-            <FirstBloodCard s={s} act={act} compact />
-            <MomentCard s={s} act={act} compact />
-            {!firstBloodEnds() ? <PackStrip /> : null}
             <CoachTip s={s} act={act} id="hub" />
             <RewardCard s={s} act={act} />
             <DailyGoals s={s} act={act} />
             <DailyBox s={s} act={act} />
-            <PersonalOffer s={s} />
             <FatigueCard s={s} act={act} />
             {banned(s) ? (
               <Notice color={C.red} icon="cancel" action={<Button label={L("Cezanı çek (zamanı ilerlet)")} icon="timer-sand" tone="ghost" onPress={() => act((x) => { x.haberler.unshift(serveBan(x)); })} />}>
