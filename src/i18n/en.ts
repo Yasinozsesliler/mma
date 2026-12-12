@@ -13292,4 +13292,7 @@ export const EN: Record<string, string> = {
   "Stüdyo": "Studio",
   "1. Yıl": "Year One",
   "Rakipler güçlü ve taktiğini okur, ücretler %20 az, sakatlıklar sık. Gerçek bir sınav.": "Opponents are strong and read your tactics, purses 20% lower, injuries frequent. A real test.",
+  "Bugün": "Today",
+  "Yol": "Path",
+  "Haberler": "News",
 };

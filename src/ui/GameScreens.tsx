@@ -53,6 +53,7 @@ import { Button, Card, Choice, Icon, P, Pill, Screen, Section, Title, upName, ty
 import { NewsFeed, RestPicker } from './HubParts';
 import { cityPin, visitedCount, visitedKitalar } from '../engine/worldMap';
 import { ActionGrid, ActionTile, FightCTA, HubHero, Notice } from './HubHome';
+import { HubSubTabs, StickyFight, type SubItem } from './HubSubTabs';
 import { CareerStage } from './NewCareer';
 import { CareerDashboard } from './CareerDashboard';
 import { OfferDesk } from './OfferDesk';
@@ -116,7 +117,9 @@ import { type HubCat, type HubTile } from './HubCategories';
 import { HubNav, type NavItem } from './HubNav';
 
 type HubTab = 'ana' | 'gelisim' | 'hayat' | 'koleksiyon' | 'gecmis';
+type HubSub = 'bugun' | 'yol' | 'ekip' | 'haber';
 let lastHubTab: HubTab = 'ana';
+let lastHubSub: HubSub = 'bugun';
 import { featureOpen, isNewFeature, seeFeature } from '../engine/onboarding';
 import { dmUnread } from '../engine/dm';
 import { canActivity, canFoundClub, members } from '../engine/fanClub';
@@ -202,6 +205,13 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
     lastHubTab = t;
     setTabState(t);
   };
+  // Kariyer sekmesi dört bölüm: Bugün (yapılacaklar, teklifler), Yol (lig, kemer, etkinlik), Ekip (masa, antrenman), Haberler
+  const [sub, setSubState] = useState<HubSub>(() => lastHubSub);
+  const setSub = (v: HubSub) => {
+    lastHubSub = v;
+    setSubState(v);
+  };
+  const [scrolled, setScrolled] = useState(false);
   const [confirmRetire, setConfirmRetire] = useState(false);
   const [resting, setResting] = useState(false);
   const [weightOpen, setWeightOpen] = useState(false);
@@ -228,6 +238,14 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
     disabled: banned(s),
     onPress: () => act(findNextFight),
   };
+  // Bugün bölümünde bekleyen iş sayısı (öteki bölümdeyken rozet olarak görünür)
+  const urgent = [banned(s), untreated(s), (s.hayvanlar ?? []).some((p) => p.hasta || p.mutluluk < 30), s.hof && !s.hof.goruldu, s.tedavi, s.itiraz && s.itiraz.dovus === s.gecmis.length, s.boksTeklif, s.podcast && !s.podcast.sonuc, s.kriz, pendingBouts(s), s.donum].filter(Boolean).length;
+  const subItems: SubItem<HubSub>[] = [
+    { key: 'bugun', label: L("Bugün"), icon: 'calendar-star', badge: urgent || null },
+    { key: 'yol', label: L("Yol"), icon: 'map-marker-path' },
+    { key: 'ekip', label: L("Ekip"), icon: 'account-group' },
+    { key: 'haber', label: L("Haberler"), icon: 'newspaper-variant' },
+  ];
   const tiles: HubTile[] = [
               { cat: 'antrenman', show: true, badge: s.sakatliklar.length || null, node: <ActionTile key="dinlen" icon="bed" label={L("Dinlen")} sub={L("Sağlık {0}/100", [s.saglik])} accent={C.green} selected={resting} onPress={() => { setResting(!resting); setWeightOpen(false); }} badge={s.sakatliklar.length || null} /> },
               { cat: 'antrenman', show: true, badge: (s.sponsorTeklif ?? []).length || null, node: <ActionTile key="takim" icon="whistle" label={L("Takım")} sub={`${(s.sponsorlar ?? []).length} sponsor`} accent={C.blue} badge={(s.sponsorTeklif ?? []).length || null} onPress={() => act((x) => (x.phase = 'takim'))} /> },
@@ -277,7 +295,16 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
     { key: 'gecmis', label: L("Profil"), icon: 'account' },
   ];
   return (
-    <Screen key={tab} footer={<HubNav items={nav} value={tab} onChange={setTab} />}>
+    <Screen
+      key={tab}
+      onScrollY={tab === 'ana' && yeni ? (y) => setScrolled(y > 640) : undefined}
+      footer={
+        <>
+          {tab === 'ana' && yeni && scrolled ? <StickyFight title={fight.title} sub={fight.sub} disabled={fight.disabled} onPress={fight.onPress} /> : null}
+          <HubNav items={nav} value={tab} onChange={setTab} />
+        </>
+      }
+    >
       {tab !== 'ana' ? <MiniHero s={s} /> : yeni ? <CareerStage s={s} fight={fight} onSocial={() => act((x) => (x.phase = 'sosyal'))} /> : <HubHero s={s} />}
 
       <FirstBloodGrant act={act} />
@@ -287,232 +314,245 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
       <PhoneSheet s={s} act={act} open={phoneOpen} start={phoneStart} onClose={() => (setPhoneOpen(false), setPhoneStart(undefined))} />
       {tab === 'ana' ? (
         <>
-          <PhoneStrip s={s} onPress={() => setPhoneOpen(true)} />
-          <FirstBloodCard s={s} act={act} compact />
-          <MomentCard s={s} act={act} compact />
-          {!firstBloodEnds() ? <PackStrip /> : null}
-          <CoachTip s={s} act={act} id="hub" />
-          <RewardCard s={s} act={act} />
-          <DailyGoals s={s} act={act} />
-          <DailyBox s={s} act={act} />
-          <PersonalOffer s={s} />
-          <FatigueCard s={s} act={act} />
-          {banned(s) ? (
-            <Notice color={C.red} icon="cancel" action={<Button label={L("Cezanı çek (zamanı ilerlet)")} icon="timer-sand" tone="ghost" onPress={() => act((x) => { x.haberler.unshift(serveBan(x)); })} />}>
-              {s.ceza?.sebep}{L(". Men cezan sürüyor:")}{' '}{banWeeksLeft(s)} {L("hafta kaldı.")}
-            </Notice>
-          ) : null}
-          {untreated(s) ? (
-            <Notice color={C.red} icon="alert">
+          <HubSubTabs value={sub} onChange={setSub} items={subItems} />
+          {sub === 'bugun' ? (
+            <>
+            <PhoneStrip s={s} onPress={() => setPhoneOpen(true)} />
+            <FirstBloodCard s={s} act={act} compact />
+            <MomentCard s={s} act={act} compact />
+            {!firstBloodEnds() ? <PackStrip /> : null}
+            <CoachTip s={s} act={act} id="hub" />
+            <RewardCard s={s} act={act} />
+            <DailyGoals s={s} act={act} />
+            <DailyBox s={s} act={act} />
+            <PersonalOffer s={s} />
+            <FatigueCard s={s} act={act} />
+            {banned(s) ? (
+              <Notice color={C.red} icon="cancel" action={<Button label={L("Cezanı çek (zamanı ilerlet)")} icon="timer-sand" tone="ghost" onPress={() => act((x) => { x.haberler.unshift(serveBan(x)); })} />}>
+                {s.ceza?.sebep}{L(". Men cezan sürüyor:")}{' '}{banWeeksLeft(s)} {L("hafta kaldı.")}
+              </Notice>
+            ) : null}
+            {untreated(s) ? (
+              <Notice color={C.red} icon="alert">
               
-              {L("Tedavi edilmemiş hastalık (")}{s.hastalik!.ad}{L("). Sağlığın her hafta düşüyor. Gece hayatı ekranından tedavi ol.")}
-            </Notice>
-          ) : null}
-          {(s.hayvanlar ?? []).some((p) => p.hasta || p.mutluluk < 30) ? (
-            <Notice color={C.orange} icon="paw">
-              {(s.hayvanlar ?? []).filter((p) => p.hasta || p.mutluluk < 30).map((p) => p.ad).join(', ')} {L("ilgi bekliyor (Telefon → Hayvan).")}
-            </Notice>
-          ) : null}
-          {dopingActive(s) ? (
-            <Notice color={C.orange} icon="needle">
+                {L("Tedavi edilmemiş hastalık (")}{s.hastalik!.ad}{L("). Sağlığın her hafta düşüyor. Gece hayatı ekranından tedavi ol.")}
+              </Notice>
+            ) : null}
+            {(s.hayvanlar ?? []).some((p) => p.hasta || p.mutluluk < 30) ? (
+              <Notice color={C.orange} icon="paw">
+                {(s.hayvanlar ?? []).filter((p) => p.hasta || p.mutluluk < 30).map((p) => p.ad).join(', ')} {L("ilgi bekliyor (Telefon → Hayvan).")}
+              </Notice>
+            ) : null}
+            {dopingActive(s) ? (
+              <Notice color={C.orange} icon="needle">
               
-              {L("Doping kürü etkide:")}{' '}{s.doping!.kalan} {L("dövüş kaldı. Her dövüşten sonra test riski var.")}
-            </Notice>
-          ) : null}
-          {s.hof && !s.hof.goruldu ? (
-            <Notice color={C.gold} icon="pillar" action={<Button label={L("Töreni gör")} icon="pillar" tone="gold" onPress={() => act((x) => (x.phase = 'basarimlar'))} />}>
+                {L("Doping kürü etkide:")}{' '}{s.doping!.kalan} {L("dövüş kaldı. Her dövüşten sonra test riski var.")}
+              </Notice>
+            ) : null}
+            {s.hof && !s.hof.goruldu ? (
+              <Notice color={C.gold} icon="pillar" action={<Button label={L("Töreni gör")} icon="pillar" tone="gold" onPress={() => act((x) => (x.phase = 'basarimlar'))} />}>
               
-              {L("Hall of Fame’e seçildin! Adın artık ölümsüz.")}
-            </Notice>
-          ) : null}
+                {L("Hall of Fame’e seçildin! Adın artık ölümsüz.")}
+              </Notice>
+            ) : null}
 
-          {s.tedavi ? (
-            <Notice color={C.red} icon="hospital-box">
-              {L("🦴 {0}: {1} haftalık sakatlık. Nasıl tedavi olacaksın?", [s.tedavi.ad, s.tedavi.hafta])}
-            </Notice>
-          ) : null}
-          {s.tedavi
-            ? treatmentOptions(s).map((o, i) => (
-                <Choice
-                  key={o.key}
-                  n={i + 1}
-                  icon={o.icon as IconName}
-                  label={`${o.ad} · ${treatmentCostText(o.maliyet)}`}
-                  desc={o.aciklama}
-                  tone={o.key === 'igne' || o.key === 'gri' ? 'red' : 'gold'}
-                  disabled={s.para < o.maliyet}
-                  onPress={() => act((x) => { chooseTreatment(x, o.key); })}
-                />
-              ))
-            : null}
-          {s.itiraz && s.itiraz.dovus === s.gecmis.length ? (
-            <Notice
-              color={C.orange}
-              icon="scale-balance"
-              action={
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <View style={{ flex: 1 }}>
-                    <Button label={L("İtiraz et · {0}", [appealFeeText(s)])} icon="gavel" tone="gold" disabled={s.para < appealFee(s)} onPress={() => act((x) => { appeal(x); })} />
-                    {canAdAppeal(s) ? (
-                      <AdOffer yer="itiraz" icon="gavel" title={L("Avukatı reklam ödesin")} desc={L("Kısa bir reklam izle, itiraz ücretsiz olsun.")} onReward={() => act((x) => { markAdAppeal(x); appeal(x, true); })} />
-                    ) : null}
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button label={L("Kabullen")} icon="close" tone="ghost" onPress={() => act(dismissAppeal)} />
-                  </View>
-                </View>
-              }
-            >
-              {L("⚖️ {0} karşısındaki tartışmalı karar herkesin ağzında. Komisyona itiraz edebilirsin: kabul edilirse sonuç No Contest olur (şans ~%{1}).", [s.itiraz.rakip, Math.round(appealChance(s) * 100)])}
-            </Notice>
-          ) : null}
-          {s.boksTeklif ? (
-            <Notice
-              color={C.gold}
-              icon="boxing-glove"
-              action={
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <View style={{ flex: 1 }}>
-                    <Button label={L("Kabul et")} icon="boxing-glove" tone="gold" onPress={() => act(acceptCrossover)} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button label={L("Reddet")} icon="close" tone="ghost" onPress={() => act(declineCrossover)} />
-                  </View>
-                </View>
-              }
-            >
-              {L("🥊 SÜPER MAÇ TEKLİFİ: Boks efsanesi {0} “{1}” ({2}) seninle boks ringinde karşılaşmak istiyor. Ücret {3}. Tekme yok, güreş yok, sadece yumruk.", [s.boksTeklif.boksor.ad, s.boksTeklif.boksor.lakap, s.boksTeklif.boksor.rekor, money(s.boksTeklif.ucret)])}
-            </Notice>
-          ) : null}
-          {s.podcast && !s.podcast.sonuc ? (
-            <Notice
-              color={C.gold}
-              icon="microphone"
-              action={
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <View style={{ flex: 1 }}>
-                    <Button label={L("Stüdyoya git")} icon="microphone" tone="gold" onPress={() => act((x) => (x.phase = 'podcast'))} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button label={L("Reddet")} icon="close" tone="ghost" onPress={() => act(declinePodcast)} />
-                  </View>
-                </View>
-              }
-            >
-              {L("🎙️ {0} seni konuk etmek istiyor. Sunucu {1} üç soru soracak. Davet bir sonraki maçına kadar geçerli.", [s.podcast.show, s.podcast.host])}
-            </Notice>
-          ) : null}
-          {s.kriz ? (
-            <Notice color={C.red} icon="fire-alert" action={<Button label={s.kriz.sonuc ? L("Sonucu gör") : L("Müdahale et")} icon="cellphone-message" tone="red" onPress={() => act((x) => (x.phase = 'sosyal'))} />}>
-              {s.kriz.sonuc ? L("Sosyal medya krizi sonuçlandı.") : L("🔥 Sosyal medyada kriz var: {0}. Gündem ısısı {1}.", [crisisTitle(s.kriz), s.kriz.isi])}
-            </Notice>
-          ) : null}
-          {pendingBouts(s) ? (
-            <Notice color={C.orange} icon="bullhorn" action={<Button label={L("Köşesine geç")} icon="weight-lifter" tone="gold" onPress={() => act((x) => (x.phase = 'salon'))} />}>
-              {L("Öğrencilerinden {0} kişinin maçı var. Köşede sen dur!", [pendingBouts(s)])}
-            </Notice>
-          ) : null}
-          {s.donum ? (
-            <Card accent={C.gold}>
-              <Text style={{ color: C.gold, fontFamily: F.display, fontSize: 13, letterSpacing: 1.5 }}>{L("KARİYER DÖNÜM NOKTASI")}</Text>
-              <P>{TURN_TEXT[s.donum.tur]()}</P>
-              <View style={{ gap: 8 }}>
-                <Button label={L("Devam et, yeniden inşa et")} icon="hammer-wrench" tone="gold" onPress={() => act((x) => { chooseTurn(x, 'devam'); })} />
-                <Button label={L("Sıklet değiştir")} icon="scale-balance" tone="ghost" onPress={() => { act((x) => { chooseTurn(x, 'siklet'); }); setWeightOpen(true); }} />
-                {s.contract ? <Button label={L("Organizasyon değiştir")} icon="swap-horizontal" tone="ghost" onPress={() => act((x) => { chooseTurn(x, 'org'); })} /> : null}
-                <Button label={L("Emekliliği düşün")} icon="flag-checkered" tone="ghost" onPress={() => { act((x) => { chooseTurn(x, 'emeklilik'); }); setConfirmRetire(true); }} />
-              </View>
-            </Card>
-          ) : null}
-          <HubOffers s={s} act={act} />
-          <LegendHubCard s={s} act={act} />
-          <BeltLegendTease s={s} />
-          {legendHoldsUcc(s) || currentChapter(s)?.uccKapi ? null : <UccRoadCard s={s} />}
-          <GrandPrixCard s={s} act={act} />
-          <KafesEviInvite s={s} act={act} />
-          <SportInvite s={s} act={act} />
-          <BrainCard s={s} act={act} />
-          {yeni ? null : <FightCTA title={fight.title} sub={fight.sub} disabled={fight.disabled} onPress={fight.onPress} />}
-          <FarewellCard s={s} act={act} />
-          <NotifyAsk s={s} />
-          <ChampionHourCard />
-          <LeagueCard s={s} compact />
-          <GymLeagueCard s={s} act={act} />
-          <KariyerMasasi s={s} act={act} />
-          <RecordChase s={s} />
-          <CareerDashboard s={s} />
-          <LegacyPath s={s} />
-          <FirstStepsCard s={s} act={act} />
-          {featureOpen(s, 'etkinlik') ? <SpecialEventCard s={s} act={act} /> : null}
-          {featureOpen(s, 'etkinlik') ? <EventCard s={s} act={act} /> : null}
-          {featureOpen(s, 'hedef') ? <GoalsCard s={s} act={act} /> : null}
-
-          <Section>{L("ANTRENMAN")}</Section>
-          <ActionGrid>{tiles.filter((t) => t.show && t.cat === 'antrenman').map((t) => t.node)}</ActionGrid>
-          {fanMeetOpen ? (
-            <FanMeetGame
-              onClose={() => setFanMeet(false)}
-              onDone={(p) => {
-                setFanMeet(false);
-                act((x) => {
-                  fanMeet(x, p);
-                });
-              }}
-            />
-          ) : null}
-          {resting ? <RestPicker s={s} act={act} onDone={() => setResting(false)} /> : null}
-          {weightOpen ? (
-            <Card accent={C.gold}>
-              {weightOptions(s).map((w) => {
-                const delta = weightStatDelta(s.fighter.siklet, w.siklet);
-                const txt = Object.entries(delta)
-                  .map(([k, v]) => `${(v ?? 0) > 0 ? '+' : ''}${v} ${STAT_LABELS[k as StatKey]}`)
-                  .join(' · ');
-                return (
+            {s.tedavi ? (
+              <Notice color={C.red} icon="hospital-box">
+                {L("🦴 {0}: {1} haftalık sakatlık. Nasıl tedavi olacaksın?", [s.tedavi.ad, s.tedavi.hafta])}
+              </Notice>
+            ) : null}
+            {s.tedavi
+              ? treatmentOptions(s).map((o, i) => (
                   <Choice
-                    key={w.siklet}
-                    icon={w.yon === 'yukari' ? 'arrow-up-bold' : 'arrow-down-bold'}
-                    label={L("{0} sıklete {1} ({2} kg)", [WEIGHT_CLASSES[w.siklet].ad, w.yon === 'yukari' ? L("çık") : 'in', WEIGHT_CLASSES[w.siklet].kg])}
-                    desc={L("{0} · 4 hafta adaptasyon", [txt || L("İstatistik değişmez")])}
-                    tone="gold"
-                    onPress={() => {
-                      act((x) => {
-                        changeWeight(x, w.siklet);
-                      });
-                      setWeightOpen(false);
-                    }}
+                    key={o.key}
+                    n={i + 1}
+                    icon={o.icon as IconName}
+                    label={`${o.ad} · ${treatmentCostText(o.maliyet)}`}
+                    desc={o.aciklama}
+                    tone={o.key === 'igne' || o.key === 'gri' ? 'red' : 'gold'}
+                    disabled={s.para < o.maliyet}
+                    onPress={() => act((x) => { chooseTreatment(x, o.key); })}
                   />
-                );
-              })}
-            </Card>
-          ) : null}
-          {/* Yeni başlayana emeklilik düğmesi gösterilmez: 30 yaş ya da 10 maçtan sonra çıkar. */}
-          {s.fighter.yas < 30 && s.gecmis.length < 10 ? null : !confirmRetire ? (
-            <Pressable onPress={() => setConfirmRetire(true)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8 }}>
-              <Icon name="flag-checkered" size={14} color={C.faint} />
-              <Text style={{ color: C.faint, fontFamily: F.display, fontSize: 12, letterSpacing: 1 }}>{L("EMEKLİ OL")}</Text>
-            </Pressable>
+                ))
+              : null}
+            {s.itiraz && s.itiraz.dovus === s.gecmis.length ? (
+              <Notice
+                color={C.orange}
+                icon="scale-balance"
+                action={
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <View style={{ flex: 1 }}>
+                      <Button label={L("İtiraz et · {0}", [appealFeeText(s)])} icon="gavel" tone="gold" disabled={s.para < appealFee(s)} onPress={() => act((x) => { appeal(x); })} />
+                      {canAdAppeal(s) ? (
+                        <AdOffer yer="itiraz" icon="gavel" title={L("Avukatı reklam ödesin")} desc={L("Kısa bir reklam izle, itiraz ücretsiz olsun.")} onReward={() => act((x) => { markAdAppeal(x); appeal(x, true); })} />
+                      ) : null}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Button label={L("Kabullen")} icon="close" tone="ghost" onPress={() => act(dismissAppeal)} />
+                    </View>
+                  </View>
+                }
+              >
+                {L("⚖️ {0} karşısındaki tartışmalı karar herkesin ağzında. Komisyona itiraz edebilirsin: kabul edilirse sonuç No Contest olur (şans ~%{1}).", [s.itiraz.rakip, Math.round(appealChance(s) * 100)])}
+              </Notice>
+            ) : null}
+            {s.boksTeklif ? (
+              <Notice
+                color={C.gold}
+                icon="boxing-glove"
+                action={
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <View style={{ flex: 1 }}>
+                      <Button label={L("Kabul et")} icon="boxing-glove" tone="gold" onPress={() => act(acceptCrossover)} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Button label={L("Reddet")} icon="close" tone="ghost" onPress={() => act(declineCrossover)} />
+                    </View>
+                  </View>
+                }
+              >
+                {L("🥊 SÜPER MAÇ TEKLİFİ: Boks efsanesi {0} “{1}” ({2}) seninle boks ringinde karşılaşmak istiyor. Ücret {3}. Tekme yok, güreş yok, sadece yumruk.", [s.boksTeklif.boksor.ad, s.boksTeklif.boksor.lakap, s.boksTeklif.boksor.rekor, money(s.boksTeklif.ucret)])}
+              </Notice>
+            ) : null}
+            {s.podcast && !s.podcast.sonuc ? (
+              <Notice
+                color={C.gold}
+                icon="microphone"
+                action={
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <View style={{ flex: 1 }}>
+                      <Button label={L("Stüdyoya git")} icon="microphone" tone="gold" onPress={() => act((x) => (x.phase = 'podcast'))} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Button label={L("Reddet")} icon="close" tone="ghost" onPress={() => act(declinePodcast)} />
+                    </View>
+                  </View>
+                }
+              >
+                {L("🎙️ {0} seni konuk etmek istiyor. Sunucu {1} üç soru soracak. Davet bir sonraki maçına kadar geçerli.", [s.podcast.show, s.podcast.host])}
+              </Notice>
+            ) : null}
+            {s.kriz ? (
+              <Notice color={C.red} icon="fire-alert" action={<Button label={s.kriz.sonuc ? L("Sonucu gör") : L("Müdahale et")} icon="cellphone-message" tone="red" onPress={() => act((x) => (x.phase = 'sosyal'))} />}>
+                {s.kriz.sonuc ? L("Sosyal medya krizi sonuçlandı.") : L("🔥 Sosyal medyada kriz var: {0}. Gündem ısısı {1}.", [crisisTitle(s.kriz), s.kriz.isi])}
+              </Notice>
+            ) : null}
+            {pendingBouts(s) ? (
+              <Notice color={C.orange} icon="bullhorn" action={<Button label={L("Köşesine geç")} icon="weight-lifter" tone="gold" onPress={() => act((x) => (x.phase = 'salon'))} />}>
+                {L("Öğrencilerinden {0} kişinin maçı var. Köşede sen dur!", [pendingBouts(s)])}
+              </Notice>
+            ) : null}
+            {s.donum ? (
+              <Card accent={C.gold}>
+                <Text style={{ color: C.gold, fontFamily: F.display, fontSize: 13, letterSpacing: 1.5 }}>{L("KARİYER DÖNÜM NOKTASI")}</Text>
+                <P>{TURN_TEXT[s.donum.tur]()}</P>
+                <View style={{ gap: 8 }}>
+                  <Button label={L("Devam et, yeniden inşa et")} icon="hammer-wrench" tone="gold" onPress={() => act((x) => { chooseTurn(x, 'devam'); })} />
+                  <Button label={L("Sıklet değiştir")} icon="scale-balance" tone="ghost" onPress={() => { act((x) => { chooseTurn(x, 'siklet'); }); setWeightOpen(true); }} />
+                  {s.contract ? <Button label={L("Organizasyon değiştir")} icon="swap-horizontal" tone="ghost" onPress={() => act((x) => { chooseTurn(x, 'org'); })} /> : null}
+                  <Button label={L("Emekliliği düşün")} icon="flag-checkered" tone="ghost" onPress={() => { act((x) => { chooseTurn(x, 'emeklilik'); }); setConfirmRetire(true); }} />
+                </View>
+              </Card>
+            ) : null}
+              <HubOffers s={s} act={act} />
+            <KafesEviInvite s={s} act={act} />
+            <SportInvite s={s} act={act} />
+            <BrainCard s={s} act={act} />
+            {yeni ? null : <FightCTA title={fight.title} sub={fight.sub} disabled={fight.disabled} onPress={fight.onPress} />}
+            <FarewellCard s={s} act={act} />
+            <NotifyAsk s={s} />
+            <ChampionHourCard />
+            <FirstStepsCard s={s} act={act} />
+            </>
+          ) : sub === 'yol' ? (
+            <>
+            <LegendHubCard s={s} act={act} />
+            <BeltLegendTease s={s} />
+            {legendHoldsUcc(s) || currentChapter(s)?.uccKapi ? null : <UccRoadCard s={s} />}
+            <GrandPrixCard s={s} act={act} />
+            <LeagueCard s={s} compact />
+            <RecordChase s={s} />
+            <CareerDashboard s={s} />
+            <LegacyPath s={s} />
+            {featureOpen(s, 'etkinlik') ? <SpecialEventCard s={s} act={act} /> : null}
+            {featureOpen(s, 'etkinlik') ? <EventCard s={s} act={act} /> : null}
+            {featureOpen(s, 'hedef') ? <GoalsCard s={s} act={act} /> : null}
+            </>
+          ) : sub === 'ekip' ? (
+            <>
+            <GymLeagueCard s={s} act={act} />
+            <KariyerMasasi s={s} act={act} />
+            <Section>{L("ANTRENMAN")}</Section>
+            <ActionGrid>{tiles.filter((t) => t.show && t.cat === 'antrenman').map((t) => t.node)}</ActionGrid>
+            {fanMeetOpen ? (
+              <FanMeetGame
+                onClose={() => setFanMeet(false)}
+                onDone={(p) => {
+                  setFanMeet(false);
+                  act((x) => {
+                    fanMeet(x, p);
+                  });
+                }}
+              />
+            ) : null}
+            {resting ? <RestPicker s={s} act={act} onDone={() => setResting(false)} /> : null}
+            {weightOpen ? (
+              <Card accent={C.gold}>
+                {weightOptions(s).map((w) => {
+                  const delta = weightStatDelta(s.fighter.siklet, w.siklet);
+                  const txt = Object.entries(delta)
+                    .map(([k, v]) => `${(v ?? 0) > 0 ? '+' : ''}${v} ${STAT_LABELS[k as StatKey]}`)
+                    .join(' · ');
+                  return (
+                    <Choice
+                      key={w.siklet}
+                      icon={w.yon === 'yukari' ? 'arrow-up-bold' : 'arrow-down-bold'}
+                      label={L("{0} sıklete {1} ({2} kg)", [WEIGHT_CLASSES[w.siklet].ad, w.yon === 'yukari' ? L("çık") : 'in', WEIGHT_CLASSES[w.siklet].kg])}
+                      desc={L("{0} · 4 hafta adaptasyon", [txt || L("İstatistik değişmez")])}
+                      tone="gold"
+                      onPress={() => {
+                        act((x) => {
+                          changeWeight(x, w.siklet);
+                        });
+                        setWeightOpen(false);
+                      }}
+                    />
+                  );
+                })}
+              </Card>
+            ) : null}
+            {/* Yeni başlayana emeklilik düğmesi gösterilmez: 30 yaş ya da 10 maçtan sonra çıkar. */}
+            {s.fighter.yas < 30 && s.gecmis.length < 10 ? null : !confirmRetire ? (
+              <Pressable onPress={() => setConfirmRetire(true)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8 }}>
+                <Icon name="flag-checkered" size={14} color={C.faint} />
+                <Text style={{ color: C.faint, fontFamily: F.display, fontSize: 12, letterSpacing: 1 }}>{L("EMEKLİ OL")}</Text>
+              </Pressable>
+            ) : (
+              <Card accent={C.red}>
+                <P>{L("Emin misin? Kariyerin burada sona erecek.")}</P>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <Button label={L("Vazgeç")} tone="ghost" onPress={() => setConfirmRetire(false)} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Button label={L("Emekli ol")} onPress={() => act((x) => (x.phase = 'emeklilik'))} />
+                  </View>
+                </View>
+              </Card>
+            )}
+            </>
           ) : (
-            <Card accent={C.red}>
-              <P>{L("Emin misin? Kariyerin burada sona erecek.")}</P>
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <View style={{ flex: 1 }}>
-                  <Button label={L("Vazgeç")} tone="ghost" onPress={() => setConfirmRetire(false)} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Button label={L("Emekli ol")} onPress={() => act((x) => (x.phase = 'emeklilik'))} />
-                </View>
-              </View>
-            </Card>
+            <>
+            <Section>{L("DÖVÜŞ HABERLERİ")}</Section>
+            <NewsFeed items={s.haberler.slice(0, newsAll ? 12 : 4)} />
+            {s.haberler.length > 4 ? (
+              <Pressable onPress={() => setNewsAll(!newsAll)} style={{ alignItems: 'center', paddingVertical: 8 }}>
+                <Text style={{ color: C.dim, fontFamily: F.display, fontSize: 12, letterSpacing: 1 }}>{newsAll ? L("DAHA AZ GÖSTER") : L("TÜM HABERLER")}</Text>
+              </Pressable>
+            ) : null}
+        
+            </>
           )}
-
-          <Section>{L("DÖVÜŞ HABERLERİ")}</Section>
-          <NewsFeed items={s.haberler.slice(0, newsAll ? 12 : 4)} />
-          {s.haberler.length > 4 ? (
-            <Pressable onPress={() => setNewsAll(!newsAll)} style={{ alignItems: 'center', paddingVertical: 8 }}>
-              <Text style={{ color: C.dim, fontFamily: F.display, fontSize: 12, letterSpacing: 1 }}>{newsAll ? L("DAHA AZ GÖSTER") : L("TÜM HABERLER")}</Text>
-            </Pressable>
-          ) : null}
         </>
       ) : tab === 'gelisim' ? (
         <>

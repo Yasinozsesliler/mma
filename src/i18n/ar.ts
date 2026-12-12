@@ -13292,4 +13292,7 @@ export const AR: Record<string, string> = {
   "Stüdyo": "الاستوديو",
   "1. Yıl": "العام الأول",
   "Rakipler güçlü ve taktiğini okur, ücretler %20 az, sakatlıklar sık. Gerçek bir sınav.": "خصوم أقوياء يقرؤون تكتيكك، أجور أقل بـ20%، إصابات متكررة. اختبار حقيقي.",
+  "Bugün": "اليوم",
+  "Yol": "المسار",
+  "Haberler": "الأخبار",
 };

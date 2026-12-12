@@ -127,7 +127,7 @@ function FadeIn({ children }: { children: ReactNode }) {
   );
 }
 
-export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+export function Screen({ children, footer, onScrollY }: { children: ReactNode; footer?: ReactNode; /** Kaydırma konumu (yapışkan düğmeler için) */ onScrollY?: (y: number) => void }) {
   const topBar = useContext(HasTopBar);
   // Alt güvenli alan (iPhone ana ekran çubuğu) ayrıca eklenmez; alt boşluk ile birleştirilir, çift boşluk oluşmaz.
   const bottom = useSafeAreaInsets().bottom;
@@ -135,7 +135,7 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
     <SafeAreaView style={st.safe} edges={topBar ? [] : ['top']}>
       <CageBg />
       <LinearGradient colors={['rgba(200,20,35,0.14)', 'rgba(4,4,5,0)']} style={st.glow} pointerEvents="none" />
-      <ScrollView contentContainerStyle={[st.scroll, !footer && { paddingBottom: 32 + bottom }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
+      <ScrollView onScroll={onScrollY ? (e) => onScrollY(e.nativeEvent.contentOffset.y) : undefined} scrollEventThrottle={onScrollY ? 100 : undefined} contentContainerStyle={[st.scroll, !footer && { paddingBottom: 32 + bottom }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
         <FadeIn>{children}</FadeIn>
       </ScrollView>
       {footer ? <View style={[st.footer, { paddingBottom: Math.max(12, bottom - 4) }]}>{footer}</View> : null}

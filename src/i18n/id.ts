@@ -12875,4 +12875,7 @@ export const ID: Record<string, string> = {
   "Stüdyo": "Studio",
   "1. Yıl": "Tahun Pertama",
   "Rakipler güçlü ve taktiğini okur, ücretler %20 az, sakatlıklar sık. Gerçek bir sınav.": "Lawan kuat dan membaca taktikmu, bayaran 20% lebih rendah, cedera sering. Ujian sesungguhnya.",
+  "Bugün": "Hari ini",
+  "Yol": "Jalur",
+  "Haberler": "Berita",
 };

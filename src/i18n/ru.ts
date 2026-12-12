@@ -13201,4 +13201,7 @@ export const RU: Record<string, string> = {
   "Stüdyo": "Студия",
   "1. Yıl": "Первый год",
   "Rakipler güçlü ve taktiğini okur, ücretler %20 az, sakatlıklar sık. Gerçek bir sınav.": "Соперники сильны и читают тактику, гонорары на 20% ниже, травмы часты. Настоящее испытание.",
+  "Bugün": "Сегодня",
+  "Yol": "Путь",
+  "Haberler": "Новости",
 };
