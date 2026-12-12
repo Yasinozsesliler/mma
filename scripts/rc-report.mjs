@@ -54,7 +54,7 @@ try {
 }
 
 const CHARTS = (process.env.CHARTS || 'revenue,customers_new,actives,initial_conversion,conversion_to_paying,non-subscription_purchases,refund_rate,ad_revenue').split(',');
-const WANT_SEG = (process.env.SEG || 'platform,country,product,product_identifier,app_version').split(',');
+const WANT_SEG = (process.env.SEG || (process.env.CHARTS ? 'app_version,product_identifier,platform' : 'platform,country,product,product_identifier,app_version')).split(',');
 
 function table(name, c) {
   // values: [{cohort (saniye), measure, segment?, value}]. Günlük toplam (segment 0 / segmentsiz) + segment başına haftalık toplam.
@@ -116,7 +116,7 @@ for (const ch of CHARTS) {
   for (const sg of WANT_SEG) {
     if (!segNames.includes(`"${sg}"`)) continue;
     try {
-      const c = await api(`/projects/${PROJ}/charts/${ch}?${q}&segment=${sg}&limit_num_segments=8`);
+      const c = await api(`/projects/${PROJ}/charts/${ch}?${q}&segment=${sg}&limit_num_segments=${process.env.SEGLIM || 8}`);
       table(`${ch}/${sg}`, c);
     } catch (e) {
       console.log(`  ! ${ch}/${sg}: ${e.message.slice(0, 200)}`);
