@@ -63,8 +63,19 @@ export function installErrorLog() {
   const eu = g.ErrorUtils;
   if (!eu) return;
   const prev = eu.getGlobalHandler();
+  const basla = Date.now();
   eu.setGlobalHandler((e, fatal) => {
     logError(e, fatal ? 'fatal' : 'js');
+    // Hangi hatanın çökme yaptığı Firebase'de görünsün (Play konsolu JS hata mesajını göstermiyor)
+    try {
+      const err = e instanceof Error ? e : new Error(String(e));
+      const yer = (err.stack ?? '').split('\n').find((l) => /at /.test(l))?.trim() ?? '';
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      require('./analytics').track('js_hata', { m: String(err.message).slice(0, 95), yer: yer.slice(0, 95), olumcul: fatal ? 1 : 0 });
+    } catch {}
+    // Açılıştan sonraki hatalar (dokunma, zamanlayıcı, ağ yanıtı) uygulamayı kapatmasın: ekran hataları ErrorBoundary'de
+    // yakalanıyor, geri kalanında oyun çalışmaya devam eder. Açılış sırasındaki hatada eski davranış (çökme) kalır.
+    if (fatal && !__DEV__ && Date.now() - basla > 8000) return;
     prev(e, fatal);
   });
 }

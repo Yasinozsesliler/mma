@@ -2,6 +2,7 @@
 // ek ses dosyası yok; cihazdaki en doğal ses seçilir. Cihazda oyunun dilinde ses yoksa hiç konuşmaz (yanlış aksanla okumaktansa sessizlik).
 import * as Speech from 'expo-speech';
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 import { LOC } from './i18n';
 import { getPref, setPref } from './prefs';
 
@@ -53,6 +54,9 @@ function voices(): Promise<Voices | null> {
     const loc = LOC.toLowerCase().replace('_', '-');
     const lang = loc.slice(0, 2);
     voicesP = (async () => {
+      // Android'de ses listesi sorgusu bazı telefonlarda seslendirme motoru hazır olunca uygulamayı çökertiyor
+      // (expo-speech getVoices içinde NullPointerException). Orada telefonun varsayılan sesi kullanılır.
+      if (Platform.OS === 'android') return {};
       for (let i = 0; i < 4; i++) {
         try {
           // Web'de ses listesi hiç gelmezse istek asılı kalır: kısa bir süre sonra boş sayılır.
