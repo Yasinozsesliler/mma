@@ -90,6 +90,19 @@ const BOLUMLER = {
     ['e4final', 4.2, [['kalp', 0.0, 0.8], ['ses:anlatici-e4n2', 0.2, 1.6], ['kalp', 0.8, 0.8], ['kalp', 1.5, 0.8], ['whoosh', 1.75, 0.45], ['heavy', 2.6, 0.8], ['swell', 2.62, 0.4]]],
     ['e4karar', 11.0, [['tap', 0.4, 0.4], ['ses:anlatici-e4n3', 0.6, 1.6], ['chime', 5.8, 0.3], ['ses:anlatici-e4n4', 6.0, 1.6]]],
   ],
+  // Bölüm 5: Yükseliş — nakavt, oyundan gerçek görüntülerle yükseliş, şampiyon, karar ve indirme çağrısı
+  '5': [
+    ['f5ko', 4.4, [['crowd_loop', 0.0, 0.3], ['punch3', 0.3, 0.6], ['heavy', 0.3, 0.8], ['roar', 0.45, 0.6], ['body', 1.35, 0.6], ['ses:anlatici-f5n0', 1.5, 1.6]]],
+    ['f5zafer', 4.3, [['bell', 0.05, 0.5], ['applause', 0.1, 0.4], ['fanfare', 0.2, 0.3], ['ses:anne-f5a1', 0.9, 1.6], ['ses:anlatici-f5n1', 2.0, 1.6]]],
+    ['m5hub', 3.0, [['whoosh', 0.0, 0.4], ['chime', 0.15, 0.25], ['ses:anlatici-f5n2', 0.2, 1.6]]],
+    ['m5kamp', 3.0, [['ses:anlatici-f5n3', 0.2, 1.6], ['whoosh', 1.05, 0.35], ['slam', 1.3, 0.3]]],
+    ['m5giris', 1.3, [['roar', 0.05, 0.35], ['ses:anlatici-f5n4', 0.2, 1.6]]],
+    ['m5mac', 3.8, [['crowd_loop', 0.0, 0.3], ['punch1', 0.25, 0.4], ['punch2', 0.7, 0.4], ['punch3', 1.15, 0.45], ['punch1', 1.6, 0.4], ['tap', 2.2, 0.4], ['heavy', 2.95, 0.5], ['roar', 3.0, 0.5]]],
+    ['m5kemer', 3.0, [['fanfare', 0.0, 0.35], ['applause', 0.1, 0.3], ['ses:anlatici-f5n5', 0.2, 1.6]]],
+    ['f5sampiyon', 10.6, [['ses:anlatici-f5n6', 0.2, 1.6], ['kalp', 2.6, 0.7], ['heavy', 2.65, 0.6], ['ses:sampiyon-f5s1', 2.9, 1.8], ['kalp', 6.3, 0.6], ['ses:sampiyon-f5s2', 6.5, 1.8]]],
+    ['f5karar', 7.6, [['tap', 0.3, 0.4], ['ses:anlatici-f5n7', 0.4, 1.6], ['chime', 6.1, 0.3]]],
+    ['m5cta', 5.0, [['swell', 0.0, 0.35], ['ses:anlatici-f5n8', 0.3, 1.7], ['chime', 1.8, 0.3]]],
+  ],
   // Sinematik fragman (reklam)
   fr: [
     ['fr1', 3.0, [['heavy', 0.0, 0.45], ['ses:anlatici-f1', 0.3, 1.6]]],
