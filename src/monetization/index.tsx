@@ -35,6 +35,7 @@ export const MGR_STORE = true;
 export { dismissUpsell, useUpsellDue } from './upsell';
 export { HOUR_GOAL, hourActive, startHour, takeHourEndOffer, useHour } from './hour';
 export { closeShop, currentDeal, dealSeen, fmtLeft, markDealSeen, maybeStartBeltDeal, maybeStartBeltLossDeal, maybeStartLastChance, noteDealDismissed, maybeStartBirthdayDeal, maybeStartTrialDeal, maybeStartWelcome, openShop, useDeal, useNow, useShop, useShopHost, type Deal, type DealKind } from './deals';
+export { grantMoment, markMomentGranted, markMomentSeen, maybeStartMoment, momentDef, momentOpen, momentsDue, MOMENT_H, MOMENTS, useMomentState } from './momentPacks';
 export { FIRSTBLOOD_CASH, firstBloodEnds, firstBloodGrantDue, firstBloodSeen, markFirstBloodGranted, markFirstBloodSeen, markTasteEndSeen, maybeStartFirstBlood, tasteEnds, tasteJustEnded, useFirstBloodState } from './firstBlood';
 export { closeExit, exitEnds, maybeShowExit, noteOfferDismissed, useExitOpen } from './exitOffer';
 export { closeNudge, closeOffer, milestoneOffer, noteInterstitialShown, openOffer, rewardedCount, useNudge, useOffer, type OfferReason } from './offers';
@@ -385,6 +386,9 @@ async function recover(cur: NonNullable<typeof pending>, code: string) {
 }
 
 /** Ürünün mağazadaki yerel fiyatı (yüklenmediyse null). */
+/** Fiyat biliniyor mu (hook olmadan; teklif penceresi açılırken bakılır). */
+export const priceOf = (sku: string): string | null => prices[sku] ?? null;
+
 export function usePrice(sku: string): string | null {
   return useSyncExternalStore(
     (f) => {

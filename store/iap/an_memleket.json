@@ -1,0 +1,62 @@
+{
+ "productId": "an_memleket",
+ "referenceName": "Memleket Paketi",
+ "type": "NON_CONSUMABLE",
+ "usd": "0.99",
+ "reviewNote": "Offered once, for 48 hours, when the player's next career fight is in their hometown (popup and Career screen card). Contents: $15,000 in-game cash, the exclusive Hometown shorts and gloves (Locker), and +2 popularity. Screenshot shows the offer card.",
+ "screenshot": "store/iap/an_memleket.png",
+ "yerel": {
+  "tr": [
+   "Memleket Paketi",
+   "Para, özel takım ve popülerlik"
+  ],
+  "en-US": [
+   "Hometown Pack",
+   "Cash, exclusive kit and popularity"
+  ],
+  "en-GB": [
+   "Hometown Pack",
+   "Cash, exclusive kit and popularity"
+  ],
+  "de-DE": [
+   "Heimat-Paket",
+   "Geld, Outfit und Popularität"
+  ],
+  "es-ES": [
+   "Pack Tierra Natal",
+   "Dinero, equipo y popularidad"
+  ],
+  "es-MX": [
+   "Pack Tierra Natal",
+   "Dinero, equipo y popularidad"
+  ],
+  "fr-FR": [
+   "Pack Ville Natale",
+   "Argent, tenue et popularité"
+  ],
+  "it": [
+   "Pacchetto Città Natale",
+   "Soldi, kit e popolarità"
+  ],
+  "pt-BR": [
+   "Pacote Terra Natal",
+   "Dinheiro, kit e popularidade"
+  ],
+  "ru": [
+   "Пакет «Родной город»",
+   "Деньги, форма и популярность"
+  ],
+  "pl": [
+   "Pakiet Rodzinne Miasto",
+   "Pieniądze, strój i popularność"
+  ],
+  "id": [
+   "Paket Kampung Halaman",
+   "Uang, kostum dan popularitas"
+  ],
+  "ar-SA": [
+   "حزمة المدينة الأم",
+   "مال وطقم وشعبية"
+  ]
+ }
+}

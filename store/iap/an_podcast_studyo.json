@@ -1,0 +1,62 @@
+{
+ "productId": "an_podcast_studyo",
+ "referenceName": "Studyo Paketi",
+ "type": "NON_CONSUMABLE",
+ "usd": "0.99",
+ "reviewNote": "Offered once, for 48 hours, after the player starts their own podcast in career mode (popup and Career screen card). Contents: $15,000 in-game cash, the exclusive Studio shorts and gloves (Locker), and 5,000 in-game podcast listeners. Screenshot shows the offer card.",
+ "screenshot": "store/iap/an_podcast_studyo.png",
+ "yerel": {
+  "tr": [
+   "Stüdyo Paketi",
+   "Para, özel takım ve 5.000 dinleyici"
+  ],
+  "en-US": [
+   "Studio Pack",
+   "Cash, exclusive kit, 5,000 listeners"
+  ],
+  "en-GB": [
+   "Studio Pack",
+   "Cash, exclusive kit, 5,000 listeners"
+  ],
+  "de-DE": [
+   "Studio-Paket",
+   "Geld, Outfit und 5.000 Hörer"
+  ],
+  "es-ES": [
+   "Pack Estudio",
+   "Dinero, equipo y 5.000 oyentes"
+  ],
+  "es-MX": [
+   "Pack Estudio",
+   "Dinero, equipo y 5.000 oyentes"
+  ],
+  "fr-FR": [
+   "Pack Studio",
+   "Argent, tenue et 5 000 auditeurs"
+  ],
+  "it": [
+   "Pacchetto Studio",
+   "Soldi, kit e 5.000 ascoltatori"
+  ],
+  "pt-BR": [
+   "Pacote Estúdio",
+   "Dinheiro, kit e 5.000 ouvintes"
+  ],
+  "ru": [
+   "Пакет «Студия»",
+   "Деньги, форма и 5000 слушателей"
+  ],
+  "pl": [
+   "Pakiet Studio",
+   "Pieniądze, strój i 5000 słuchaczy"
+  ],
+  "id": [
+   "Paket Studio",
+   "Uang, kostum, 5.000 pendengar"
+  ],
+  "ar-SA": [
+   "حزمة الاستوديو",
+   "مال وطقم و5,000 مستمع"
+  ]
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "productId": "an_geri_donus",
+ "referenceName": "Geri Donus Paketi",
+ "type": "NON_CONSUMABLE",
+ "usd": "0.99",
+ "reviewNote": "Offered once, for 48 hours, after the player loses two career fights in a row (popup and Career screen card). Contents: $20,000 in-game cash, the exclusive From the Ashes shorts and gloves (Locker), and +1 popularity. Screenshot shows the offer card.",
+ "screenshot": "store/iap/an_geri_donus.png",
+ "yerel": {
+  "tr": [
+   "Geri Dönüş Paketi",
+   "Para, özel takım ve popülerlik"
+  ],
+  "en-US": [
+   "Comeback Pack",
+   "Cash, exclusive kit and popularity"
+  ],
+  "en-GB": [
+   "Comeback Pack",
+   "Cash, exclusive kit and popularity"
+  ],
+  "de-DE": [
+   "Comeback-Paket",
+   "Geld, Outfit und Popularität"
+  ],
+  "es-ES": [
+   "Pack Remontada",
+   "Dinero, equipo y popularidad"
+  ],
+  "es-MX": [
+   "Pack Remontada",
+   "Dinero, equipo y popularidad"
+  ],
+  "fr-FR": [
+   "Pack Retour",
+   "Argent, tenue et popularité"
+  ],
+  "it": [
+   "Pacchetto Rimonta",
+   "Soldi, kit e popolarità"
+  ],
+  "pt-BR": [
+   "Pacote Volta por Cima",
+   "Dinheiro, kit e popularidade"
+  ],
+  "ru": [
+   "Пакет «Возвращение»",
+   "Деньги, форма и популярность"
+  ],
+  "pl": [
+   "Pakiet Powrót",
+   "Pieniądze, strój i popularność"
+  ],
+  "id": [
+   "Paket Bangkit",
+   "Uang, kostum dan popularitas"
+  ],
+  "ar-SA": [
+   "حزمة العودة",
+   "مال وطقم وشعبية"
+  ]
+ }
+}

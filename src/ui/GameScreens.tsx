@@ -95,6 +95,7 @@ import { LegacyPath } from './LegacyPath';
 import { OfferPhone, PhoneSheet, PhoneStrip, type PhoneView } from './PhoneSheet';
 import { takePhoneRequest, usePhoneRequest } from './phoneBus';
 import { FirstBloodCard, FirstBloodGrant } from './FirstBlood';
+import { MomentCard, MomentGrant, MomentPopup } from './MomentPacks';
 import { PackStrip } from './ShopSheet';
 import { firstBloodEnds } from '../monetization';
 import { OfferTriggers } from './OfferTriggers';
@@ -280,12 +281,15 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
       {tab !== 'ana' ? <MiniHero s={s} /> : yeni ? <CareerStage s={s} fight={fight} onSocial={() => act((x) => (x.phase = 'sosyal'))} /> : <HubHero s={s} />}
 
       <FirstBloodGrant act={act} />
+      <MomentGrant act={act} />
+      <MomentPopup s={s} act={act} />
       <OfferTriggers s={s} act={act} />
       <PhoneSheet s={s} act={act} open={phoneOpen} start={phoneStart} onClose={() => (setPhoneOpen(false), setPhoneStart(undefined))} />
       {tab === 'ana' ? (
         <>
           <PhoneStrip s={s} onPress={() => setPhoneOpen(true)} />
           <FirstBloodCard s={s} act={act} compact />
+          <MomentCard s={s} act={act} compact />
           {!firstBloodEnds() ? <PackStrip /> : null}
           <CoachTip s={s} act={act} id="hub" />
           <RewardCard s={s} act={act} />

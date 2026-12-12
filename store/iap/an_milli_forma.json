@@ -1,0 +1,62 @@
+{
+ "productId": "an_milli_forma",
+ "referenceName": "Milli Forma Paketi",
+ "type": "NON_CONSUMABLE",
+ "usd": "0.99",
+ "reviewNote": "Offered once, for 48 hours, when the player accepts a Nations Cup invitation in career mode (popup and Career screen card). Contents: $20,000 in-game cash, the exclusive National Kit shorts and gloves (Locker), and 10,000 in-game followers. Screenshot shows the offer card.",
+ "screenshot": "store/iap/an_milli_forma.png",
+ "yerel": {
+  "tr": [
+   "Milli Forma Paketi",
+   "Para, milli forma ve 10.000 takipçi"
+  ],
+  "en-US": [
+   "National Kit Pack",
+   "Cash, national kit, 10,000 followers"
+  ],
+  "en-GB": [
+   "National Kit Pack",
+   "Cash, national kit, 10,000 followers"
+  ],
+  "de-DE": [
+   "Nationaltrikot-Paket",
+   "Geld, Trikot und 10.000 Follower"
+  ],
+  "es-ES": [
+   "Pack Camiseta Nacional",
+   "Dinero, camiseta y 10.000 seguidores"
+  ],
+  "es-MX": [
+   "Pack Camiseta Nacional",
+   "Dinero, camiseta y 10.000 seguidores"
+  ],
+  "fr-FR": [
+   "Pack Maillot National",
+   "Argent, maillot et 10 000 abonnés"
+  ],
+  "it": [
+   "Pacchetto Maglia Nazionale",
+   "Soldi, maglia e 10.000 follower"
+  ],
+  "pt-BR": [
+   "Pacote Camisa da Seleção",
+   "Dinheiro, camisa e 10.000 seguidores"
+  ],
+  "ru": [
+   "Пакет «Форма сборной»",
+   "Деньги, форма и 10 000 подписчиков"
+  ],
+  "pl": [
+   "Pakiet Strój Reprezentacji",
+   "Pieniądze, strój i 10 000 fanów"
+  ],
+  "id": [
+   "Paket Kostum Timnas",
+   "Uang, kostum, 10.000 pengikut"
+  ],
+  "ar-SA": [
+   "حزمة قميص المنتخب",
+   "مال وقميص و10,000 متابع"
+  ]
+ }
+}

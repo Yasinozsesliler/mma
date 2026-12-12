@@ -73,4 +73,16 @@ export const FIRSTBLOOD_SKU = 'ilk_kan_paketi';
  *  Ürünü olmayan ayda Şampiyon sırası yalnızca Şampiyon Paketi ile açılır. Önerilen 2,99 $. */
 export const SEASON_PASS_SKUS: Record<number, string> = { 3: 'sezon_karti_kis' };
 
-export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, FIRSTBLOOD_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU, EXIT_SKU, LASTCHANCE_SKU, ...VITRIN_SKUS, ...Object.values(SEASON_PASS_SKUS)];
+/** An Paketleri (momentPacks.ts): kariyerin büyük anlarında 48 saat açılan tek seferlik paketler. */
+export type MomentId = 'kemer' | 'buyukLig' | 'memleket' | 'milli' | 'geriDonus' | 'podcast' | 'yildonumu';
+export const MOMENT_SKUS: Record<MomentId, string> = {
+  kemer: 'an_ilk_kemer',
+  buyukLig: 'an_buyuk_lig',
+  memleket: 'an_memleket',
+  milli: 'an_milli_forma',
+  geriDonus: 'an_geri_donus',
+  podcast: 'an_podcast_studyo',
+  yildonumu: 'an_yildonumu',
+};
+
+export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, FIRSTBLOOD_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU, EXIT_SKU, LASTCHANCE_SKU, ...VITRIN_SKUS, ...Object.values(SEASON_PASS_SKUS), ...Object.values(MOMENT_SKUS)];

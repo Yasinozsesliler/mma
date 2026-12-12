@@ -45,6 +45,7 @@ function lockText(x: Cosmetic) {
   if (k.tur === 'anadolu') return L("Anadolu Efsaneleri paketi ile gelir");
   if (k.tur === 'ilkkan') return L("İlk Kan Paketi ile gelir");
   if (k.tur === 'vitrin') return L("Haftanın Vitrini'nde satışta");
+  if (k.tur === 'an') return L("Kariyer anı paketi");
   if (k.tur === 'paket') return PACK_STORE ? L("{0} paketinde", [PACK_NAME[k.sku]]) : L("Tam Paket'te");
   if (k.tur === 'sezon') return k.pro ? L("Sezon Kemeri · {0}. basamak (Şampiyon)", [k.basamak]) : L("Sezon Kemeri · {0}. basamak", [k.basamak]);
   return '';
@@ -319,7 +320,7 @@ export function LockerScreen({ look = DEFAULT_LOOK, onExit }: { look?: Appearanc
   // Sezon ödülleri: yalnızca bu sezonunkiler ve sahip olunanlar (geçmiş sezonlar dolabı kalabalıklaştırmasın)
   // Bölgesel paket içerikleri yalnızca paketin satıldığı ülkelerde (ya da sahibine) görünür
   const anadoluVisible = useAnadoluVisible();
-  const visible = (x: Cosmetic) => (x.id !== 'eld_karacuma' && x.kaynak.tur !== 'ilkkan' && (x.kaynak.tur !== 'vitrin' || (vitrinNow().skus as readonly string[]).includes(x.kaynak.sku)) && (x.kaynak.tur !== 'sezon' || x.kaynak.sezon === seasonIndex()) && (!x.bolge || anadoluVisible)) || unlocked(x);
+  const visible = (x: Cosmetic) => (x.id !== 'eld_karacuma' && x.kaynak.tur !== 'ilkkan' && x.kaynak.tur !== 'an' && (x.kaynak.tur !== 'vitrin' || (vitrinNow().skus as readonly string[]).includes(x.kaynak.sku)) && (x.kaynak.tur !== 'sezon' || x.kaynak.sezon === seasonIndex()) && (!x.bolge || anadoluVisible)) || unlocked(x);
   const sayilan = COSMETICS.filter((x) => visible(x) && (PACK_STORE || (x.kaynak.tur !== 'paket' && x.kaynak.tur !== 'sampiyon') || unlocked(x)));
   const total = sayilan.length;
   const have = sayilan.filter(unlocked).length;

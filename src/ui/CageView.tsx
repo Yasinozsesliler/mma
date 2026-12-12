@@ -697,39 +697,11 @@ export function CageView({
     <>
       <View onLayout={onLayout} style={cv.wrap}>
         <LinearGradient colors={['#0a0a0d', '#111217', '#050506']} style={{ height: H }}>
-          <Svg width={w} height={H} style={StyleSheet.absoluteFill}>
-            <Defs>
-              <RadialGradient id="cspot" cx="50%" cy="70%" r="55%">
-                <Stop offset="0" stopColor="#ffffff" stopOpacity={0.28} />
-                <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
-              </RadialGradient>
-              <SvgLinear id="cone" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#fff6dc" stopOpacity={0.16} />
-                <Stop offset="1" stopColor="#fff6dc" stopOpacity={0} />
-              </SvgLinear>
-              <SvgLinear id="crowdGlow" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#5a3a2a" stopOpacity={0.35} />
-                <Stop offset="1" stopColor="#5a3a2a" stopOpacity={0} />
-              </SvgLinear>
-              <SvgLinear id="cityTint" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={arena?.tint ?? '#000'} stopOpacity={0.35} />
-                <Stop offset="1" stopColor={arena?.tint ?? '#000'} stopOpacity={0} />
-              </SvgLinear>
-              <RadialGradient id="vig" cx="50%" cy="55%" r="70%">
-                <Stop offset="0.6" stopColor="#000" stopOpacity={0} />
-                <Stop offset="1" stopColor="#000" stopOpacity={0.55} />
-              </RadialGradient>
-            </Defs>
-            <G transform={sx || sy ? `translate(${sx} ${sy})` : undefined}>
-            {/* Sabit katmanlar yalnızca genişlik değişince yeniden çizilir; seyirci yalnızca coşku anlarında hareket eder */}
-            {art ? <ArtCrowd w={w} hp={low ? 0 : hp} t={!low && hp ? tNow : 0} tier={arena?.tier} tint={arena?.tint} /> : null}
-            <Stands w={w} tier={arena?.tier} logo={arena?.logo} renk={arena?.renk} />
-            {(arena?.tier ?? 0) >= 1 && (arena?.sehir || arena?.logo) ? <ArenaTheme x={w / 2 - 38} y={3} w={76} sehir={arena?.sehir} renk={arena?.renk ?? '#e63946'} logo={arena?.logo} W={w} bannerTop={2} bannerH={46} /> : null}
-            {art ? null : <Crowd w={w} hp={low ? 0 : hp} t={!low && hp ? tNow : 0} tier={arena?.tier} />}
-            <CageBack w={w} tint={tint} tier={arena?.tier} logo={arena?.logo} renk={arena?.renk} ring={ringSport(fs.mods?.kural)} mat={fs.mods?.kural === 'grappling' || fs.mods?.kural === 'gures'} />
-            {stains.current.map((s2, i) => (
-              <Ellipse key={`s${i}`} cx={s2.x} cy={s2.y} rx={s2.r * 1.4} ry={s2.r * 0.5} fill="#7a0d12" opacity={s2.o} />
-            ))}
+          {/* Katmanlar: arka plan ayrı bir SVG'de durur ve her karede yeniden çizilmez; her karede yalnızca figür katmanı çizilir.
+              Sarsıntı, SVG'yi yeniden çizdirmeden görünümün konumuyla verilir. */}
+          <View style={[StyleSheet.absoluteFill, sx || sy ? { transform: [{ translateX: sx }, { translateY: sy }] } : null]} pointerEvents="none">
+            <CageBg w={w} art={!!art} hp={low ? 0 : hp} t={!low && hp ? Math.floor(tNow / 100) * 100 : 0} arena={arena} tint={tint} kural={fs.mods?.kural} stains={stains.current.length} stainList={stains.current} />
+            <Svg width={w} height={H} style={StyleSheet.absoluteFill}>
             <G transform={replay || zoomS !== 1 ? `translate(${cx} ${floorY - 40}) scale(${(replay ? 1.3 : 1) * zoomS}) translate(${-cx} ${-(floorY - 40)})` : undefined}>
               {/* Figürler */}
               {order.map(actor)}
@@ -768,10 +740,10 @@ export function CageView({
             <Line x1={w * 0.97} y1={H * 0.08} x2={w * 0.97} y2={H * 0.98} stroke="#3a3d45" strokeWidth={5} />
             <Rect x={w * 0.03 - 4} y={H * 0.08} width={8} height={20} fill={C.red} />
             <Rect x={w * 0.97 - 4} y={H * 0.08} width={8} height={20} fill={C.blue} />
-            </G>
-            <Rect x={0} y={0} width={w} height={H} fill="url(#vig)" />
-            {flashOp ? <Rect x={0} y={0} width={w} height={H} fill="#ffffff" opacity={flashOp} /> : null}
-          </Svg>
+            </Svg>
+          </View>
+          <CageFront w={w} />
+          {flashOp ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#ffffff', opacity: flashOp }]} /> : null}
           {replay ? (
             <>
               <View style={[cv.bar, { top: 0 }]}>
@@ -804,6 +776,59 @@ export function CageView({
     </>
   );
 }
+
+type BgProps = { w: number; art: boolean; hp: number; t: number; arena?: Arena; tint?: string[] | null; kural?: string; stains: number; stainList: { x: number; y: number; r: number; o: number }[] };
+/** Arka plan katmanı: genişlik, arena ya da kan lekesi sayısı değişince (ve coşku anlarında saniyede ~10 kez) çizilir. */
+const CageBg = memo(
+  function CageBg({ w, art, hp, t, arena, tint, kural, stainList }: BgProps) {
+    return (
+      <Svg width={w} height={H} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <RadialGradient id="cspot" cx="50%" cy="70%" r="55%">
+            <Stop offset="0" stopColor="#ffffff" stopOpacity={0.28} />
+            <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
+          </RadialGradient>
+          <SvgLinear id="cone" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#fff6dc" stopOpacity={0.16} />
+            <Stop offset="1" stopColor="#fff6dc" stopOpacity={0} />
+          </SvgLinear>
+          <SvgLinear id="crowdGlow" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#5a3a2a" stopOpacity={0.35} />
+            <Stop offset="1" stopColor="#5a3a2a" stopOpacity={0} />
+          </SvgLinear>
+          <SvgLinear id="cityTint" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={arena?.tint ?? '#000'} stopOpacity={0.35} />
+            <Stop offset="1" stopColor={arena?.tint ?? '#000'} stopOpacity={0} />
+          </SvgLinear>
+        </Defs>
+        {art ? <ArtCrowd w={w} hp={hp} t={t} tier={arena?.tier} tint={arena?.tint} /> : null}
+        <Stands w={w} tier={arena?.tier} logo={arena?.logo} renk={arena?.renk} />
+        {(arena?.tier ?? 0) >= 1 && (arena?.sehir || arena?.logo) ? <ArenaTheme x={w / 2 - 38} y={3} w={76} sehir={arena?.sehir} renk={arena?.renk ?? '#e63946'} logo={arena?.logo} W={w} bannerTop={2} bannerH={46} /> : null}
+        {art ? null : <Crowd w={w} hp={hp} t={t} tier={arena?.tier} />}
+        <CageBack w={w} tint={tint} tier={arena?.tier} logo={arena?.logo} renk={arena?.renk} ring={ringSport(kural as Parameters<typeof ringSport>[0])} mat={kural === 'grappling' || kural === 'gures'} />
+        {stainList.map((s2, i) => (
+          <Ellipse key={`s${i}`} cx={s2.x} cy={s2.y} rx={s2.r * 1.4} ry={s2.r * 0.5} fill="#7a0d12" opacity={s2.o} />
+        ))}
+      </Svg>
+    );
+  },
+  (a, b) => a.w === b.w && a.art === b.art && a.hp === b.hp && a.t === b.t && a.arena === b.arena && a.tint === b.tint && a.kural === b.kural && a.stains === b.stains,
+);
+
+/** Ön katman (köşe kararması): yalnızca genişlik değişince çizilir. */
+const CageFront = memo(function CageFront({ w }: { w: number }) {
+  return (
+    <Svg width={w} height={H} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <RadialGradient id="vig" cx="50%" cy="55%" r="70%">
+          <Stop offset="0.6" stopColor="#000" stopOpacity={0} />
+          <Stop offset="1" stopColor="#000" stopOpacity={0.55} />
+        </RadialGradient>
+      </Defs>
+      <Rect x={0} y={0} width={w} height={H} fill="url(#vig)" />
+    </Svg>
+  );
+});
 
 const cv = StyleSheet.create({
   wrap: { borderRadius: R + 2, overflow: 'hidden', borderWidth: 1, borderColor: '#2a2d34', marginBottom: 10 },

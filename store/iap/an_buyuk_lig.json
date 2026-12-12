@@ -1,0 +1,62 @@
+{
+ "productId": "an_buyuk_lig",
+ "referenceName": "Buyuk Lig Paketi",
+ "type": "NON_CONSUMABLE",
+ "usd": "1.99",
+ "reviewNote": "Offered once, for 48 hours, when the player's career reaches a major promotion (popup and Career screen card). Contents: $40,000 in-game cash, the exclusive Big Stage shorts and gloves (Locker), and 20,000 in-game followers. Screenshot shows the offer card.",
+ "screenshot": "store/iap/an_buyuk_lig.png",
+ "yerel": {
+  "tr": [
+   "Büyük Lig Paketi",
+   "Para, özel takım ve 20.000 takipçi"
+  ],
+  "en-US": [
+   "Big League Pack",
+   "Cash, exclusive kit, 20,000 followers"
+  ],
+  "en-GB": [
+   "Big League Pack",
+   "Cash, exclusive kit, 20,000 followers"
+  ],
+  "de-DE": [
+   "Große-Liga-Paket",
+   "Geld, Outfit und 20.000 Follower"
+  ],
+  "es-ES": [
+   "Pack Gran Liga",
+   "Dinero, equipo y 20.000 seguidores"
+  ],
+  "es-MX": [
+   "Pack Gran Liga",
+   "Dinero, equipo y 20.000 seguidores"
+  ],
+  "fr-FR": [
+   "Pack Grande Ligue",
+   "Argent, tenue et 20 000 abonnés"
+  ],
+  "it": [
+   "Pacchetto Grande Lega",
+   "Soldi, kit e 20.000 follower"
+  ],
+  "pt-BR": [
+   "Pacote Liga Principal",
+   "Dinheiro, kit e 20.000 seguidores"
+  ],
+  "ru": [
+   "Пакет «Большая лига»",
+   "Деньги, форма и 20 000 подписчиков"
+  ],
+  "pl": [
+   "Pakiet Wielka Liga",
+   "Pieniądze, strój i 20 000 fanów"
+  ],
+  "id": [
+   "Paket Liga Besar",
+   "Uang, kostum, 20.000 pengikut"
+  ],
+  "ar-SA": [
+   "حزمة الدوري الكبير",
+   "مال وطقم و20,000 متابع"
+  ]
+ }
+}

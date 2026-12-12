@@ -96,7 +96,8 @@ export function targetLevel(s: GameState, org: OrgId, zorluk: number, rank: numb
   // UCC dünyanın zirvesi: oyuncu ne kadar güçlenirse güçlensin sıralamanın üstü ve şampiyon ona denk kalır.
   // Kolay dışında UCC şampiyonu bir tık daha zorlu: kemere giden yol gerçek bir sınav
   if (stage === 'ufc') lvl = Math.max(lvl, champion ? ref + (s.zorluk === 'kolay' ? 6.5 : 8) : rank != null && L > 0 ? ref - 1.5 + ((L - rank) / L) * 3 : ref - 3);
-  return lvl - 2.5 + zorluk * 5 + diffOf(s).rakip + specBonus(s) + formBonus(s) + defenseBonus(s, org);
+  const zirve = stage === 'ufc' || champion ? diffOf(s).zirve ?? 0 : 0;
+  return lvl - 2.5 + zorluk * 5 + diffOf(s).rakip + zirve + specBonus(s) + formBonus(s) + defenseBonus(s, org);
 }
 
 function levelFor(s: GameState, org: OrgId, zorluk: number, rank: number | null, champion: boolean) {

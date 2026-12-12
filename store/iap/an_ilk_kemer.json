@@ -1,0 +1,62 @@
+{
+ "productId": "an_ilk_kemer",
+ "referenceName": "Ilk Kemer Paketi",
+ "type": "NON_CONSUMABLE",
+ "usd": "2.99",
+ "reviewNote": "Offered once, for 48 hours, right after the player wins their first title belt in career mode (popup and Career screen card). Contents: $60,000 in-game cash, the exclusive First Belt shorts and gloves (Locker), and +3 popularity. Screenshot shows the offer card.",
+ "screenshot": "store/iap/an_ilk_kemer.png",
+ "yerel": {
+  "tr": [
+   "İlk Kemer Paketi",
+   "Para, efsane takım ve popülerlik"
+  ],
+  "en-US": [
+   "First Belt Pack",
+   "Cash, legendary kit and popularity"
+  ],
+  "en-GB": [
+   "First Belt Pack",
+   "Cash, legendary kit and popularity"
+  ],
+  "de-DE": [
+   "Erster-Gürtel-Paket",
+   "Geld, legendäres Outfit, Popularität"
+  ],
+  "es-ES": [
+   "Pack Primer Cinturón",
+   "Dinero, equipo legendario y fama"
+  ],
+  "es-MX": [
+   "Pack Primer Cinturón",
+   "Dinero, equipo legendario y fama"
+  ],
+  "fr-FR": [
+   "Pack Première Ceinture",
+   "Argent, tenue légendaire, popularité"
+  ],
+  "it": [
+   "Pacchetto Prima Cintura",
+   "Soldi, kit leggendario e popolarità"
+  ],
+  "pt-BR": [
+   "Pacote Primeiro Cinturão",
+   "Dinheiro, kit lendário e fama"
+  ],
+  "ru": [
+   "Пакет «Первый пояс»",
+   "Деньги, легендарная форма, слава"
+  ],
+  "pl": [
+   "Pakiet Pierwszy Pas",
+   "Pieniądze, legendarny strój, sława"
+  ],
+  "id": [
+   "Paket Sabuk Pertama",
+   "Uang, kostum legendaris, popularitas"
+  ],
+  "ar-SA": [
+   "حزمة الحزام الأول",
+   "مال وطقم أسطوري وشعبية"
+  ]
+ }
+}

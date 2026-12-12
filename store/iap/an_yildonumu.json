@@ -1,0 +1,62 @@
+{
+ "productId": "an_yildonumu",
+ "referenceName": "Yildonumu Paketi",
+ "type": "NON_CONSUMABLE",
+ "usd": "1.99",
+ "reviewNote": "Offered once, for 48 hours, when the player's career reaches its first in-game year (popup and Career screen card). Contents: $30,000 in-game cash, the exclusive Year One shorts and gloves (Locker), and +2 popularity. Screenshot shows the offer card.",
+ "screenshot": "store/iap/an_yildonumu.png",
+ "yerel": {
+  "tr": [
+   "Yıldönümü Paketi",
+   "Para, özel takım ve popülerlik"
+  ],
+  "en-US": [
+   "Anniversary Pack",
+   "Cash, exclusive kit and popularity"
+  ],
+  "en-GB": [
+   "Anniversary Pack",
+   "Cash, exclusive kit and popularity"
+  ],
+  "de-DE": [
+   "Jubiläums-Paket",
+   "Geld, Outfit und Popularität"
+  ],
+  "es-ES": [
+   "Pack Aniversario",
+   "Dinero, equipo y popularidad"
+  ],
+  "es-MX": [
+   "Pack Aniversario",
+   "Dinero, equipo y popularidad"
+  ],
+  "fr-FR": [
+   "Pack Anniversaire",
+   "Argent, tenue et popularité"
+  ],
+  "it": [
+   "Pacchetto Anniversario",
+   "Soldi, kit e popolarità"
+  ],
+  "pt-BR": [
+   "Pacote Aniversário",
+   "Dinheiro, kit e popularidade"
+  ],
+  "ru": [
+   "Пакет «Годовщина»",
+   "Деньги, форма и популярность"
+  ],
+  "pl": [
+   "Pakiet Rocznicowy",
+   "Pieniądze, strój i popularność"
+  ],
+  "id": [
+   "Paket Ulang Tahun",
+   "Uang, kostum dan popularitas"
+  ],
+  "ar-SA": [
+   "حزمة الذكرى السنوية",
+   "مال وطقم وشعبية"
+  ]
+ }
+}
