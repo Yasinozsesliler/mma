@@ -13204,4 +13204,5 @@ export const RU: Record<string, string> = {
   "Bugün": "Сегодня",
   "Yol": "Путь",
   "Haberler": "Новости",
+  "Afiş ve detay": "Афиша и детали",
 };

@@ -12877,4 +12877,5 @@ export const IT: Record<string, string> = {
   "Bugün": "Oggi",
   "Yol": "Percorso",
   "Haberler": "Notizie",
+  "Afiş ve detay": "Locandina e dettagli",
 };

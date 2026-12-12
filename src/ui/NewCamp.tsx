@@ -1,8 +1,8 @@
 // Yeni görünüm: kamp ekranlarının ortak parçaları. Klasik görünümde hiç çizilmez; yalnızca okur.
 // Aşama şeridi (Plan / Kamp / Tartı), iki portreli eşleşme kartı, haftalık takvim ve canlı kamp satırı.
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { siteById } from '../engine/gyms';
 import { statAverage } from '../engine/character';
 import { describeOpponent } from '../engine/opponents';
@@ -281,4 +281,71 @@ const c = StyleSheet.create({
   decIcon: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   decKicker: { fontFamily: F.display, fontSize: 13, letterSpacing: 1.5 },
   decText: { color: C.text, fontFamily: F.body, fontSize: 14, lineHeight: 20 },
+});
+
+let miniOpen = false;
+/**
+ * Kampın sonraki adımlarında üstte duran ince eşleşme şeridi: iki dövüşçü, güçler, kamp yeri ve kalan hafta tek satırda.
+ * Kampın ilk ekranında gösterilen büyük kart, yer bandı, afiş ve heyecan ölçeri dokununca açılır (açık kaldığı hatırlanır).
+ * Böylece her adımda asıl seçim ekranın üstünde kalır, aşağı inmek gerekmez.
+ */
+export function CampMiniBar({ s, k, children }: { s: GameState; k: CampState; children: ReactNode }) {
+  const [open, setOpen] = useState(miniOpen);
+  const o = s.pending.rakip!;
+  const f = s.fighter;
+  const d = describeOpponent(o);
+  const me = Math.round(statAverage(f.stats));
+  const site = siteById(k.yer ?? 'salon');
+  return (
+    <View style={{ marginBottom: 10 }}>
+      <Pressable
+        onPress={() => {
+          miniOpen = !open;
+          setOpen(!open);
+        }}
+        style={m.bar}
+      >
+        <LinearGradient colors={['#4a0810', '#120306', '#050a1a', '#0d2257']} locations={[0, 0.45, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+        <View style={m.row}>
+          <FighterAvatar look={f.gorunum} size={34} ring={C.red} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={m.name} numberOfLines={1}>
+              {upName(f.soyad, f.uyruk)}
+            </Text>
+            <Text style={m.pow}>{L("GÜÇ")} {me}</Text>
+          </View>
+          <Text style={[m.vs, SLANT]}>VS</Text>
+          <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end' }}>
+            <Text style={[m.name, { textAlign: 'right' }]} numberOfLines={1}>
+              {upName(o.soyad, o.uyruk)}
+            </Text>
+            <Text style={[m.pow, { color: d.guc > me ? '#ff8a94' : d.guc < me ? C.green : '#c3c8d1' }]}>
+              {flagOf(o.uyruk)} {L("GÜÇ")} {d.guc}
+            </Text>
+          </View>
+          <FighterAvatar look={lookFor(o)} size={34} ring={C.blue} />
+        </View>
+        <View style={m.meta}>
+          <Icon name={site.ikon as IconName} size={12} color={C.gold} />
+          <Text style={m.metaT} numberOfLines={1}>
+            {L("{0} hafta", [k.hafta])} · {site.ad} · {L("Zayıf:")} <Text style={{ color: '#ff8a94' }}>{d.zayif}</Text>
+          </Text>
+          <Text style={m.more}>{open ? L("Kapat") : L("Afiş ve detay")}</Text>
+          <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={C.gold} />
+        </View>
+      </Pressable>
+      {open ? <View style={{ marginTop: 10 }}>{children}</View> : null}
+    </View>
+  );
+}
+
+const m = StyleSheet.create({
+  bar: { borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: '#2a2d34', paddingHorizontal: 10, paddingVertical: 8, gap: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  name: { color: '#fff', fontFamily: F.display, fontSize: 14, letterSpacing: 0.5 },
+  pow: { color: '#c3c8d1', fontFamily: F.bold, fontSize: 10, letterSpacing: 0.8 },
+  vs: { color: '#fff', fontFamily: F.display, fontSize: 16, fontStyle: 'italic', marginHorizontal: 2 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 6, borderTopWidth: 1, borderTopColor: '#ffffff14', paddingTop: 6 },
+  metaT: { flex: 1, color: '#c3c8d1', fontFamily: F.body, fontSize: 11.5 },
+  more: { color: C.gold, fontFamily: F.display, fontSize: 10.5, letterSpacing: 0.8 },
 });

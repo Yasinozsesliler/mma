@@ -12878,4 +12878,5 @@ export const ID: Record<string, string> = {
   "Bugün": "Hari ini",
   "Yol": "Jalur",
   "Haberler": "Berita",
+  "Afiş ve detay": "Poster & detail",
 };

@@ -13295,4 +13295,5 @@ export const EN: Record<string, string> = {
   "Bugün": "Today",
   "Yol": "Path",
   "Haberler": "News",
+  "Afiş ve detay": "Poster & details",
 };

@@ -84,7 +84,6 @@ export function CampRun({ s, header, choose, act }: { s: GameState; header: Reac
       }
     >
       {header}
-      <CampHUD s={s} act={act} onPlanning={(on) => on && setDur(true)} />
 
       {yeni ? (
         <CampLiveRow s={s} kicker={`${evre} · ${L("{0}/{1} hafta", [gecen, toplam])}`} text={karar ? L("Bir karar seni bekliyor.") : dur ? L("Duraklatıldı.") : son[0]?.t ?? L("Kamp başlıyor…")} state={karar ? 'karar' : dur ? 'dur' : 'canli'} />
@@ -143,6 +142,9 @@ export function CampRun({ s, header, choose, act }: { s: GameState; header: Reac
       ) : null}
       <PartnerMomentCard s={s} choose={choose} />
       <RivalNewsCard s={s} choose={choose} />
+
+      {/* Kamp paneli (takvim, beden, kilo, menü) kararların altında: bekleyen karar ve canlı durum hep ekranın üstünde */}
+      <CampHUD s={s} act={act} onPlanning={(on) => on && setDur(true)} />
 
       {oyun ? (
         <DrillGame

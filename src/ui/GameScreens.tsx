@@ -61,7 +61,7 @@ import { HubOffers } from './HubOffers';
 import { chooseTurn, TURN_TEXT } from '../engine/turningPoint';
 import { NewGrowth } from './NewGrowth';
 import { NewOpponentScreen } from './NewOpponent';
-import { CampMatchCard, CampSiteBand, CampStages } from './NewCamp';
+import { CampMatchCard, CampSiteBand, CampStages, CampMiniBar } from './NewCamp';
 import { OfferCardNew, SigningMoment } from './NewOffers';
 import { CampChoice } from './NewFight';
 import { currentLook as lookNow, useLook } from '../lookPref';
@@ -845,12 +845,14 @@ function CampHeader({ s, k, act }: { s: GameState; k: CampState; act: Act }) {
     return (
       <>
         <CampStages k={k} />
+        <CampMiniBar s={s} k={k}>
+          <CampSiteBand k={k} />
+          <CampMatchCard s={s} kicker={L("KAMP · {0} HAFTA", [k.hafta]) + (k.kisaHaber ? L(" · KISA HABER") : '')} />
+          <HypeMeter s={s} />
+          <CountdownButton s={s} onWatched={() => act(watchCountdown)} />
+          <PosterCard s={s} act={act} />
+        </CampMiniBar>
         <CoachTip s={s} act={act} id={STEP_TIPS[k.step] ?? null} />
-        <CampSiteBand k={k} />
-        <CampMatchCard s={s} kicker={L("KAMP · {0} HAFTA", [k.hafta]) + (k.kisaHaber ? L(" · KISA HABER") : '')} />
-        <HypeMeter s={s} />
-        <CountdownButton s={s} onWatched={() => act(watchCountdown)} />
-        <PosterCard s={s} act={act} />
       </>
     );
   return (

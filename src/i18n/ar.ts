@@ -13295,4 +13295,5 @@ export const AR: Record<string, string> = {
   "Bugün": "اليوم",
   "Yol": "المسار",
   "Haberler": "الأخبار",
+  "Afiş ve detay": "الملصق والتفاصيل",
 };

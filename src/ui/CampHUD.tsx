@@ -4,15 +4,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { INTENSITY, WEIGHT_CUTS } from '../engine/camp';
-import { currentOrg } from '../engine/character';
-import { ORGS, WEIGHT_CLASSES } from '../engine/data';
+import { WEIGHT_CLASSES } from '../engine/data';
 import { fatigue, fatigueLabel } from '../engine/fatigue';
 import { PLANS } from '../engine/fight';
 import { siteById } from '../engine/gyms';
 import { STAT_LABELS, type GameState, type Injury, type StatKey } from '../engine/types';
 import { clearPlan, coachFeedback, defaultWeekPlan, MODULE_IDS, MODULES, modulePreview, planEffect, setPlanSlot, weekPlan, type ModuleId } from '../engine/weekPlan';
 import { L, LOC } from '../i18n';
-import { AvatarHD } from './avatarHD';
 import { BodyMap, bodyMarks } from './BodyMap';
 import { Icon, type IconName } from './components';
 import { GameplanBoard } from './GameplanBoard';
@@ -168,7 +166,6 @@ function WeekPlanner({ s, act }: { s: GameState; act?: Act }) {
 
 export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPlanning?: (on: boolean) => void }) {
   const k = s.pending.kamp!;
-  const o = s.pending.rakip!;
   const win = useWindowDimensions();
   const [tab, setTabRaw] = useState<Tab>('genel');
   const [guide, setGuide] = useState(false);
@@ -214,7 +211,6 @@ export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPla
   const suPct = hydration(s);
   const su = `%${suPct}`;
 
-  const org = ORGS[currentOrg(s)];
   const site = siteById(k.yer ?? 'salon');
 
   const rows: Partial<Record<Tab, [IconName, string, string][]>> = {
@@ -340,22 +336,7 @@ export function CampHUD({ s, act, onPlanning }: { s: GameState; act?: Act; onPla
         </Pressable>
       </View>
 
-      {/* Sıradaki maç afişi: dokununca sponsorluk ve medya */}
-      <Pressable onPress={() => setTab('medya')}>
-        <LinearGradient colors={['#1a0608', '#3b0b10', '#1a0608']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[st.poster, tab === 'medya' && st.panelOn]}>
-          <AvatarHD look={s.fighter.gorunum} size={44} ring={C.red} />
-          <View style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={st.posterOrg}>{org.kisa}</Text>
-            <Text style={st.posterVs} numberOfLines={1}>
-              {s.fighter.soyad.toLocaleUpperCase(LOC)} vs {o.soyad.toLocaleUpperCase(LOC)}
-            </Text>
-            <Text style={st.posterSub}>{WEIGHT_CLASSES[s.fighter.siklet].ad.toLocaleUpperCase(LOC)}</Text>
-            <Text style={st.manage}>{L("SPONSOR VE MEDYA ›")}</Text>
-          </View>
-          <AvatarHD look={o.gorunum} size={44} ring={C.blue} />
-        </LinearGradient>
-      </Pressable>
-
+      {/* Maç afişi kartı kaldırıldı: eşleşme üstteki ince şeritte, sponsor ve medya menüdeki Medya bölümünde */}
       {/* Kamp menüsü: bütün bölümler, yapılacaklar ve sıradaki adım */}
       <CampMenu s={s} tab={tab} setTab={setTab} onHelp={() => setGuide(true)} />
       {tab === 'kilo' ? (
