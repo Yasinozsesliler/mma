@@ -17,9 +17,9 @@ if (state == null) {
     setPref(KEY, old);
   }
 }
-// Ölçülmemiş eski Android (9 ve altı) telefonlarda yeni görünümün çizilmiş sahneleri ve ayrıntılı figürleri ağır
+// Ölçülmemiş eski Android (10 ve altı) telefonlarda yeni görünümün çizilmiş sahneleri ve ayrıntılı figürleri ağır
 // gelebilir: hafif mod baştan açılır ('oto'). Oyuncu ayarlardan kapatabilir; kapatırsa bir daha açılmaz.
-if (state == null && Platform.OS === 'android' && typeof Platform.Version === 'number' && Platform.Version < 29) {
+if (state == null && Platform.OS === 'android' && typeof Platform.Version === 'number' && Platform.Version < 30) {
   state = 'oto';
   setPref(KEY, state);
 }

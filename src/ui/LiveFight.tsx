@@ -257,13 +257,13 @@ function Letterbox() {
   );
 }
 
-function Bar({ v, color, right }: { v: number; color: string; right?: boolean }) {
+const Bar = memo(function Bar({ v, color, right }: { v: number; color: string; right?: boolean }) {
   return (
     <View style={[lf.bar, right && { transform: [{ scaleX: -1 }] }]}>
       <View style={{ width: `${Math.max(0, Math.min(100, v))}%`, height: '100%', backgroundColor: color }} />
     </View>
   );
-}
+});
 
 export type Special = { kind: SpecialKind; imza: boolean; ad: string };
 
@@ -288,6 +288,65 @@ const GUIDE_TEXT: Record<GuideId, () => string> = {
   yer: () => L("Üsttesin! YUMRUK ile puan topla. Pozisyon çubuğu dolunca SUB dene."),
   son: () => L("Gerisi sende! Sarı çubuk nefesin: bitince vuruşların zayıflar. DİREKT ve TEKME rakibin hazırlığını keser."),
 };
+
+/**
+ * Dövüş düğmeleri: sahne her karede yenilenirken düğmeler yalnızca konum, kural ya da rehber değişince çizilir
+ * (eski telefonlarda her karede onlarca düğme katmanını yeniden kurmak kasmaya yol açıyordu).
+ */
+const Pad = memo(function Pad({ kural, pos, gate, guideOn, guideTarget, yeni, low, onPress }: { kural: FightState['mods']['kural']; pos: keyof typeof BUTTONS; gate: boolean; guideOn: boolean; guideTarget?: LiveInput; yeni: boolean; low: boolean; onPress: (k: LiveInput) => void }) {
+  return (
+    <>
+  {buttonsFor(kural, pos).map((row, ri) => (
+        <View key={`${pos}${ri}`} style={lf.row}>
+          {row.map(([k, label, col]) => yeni ? (
+            <Pressable
+              key={k}
+              {...INSTANT}
+              onPressIn={() => onPress(k)}
+              style={({ pressed }) => [np.btn, ri === 1 ? np.big : np.small, { borderColor: pressed ? col : col + '66' }, pressed && { backgroundColor: col, transform: [{ skewX: '-8deg' }, { scale: 0.96 }], shadowColor: col, shadowOpacity: 0.9, shadowRadius: 14 }, k === 'sub' && gate && { opacity: 0.4 }, guideOn && (guideTarget === k ? lf.btnGuide : lf.btnDim)]}
+            >
+              {({ pressed }) => (
+                <>
+                  {!pressed && !low ? (
+                    <>
+                      <LinearGradient colors={['#20232b', '#101217', '#07080a']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+                      <LinearGradient colors={['transparent', col + '55']} locations={[0.35, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+                    </>
+                  ) : null}
+                  {pressed ? null : <View style={np.gloss} pointerEvents="none" />}
+                  {pressed ? null : <View style={[np.edge, { backgroundColor: col }]} pointerEvents="none" />}
+                  <View style={[np.inner, ri === 1 ? np.innerBig : np.innerSmall]}>
+                    {padIcon(kural, k) ? (
+                      <View style={[ri === 1 ? np.badgeBig : np.badge, { borderColor: pressed ? '#0b0c0f' : col, backgroundColor: pressed ? '#0b0c0f22' : col + '24' }]}>
+                        <Icon name={padIcon(kural, k)!} size={ri === 1 ? 20 : 14} color={pressed ? '#0b0c0f' : col} />
+                      </View>
+                    ) : null}
+                    <View style={{ alignItems: ri === 1 ? 'center' : 'flex-start', flexShrink: 1 }}>
+                      <Text style={[ri === 1 ? np.textBig : np.text, { color: pressed ? '#0b0c0f' : '#f6f7f9' }, label().length > 8 && { fontSize: 12 }]} numberOfLines={1}>
+                        {label()}
+                      </Text>
+                      {PAD_SUB[padKey(kural, pos, k)] ? (
+                        <Text style={[np.sub, { color: pressed ? '#0b0c0fcc' : col }]} numberOfLines={1}>
+                          {PAD_SUB[padKey(kural, pos, k)]!()}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </View>
+                </>
+              )}
+            </Pressable>
+          ) : (
+            <Pressable key={k} {...INSTANT} onPressIn={() => onPress(k)} style={({ pressed }) => [lf.btn, ri === 1 && lf.btnBig, { borderColor: col }, pressed && { backgroundColor: col + '40' }, k === 'sub' && gate && { opacity: 0.4 }, guideOn && (guideTarget === k ? lf.btnGuide : lf.btnDim)]}>
+              <Text style={[lf.btnText, { color: col }, label().length > 8 && { fontSize: 13 }, label().length > 11 && { fontSize: 11 }]} numberOfLines={1}>
+                {label()}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ))}
+    </>
+  );
+});
 
 export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightState; pLook?: Appearance; oLook: Appearance; onEnd: (r: LiveRoundResult) => void; ozel?: Special; /** Yeni görünüm yayın bandı: organizasyon, alt yazı, sıralamalar */ band?: { org: string; caption: string; pRank: string; oRank: string; tier?: ArenaTier; tint?: string; sehir?: string; renk?: string; logo?: string } }) {
   // Grappling ve güreşte ayakta güreş duruşu (alçak, öne eğik)
@@ -701,6 +760,8 @@ export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightSt
     }
   };
 
+  const pressRef = useRef<(k: LiveInput) => void>(() => {});
+  const [onPad] = useState(() => (k: LiveInput) => pressRef.current(k));
   const press = (k: LiveInput) => {
     const sm = sim.current;
     if (!sm) return;
@@ -717,6 +778,9 @@ export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightSt
   };
   const { t, ring, counter, sx } = frame;
   const left = frame.left;
+  useEffect(() => {
+    pressRef.current = press;
+  });
   const actor = (a: Actor) => {
     const ps = a === 'p' ? frame.p : frame.o;
     const face = a === 'p' ? 1 : -1;
@@ -768,9 +832,9 @@ export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightSt
             <Text style={[lf.name, { color: C.red }]} numberOfLines={1}>
               {fs.pAd.toLocaleUpperCase(LOC)}
             </Text>
-            <Bar v={frame.pHp} color={frame.pHp < 35 ? C.orange : C.red} />
+            <Bar v={Math.round(frame.pHp)} color={frame.pHp < 35 ? C.orange : C.red} />
             <View style={{ height: 3 }} />
-            <Bar v={frame.pSta} color={C.gold} />
+            <Bar v={Math.round(frame.pSta)} color={C.gold} />
           </View>
           <View style={lf.clock}>
             <Text style={lf.round}>R{fs.raunt}</Text>
@@ -782,9 +846,9 @@ export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightSt
             <Text style={[lf.name, { color: C.blue }]} numberOfLines={1}>
               {fs.oAd.toLocaleUpperCase(LOC)}
             </Text>
-            <Bar v={frame.oHp} color={frame.oHp < 35 ? C.orange : C.blue} right />
+            <Bar v={Math.round(frame.oHp)} color={frame.oHp < 35 ? C.orange : C.blue} right />
             <View style={{ height: 3 }} />
-            <Bar v={frame.oSta} color={C.gold} right />
+            <Bar v={Math.round(frame.oSta)} color={C.gold} right />
           </View>
         </View>
         )}
@@ -940,54 +1004,7 @@ export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightSt
               </Text>
             </Pressable>
           ) : null}
-          {frame.kilit ? null : buttonsFor(fs.mods.kural, frame.pos).map((row, ri) => (
-            <View key={`${frame.pos}${ri}`} style={lf.row}>
-              {row.map(([k, label, col]) => yeni ? (
-                <Pressable
-                  key={k}
-                  {...INSTANT}
-                  onPressIn={() => press(k)}
-                  style={({ pressed }) => [np.btn, ri === 1 ? np.big : np.small, { borderColor: pressed ? col : col + '66' }, pressed && { backgroundColor: col, transform: [{ skewX: '-8deg' }, { scale: 0.96 }], shadowColor: col, shadowOpacity: 0.9, shadowRadius: 14 }, k === 'sub' && frame.pos === 'ustte' && frame.gpos < 0.45 && { opacity: 0.4 }, guide && (guide.target === k ? lf.btnGuide : lf.btnDim)]}
-                >
-                  {({ pressed }) => (
-                    <>
-                      {!pressed && !low ? (
-                        <>
-                          <LinearGradient colors={['#20232b', '#101217', '#07080a']} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-                          <LinearGradient colors={['transparent', col + '55']} locations={[0.35, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-                        </>
-                      ) : null}
-                      {pressed ? null : <View style={np.gloss} pointerEvents="none" />}
-                      {pressed ? null : <View style={[np.edge, { backgroundColor: col }]} pointerEvents="none" />}
-                      <View style={[np.inner, ri === 1 ? np.innerBig : np.innerSmall]}>
-                        {padIcon(fs.mods.kural, k) ? (
-                          <View style={[ri === 1 ? np.badgeBig : np.badge, { borderColor: pressed ? '#0b0c0f' : col, backgroundColor: pressed ? '#0b0c0f22' : col + '24' }]}>
-                            <Icon name={padIcon(fs.mods.kural, k)!} size={ri === 1 ? 20 : 14} color={pressed ? '#0b0c0f' : col} />
-                          </View>
-                        ) : null}
-                        <View style={{ alignItems: ri === 1 ? 'center' : 'flex-start', flexShrink: 1 }}>
-                          <Text style={[ri === 1 ? np.textBig : np.text, { color: pressed ? '#0b0c0f' : '#f6f7f9' }, label().length > 8 && { fontSize: 12 }]} numberOfLines={1}>
-                            {label()}
-                          </Text>
-                          {PAD_SUB[padKey(fs.mods.kural, frame.pos, k)] ? (
-                            <Text style={[np.sub, { color: pressed ? '#0b0c0fcc' : col }]} numberOfLines={1}>
-                              {PAD_SUB[padKey(fs.mods.kural, frame.pos, k)]!()}
-                            </Text>
-                          ) : null}
-                        </View>
-                      </View>
-                    </>
-                  )}
-                </Pressable>
-              ) : (
-                <Pressable key={k} {...INSTANT} onPressIn={() => press(k)} style={({ pressed }) => [lf.btn, ri === 1 && lf.btnBig, { borderColor: col }, pressed && { backgroundColor: col + '40' }, k === 'sub' && frame.pos === 'ustte' && frame.gpos < 0.45 && { opacity: 0.4 }, guide && (guide.target === k ? lf.btnGuide : lf.btnDim)]}>
-                  <Text style={[lf.btnText, { color: col }, label().length > 8 && { fontSize: 13 }, label().length > 11 && { fontSize: 11 }]} numberOfLines={1}>
-                    {label()}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          ))}
+          {frame.kilit ? null : <Pad kural={fs.mods.kural} pos={frame.pos} gate={frame.pos === 'ustte' && frame.gpos < 0.45} guideOn={!!guide} guideTarget={guide?.target} yeni={!!yeni} low={low} onPress={onPad} />}
           <Text style={[lf.hint, yeni && np.hint]}>
             {frame.kilit
               ? ''
