@@ -116,7 +116,7 @@ for (const ch of CHARTS) {
   for (const sg of WANT_SEG) {
     if (!segNames.includes(`"${sg}"`)) continue;
     try {
-      const c = await api(`/projects/${PROJ}/charts/${ch}?${q}&segment=${sg}&limit_num_segments=${process.env.SEGLIM || 8}`);
+      const c = await api(`/projects/${PROJ}/charts/${ch}?${q}&segment=${sg}&limit_num_segments=${process.env.SEGLIM || (process.env.CHARTS ? 16 : 8)}`);
       table(`${ch}/${sg}`, c);
     } catch (e) {
       console.log(`  ! ${ch}/${sg}: ${e.message.slice(0, 200)}`);
