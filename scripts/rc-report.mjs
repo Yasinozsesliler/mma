@@ -75,6 +75,7 @@ function table(name, c) {
     // Haftalık (pazartesi başlangıçlı), ölçü 0; oran grafiklerinde ortalama, diğerlerinde toplam
     const wk = (t) => {
       const d = new Date(t * 1000);
+      if (process.env.DAILY === '1') return day(d);
       const m = new Date(d);
       m.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
       return day(m);
