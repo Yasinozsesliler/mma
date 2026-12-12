@@ -13205,4 +13205,5 @@ export const RU: Record<string, string> = {
   "Yol": "Путь",
   "Haberler": "Новости",
   "Afiş ve detay": "Афиша и детали",
+  "Kafese ilk adımını attın. Bir sonraki maça güçlü dön:": "Ты сделал первый шаг в клетку. Вернись сильнее в следующем бою:",
 };

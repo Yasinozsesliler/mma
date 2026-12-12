@@ -358,7 +358,7 @@ function CrowdMeter({ v }: { v: number }) {
   return (
     <View style={sb.crowd}>
       <Icon name={v <= 25 ? 'bullhorn' : 'account-group'} size={14} color={col} />
-      <Text style={sb.crowdK}>{L("SALON")}</Text>
+      <Text style={sb.crowdK}>{L("SEYİRCİ")}</Text>
       <View style={sb.crowdBg}>
         <View style={[sb.crowdFg, { width: `${Math.max(4, v)}%`, backgroundColor: col }]} />
       </View>

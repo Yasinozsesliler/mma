@@ -8,25 +8,8 @@ import { sfx } from '../audio';
 import { money } from '../engine/career';
 import type { GameState } from '../engine/types';
 import { L } from '../i18n';
-import {
-  buy,
-  buyErrorText,
-  currentDeal,
-  FIRSTBLOOD_CASH,
-  firstBloodEnds,
-  firstBloodGrantDue,
-  firstBloodSeen,
-  fmtLeft,
-  markFirstBloodGranted,
-  markFirstBloodSeen,
-  maybeStartFirstBlood,
-  PURCHASES,
-  useFirstBloodState,
-  useNow,
-  useOwned,
-  usePrice,
-} from '../monetization';
-import { FIRSTBLOOD_SKU } from '../monetization/skus';
+import { buy, buyErrorText, currentDeal, FIRSTBLOOD_CASH, firstBloodEnds, firstBloodGrantDue, firstBloodSeen, fmtLeft, markFirstBloodGranted, markFirstBloodSeen, maybeStartFirstBlood, priceOf, PURCHASES, startWelcomeAfterPurchase, useFirstBloodState, useNow, useOwned, usePrice } from '../monetization';
+import { FIRSTBLOOD_SKU, DEAL_SKU } from '../monetization/skus';
 import { Icon, type IconName } from './components';
 import type { Act } from './GameScreens';
 import { DEFAULT_LOOK } from './FighterAvatar';
@@ -35,10 +18,11 @@ import { BigBuy, Items } from './ShopSheet';
 import { C, F, R } from './theme';
 
 /** Paketin içindekiler (teklif kartında ve duyuruda). */
-const ITEMS = (): [IconName, string][] => [
+const ITEMS = (kart: boolean): [IconName, string][] => [
   ['cash-multiple', L("{0} oyun parası: ilk evini ya da arabanı hemen al", [money(FIRSTBLOOD_CASH)])],
   ['tshirt-crew', L("Yalnız bu pakette: İlk Kan şortu ve eldiveni")],
-  ['cards', L("İlk Zafer kartın parlak (hologram) olur")],
+  // Kart ancak ilk galibiyetten sonra vardır (yenilgiyle açılan pencerede bu satır gösterilmez)
+  ...(kart ? [['cards', L("İlk Zafer kartın parlak (hologram) olur")] as [IconName, string]] : []),
   ['crown', L("3 gün Premium tadımı: alışverişte %10 indirim ve 👑 ürünler")],
 ];
 
@@ -81,7 +65,7 @@ function KitFigure({ s, size = 110 }: { s: GameState; size?: number }) {
 }
 
 /** Geri sayımlı teklif kartı. compact: kariyer ekranında kısa hali. */
-export function FirstBloodCard({ s, act, compact, onBought }: { s: GameState; act: Act; compact?: boolean; onBought?: () => void }) {
+export function FirstBloodCard({ s, act, compact, onBought, win = true }: { s: GameState; act: Act; compact?: boolean; onBought?: () => void; win?: boolean }) {
   const now = useNow(1000);
   const price = usePrice(FIRSTBLOOD_SKU);
   useFirstBloodState();
@@ -98,6 +82,8 @@ export function FirstBloodCard({ s, act, compact, onBought }: { s: GameState; ac
     setBusy(false);
     if (r === 'ok') {
       claim(act);
+      // Ödemeye hazır oyuncuya Tam Paket fırsatı hemen açılır (3. maçı beklemeden)
+      startWelcomeAfterPurchase(!!priceOf(DEAL_SKU), 'ilkkan');
       onBought?.();
     } else if (r === 'hata') setMsg(buyErrorText());
   };
@@ -113,11 +99,11 @@ export function FirstBloodCard({ s, act, compact, onBought }: { s: GameState; ac
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1 }}>
           <Text style={fb.title}>{L("İLK KAN PAKETİ")}</Text>
-          <Text style={fb.lead}>{compact ? L("Para, İlk Kan takımı, parlak kart ve 3 gün Premium tadımı.") : L("İlk galibiyetini aldın. Kariyerine hızlı bir başlangıç:")}</Text>
+          <Text style={fb.lead}>{compact ? L("Para, İlk Kan takımı, parlak kart ve 3 gün Premium tadımı.") : win ? L("İlk galibiyetini aldın. Kariyerine hızlı bir başlangıç:") : L("Kafese ilk adımını attın. Bir sonraki maça güçlü dön:")}</Text>
         </View>
         <KitFigure s={s} size={compact ? 64 : 96} />
       </View>
-      {!compact ? <Items items={ITEMS()} /> : null}
+      {!compact ? <Items items={ITEMS((s.kartlar ?? []).length > 0)} /> : null}
       <View style={{ marginTop: 12 }}>
         <BigBuy label={L("İlk Kan Paketi · {0}", [price])} sub={L("Tek seferlik alım · abonelik yok")} tone="red" busy={busy} onPress={go} />
       </View>
@@ -126,8 +112,8 @@ export function FirstBloodCard({ s, act, compact, onBought }: { s: GameState; ac
   );
 }
 
-/** Galibiyetten sonra: pencere ilk galibiyette açılır ve duyurusu bir kez çıkar (başka süreli fırsat açıksa açılmaz). */
-export function FirstBloodPopup({ s, act }: { s: GameState; act: Act }) {
+/** İlk maçtan sonra: pencere ilk maçta (galibiyet ya da yenilgi) açılır ve duyurusu bir kez çıkar (başka süreli fırsat açıksa açılmaz). */
+export function FirstBloodPopup({ s, act, win = true }: { s: GameState; act: Act; win?: boolean }) {
   const price = usePrice(FIRSTBLOOD_SKU);
   useFirstBloodState();
   const [open, setOpen] = useState(false);
@@ -148,7 +134,7 @@ export function FirstBloodPopup({ s, act }: { s: GameState; act: Act }) {
     <Modal transparent animationType="fade" onRequestClose={close}>
       <View style={fb.wrap}>
         <View>
-          <FirstBloodCard s={s} act={act} onBought={close} />
+          <FirstBloodCard s={s} act={act} onBought={close} win={win} />
           <Pressable onPress={close} hitSlop={10} style={{ alignSelf: 'center', marginTop: 12 }}>
             <Text style={fb.later}>{L("Şimdi değil")}</Text>
           </Pressable>

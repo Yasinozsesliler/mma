@@ -13161,4 +13161,5 @@ export const FR: Record<string, string> = {
   "Yol": "Parcours",
   "Haberler": "Actus",
   "Afiş ve detay": "Affiche et détails",
+  "Kafese ilk adımını attın. Bir sonraki maça güçlü dön:": "Tu as fait ton premier pas dans la cage. Reviens plus fort au prochain combat :",
 };

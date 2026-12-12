@@ -348,7 +348,8 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
       ))}
       {ps.roportajSonucu ? <FullVersionNudge /> : null}
       {ps.roportajSonucu && key === 'win' ? <WelcomeDeal fights={careerFights(s)} /> : null}
-      {ps.roportajSonucu && key === 'win' ? <FirstBloodPopup s={s} act={act} /> : null}
+      {/* İlk Kan ilk maçtan sonra açılır (kazansa da kaybetse de): ödeyenlerin çoğu ilk gün ödüyor */}
+      {ps.roportajSonucu ? <FirstBloodPopup s={s} act={act} win={key === 'win'} /> : null}
 
       {ps.roportajSonucu && s.puan > 0 ? (
         gelisim ? (

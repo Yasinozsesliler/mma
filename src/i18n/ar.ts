@@ -13296,4 +13296,5 @@ export const AR: Record<string, string> = {
   "Yol": "المسار",
   "Haberler": "الأخبار",
   "Afiş ve detay": "الملصق والتفاصيل",
+  "Kafese ilk adımını attın. Bir sonraki maça güçlü dön:": "خطوت أولى خطواتك في القفص. عُد أقوى في النزال القادم:",
 };

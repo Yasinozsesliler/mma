@@ -53,3 +53,8 @@ const ne = load('1-hub');
 ne.pending.olay = { id: 'ul:davet', ...NATIONS_EVENTS['ul:davet'].kur(ne) };
 ne.phase = 'event';
 save('f-ulus', ne);
+// Mağaza görseli: 2. rauntta taktik seçimi, salon ayakta (metinler oyunun dilinde çizilir)
+for (let sd = 1; sd < 200; sd++) {
+  const f = toFight(sd, (x) => x.pending.dovus?.durum === 'taktik' && (x.pending.dovus?.raunt ?? 1) >= 2 && !x.pending.dovus?.karar);
+  if (f) { f.pending.dovus!.salon = 86; f.pending.dovus!.log = []; save('f-taktik', f); console.log('taktik seed', sd); break; }
+}

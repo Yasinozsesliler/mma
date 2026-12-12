@@ -74,6 +74,17 @@ export function maybeStartWelcome(careerFights: number, ready: boolean) {
   onStart?.();
 }
 
+/**
+ * İlk küçük alımı (İlk Kan, an paketi) yapan oyuncuya Hoş Geldin fırsatı 3. maçı beklemeden hemen açılır:
+ * ödemeye hazır olduğunu gösterdi, ikinci alım en kolay şimdi gelir. Pencere zaten açıldıysa ya da Tam Paket sahibiyse dokunmaz.
+ */
+export function startWelcomeAfterPurchase(ready: boolean, neden: string) {
+  if (!ready || st.hos || hasAll() || currentDeal()) return;
+  commit({ ...st, hos: Date.now() });
+  track('deal_start', { tur: 'hosgeldin', neden });
+  onStart?.();
+}
+
 /** İlk UCC kemerinden sonra (Hoş Geldin bittiyse) 24 saatlik fırsat, bir kez. */
 export function maybeStartBeltDeal(ready: boolean) {
   if (!ready || st.kemer || hasAll() || currentDeal()) return;

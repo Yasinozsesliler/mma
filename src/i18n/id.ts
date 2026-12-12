@@ -12879,4 +12879,5 @@ export const ID: Record<string, string> = {
   "Yol": "Jalur",
   "Haberler": "Berita",
   "Afiş ve detay": "Poster & detail",
+  "Kafese ilk adımını attın. Bir sonraki maça güçlü dön:": "Kamu sudah melangkah pertama ke oktagon. Kembali lebih kuat di laga berikutnya:",
 };

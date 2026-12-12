@@ -8,27 +8,8 @@ import { sfx } from '../audio';
 import { money } from '../engine/career';
 import type { GameState } from '../engine/types';
 import { L } from '../i18n';
-import {
-  buy,
-  buyErrorText,
-  currentDeal,
-  firstBloodEnds,
-  fmtLeft,
-  grantMoment,
-  markMomentGranted,
-  markMomentSeen,
-  maybeStartMoment,
-  momentDef,
-  momentOpen,
-  momentsDue,
-  priceOf,
-  PURCHASES,
-  useMomentState,
-  useNow,
-  useOwned,
-  usePrice,
-} from '../monetization';
-import { MOMENT_SKUS, type MomentId } from '../monetization/skus';
+import { buy, buyErrorText, currentDeal, firstBloodEnds, fmtLeft, grantMoment, markMomentGranted, markMomentSeen, maybeStartMoment, momentDef, momentOpen, momentsDue, priceOf, PURCHASES, startWelcomeAfterPurchase, useMomentState, useNow, useOwned, usePrice } from '../monetization';
+import { MOMENT_SKUS, type MomentId, DEAL_SKU } from '../monetization/skus';
 import { Icon, type IconName } from './components';
 import type { Act } from './GameScreens';
 import { DEFAULT_LOOK } from './FighterAvatar';
@@ -229,6 +210,8 @@ export function MomentCard({ s, act, compact, onBought }: { s: GameState; act: A
     setBusy(false);
     if (r === 'ok') {
       claim(id, act);
+      // Ödemeye hazır oyuncuya Tam Paket fırsatı hemen açılır (3. maçı beklemeden)
+      startWelcomeAfterPurchase(!!priceOf(DEAL_SKU), 'anpaket');
       onBought?.();
     } else if (r === 'hata') setMsg(buyErrorText());
   };
