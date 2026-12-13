@@ -89,5 +89,12 @@
     "promo": "Tu carrera de MMA de la calle al cinturón UCC. Nuevo: Liga de Gimnasios, cartas de dificultad y una tienda de 1.200 artículos.",
     "keywords": "fight,martial,arts,sports,strategy,legend,street,boxer,story,pelea,box,luchador,campeón,nocaut,jaula",
     "listing": "es-ES"
+  },
+  "ja": {
+    "name": "YOL: 総合格闘技MMAキャリア",
+    "subtitle": "ボクシング・格闘シミュレーション",
+    "promo": "路上からUCCのベルトへ、あなたのMMAキャリア。新機能：日本語に完全対応、ジムリーグ、難易度カード、1,200点のショップ。",
+    "keywords": "格闘ゲーム,格闘技,総合格闘技,ボクシング,キックボクシング,ムエタイ,柔術,レスリング,シミュレーション,育成,マネージャー,オフライン,チャンピオン",
+    "listing": "ja-JP"
   }
 }

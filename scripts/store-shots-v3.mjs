@@ -20,7 +20,7 @@ mkdirSync(tmp, { recursive: true });
 const dictFile = `${root}/src/i18n/${lang}.ts`;
 const D = lang !== 'tr' && existsSync(dictFile) ? JSON.parse('{' + readFileSync(dictFile, 'utf8').split('\n').filter((l) => l.startsWith('  "')).map((l) => l.trim().replace(/,$/, '')).join(',') + '}') : {};
 const t = (k) => D[k] ?? k;
-const LOC = { tr: 'tr', en: 'en', es: 'es', pt: 'pt', ru: 'ru', pl: 'pl', it: 'it', id: 'id', ar: 'ar' }[lang];
+const LOC = { tr: 'tr', en: 'en', es: 'es', pt: 'pt', ru: 'ru', pl: 'pl', it: 'it', id: 'id', ja: 'ja', ar: 'ar' }[lang];
 const up = (s) => s.toLocaleUpperCase(LOC);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
