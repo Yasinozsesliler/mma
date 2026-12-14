@@ -1,0 +1,35 @@
+# App Store'da süreli indirim (geçici fiyat; bitişte kendiliğinden eski fiyata döner).
+# asc-sale dalına push ile çalışır. Ayarlar: store/sale.env
+name: App Store süreli indirim
+
+on:
+  push:
+    branches: [asc-sale]
+
+permissions:
+  contents: read
+
+jobs:
+  sale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: API anahtarı
+        env:
+          IOS_CREDENTIALS_B64: ${{ secrets.IOS_CREDENTIALS_B64 }}
+        run: |
+          echo "$IOS_CREDENTIALS_B64" | base64 --decode | tar xzf -
+          ls credentials/*.p8 > /dev/null
+      - name: İndirim
+        run: |
+          set -a; . store/sale.env; set +a
+          node scripts/asc-sale.mjs $URUNLER 2>&1 | tee sale.log; exit ${PIPESTATUS[0]}
+      - if: always()
+        run: rm -rf credentials credentials.json
+      - if: always()
+        run: |
+          echo '### İndirim günlüğü' >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; cat sale.log >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true; echo '```' >> "$GITHUB_STEP_SUMMARY"
