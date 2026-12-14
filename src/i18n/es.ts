@@ -13158,4 +13158,7 @@ export const ES: Record<string, string> = {
   "Haberler": "Noticias",
   "Afiş ve detay": "Cartel y detalles",
   "Kafese ilk adımını attın. Bir sonraki maça güçlü dön:": "Diste tu primer paso en la jaula. Vuelve más fuerte en la próxima pelea:",
+  "YILBAŞI İNDİRİMİ": "OFERTA DE AÑO NUEVO",
+  "Bütün paketler ve modlar indirimli · bitişe {0}": "Todos los packs y modos en oferta · termina en {0}",
+  "Modlar ve kozmetik paketleri indirimde": "Modos y packs cosméticos en oferta",
 };

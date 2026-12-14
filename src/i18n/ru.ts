@@ -13206,4 +13206,7 @@ export const RU: Record<string, string> = {
   "Haberler": "Новости",
   "Afiş ve detay": "Афиша и детали",
   "Kafese ilk adımını attın. Bir sonraki maça güçlü dön:": "Ты сделал первый шаг в клетку. Вернись сильнее в следующем бою:",
+  "YILBAŞI İNDİRİMİ": "НОВОГОДНЯЯ СКИДКА",
+  "Bütün paketler ve modlar indirimli · bitişe {0}": "Все наборы и режимы со скидкой · до конца {0}",
+  "Modlar ve kozmetik paketleri indirimde": "Режимы и наборы облика со скидкой",
 };

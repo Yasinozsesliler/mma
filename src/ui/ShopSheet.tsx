@@ -26,12 +26,14 @@ import {
   useNow,
   useOwned,
   usePrice,
+  useSale,
   useShop,
   useShopHost,
   type Deal,
   noteDealDismissed,
 } from '../monetization';
 import { track } from '../analytics';
+import { pct as salePct } from '../monetization/sale';
 import { BUNDLE_SKU, COACH_SKU, DEAL_SKU, MGR_SKU, PATRON_SKU, PREMIUM_SKU, REF_SKU, ULTIMATE_SKU, UPGRADE_SKU } from '../monetization/skus';
 import { Icon, type IconName } from './components';
 import { PremiumCompare } from './PremiumCard';
@@ -324,6 +326,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
+            {!all ? <SaleBanner /> : null}
             {all ? <WeeklyShowcase /> : null}
             {all ? (
               <View style={[s.card, { alignItems: 'center' }]}>
@@ -454,7 +457,28 @@ const s = StyleSheet.create({
   upsellT: { flex: 1, color: C.gold, fontFamily: F.semi, fontSize: 12.5, lineHeight: 17 },
   fullLink: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: C.goldDeep, backgroundColor: '#140f05', borderRadius: 12, padding: 12, marginTop: 10 },
   fullLinkT: { color: C.gold, fontFamily: F.bold, fontSize: 13 },
+  sale: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: R + 4, borderWidth: 1, borderColor: '#2f8f5f', padding: 14 },
+  saleE: { fontSize: 28 },
+  saleT: { color: '#7ee0a8', fontFamily: F.bold, fontSize: 16, letterSpacing: 0.5 },
+  saleS: { color: C.dim, fontFamily: F.semi, fontSize: 12, marginTop: 2 },
+  stripSale: { borderColor: '#2f8f5f', backgroundColor: '#08130f' },
 });
+
+/** Süreli mağaza indirimi duyurusu (yalnızca mağaza gerçekten indirimli fiyat veriyorsa görünür). */
+export function SaleBanner() {
+  const sale = useSale();
+  const now = useNow(60_000);
+  if (!sale || now >= sale.ends) return null;
+  return (
+    <LinearGradient colors={['#0d3b2e', '#08130f']} style={s.sale}>
+      <Text style={s.saleE}>🎄</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={s.saleT}>{`${sale.ad()} · ${salePct(sale.oran)}`}</Text>
+        <Text style={s.saleS}>{L("Bütün paketler ve modlar indirimli · bitişe {0}", [fmtLeft(sale.ends - now)])}</Text>
+      </View>
+    </LinearGradient>
+  );
+}
 
 /** Kariyer ekranında her zaman duran küçük paket şeridi (Tam Paket'i alana kadar). Açık bir fırsat varsa onu gösterir.
  *  Pencere açmaz, araya girmez: yalnızca dokununca paketler açılır. */
@@ -464,8 +488,22 @@ export function PackStrip() {
   const now = useNow(60_000);
   const full = usePrice(ULTIMATE_SKU);
   const dealPrice = usePrice(deal?.sku ?? DEAL_SKU);
+  const sale = useSale();
   if (!PURCHASES || !full || owned.has(ULTIMATE_SKU)) return null;
   const hot = !!deal && !!dealPrice && !owned.has(PREMIUM_SKU);
+  if (!hot && sale && now < sale.ends)
+    return (
+      <Pressable onPress={() => openShop('hub_indirim')} style={({ pressed }) => [s.strip, s.stripSale, pressed && { opacity: 0.85 }]}>
+        <Text style={{ fontSize: 20 }}>🎄</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={[s.stripT, { color: '#7ee0a8' }]}>{`${sale.ad()} · ${salePct(sale.oran)} · ${fmtLeft(sale.ends - now)}`}</Text>
+          <Text style={s.stripS} numberOfLines={1}>
+            {owned.has(PREMIUM_SKU) ? L("Modlar ve kozmetik paketleri indirimde") : L("Tam Paket şimdi {0}", [full])}
+          </Text>
+        </View>
+        <Icon name="chevron-right" size={20} color={C.faint} />
+      </Pressable>
+    );
   return (
     <Pressable onPress={() => openShop('hub_serit')} style={({ pressed }) => [s.strip, hot && s.stripHot, pressed && { opacity: 0.85 }]}>
       <Icon name={hot ? 'fire' : 'crown'} size={20} color={hot ? '#ff6b74' : C.gold} />

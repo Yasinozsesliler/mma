@@ -13297,4 +13297,7 @@ export const JA: Record<string, string> = {
   "Karaciğere tekme": "レバーキック",
   "Gövdeye giden, rakibi dizüstü çöktüren tekme.": "相手をひざまずかせるボディへの蹴り。",
   "Dirsek": "肘",
+  "YILBAŞI İNDİRİMİ": "新年セール",
+  "Bütün paketler ve modlar indirimli · bitişe {0}": "全パック・全モードがセール中 · 終了まで{0}",
+  "Modlar ve kozmetik paketleri indirimde": "モードとコスメパックがセール中",
 };

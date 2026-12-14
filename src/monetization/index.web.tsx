@@ -33,6 +33,8 @@ export const priceOf = (_sku: string): string | null => null;
 export function usePrice(_sku: string): string | null {
   return null;
 }
+export const saleOn = (_sku: string) => false;
+export const useSale = (): import('./sale').Sale | null => null;
 export const usePremiumPrice = () => null;
 export function useAmounts(skus: string[]): ({ n: number; cur: string } | null)[] {
   return skus.map(() => null);

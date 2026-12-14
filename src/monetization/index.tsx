@@ -10,7 +10,8 @@ import { pushScene } from '../audio/engine';
 import { L } from '../i18n';
 import { AD_IDS } from './ids';
 import { grant, isAdFree, isPremium, owns } from './premium';
-import { ALL_SKUS, PREMIUM_SKU } from './skus';
+import { ALL_SKUS, PREMIUM_SKU, ULTIMATE_SKU } from './skus';
+import { activeSale, isDiscounted, pct, SALE_REF, type Sale } from './sale';
 
 import { initMeta } from './meta';
 import { initRevenueCat, rcBuyAndroid, rcLastErr, rcOwnedAndroid, rcRecordPurchase, rcSync } from './revenuecat';
@@ -394,13 +395,27 @@ async function recover(cur: NonNullable<typeof pending>, code: string) {
 /** Fiyat biliniyor mu (hook olmadan; teklif penceresi açılırken bakılır). */
 export const priceOf = (sku: string): string | null => prices[sku] ?? null;
 
+/** Süreli indirimde mağazanın gerçekten indirimli verdiği ürün mü (sale.ts) */
+export const saleOn = (sku: string): boolean => isDiscounted(sku, amounts[sku]?.n, amounts[SALE_REF.sku]?.n);
+
 export function usePrice(sku: string): string | null {
   return useSyncExternalStore(
     (f) => {
       priceSubs.add(f);
       return () => void priceSubs.delete(f);
     },
-    () => prices[sku] ?? null,
+    () => (prices[sku] ? (saleOn(sku) ? `${prices[sku]} · −${pct(activeSale()?.oran ?? 0)}` : prices[sku]) : null),
+    () => null,
+  );
+}
+/** İndirimin kendisi (mağaza gerçekten indirimli fiyat veriyorsa; yoksa null). */
+export function useSale(): Sale | null {
+  return useSyncExternalStore(
+    (f) => {
+      priceSubs.add(f);
+      return () => void priceSubs.delete(f);
+    },
+    () => (saleOn(ULTIMATE_SKU) || saleOn(PREMIUM_SKU) ? activeSale() : null),
     () => null,
   );
 }
