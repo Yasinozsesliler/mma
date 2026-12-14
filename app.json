@@ -132,6 +132,18 @@
             "extraProguardRules": "# Reklam aracılığı adaptörleri sınıf adıyla yüklenir; R8 silmesin\n-keep class com.google.ads.mediation.** { *; }\n-keep class com.unity3d.ads.** { *; }\n-keep class com.unity3d.services.** { *; }\n-keep class com.vungle.** { *; }\n-dontwarn com.vungle.**\n-dontwarn com.unity3d.**\n# RevenueCat ve Firebase\n-keep class com.revenuecat.purchases.** { *; }\n-keep class io.invertase.firebase.** { *; }\n"
           }
         }
+      ],
+      [
+        "react-native-fbsdk-next",
+        {
+          "appID": "3116433005374213",
+          "clientToken": "6ff0c1c239161226f5a8d91b1d6a4210",
+          "displayName": "YOL MMA",
+          "isAutoInitEnabled": false,
+          "autoLogAppEventsEnabled": false,
+          "advertiserIDCollectionEnabled": false,
+          "iosUserTrackingPermission": false
+        }
       ]
     ],
     "extra": {
@@ -151,7 +163,8 @@
       "fr": "./locales/fr.json",
       "it": "./locales/it.json",
       "id": "./locales/id.json",
-      "ar": "./locales/ar.json"
+      "ar": "./locales/ar.json",
+      "ja": "./locales/ja.json"
     }
   },
   "react-native-google-mobile-ads": {

@@ -12,6 +12,7 @@ import { AD_IDS } from './ids';
 import { grant, isAdFree, isPremium, owns } from './premium';
 import { ALL_SKUS, PREMIUM_SKU } from './skus';
 
+import { initMeta } from './meta';
 import { initRevenueCat, rcBuyAndroid, rcLastErr, rcOwnedAndroid, rcRecordPurchase, rcSync } from './revenuecat';
 import { noteRewardedWatched } from './offers';
 import { noteAdShown } from './upsell';
@@ -73,7 +74,11 @@ export async function initMonetization() {
   if (!canAds) return;
   // iPhone: reklam kimliği yalnızca Apple'ın izin penceresiyle (ATT). AdMob'daki açıklama mesajı pencereyi zaten
   // açtıysa bu çağrı yalnızca durumu döndürür; açmadıysa pencere burada, reklamlar istenmeden önce çıkar.
-  if (Platform.OS === 'ios') await requestTrackingPermissionsAsync().catch(() => undefined);
+  if (Platform.OS === 'ios') {
+    const att = await requestTrackingPermissionsAsync().catch(() => undefined);
+    // Meta SDK (yalnızca iPhone): reklam kampanyalarının kurulum ölçümü
+    void initMeta(att?.granted === true);
+  }
   await mobileAds()
     .initialize()
     .catch(() => undefined);

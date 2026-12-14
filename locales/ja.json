@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "YOL",
+    "NSUserTrackingUsageDescription": "データは、より関連性の高い広告を表示するために使用されます。広告によってゲームは無料で遊べます。強さを買えることはありません。"
+  }
+}
