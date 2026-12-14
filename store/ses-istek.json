@@ -1,16 +1,17 @@
 {"islem":"karakter","roller":[
  {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.6,"similarity_boost":0.8,"style":0.2,"use_speaker_boost":true},"replikler":[
-  {"ad":"f5n0","metin":"Can'ın yumruğu... önce değdi."},
-  {"ad":"f5n1","metin":"O gece... bir yıldız doğdu."},
-  {"ad":"f5n2","metin":"Ve Can'ın yolu... artık senin elinde."},
-  {"ad":"f5n3","metin":"Kampa gir. Rakibini çalış. Yüz yüze gel."},
-  {"ad":"f5n4","metin":"Kafese yürü... ve her kritik anda, kararı sen ver."},
-  {"ad":"f5n5","metin":"Amatör ringlerden... şampiyonluk kemerine."},
-  {"ad":"f5n6","metin":"Ama kemere giden yolda... biri daha var."},
-  {"ad":"f5n7","metin":"Sence Can ne yapmalı? Bir: hemen meydan okusun. İki: önce kampa girsin."},
-  {"ad":"f5n8","metin":"Can'ın hikâyesini sen yaz. YOL'u şimdi ücretsiz indir!"}]},
- {"rol":"anne","ses":"uvU9jrgGLWNPeNA4NgNT","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[{"ad":"f5a1","metin":"Başardın oğlum!"}]},
- {"rol":"sampiyon","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.6,"similarity_boost":0.8,"style":0.2},"replikler":[
-  {"ad":"f5s1","metin":"Güzel yumruktu, çocuk. Ama ben Mert değilim."},
-  {"ad":"f5s2","metin":"Kemer bende. Gelip alabilirsen... al."}]}
+  {"ad":"g6n0","metin":"Altı hafta önce..."},
+  {"ad":"g6n1","metin":"Her sabah. Her gece. Altı hafta boyunca."},
+  {"ad":"g6n2","metin":"Ama maça üç gün kala..."},
+  {"ad":"g6n3","metin":"Sence Can ne yapmalı? Bir: kırık elle dövüşsün. İki: maçı ertelesin."},
+  {"ad":"g6n4","metin":"Yorumlara yaz. Yedinci bölüm, sizin kararınızla başlayacak."}]},
+ {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
+  {"ad":"g6c1","metin":"Aaah! Elim!"},
+  {"ad":"g6c2","metin":"Bir daha!"}]},
+ {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
+  {"ad":"g6h1","metin":"Can!"},
+  {"ad":"g6h2","metin":"Şampiyonu yenmek istiyorsan... önce kendini yeneceksin."},
+  {"ad":"g6h3","metin":"Hazırsın."},
+  {"ad":"g6h4","metin":"Elin... kırılmış olabilir."}]},
+ {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3},"replikler":[{"ad":"g6m1","metin":"Hadi şampiyon, kalk!"}]}
 ]}
