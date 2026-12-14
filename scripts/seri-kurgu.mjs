@@ -103,6 +103,15 @@ const BOLUMLER = {
     ['f5karar', 7.6, [['tap', 0.3, 0.4], ['ses:anlatici-f5n7', 0.4, 1.6], ['chime', 6.1, 0.3]]],
     ['m5cta', 5.0, [['swell', 0.0, 0.35], ['ses:anlatici-f5n8', 0.3, 1.7], ['chime', 1.8, 0.3]]],
   ],
+  // Bölüm 6: Kamp — kırık el soğuk açılışı, 6 haftalık montaj, karar
+  '6': [
+    ['g6acilis', 3.6, [['punch1', 0.17, 0.5], ['punch2', 0.42, 0.5], ['heavy', 0.66, 0.9], ['slam', 0.67, 0.5], ['ses:can-g6c1', 0.7, 1.8], ['ses:hoca-g6h1', 1.45, 1.7], ['kalp', 2.2, 0.8], ['ses:anlatici-g6n0', 2.3, 1.6], ['kalp', 3.0, 0.8]]],
+    ['g6soz', 3.9, [['ses:hoca-g6h2', 0.2, 1.7]]],
+    ['g6montaj', 12.0, [['ses:anlatici-g6n1', 0.1, 1.6], ['whoosh', 2.0, 0.35], ['punch1', 2.17, 0.35], ['punch2', 2.42, 0.35], ['punch3', 2.67, 0.35], ['punch1', 2.92, 0.35], ['punch2', 3.22, 0.35], ['punch3', 3.52, 0.35], ['whoosh', 4.0, 0.35], ['whoosh', 6.0, 0.35], ['punch3', 6.17, 0.5], ['ses:mert-g6m1', 6.3, 1.7], ['ses:can-g6c2', 7.55, 1.8], ['whoosh', 8.0, 0.35], ['whoosh', 10.0, 0.35], ['heavy', 10.32, 0.5], ['heavy', 10.82, 0.5], ['heavy', 11.32, 0.6]]],
+    ['g6hazir', 2.6, [['ses:hoca-g6h3', 0.5, 1.8], ['chime', 0.9, 0.35], ['fanfare', 0.95, 0.25]]],
+    ['g6kirik', 4.9, [['ses:anlatici-g6n2', 0.1, 1.6], ['punch1', 1.62, 0.5], ['punch2', 1.87, 0.5], ['heavy', 2.11, 0.9], ['slam', 2.12, 0.5], ['ses:can-g6c1', 2.15, 1.8], ['kalp', 2.7, 0.7], ['ses:hoca-g6h4', 2.95, 1.7], ['kalp', 3.5, 0.7], ['kalp', 4.2, 0.7]]],
+    ['g6karar', 9.6, [['tap', 0.3, 0.4], ['ses:anlatici-g6n3', 0.4, 1.6], ['chime', 5.95, 0.3], ['ses:anlatici-g6n4', 6.1, 1.6]]],
+  ],
   // Sinematik fragman (reklam)
   fr: [
     ['fr1', 3.0, [['heavy', 0.0, 0.45], ['ses:anlatici-f1', 0.3, 1.6]]],
@@ -142,6 +151,12 @@ if (FRAGMAN) {
   audio.push([`${SND}music_menu.wav`, 0, 0.2, true]);
   audio.push([`${SND}giris_epik.wav`, 11.5, 0.42]);
   audio.push([`${SND}giris_rock.wav`, at - 5.0, 0.32]);
+} else if (BOLUM === '6') {
+  // Kamp montajında epik müzik
+  audio.push([`${SND}music_menu.wav`, 0, 0.14, true]);
+  audio.push([`${SND}giris_epik.wav`, 7.5, 0.32]);
+  audio.push([`${SND}giris_epik.wav`, 14.3, 0.3]);
+  audio.push([`${SND}giris_epik.wav`, at - 9.6, 0.2]);
 } else {
   audio.push([`${SND}music_menu.wav`, 0, 0.16, true]);
   audio.push([`${SND}giris_epik.wav`, at - 11.2, 0.22]);

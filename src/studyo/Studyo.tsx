@@ -351,7 +351,29 @@ const lin = (t: number, a: number, b: number, v0: number, v1: number) => v0 + (v
 const MONTAJ_ETIKET = { v: ['06:00', '1. AY', '3. AY'] };
 const montajIle = (et: string[], t: number) => { const eski = MONTAJ_ETIKET.v; MONTAJ_ETIKET.v = et; const r = SAHNELER.b2bmontaj(t); MONTAJ_ETIKET.v = eski; return r; };
 
-export const SAHNELER: Record<string, Sahne> = {
+export 
+// Bölüm 6: torbaya vururken el kırılır (c: kırılma anı)
+const kirik = (t: number, c: number, acilis: boolean) => {
+  const hits = [c - 0.5, c - 0.25, c].filter((x) => x > 0);
+  const v = hits.filter((x) => t >= x).pop();
+  const aci = v == null ? 0 : Math.sin((t - v) * 9) * Math.exp(-(t - v) * 3) * 10;
+  const kara = acilis && t > 2.15;
+  return {
+    kam: { x: lin(t, c, c + 0.8, -40, 40), y: lin(t, c, c + 0.8, 60, 160), s: lin(t, c, c + 0.8, 1.3, 1.6) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.5} />
+        <Ellipse cx={560} cy={1100} rx={500} ry={600} fill="#fff3d6" opacity={0.08} />
+        <Torba x={700} y={560} aci={aci} />
+        <Aktor kim="canE" t={t} hasar={0.3} keys={[{ t: 0, p: 'stance', X: 440 }, ...hits.flatMap((h, i) => [{ t: h - 0.12, p: 'stance' }, { t: h, p: i % 2 ? 'hook' : 'cross' }]), { t: c + 0.12, p: 'hurt', o: { aR1: 60, aR2: 120, aL1: 80, aL2: 110, head: 20 } }, { t: c + 0.45, p: 'dejected', o: { aR1: 60, aR2: 120, head: 24 } }]} />
+        <Aktor kim="hoca" t={t} keys={[{ t: 0, p: 'dur', X: -200 }, ...yuru(c + 0.5, c + 1.3, -200, 220, 0.25), { t: c + 1.5, p: 'dur', o: { head: 14 + kon(t, acilis ? [] : [[c + 0.85, c + 2.65]]) }, X: 220 }]} />
+        <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#c1121f" opacity={flash(t, c) * 0.7} />
+        {kara ? <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" /> : null}
+      </G>
+    ),
+  };
+};
+const SAHNELER: Record<string, Sahne> = {
   // Karakter tanıtım/deneme
   test: (t) => ({
     el: (
@@ -1361,11 +1383,121 @@ export const SAHNELER: Record<string, Sahne> = {
     const v = SAHNELER.f5sampiyon(10.4);
     return { kam: v.kam, el: <G>{v.el}<Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={lin(t, 0, 0.5, 0.1, 0.42)} /></G> };
   },
+
+  // ===== BÖLÜM 6: Kamp =====
+  g6acilis: (t) => kirik(t, 0.65, true),
+  g6kirik: (t) => kirik(t, 2.1, false),
+  // Hoca'nın sözü (3.9 sn)
+  g6soz: (t) => ({
+    kam: { x: lin(t, 0, 3.9, 120, 150), y: 140, s: lin(t, 0, 3.9, 1.45, 1.58) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.15} />
+        <Aktor kim="can" t={t} keys={[{ t: 0, p: 'dur', o: { head: 6 }, X: 300 }, { t: 3.4, p: 'dur', o: { head: 14 } }, { t: 3.7, p: 'dur', o: { head: 2 } }]} />
+        <Aktor kim="hoca" f={-1} t={t} keys={[{ t: 0, p: 'isaret', o: { aL1: 40, head: kon(t, [[0.2, 1.56], [2.32, 3.54]]) }, X: 610 }, { t: 1.7, p: 'elBel', o: { head: kon(t, [[0.2, 1.56], [2.32, 3.54]]) } }]} />
+      </G>
+    ),
+  }),
+  // 6 hafta, 6 kesit (12 sn)
+  g6montaj: (t) => {
+    const p = Math.min(5, Math.floor(t / 2));
+    const tt = t - p * 2;
+    const vur = (dizi: number[]) => { const v = dizi.filter((x) => tt >= x).pop(); return v == null ? 0 : Math.sin((tt - v) * 9) * Math.exp(-(tt - v) * 3) * 10; };
+    const ritim = (d: number, a: string, b: string) => (Math.floor(tt / d) % 2 ? a : b);
+    const etiket = `${p + 1}. HAFTA`;
+    const cip = ['KONDİSYON +3', 'VURUŞ +4', 'HIZ +3', 'ÇENE +3', 'DAYANIKLILIK +5', 'GÜÇ +5'][p];
+    const pop = Math.min(1, Math.max(0, (tt - 0.25) / 0.18));
+    const kams = [{ x: 0, y: 60, s: 1.1 }, { x: -60, y: 40, s: 1.25 }, { x: 40, y: 80, s: 1.3 }, { x: -20, y: -130, s: 1.2 }, { x: 0, y: 60, s: 1.15 }, { x: -60, y: 60, s: 1.4 }];
+    const k = kams[p];
+    const S = k.s + tt * 0.03;
+    const ekran = (qx: number, qy: number) => `translate(${(qx - 540 - k.x) / S + 540} ${(qy - 960 - k.y) / S + 960}) scale(${1 / S})`;
+    return {
+      kam: { x: k.x, y: k.y, s: S },
+      el: (
+        <G>
+          {p === 0 ? (
+            <G>
+              <Arka src={ART.sehir} iw={1200} ih={1000} dim={0.2} />
+              <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#ff9f43" opacity={0.12} />
+              <Aktor kim="can" t={tt} keys={yuru(0, 2, 120, 960, 0.15)} />
+            </G>
+          ) : null}
+          {p === 1 ? (
+            <G>
+              <Arka src={ART.gym} iw={1200} ih={1000} dim={0.1} />
+              <Torba x={700} y={560} aci={vur([0.2, 0.45, 0.7, 0.95, 1.25, 1.55])} />
+              <Aktor kim="canE" t={tt} keys={[{ t: 0, p: 'stance', X: 430 }, { t: 0.15, p: 'jab' }, { t: 0.3, p: 'stance' }, { t: 0.4, p: 'cross' }, { t: 0.55, p: 'stance' }, { t: 0.65, p: 'hook' }, { t: 0.8, p: 'stance' }, { t: 0.9, p: 'cross' }, { t: 1.05, p: 'stance' }, { t: 1.2, p: 'hook' }, { t: 1.35, p: 'stance' }, { t: 1.5, p: 'upper' }, { t: 1.7, p: 'stance' }]} />
+            </G>
+          ) : null}
+          {p === 2 ? (
+            <G>
+              <Arka src={ART.gym} iw={1200} ih={1000} dim={0.2} />
+              <Aktor kim="can" t={tt} keys={[{ t: 0, p: ritim(0.16, 'zipla', 'dur'), o: { y: Math.floor(tt / 0.16) % 2 ? -40 : 0, aL1: 40, aR1: 40 }, X: 540 }]} />
+              <Ellipse cx={540} cy={Math.floor(tt / 0.16) % 2 ? 1500 : 820} rx={190} ry={30} fill="none" stroke="#ddd" strokeWidth={6} opacity={0.7} />
+            </G>
+          ) : null}
+          {p === 3 ? (
+            <G>
+              <Arka src={ART.gym} iw={1200} ih={1000} dim={0.35} />
+              <RingArka />
+              <Aktor kim="mertE" f={-1} t={tt} floor={RING_Y} keys={[{ t: 0, p: 'stance', X: 700 }, { t: 0.15, p: 'cross', X: 680 }, { t: 0.35, p: 'stance', X: 690 }, { t: 0.5, p: 'elBel', o: { head: 10 + kon(tt, [[0.3, 1.42]]) } }, { t: 1.5, p: 'stance' }]} />
+              <Aktor kim="canE" f={1} t={tt} floor={RING_Y} hasar={0.4} keys={[{ t: 0, p: 'stance', X: 470 }, { t: 0.17, p: 'reel', X: 440 }, { t: 0.45, p: 'sitUp', X: 420 }, { t: 1.4, p: 'sitUp' }, { t: 1.75, p: 'stance', X: 460 }]} />
+              <RingOn />
+            </G>
+          ) : null}
+          {p === 4 ? (
+            <G>
+              <Arka src={ART.sehir} iw={1200} ih={1000} dim={0.6} />
+              <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#1d3557" opacity={0.25} />
+              <Aktor kim="can" f={-1} t={tt} keys={yuru(0, 2, 960, 120, 0.15)} />
+              <Yagmur t={t} op={0.5} />
+            </G>
+          ) : null}
+          {p === 5 ? (
+            <G>
+              <Arka src={ART.gym} iw={1200} ih={1000} dim={0.3} />
+              <Torba x={700} y={560} aci={vur([0.3, 0.8, 1.3]) * 2.2} />
+              <Aktor kim="canE" t={tt} keys={[{ t: 0, p: 'stance', X: 440 }, { t: 0.3, p: 'hook' }, { t: 0.55, p: 'stance' }, { t: 0.8, p: 'cross' }, { t: 1.05, p: 'stance' }, { t: 1.3, p: 'upper' }, { t: 1.6, p: 'stance' }]} />
+              <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#fff" opacity={Math.max(flash(tt, 0.32), flash(tt, 0.82), flash(tt, 1.32)) * 0.35} />
+            </G>
+          ) : null}
+          <G transform={ekran(540, 250)}>
+            <Rect x={-170} y={-70} width={340} height={110} rx={18} fill="#e63946" />
+            <SvgText x={0} y={18} fontFamily="Oswald_700Bold" fontSize={78} fill="#fff" textAnchor="middle" letterSpacing={4}>{etiket}</SvgText>
+          </G>
+          <G transform={ekran(540, 400)} opacity={pop}><G transform={`scale(${0.6 + 0.4 * pop})`}>
+            <Rect x={-230} y={-48} width={460} height={88} rx={44} fill="#0f2416" stroke="#2ecc71" strokeWidth={4} />
+            <SvgText x={0} y={14} fontFamily="Oswald_700Bold" fontSize={50} fill="#7CFC8A" textAnchor="middle" letterSpacing={2}>{'▲ ' + cip}</SvgText>
+          </G></G>
+        </G>
+      ),
+    };
+  },
+  // "Hazırsın." (2.6 sn)
+  g6hazir: (t) => ({
+    kam: { x: 60, y: 100, s: lin(t, 0, 2.6, 1.3, 1.4) },
+    el: (
+      <G>
+        <Arka src={ART.gym} iw={1200} ih={1000} dim={0.15} />
+        <Aktor kim="canE" t={t} keys={[{ t: 0, p: 'stance', X: 360 }]} />
+        <Aktor kim="hoca" f={-1} t={t} keys={[{ t: 0, p: 'elBel', o: { head: 4 + kon(t, [[0.5, 1.06]]) }, X: 680 }]} />
+        <G transform="translate(540 1120)" opacity={Math.min(1, Math.max(0, (t - 0.9) / 0.2))}>
+          <Rect x={-260} y={-40} width={520} height={64} rx={32} fill="#0f2416" stroke="#2ecc71" strokeWidth={4} />
+          <SvgText x={0} y={7} fontFamily="Oswald_700Bold" fontSize={36} fill="#7CFC8A" textAnchor="middle" letterSpacing={3}>KAMP TAMAMLANDI</SvgText>
+        </G>
+      </G>
+    ),
+  }),
+  g6karar: (t) => {
+    const v = SAHNELER.g6kirik(4.8);
+    return { kam: v.kam, el: <G>{v.el}<Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={lin(t, 0, 0.5, 0.1, 0.42)} /></G> };
+  },
 };
 
 type Bolum = { baslikSahne: string; baslik: string; kararSahne: string; kararAn: number; sonAn: number; kart: [string, string][]; sonraki: number; ek?: string; soru?: [string, string] };
 const BOLUMLER: Bolum[] = [
   { baslikSahne: 'b2eldiven', baslik: 'BÖLÜM 2 · İLK DAYAK', kararSahne: 'b2karar', kararAn: 3.7, sonAn: 10.35, sonraki: 3, kart: [['GİZLİCE GİT', 'Annene yalan söyle, antrenmana kaç'], ['GERÇEĞİ ANLAT', 'Onu ikna etmeye çalış']] },
+  { baslikSahne: 'g6soz', baslik: 'BÖLÜM 6 · KAMP', kararSahne: 'g6karar', kararAn: 0.3, sonAn: 5.95, sonraki: 7, ek: 'KENDİ KAMPINI YOL\'DA KUR · ÜCRETSİZ', soru: ['SENCE CAN', 'NE YAPMALI?'], kart: [['DÖVÜŞSÜN', 'Kırık elle kafese çık'], ['ERTELESİN', 'Kemer bekleyebilir']] },
   { baslikSahne: 'f5zafer', baslik: 'BÖLÜM 5 · YÜKSELİŞ', kararSahne: 'f5karar', kararAn: 0.3, sonAn: 6.1, sonraki: 6, ek: 'KEMER BEKLİYOR.', soru: ['SENCE CAN', 'NE YAPMALI?'], kart: [['MEYDAN OKUSUN', 'Hemen, bu gece'], ['KAMPA GİRSİN', 'Önce hazırlansın']] },
   { baslikSahne: 'd4kalk', baslik: 'BÖLÜM 4 · DOKUZ', kararSahne: 'e4karar', kararAn: 0.4, sonAn: 5.8, sonraki: 5, ek: 'SON 3 SANİYE.', soru: ['SENCE HANGİ YUMRUK', 'ÖNCE DEĞECEK?'], kart: [['CAN\'INKİ', 'Ve salon yıkılır'], ['MERT\'İNKİ', 'Ve her şey biter']] },
   { baslikSahne: 'd4kalk-eski', baslik: 'BÖLÜM 4 · DOKUZ', kararSahne: 'd4karar', kararAn: 0.4, sonAn: 6.0, sonraki: 5, ek: 'PEKİ O ADAM KİM?', soru: ['SENCE CAN', 'KURTULACAK MI?'], kart: [['KAÇAR', 'Son anda sıyrılır'], ['YUMRUĞU YER', 'Ve her şey değişir']] },
@@ -1383,6 +1515,8 @@ const FR: Record<string, [number, number, string, number, number?, string?][]> =
   fr2: [[0.95, 2.4, 'YERE DÜŞERSİN.', 1480, 110]],
   fr3: [[0.0, 0.0, '', 0]],
   b3soguk: [[1.75, 3.4, '3 HAFTA ÖNCE', 990, 120]],
+  g6acilis: [[0, 2.1, 'MAÇA 3 GÜN KALA', 330, 110, '#ffffff'], [2.2, 3.6, '6 HAFTA ÖNCE', 990, 130, '#ffffff']],
+  g6hazir: [[0.9, 2.6, 'HAZIRSIN', 420, 190, '#f2c14e']],
   f5ko: [[0.9, 2.9, 'NAKAVT!', 640, 200, '#f2c14e']],
   f5sampiyon: [[2.7, 6.3, 'ŞAMPİYON · 18-0', 430, 110, '#ffb703']],
   e4kose: [[4.9, 5.8, 'SON RAUNT', 1680, 150, '#f2c14e']],
@@ -1401,6 +1535,11 @@ const FR: Record<string, [number, number, string, number, number?, string?][]> =
   fr7: [[0.2, 2.6, 'BU HİKÂYEYİ', 880, 120], [1.55, 2.6, 'SEN YAZIYORSUN.', 1020, 120, '#e63946']],
 };
 const ALT: Record<string, Alt[]> = {
+  g6acilis: [[0.7, 1.35, 'can', 'Aaah! Elim!'], [1.45, 1.95, 'hoca', 'Can!'], [2.3, 3.35, '', 'Altı hafta önce...']],
+  g6soz: [[0.2, 1.6, 'hoca', 'Şampiyonu yenmek istiyorsan...'], [2.32, 3.6, 'hoca', '...önce kendini yeneceksin.']],
+  g6montaj: [[0.24, 0.85, '', 'Her sabah.'], [1.03, 2.75, '', 'Her gece. Altı hafta boyunca.'], [6.3, 7.45, 'mert', 'Hadi şampiyon, kalk!'], [7.55, 8.2, 'can', 'Bir daha!']],
+  g6hazir: [[0.5, 1.1, 'hoca', 'Hazırsın.']],
+  g6kirik: [[0.1, 1.45, '', 'Ama maça üç gün kala...'], [2.15, 2.8, 'can', 'Aaah! Elim!'], [2.95, 3.35, 'hoca', 'Elin...'], [3.7, 4.78, 'hoca', 'Elin... kırılmış olabilir.']],
   f5ko: [[1.5, 2.45, '', 'Can\'ın yumruğu...'], [2.62, 3.3, '', '...önce değdi.']],
   f5zafer: [[0.9, 1.85, 'anne', 'Başardın oğlum!'], [2.0, 2.65, '', 'O gece...'], [2.92, 3.98, '', '...bir yıldız doğdu.']],
   f5sampiyon: [[0.2, 1.55, '', 'Ama kemere giden yolda...'], [1.82, 2.55, '', '...biri daha var.'], [2.9, 4.15, 'sampiyon', 'Güzel yumruktu, çocuk.'], [5.04, 6.2, 'sampiyon', 'Ama ben Mert değilim.'], [6.5, 7.2, 'sampiyon', 'Kemer bende.'], [8.33, 9.3, 'sampiyon', 'Gelip alabilirsen...'], [9.85, 10.3, 'sampiyon', '...al.']],
