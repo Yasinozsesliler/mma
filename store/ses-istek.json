@@ -1,17 +1,8 @@
 {"islem":"karakter","roller":[
- {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.6,"similarity_boost":0.8,"style":0.2,"use_speaker_boost":true},"replikler":[
-  {"ad":"g6n0","metin":"Altı hafta önce..."},
-  {"ad":"g6n1","metin":"Her sabah. Her gece. Altı hafta boyunca."},
-  {"ad":"g6n2","metin":"Ama maça üç gün kala..."},
-  {"ad":"g6n3","metin":"Sence Can ne yapmalı? Bir: kırık elle dövüşsün. İki: maçı ertelesin."},
-  {"ad":"g6n4","metin":"Yorumlara yaz. Yedinci bölüm, sizin kararınızla başlayacak."}]},
- {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
-  {"ad":"g6c1","metin":"Aaah! Elim!"},
-  {"ad":"g6c2","metin":"Bir daha!"}]},
- {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
-  {"ad":"g6h1","metin":"Can!"},
-  {"ad":"g6h2","metin":"Şampiyonu yenmek istiyorsan... önce kendini yeneceksin."},
-  {"ad":"g6h3","metin":"Hazırsın."},
-  {"ad":"g6h4","metin":"Elin... kırılmış olabilir."}]},
- {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3},"replikler":[{"ad":"g6m1","metin":"Hadi şampiyon, kalk!"}]}
+ {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
+  {"ad":"k1","metin":"Bu çamurun altında ne var?"},
+  {"ad":"k2","metin":"Sil... köpükle... durula... ve parlat!"},
+  {"ad":"k3","metin":"Hurdayı al. Pasını sök, boyasını yap... efsaneye dönüştür."},
+  {"ad":"k4","metin":"Babandan kalan küçük dükkânı... İstanbul'un en iyisi yap."},
+  {"ad":"k5","metin":"Köpük Usta. Şimdi App Store'da, ücretsiz!"}]}
 ]}
