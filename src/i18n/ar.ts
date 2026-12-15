@@ -13300,4 +13300,13 @@ export const AR: Record<string, string> = {
   "YILBAŞI İNDİRİMİ": "تخفيضات رأس السنة",
   "Bütün paketler ve modlar indirimli · bitişe {0}": "كل الحزم والأنماط بخصم · ينتهي خلال {0}",
   "Modlar ve kozmetik paketleri indirimde": "الأنماط وحزم المظهر بخصم",
+  "Google Play'e bağlanılamadı": "تعذر الاتصال بـ Google Play",
+  "Bu telefonda Google Play ödeme sistemi şu an kullanılamıyor. Paran çekilmedi.": "نظام الدفع في Google Play غير متاح الآن على هذا الهاتف. لم يتم خصم أي مبلغ.",
+  "Ödeme sayfası açılamadı; sorun telefondaki Google Play bağlantısında. Paran çekilmedi.": "تعذر فتح شاشة الدفع؛ المشكلة في اتصال الهاتف بـ Google Play. لم يتم خصم أي مبلغ.",
+  "1. Play Store'u aç ve güncelle (profil resmi › Ayarlar › Hakkında › Play Store'u güncelle).": "1. افتح متجر Play وحدّثه (صورة الملف الشخصي › الإعدادات › حول › تحديث متجر Play).",
+  "2. Play Store'da Google hesabınla giriş yaptığından emin ol.": "2. تأكد من تسجيل الدخول إلى متجر Play بحساب Google الخاص بك.",
+  "3. İnternetini değiştir (Wi-Fi ya da mobil veri) ve tekrar dene.": "3. غيّر الاتصال (Wi-Fi أو بيانات الجوال) وحاول مرة أخرى.",
+  "Tekrar dene": "حاول مرة أخرى",
+  "Deneniyor…": "جارٍ المحاولة…",
+  "Play Store'u aç": "افتح متجر Play",
 };

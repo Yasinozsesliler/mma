@@ -13300,4 +13300,13 @@ export const JA: Record<string, string> = {
   "YILBAŞI İNDİRİMİ": "新年セール",
   "Bütün paketler ve modlar indirimli · bitişe {0}": "全パック・全モードがセール中 · 終了まで{0}",
   "Modlar ve kozmetik paketleri indirimde": "モードとコスメパックがセール中",
+  "Google Play'e bağlanılamadı": "Google Play に接続できませんでした",
+  "Bu telefonda Google Play ödeme sistemi şu an kullanılamıyor. Paran çekilmedi.": "この端末では現在 Google Play の決済を利用できません。料金は請求されていません。",
+  "Ödeme sayfası açılamadı; sorun telefondaki Google Play bağlantısında. Paran çekilmedi.": "支払い画面を開けませんでした。端末と Google Play の接続に問題があります。料金は請求されていません。",
+  "1. Play Store'u aç ve güncelle (profil resmi › Ayarlar › Hakkında › Play Store'u güncelle).": "1. Play ストアを開いて更新してください（プロフィール画像 › 設定 › 概要 › Play ストアを更新）。",
+  "2. Play Store'da Google hesabınla giriş yaptığından emin ol.": "2. Play ストアに Google アカウントでログインしているか確認してください。",
+  "3. İnternetini değiştir (Wi-Fi ya da mobil veri) ve tekrar dene.": "3. 通信（Wi-Fi またはモバイルデータ）を切り替えて、もう一度お試しください。",
+  "Tekrar dene": "もう一度試す",
+  "Deneniyor…": "試しています…",
+  "Play Store'u aç": "Play ストアを開く",
 };

@@ -297,13 +297,43 @@ let fetchFn: (() => Promise<unknown>) | null = null;
 const CHUNKS: string[][] = Array.from({ length: Math.ceil(ALL_SKUS.length / 15) }, (_, i) => ALL_SKUS.slice(i * 15, i * 15 + 15));
 let fetchOneFn: ((sku: string) => Promise<unknown>) | null = null;
 let restoreFn: (() => Promise<unknown>) | null = null;
-let pending: { sku: string; resolve: (r: BuyResult) => void; retried?: boolean; rc?: boolean; busy?: boolean } | null = null;
+let pending: { sku: string; resolve: (r: BuyResult) => void; tries?: number; rc?: boolean; busy?: boolean; code?: string } | null = null;
+
+/** Android'de mağaza bağlantısı/ürün sorgusu hatasında yeniden deneme beklemeleri (Google: NETWORK_ERROR ve SERVICE_UNAVAILABLE
+ *  artan aralıklarla yeniden denenmeli). iOS'ta tek yeniden deneme yeter. */
+const RETRY_WAIT = Platform.OS === 'android' ? [1_500, 4_000] : [1_500];
+
+// ---------- Play'e ulaşılamadı penceresi (Android) ----------
+/** Bütün denemelerden sonra hâlâ Google Play'e ulaşılamadıysa oyuncuya ne yapacağını gösteren pencere. */
+let buyHelp: { sku: string; code: string } | null = null;
+const helpSubs = new Set<() => void>();
+const setBuyHelp = (v: typeof buyHelp) => {
+  buyHelp = v;
+  helpSubs.forEach((f) => f());
+};
+export const closeBuyHelp = () => setBuyHelp(null);
+export const useBuyHelp = () =>
+  useSyncExternalStore(
+    (f) => {
+      helpSubs.add(f);
+      return () => void helpSubs.delete(f);
+    },
+    () => buyHelp,
+    () => null,
+  );
+/** Pencereyi gerektiren hatalar: Play'e/ürün bilgisine ulaşılamadı ya da ödeme sistemi kullanılamıyor. */
+const HELP_CODES = new Set(['query_product', 'sku_not_found', 'network_error', 'service_unavailable', 'service_disconnected', 'service_error', 'service_timeout', 'not_prepared', 'billing_unavailable', 'item_unavailable']);
 
 const settle = (r: BuyResult) => {
   // Sonuç olay adında: Analytics'te özel boyut tanımlamadan vazgeçme ile hatayı ve ürünü ayırabilmek için
   if (pending) {
     track(r === 'ok' ? 'iap_success' : 'iap_fail', { sku: pending.sku, sonuc: r });
     track(`iap_${r === 'ok' ? 'ok' : r === 'iptal' ? 'cancel' : 'error'}_${pending.sku}`.slice(0, 40));
+    // Android'de Play'e hiç ulaşılamadıysa oyuncuya çözümü gösteren pencere açılır (yalnız oyuncunun başlattığı satın almada)
+    if (r === 'hata' && Platform.OS === 'android' && pending.code && HELP_CODES.has(pending.code)) {
+      track('iap_help_shown', { kod: pending.code });
+      setBuyHelp({ sku: pending.sku, code: pending.code });
+    }
   }
   pending?.resolve(r);
   pending = null;
@@ -315,7 +345,7 @@ const errCode = (e: unknown) =>
     .replace(/[^a-z0-9]+/gi, '_')
     .toLowerCase();
 /** Bağlantı / ürün listesi kaynaklı, bir kez yeniden denemeye değer hatalar */
-const RETRY = new Set(['sku_not_found', 'not_prepared', 'service_disconnected', 'item_unavailable', 'service_error', 'network_error', 'query_product', 'service_timeout']);
+const RETRY = new Set(['sku_not_found', 'not_prepared', 'service_disconnected', 'service_unavailable', 'item_unavailable', 'service_error', 'network_error', 'query_product', 'service_timeout']);
 /** Son başarısız satın almanın hata kodu (oyuncuya doğru mesajı göstermek için) */
 let lastErr = '';
 /** Satın alma hatasında gösterilecek metin: Play faturalandırması yoksa ya da mağazaya ulaşılamıyorsa ne yapılacağını söyler. */
@@ -347,6 +377,7 @@ async function failPurchase(e: unknown) {
   if (isUserCancelledError(e)) return settle('iptal');
   const code = errCode(e);
   lastErr = code;
+  cur.code = code;
   track(`iap_e_${code}`.slice(0, 40), { sku: cur.sku, platform: Platform.OS, rc: rawCode(e), fiyat: prices[cur.sku] ? 1 : 0 });
   if (code === 'query_product' || code === 'sku_not_found') track(`iap_q_${Platform.OS}_${rawCode(e)}_${prices[cur.sku] ? 'f' : 'nf'}`.slice(0, 40));
   cur.busy = true;
@@ -365,14 +396,21 @@ async function recover(cur: NonNullable<typeof pending>, code: string) {
     void rcSync();
     return settle('ok');
   }
-  // Mağaza bağlantısı / ürün listesi henüz hazır değilse: yalnız bu ürünü yeniden iste, bir kez daha dene
-  if (RETRY.has(code) && !cur.retried && buyFn) {
-    cur.retried = true;
+  // Mağaza bağlantısı / ürün listesi henüz hazır değilse: yalnız bu ürünü yeniden iste ve yeniden dene.
+  // Android'de iki kez, artan aralıklarla (1,5 sn, 4 sn) denenir: Play'in NETWORK_ERROR (12) cevabı çoğunlukla geçicidir.
+  const tries = cur.tries ?? 0;
+  if (RETRY.has(code) && tries < RETRY_WAIT.length && buyFn) {
+    cur.tries = tries + 1;
+    track(`iap_retry_${tries + 1}`, { sku: cur.sku, kod: code });
+    await new Promise((r) => setTimeout(r, RETRY_WAIT[tries]));
     await (fetchOneFn?.(cur.sku) ?? fetchFn?.() ?? Promise.resolve()).catch(() => undefined);
-    await new Promise((r) => setTimeout(r, code === 'query_product' ? 1500 : 800));
     if (pending !== cur) return;
-    cur.busy = false;
-    return void buyFn(cur.sku).catch((x) => void failPurchase(x));
+    const f = buyFn as ((sku: string) => Promise<unknown>) | null;
+    if (f) {
+      cur.busy = false;
+      return void f(cur.sku).catch((x) => void failPurchase(x));
+    }
+    // Bağlantı bu arada düştüyse doğrudan yedek yola geçilir
   }
   // Android: expo-iap Play'e ulaşamadıysa (çoğunlukla query_product) aynı satın alma RevenueCat'in kendi Play bağlantısıyla
   // bir kez denenir. Oyuncu yalnızca Google'ın ödeme penceresini görür.
@@ -382,6 +420,9 @@ async function recover(cur: NonNullable<typeof pending>, code: string) {
     const r = await rcBuyAndroid(cur.sku);
     if (pending !== cur) return;
     track(`iap_rc_${r}`, { sku: cur.sku, neden: rcLastErr() });
+    // Neden olay adında: Analytics'te özel boyut tanımlamadan görünsün
+    if (r === 'hata') track(`iap_rch_${rcLastErr()}`.replace(/[^a-z0-9_]+/gi, '_').slice(0, 40));
+    if (r === 'ok') track('iap_rc_kurtardi', { sku: cur.sku, kod: code });
     if (r === 'ok') {
       grant(cur.sku);
       return settle('ok');
@@ -452,6 +493,17 @@ export function buy(sku: string): Promise<BuyResult> {
 }
 export const buyPremium = () => buy(PREMIUM_SKU);
 
+/** Play'e ulaşılamadı penceresindeki "Tekrar dene": pencere kapanır, aynı ürün yeniden satın alınır. */
+export async function retryBuyHelp(): Promise<BuyResult> {
+  const h = buyHelp;
+  if (!h) return 'iptal';
+  setBuyHelp(null);
+  track('iap_help_retry', { kod: h.code });
+  const r = await buy(h.sku);
+  if (r === 'ok') track('iap_help_ok', { kod: h.code });
+  return r;
+}
+
 /** Önceki satın alımları mağazadan geri yükler; en az bir ürün bulunduysa true. */
 export async function restorePurchases(): Promise<boolean> {
   if (!restoreFn) return false;
@@ -507,7 +559,8 @@ function StoreManager() {
 
   // Ürünler gelene kadar artan aralıklarla yeniden istenir; uygulama öne gelince de tekrar denenir.
   // (Tek istek boş dönerse fiyatlar hiç görünmüyor, satın alma düğmeleri çalışmıyordu.)
-  const loaded = products.length > 0;
+  // Her 15'lik grup en az bir ürünle dönmüş olmalı (biri başarısız olunca o gruptaki ürünlerin fiyatı hiç gelmiyordu).
+  const loaded = CHUNKS.every((c) => products.some((p) => c.includes(p.id)));
   useEffect(initRevenueCat, []);
   // Android: RevenueCat yedek yoluyla alınmış ürünler açılışta da açılır (Play listesi gelmese bile)
   useEffect(() => {

@@ -50,6 +50,19 @@ let lastErr = '';
 /** Son yedek yol hatasının nedeni (teşhis için Analytics'e yazılır). */
 export const rcLastErr = () => lastErr;
 
+/** Tek ürünü RevenueCat üzerinden Play'den ister; hata kodu teşhis için saklanır. */
+async function getOne(sku: string) {
+  try {
+    const [p] = await Purchases.getProducts([sku], PRODUCT_CATEGORY.NON_SUBSCRIPTION);
+    if (!p) lastErr = 'urun_yok';
+    return p ?? null;
+  } catch (e) {
+    const x = e as { code?: unknown; readableErrorCode?: unknown } | null;
+    lastErr = `urun_${String(x?.readableErrorCode ?? x?.code ?? 'hata')}`;
+    return null;
+  }
+}
+
 export async function rcBuyAndroid(sku: string): Promise<'ok' | 'iptal' | 'hata'> {
   lastErr = '';
   if (!ready || Platform.OS !== 'android') {
@@ -57,16 +70,21 @@ export async function rcBuyAndroid(sku: string): Promise<'ok' | 'iptal' | 'hata'
     return 'hata';
   }
   try {
-    const [p] = await Purchases.getProducts([sku], PRODUCT_CATEGORY.NON_SUBSCRIPTION);
+    // Ürün bilgisi Play'den bir kez daha (2 sn sonra) istenir: ilk sorgu çoğunlukla geçici ağ hatasıyla düşüyor.
+    let p = await getOne(sku);
     if (!p) {
-      lastErr = 'urun_yok';
+      await new Promise((r) => setTimeout(r, 2_000));
+      p = await getOne(sku);
+    }
+    if (!p) {
+      lastErr = lastErr || 'urun_yok';
       return 'hata';
     }
     const r = await Purchases.purchaseStoreProduct(p);
     return r.productIdentifier === sku || r.customerInfo.allPurchasedProductIdentifiers.includes(sku) ? 'ok' : 'hata';
   } catch (e) {
-    const x = e as { userCancelled?: boolean | null; code?: unknown } | null;
-    lastErr = String(x?.code ?? 'bilinmiyor');
+    const x = e as { userCancelled?: boolean | null; code?: unknown; readableErrorCode?: unknown } | null;
+    lastErr = String(x?.readableErrorCode ?? x?.code ?? 'bilinmiyor');
     return x?.userCancelled ? 'iptal' : 'hata';
   }
 }

@@ -1,0 +1,72 @@
+<tr-TR>
+YOL 1.3.20
+• Yılbaşı İndirimi: paketler ve modlar 1 Ocak'a kadar %30 indirimli
+• Satın alma daha güvenilir: Google Play bağlantı sorunlarında otomatik yeniden deneme ve çözüm adımları
+• Küçük düzeltmeler ve iyileştirmeler
+</tr-TR>
+<en-US>
+YOL 1.3.20
+• New Year Sale: packs and modes 30% off until January 1
+• More reliable purchases: automatic retries and clear fixes when Google Play can't connect
+• Minor fixes and improvements
+</en-US>
+<es-ES>
+YOL 1.3.20
+• Oferta de Año Nuevo: packs y modos con un 30 % de descuento hasta el 1 de enero
+• Compras más fiables: reintentos automáticos y pasos para solucionar problemas de conexión con Google Play
+• Pequeñas correcciones y mejoras
+</es-ES>
+<pt-BR>
+YOL 1.3.20
+• Promoção de Ano Novo: pacotes e modos com 30% de desconto até 1º de janeiro
+• Compras mais confiáveis: novas tentativas automáticas e passos para resolver problemas de conexão com o Google Play
+• Pequenas correções e melhorias
+</pt-BR>
+<ru-RU>
+YOL 1.3.20
+• Новогодняя скидка: наборы и режимы −30% до 1 января
+• Покупки надёжнее: автоматические повторные попытки и подсказки при проблемах со связью с Google Play
+• Небольшие исправления и улучшения
+</ru-RU>
+<pl-PL>
+YOL 1.3.20
+• Wyprzedaż noworoczna: pakiety i tryby 30% taniej do 1 stycznia
+• Pewniejsze zakupy: automatyczne ponowne próby i wskazówki przy problemach z połączeniem z Google Play
+• Drobne poprawki i ulepszenia
+</pl-PL>
+<de-DE>
+YOL 1.3.20
+• Neujahrs-Sale: Pakete und Modi bis 1. Januar 30 % günstiger
+• Zuverlässigere Käufe: automatische Wiederholungen und klare Hilfe bei Verbindungsproblemen mit Google Play
+• Kleine Fehlerbehebungen und Verbesserungen
+</de-DE>
+<fr-FR>
+YOL 1.3.20
+• Soldes du Nouvel An : packs et modes à −30 % jusqu'au 1er janvier
+• Achats plus fiables : nouvelles tentatives automatiques et étapes claires en cas de problème de connexion à Google Play
+• Petites corrections et améliorations
+</fr-FR>
+<it-IT>
+YOL 1.3.20
+• Saldi di Capodanno: pacchetti e modalità scontati del 30% fino al 1° gennaio
+• Acquisti più affidabili: nuovi tentativi automatici e istruzioni chiare se Google Play non si connette
+• Piccole correzioni e miglioramenti
+</it-IT>
+<id>
+YOL 1.3.20
+• Diskon Tahun Baru: paket dan mode diskon 30% sampai 1 Januari
+• Pembelian lebih andal: coba ulang otomatis dan langkah perbaikan saat Google Play tidak terhubung
+• Perbaikan kecil dan peningkatan
+</id>
+<ar>
+YOL 1.3.20
+• تخفيضات رأس السنة: خصم 30% على الحزم والأنماط حتى 1 يناير
+• شراء أكثر موثوقية: إعادة محاولة تلقائية وخطوات واضحة عند تعذر الاتصال بـ Google Play
+• إصلاحات وتحسينات بسيطة
+</ar>
+<ja-JP>
+YOL 1.3.20
+• 新年セール：パックとモードが1月1日まで30%オフ
+• 購入がより確実に：Google Play に接続できないときの自動再試行と解決手順
+• 小さな修正と改善
+</ja-JP>

@@ -44,6 +44,10 @@ export function buy(_sku: string): Promise<'ok' | 'iptal' | 'hata'> {
 }
 export const buyPremium = () => buy('');
 export const buyErrorText = () => '';
+/** Play'e ulaşılamadı penceresi yalnızca Android'de. */
+export const useBuyHelp = (): { sku: string; code: string } | null => null;
+export const closeBuyHelp = () => {};
+export const retryBuyHelp = async (): Promise<'ok' | 'iptal' | 'hata'> => 'iptal';
 export async function restorePurchases(): Promise<boolean> {
   return false;
 }

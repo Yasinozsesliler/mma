@@ -12883,4 +12883,13 @@ export const ID: Record<string, string> = {
   "YILBAŞI İNDİRİMİ": "DISKON TAHUN BARU",
   "Bütün paketler ve modlar indirimli · bitişe {0}": "Semua paket dan mode diskon · berakhir {0}",
   "Modlar ve kozmetik paketleri indirimde": "Mode dan paket kosmetik diskon",
+  "Google Play'e bağlanılamadı": "Tidak dapat terhubung ke Google Play",
+  "Bu telefonda Google Play ödeme sistemi şu an kullanılamıyor. Paran çekilmedi.": "Sistem pembayaran Google Play sedang tidak tersedia di ponsel ini. Kamu tidak dikenai biaya.",
+  "Ödeme sayfası açılamadı; sorun telefondaki Google Play bağlantısında. Paran çekilmedi.": "Layar pembayaran tidak bisa dibuka; masalahnya ada pada koneksi ponsel ke Google Play. Kamu tidak dikenai biaya.",
+  "1. Play Store'u aç ve güncelle (profil resmi › Ayarlar › Hakkında › Play Store'u güncelle).": "1. Buka Play Store lalu perbarui (foto profil › Setelan › Tentang › Update Play Store).",
+  "2. Play Store'da Google hesabınla giriş yaptığından emin ol.": "2. Pastikan kamu sudah masuk ke Play Store dengan akun Google-mu.",
+  "3. İnternetini değiştir (Wi-Fi ya da mobil veri) ve tekrar dene.": "3. Ganti koneksi (Wi-Fi atau data seluler) lalu coba lagi.",
+  "Tekrar dene": "Coba lagi",
+  "Deneniyor…": "Mencoba…",
+  "Play Store'u aç": "Buka Play Store",
 };
