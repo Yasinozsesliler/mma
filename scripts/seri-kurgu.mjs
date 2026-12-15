@@ -112,6 +112,15 @@ const BOLUMLER = {
     ['g6kirik', 4.9, [['ses:anlatici-g6n2', 0.1, 1.6], ['punch1', 1.62, 0.5], ['punch2', 1.87, 0.5], ['heavy', 2.11, 0.9], ['slam', 2.12, 0.5], ['ses:can-g6c1', 2.15, 1.8], ['kalp', 2.7, 0.7], ['ses:hoca-g6h4', 2.95, 1.7], ['kalp', 3.5, 0.7], ['kalp', 4.2, 0.7]]],
     ['g6karar', 9.6, [['tap', 0.3, 0.4], ['ses:anlatici-g6n3', 0.4, 1.6], ['chime', 5.95, 0.3], ['ses:anlatici-g6n4', 6.1, 1.6]]],
   ],
+  // Bölüm 7: Erteleme — şampiyonun açıklaması, iyileşme, yeni rakip Mert
+  '7': [
+    ['h7acilis', 3.0, [['flash', 0.1, 0.4], ['flash', 0.45, 0.35], ['flash', 0.9, 0.35], ['ses:sampiyon-h7s1', 0.5, 1.8], ['flash', 1.5, 0.3], ['heavy', 2.0, 0.4], ['flash', 2.1, 0.3], ['kalp', 2.3, 0.6]]],
+    ['h7ev', 4.6, [['ses:can-h7c1', 0.4, 1.7], ['tap', 1.2, 0.3], ['ses:anne-h7a1', 2.3, 1.7], ['kalp', 3.6, 0.5]]],
+    ['h7iyiles', 6.0, [['ses:anlatici-h7n1', 0.2, 1.6], ['whoosh', 2.0, 0.35], ['whoosh', 4.0, 0.35], ['ses:anlatici-h7n2', 3.6, 1.6], ['punch1', 4.32, 0.45], ['punch2', 4.77, 0.45], ['punch3', 5.22, 0.5], ['heavy', 5.62, 0.6], ['tik', 5.0, 0.4], ['tik', 5.5, 0.4]]],
+    ['h7haber', 4.0, [['punch1', 0.22, 0.4], ['tap', 0.05, 0.3], ['ses:hoca-h7h1', 0.6, 1.7], ['ses:can-h7c2', 3.3, 1.8], ['kalp', 3.5, 0.7]]],
+    ['h7mert', 4.2, [['ses:mert-h7m1', 1.0, 1.8], ['kalp', 2.0, 0.7], ['heavy', 2.62, 0.8], ['swell', 2.65, 0.4], ['kalp', 3.2, 0.8], ['kalp', 3.9, 0.8]]],
+    ['h7karar', 9.8, [['tap', 0.3, 0.4], ['ses:anlatici-h7n3', 0.4, 1.6], ['chime', 5.75, 0.3], ['ses:anlatici-h7n4', 5.9, 1.6]]],
+  ],
   // Sinematik fragman (reklam)
   fr: [
     ['fr1', 3.0, [['heavy', 0.0, 0.45], ['ses:anlatici-f1', 0.3, 1.6]]],
