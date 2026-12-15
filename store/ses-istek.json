@@ -1,8 +1,8 @@
 {"islem":"karakter","roller":[
  {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
-  {"ad":"k1","metin":"Bu çamurun altında ne var?"},
-  {"ad":"k2","metin":"Sil... köpükle... durula... ve parlat!"},
-  {"ad":"k3","metin":"Hurdayı al. Pasını sök, boyasını yap... efsaneye dönüştür."},
-  {"ad":"k4","metin":"Babandan kalan küçük dükkânı... İstanbul'un en iyisi yap."},
-  {"ad":"k5","metin":"Köpük Usta. Şimdi App Store'da, ücretsiz!"}]}
+  {"ad":"m1","metin":"Her şey... burada başladı."},
+  {"ad":"m2","metin":"Karaköy'de, babandan kalan küçük bir oto yıkama."},
+  {"ad":"m3","metin":"Çamuru sil... köpükle... durula... ve parlat!"},
+  {"ad":"m4","metin":"Eserini Köpükgram'da paylaş, beğeniler yağsın!"},
+  {"ad":"m5","metin":"Hurdayı al... efsaneye dönüştür."}]}
 ]}
