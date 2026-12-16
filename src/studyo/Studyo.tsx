@@ -296,22 +296,135 @@ function Eldiven({ x, y, aci }: { x: number; y: number; aci: number }) {
 
 /** Salonun boks ringi: arka halatlar (figürlerden önce) ve ön halatlar (sonra) ayrı çizilir */
 const RING_Y = 1470;
-function RingArka() {
+function RingArka({ altin = false }: { altin?: boolean }) {
   return (
     <G>
-      <Polygon points={`60,${RING_Y + 20} 1020,${RING_Y + 20} 900,${RING_Y - 120} 180,${RING_Y - 120}`} fill="#3d5a8a" />
-      <Polygon points={`60,${RING_Y + 20} 1020,${RING_Y + 20} 1020,${RING_Y + 150} 60,${RING_Y + 150}`} fill="#1d2c4a" />
-      <Rect x={60} y={RING_Y + 60} width={960} height={14} fill="#e63946" opacity={0.8} />
-      {[180, 900].map((x) => <Rect key={x} x={x - 9} y={RING_Y - 560} width={18} height={440} fill="#c9c9c9" />)}
-      {[0, 1, 2].map((i) => <Line key={i} x1={180} y1={RING_Y - 520 + i * 120} x2={900} y2={RING_Y - 520 + i * 120} stroke="#e63946" strokeWidth={7} />)}
+      <Polygon points={`60,${RING_Y + 20} 1020,${RING_Y + 20} 900,${RING_Y - 120} 180,${RING_Y - 120}`} fill={altin ? '#2b2b33' : '#3d5a8a'} />
+      {altin ? <SvgText x={540} y={RING_Y - 32} fontFamily="Oswald_700Bold" fontSize={70} fill="#d4a017" opacity={0.55} textAnchor="middle" letterSpacing={20}>YOL</SvgText> : null}
+      <Polygon points={`60,${RING_Y + 20} 1020,${RING_Y + 20} 1020,${RING_Y + 150} 60,${RING_Y + 150}`} fill={altin ? '#111' : '#1d2c4a'} />
+      <Rect x={60} y={RING_Y + 60} width={960} height={14} fill={altin ? '#d4a017' : '#e63946'} opacity={0.8} />
+      {altin ? <SvgText x={540} y={RING_Y + 128} fontFamily="Oswald_700Bold" fontSize={44} fill="#ffd166" textAnchor="middle" letterSpacing={8}>ŞAMPİYONLUK GECESİ</SvgText> : null}
+      {[180, 900].map((x) => <Rect key={x} x={x - 9} y={RING_Y - 560} width={18} height={440} fill={altin ? '#d4a017' : '#c9c9c9'} />)}
+      {[0, 1, 2].map((i) => <Line key={i} x1={180} y1={RING_Y - 520 + i * 120} x2={900} y2={RING_Y - 520 + i * 120} stroke={altin ? '#d4a017' : '#e63946'} strokeWidth={7} />)}
     </G>
   );
 }
-function RingOn() {
+function RingOn({ altin = false }: { altin?: boolean }) {
   return (
     <G>
-      {[60, 1020].map((x) => <Rect key={x} x={x - 14} y={RING_Y - 520} width={28} height={540} fill="#e5e5e5" />)}
-      {[0, 1, 2].map((i) => <Line key={i} x1={60} y1={RING_Y - 440 + i * 140} x2={1020} y2={RING_Y - 440 + i * 140} stroke={i === 1 ? '#f5f5f5' : '#e63946'} strokeWidth={13} opacity={0.95} />)}
+      {[60, 1020].map((x) => <Rect key={x} x={x - 14} y={RING_Y - 520} width={28} height={540} fill={altin ? '#e0b12a' : '#e5e5e5'} />)}
+      {[0, 1, 2].map((i) => <Line key={i} x1={60} y1={RING_Y - 440 + i * 140} x2={1020} y2={RING_Y - 440 + i * 140} stroke={i === 1 ? '#f5f5f5' : altin ? '#e0b12a' : '#e63946'} strokeWidth={13} opacity={0.95} />)}
+    </G>
+  );
+}
+
+// ---------- Şampiyonluk arenası (Bölüm 8) ----------
+const hs = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const KALABALIK = Array.from({ length: 10 }, (_, r) => {
+  const n = 30 + r * 3; const y = 640 + r * 64; const rr = 14 + r * 1.7;
+  return { y, rr, kafa: Array.from({ length: n }, (_, i) => ({ x: -520 + (i + 0.5) * (2120 / n) + (hs(r * 100 + i) - 0.5) * 26, dy: (hs(r * 77 + i * 3) - 0.5) * 10, ton: hs(r * 31 + i * 7), faz: hs(r * 13 + i) * 6.28 })) };
+});
+const FLASLAR = Array.from({ length: 70 }, (_, i) => ({ x: -500 + hs(i * 9.1) * 2080, y: 650 + hs(i * 4.7) * 600, faz: hs(i * 2.3) * 40 }));
+function Arena({ t, ekran = ['ŞAMPİYONLUK MAÇI', 'MERT  vs  ŞAMPİYON'], coskun = 0.5, ekranOp = 1 }: { t: number; ekran?: string[] | null; coskun?: number; ekranOp?: number }) {
+  const lambalar = [-120, 230, 850, 1200];
+  return (
+    <G>
+      <Defs>
+        <LinearGradient id="arSpot" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#fff6dc" stopOpacity="0.55" /><Stop offset="1" stopColor="#fff6dc" stopOpacity="0" /></LinearGradient>
+        <RadialGradient id="arHale" cx="0.5" cy="0.5" r="0.5"><Stop offset="0" stopColor="#ffd98a" stopOpacity="0.45" /><Stop offset="1" stopColor="#ffd98a" stopOpacity="0" /></RadialGradient>
+        <LinearGradient id="arEkran" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#1b0f2e" /><Stop offset="1" stopColor="#3a0d14" /></LinearGradient>
+        <LinearGradient id="arAlev" x1="0" y1="1" x2="0" y2="0"><Stop offset="0" stopColor="#fff3b0" /><Stop offset="0.35" stopColor="#ffb703" /><Stop offset="0.75" stopColor="#e85d04" stopOpacity="0.85" /><Stop offset="1" stopColor="#9d0208" stopOpacity="0" /></LinearGradient>
+      </Defs>
+      <Rect x={-800} y={-800} width={2680} height={3600} fill="#06060c" />
+      {/* tavan: ışık iskelesi */}
+      <Rect x={-700} y={-80} width={2480} height={26} fill="#22222c" />
+      {Array.from({ length: 22 }, (_, i) => <Circle key={i} cx={-640 + i * 112} cy={-50} r={13} fill="#fff2c8" opacity={0.75 + 0.25 * Math.sin(t * 5 + i)} />)}
+      {ekran ? (
+        <G opacity={ekranOp}>
+      
+      <Line x1={260} y1={-54} x2={260} y2={120} stroke="#333" strokeWidth={6} />
+      <Line x1={820} y1={-54} x2={820} y2={120} stroke="#333" strokeWidth={6} />
+      <Rect x={110} y={110} width={860} height={420} rx={14} fill="#ffb703" opacity={0.25 + 0.1 * Math.sin(t * 3)} />
+      <Rect x={130} y={130} width={820} height={380} rx={10} fill="url(#arEkran)" stroke="#d4a017" strokeWidth={8} />
+      <SvgText x={540} y={240} fontFamily="Oswald_700Bold" fontSize={44} fill="#ffd166" textAnchor="middle" letterSpacing={10}>★ YOL ★</SvgText>
+      <SvgText x={540} y={350} fontFamily="Oswald_700Bold" fontSize={86} fill="#fff" textAnchor="middle" letterSpacing={3}>{ekran[0]}</SvgText>
+      <SvgText x={540} y={450} fontFamily="Oswald_700Bold" fontSize={58} fill="#ffb703" textAnchor="middle" letterSpacing={4}>{ekran[1]}</SvgText>
+        </G>
+      ) : null}
+      {/* yan pankartlar */}
+      {[-330, 1410].map((x) => (
+        <G key={x}>
+          <Rect x={x - 90} y={60} width={180} height={520} fill="#9d0208" />
+          <Rect x={x - 90} y={60} width={180} height={16} fill="#d4a017" />
+          <SvgText x={x} y={300} fontFamily="Oswald_700Bold" fontSize={96} fill="#ffd166" textAnchor="middle">YOL</SvgText>
+          <SvgText x={x} y={380} fontFamily="Oswald_700Bold" fontSize={34} fill="#fff" textAnchor="middle" letterSpacing={3}>KEMER</SvgText>
+        </G>
+      ))}
+      {/* tribünler */}
+      {KALABALIK.map((row, r) => (
+        <G key={r}>
+          <Rect x={-800} y={row.y + row.rr * 0.6} width={2680} height={64} fill={r % 2 ? '#101019' : '#0c0c14'} />
+          {row.kafa.map((k, i) => {
+            const zip = Math.abs(Math.sin(t * (6 + coskun * 4) + k.faz)) * (4 + coskun * 10);
+            const y = row.y + k.dy - zip;
+            const c = k.ton < 0.33 ? '#1f1d2b' : k.ton < 0.66 ? '#2a2333' : '#191a24';
+            return (
+              <G key={i}>
+                <Rect x={k.x - row.rr * 1.25} y={y + row.rr * 0.7} width={row.rr * 2.5} height={row.rr * 2.4} rx={row.rr * 0.8} fill={c} />
+                <Circle cx={k.x} cy={y} r={row.rr} fill={c} />
+                {k.ton > 0.9 && coskun > 0.3 ? <Line x1={k.x + row.rr} y1={y + row.rr} x2={k.x + row.rr * 1.6} y2={y - row.rr * 1.8 - zip} stroke={c} strokeWidth={row.rr * 0.7} strokeLinecap="round" /> : null}
+              </G>
+            );
+          })}
+        </G>
+      ))}
+      {/* telefon / foto flaşları */}
+      {FLASLAR.map((f, i) => {
+        const v = Math.sin(t * (2 + coskun * 3) + f.faz);
+        return v > 0.9 - coskun * 0.12 ? <G key={i}><Circle cx={f.x} cy={f.y} r={22} fill="#fff" opacity={0.18} /><Circle cx={f.x} cy={f.y} r={7} fill="#fff" /></G> : null;
+      })}
+      {/* ring üstü hale + spot ışıkları */}
+      <Ellipse cx={540} cy={RING_Y - 250} rx={900} ry={700} fill="url(#arHale)" />
+      {lambalar.map((lx, i) => {
+        const hx = 540 + Math.sin(t * 0.8 + i * 1.7) * 280;
+        return <Polygon key={i} points={`${lx - 18},-40 ${lx + 18},-40 ${hx + 170},${RING_Y + 60} ${hx - 170},${RING_Y + 60}`} fill="url(#arSpot)" opacity={0.42} />;
+      })}
+    </G>
+  );
+}
+/** Ön sıra seyirci siluetleri (ring önü) */
+function OnSira({ t, y = 1780 }: { t: number; y?: number }) {
+  return (
+    <G>
+      <Rect x={-800} y={y + 40} width={2680} height={1200} fill="#030305" />
+      {Array.from({ length: 22 }, (_, i) => {
+        const x = -560 + i * 105 + (hs(i * 5) - 0.5) * 30; const r = 34 + hs(i) * 10;
+        const zip = Math.abs(Math.sin(t * 7 + i)) * 14; const kol = hs(i * 11) > 0.6;
+        return (
+          <G key={i}>
+            <Rect x={x - r * 1.4} y={y - zip + r * 0.8} width={r * 2.8} height={600} rx={r} fill="#030305" />
+            <Circle cx={x} cy={y - zip} r={r} fill="#030305" />
+            {kol ? <Line x1={x + r} y1={y + r - zip} x2={x + r * 1.5} y2={y - r * 2.6 - zip * 1.5} stroke="#030305" strokeWidth={r * 0.6} strokeLinecap="round" /> : null}
+            {hs(i * 7) > 0.8 && Math.sin(t * 4 + i * 3) > 0.6 ? <G><Circle cx={x + r * 1.5} cy={y - r * 2.6 - zip * 1.5} r={30} fill="#fff" opacity={0.2} /><Circle cx={x + r * 1.5} cy={y - r * 2.6 - zip * 1.5} r={9} fill="#fff" /></G> : null}
+          </G>
+        );
+      })}
+    </G>
+  );
+}
+/** Piroteknik alev sütunu (ring kenarlarında) */
+function Alev({ t, at, x, sure = 1.3 }: { t: number; at: number; x: number; sure?: number }) {
+  const u = (t - at) / sure;
+  if (u < 0 || u > 1) return null;
+  const h = 900 * Math.sin(Math.min(1, u * 3) * Math.PI / 2) * (u > 0.7 ? (1 - u) / 0.3 : 1);
+  const y0 = RING_Y + 160; const fl = Math.sin(t * 40 + x) * 30;
+  return (
+    <G>
+      <Ellipse cx={x} cy={y0 - h * 0.45} rx={260} ry={h * 0.6 + 50} fill="#ff7b00" opacity={0.22} />
+      <Path d={`M${x - 60} ${y0} Q${x - 110} ${y0 - h * 0.5} ${x + fl} ${y0 - h} Q${x + 110} ${y0 - h * 0.5} ${x + 60} ${y0} Z`} fill="url(#arAlev)" />
+      <Path d={`M${x - 30} ${y0} Q${x - 55} ${y0 - h * 0.35} ${x - fl * 0.5} ${y0 - h * 0.7} Q${x + 55} ${y0 - h * 0.35} ${x + 30} ${y0} Z`} fill="#fff3b0" opacity={0.85} />
+      {Array.from({ length: 14 }, (_, i) => <Circle key={i} cx={x + (hs(i + x) - 0.5) * 260 * u} cy={y0 - h * (0.5 + hs(i * 3 + x) * 0.6) - u * 120} r={5 + hs(i) * 6} fill="#ffd166" opacity={1 - u} />)}
+      <Rect x={x - 55} y={y0} width={110} height={60} fill="#222" />
     </G>
   );
 }
@@ -1669,18 +1782,24 @@ const SAHNELER: Record<string, Sahne> = {
     };
   },
   i8giris: (t) => {
-    const k = { x: 0, y: -150, s: lin(t, 0, 3, 1.1, 1.2) };
+    const e = Math.min(1, Math.max(0, (t - 1.3) / 1.9)); const ee = e * e * (3 - 2 * e);
+    const k = { x: 0, y: lin(ee, 0, 1, 85, -150), s: lin(ee, 0, 1, 0.85, 1.15) };
     return {
       kam: k,
       el: (
         <G>
-          <Arka src={ART.gym} iw={1200} ih={1000} dim={0.62} />
-          <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#fff3d6" opacity={0.22} />
-          <RingArka />
-          <Aktor kim="mertE" f={1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', o: { y: Math.abs(Math.sin(t * 4)) * -3 }, X: 360 }]} />
-          <Aktor kim="sampiyonE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', o: { y: Math.abs(Math.sin(t * 3.5)) * -3 }, X: 760 }]} />
-          <RingOn />
-          <G opacity={Math.min(1, Math.max(0, (t - 0.6) / 0.3))}><Hud tr={ekranTr(k, 0, 0)} hpA={1} hpB={1} raunt="R1" saat="5:00" /></G>
+          <Arena t={t} coskun={0.9} ekranOp={1 - Math.min(1, Math.max(0, (t - 2.5) / 0.5))} />
+          <RingArka altin />
+          <Aktor kim="mertE" f={1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'zipla', X: 330 }, { t: 0.9, p: 'stance', o: { y: Math.abs(Math.sin(t * 4)) * -3 }, X: 360 }]} />
+          <Aktor kim="sampiyonE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'win', X: 760 }, { t: 1.1, p: 'stance', o: { y: Math.abs(Math.sin(t * 3.5)) * -3 }, X: 760 }]} />
+          <RingOn altin />
+          <OnSira t={t} />
+          <Alev t={t} at={0.05} x={-10} />
+          <Alev t={t} at={0.05} x={1090} />
+          <Alev t={t} at={0.45} x={-170} sure={1.1} />
+          <Alev t={t} at={0.45} x={1250} sure={1.1} />
+          <Rect x={-800} y={-800} width={2680} height={3600} fill="#fff" opacity={flash(t, 0.05) * 0.8} />
+          <G opacity={Math.min(1, Math.max(0, (t - 3.1) / 0.3))}><Hud tr={ekranTr(k, 0, 0)} hpA={1} hpB={1} raunt="R1" saat="5:00" /></G>
         </G>
       ),
     };
@@ -1688,7 +1807,7 @@ const SAHNELER: Record<string, Sahne> = {
   i8dovus: (t) => {
     const vurA = [0.6, 0.9, 1.25, 1.7]; const vurB = [3.3, 3.6, 3.95, 4.4, 4.85];
     const sars = [...vurA, ...vurB].reduce((a, v) => a + (t > v && t < v + 0.2 ? (1 - (t - v) / 0.2) * 14 : 0), 0);
-    const k = { x: (t < 3 ? -70 : lin(t, 3, 5.2, 60, 170)) + Math.sin(t * 60) * sars, y: -150 + Math.cos(t * 50) * sars, s: t < 3 ? 1.22 : lin(t, 3, 5.2, 1.22, 1.42) };
+    const k = { x: (t < 3 ? -70 : lin(t, 3, 5.2, 120, 260)) + Math.sin(t * 60) * sars, y: -150 + Math.cos(t * 50) * sars, s: t < 3 ? 1.22 : lin(t, 3, 5.2, 1.22, 1.42) };
     const r3 = t >= 3;
     const hpA = r3 ? lin(t, 3.3, 5.0, 0.55, 0.12) : 1;
     const hpB = r3 ? 0.62 : lin(t, 0.6, 1.9, 1, 0.62);
@@ -1696,12 +1815,11 @@ const SAHNELER: Record<string, Sahne> = {
       kam: k,
       el: (
         <G>
-          <Arka src={ART.gym} iw={1200} ih={1000} dim={0.62} />
-          <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#fff3d6" opacity={0.22} />
-          <RingArka />
+          <Arena t={t} coskun={t < 2.3 ? 0.7 : 0.4 + Math.min(0.6, Math.max(0, t - 3.3) * 0.5)} ekran={null} />
+          <RingArka altin />
           <Aktor kim="sampiyonE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', X: 720 }, { t: 0.65, p: 'hurt', X: 735 }, { t: 0.95, p: 'hurt', X: 750 }, { t: 1.3, p: 'reel', X: 780 }, { t: 1.8, p: 'hurt', X: 790 }, { t: 2.3, p: 'stance', X: 770 }, { t: 3.0, p: 'stance', X: 650 }, { t: 3.3, p: 'cross', X: 620 }, { t: 3.45, p: 'stance' }, { t: 3.6, p: 'hook', X: 600 }, { t: 3.8, p: 'stance' }, { t: 3.95, p: 'bodyKick', X: 600 }, { t: 4.2, p: 'stance' }, { t: 4.4, p: 'upper', X: 580 }, { t: 4.6, p: 'stance' }, { t: 4.85, p: 'hook', X: 560 }, { t: 5.1, p: 'stance', X: 560 }, { t: 5.2, p: 'elBel', o: { head: 8 + kon(t, [[5.2, 6.24]]) }, X: 560 }]} />
           <Aktor kim="mertE" f={1} t={t} floor={RING_Y} hasar={r3 ? 0.8 : 0.2} keys={[{ t: 0, p: 'stance', X: 420 }, { t: 0.6, p: 'jab', X: 450 }, { t: 0.75, p: 'stance' }, { t: 0.9, p: 'cross', X: 470 }, { t: 1.05, p: 'stance' }, { t: 1.25, p: 'hook', X: 490 }, { t: 1.45, p: 'stance' }, { t: 1.7, p: 'upper', X: 500 }, { t: 1.95, p: 'stance', X: 490 }, { t: 3.0, p: 'stance', X: 380 }, { t: 3.32, p: 'hurt', X: 360 }, { t: 3.62, p: 'reel', X: 330 }, { t: 3.97, p: 'hurt', X: 300 }, { t: 4.42, p: 'reel', X: 270 }, { t: 4.87, p: 'hurt', X: 250 }, { t: 5.3, p: 'dejected', o: { head: 22 }, X: 240 }]} />
-          <RingOn />
+          <RingOn altin />
           <Hud tr={ekranTr(k, 0, 0)} hpA={hpA} hpB={hpB} raunt={r3 ? 'R3' : 'R1'} saat={r3 ? `0:${String(Math.max(0, 42 - Math.floor((t - 3) * 2))).padStart(2, '0')}` : `4:${String(Math.max(0, 31 - Math.floor(t * 3))).padStart(2, '0')}`} />
           <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={t > 2.4 && t < 3.0 ? Math.sin(((t - 2.4) / 0.6) * Math.PI) : 0} />
           <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#fff" opacity={Math.max(...[...vurA, ...vurB].map((v) => flash(t, v + 0.02))) * 0.45} />
@@ -1717,11 +1835,10 @@ const SAHNELER: Record<string, Sahne> = {
       kam: yakin ? { x: 360, y: 60, s: lin(t, 0, 2.8, 1.5, 1.62) } : { x: -60, y: -60, s: lin(t, 2.8, 3.9, 1.6, 1.85) },
       el: (
         <G>
-          <Arka src={ART.gym} iw={1200} ih={1000} dim={0.62} />
-          <Ellipse cx={540} cy={1250} rx={620} ry={420} fill="#fff3d6" opacity={0.22} />
-          <RingArka />
+          <Arena t={t} coskun={1} ekran={null} />
+          <RingArka altin />
           <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} hasar={0.9} keys={[{ t: 0, p: 'hurt', o: { head: 14 }, X: 560 }, { t: 3.0, p: 'hurt', o: { head: 4 + kon(t, [[3.0, 3.47]]) } }]} />
-          <RingOn />
+          <RingOn altin />
           <Aktor kim="hoca" f={1} t={t} floor={1700} keys={[{ t: 0, p: 'cagir', o: { aL1: 110, aL2: 40, head: -6 + kon(t, [[0.2, 1.36], [1.87, 2.6]]) }, X: 40 }]} />
           <Aktor kim="can" f={1} t={t} floor={1700} keys={[{ t: 0, p: 'cagir', o: { aR1: 150, aR2: 10, aL1: 20, head: -8 }, X: 230 }]} />
           <Rect x={258} y={968} width={90} height={150} rx={10} fill="#f4f4f4" stroke="#ccc" strokeWidth={3} transform={`rotate(${Math.sin(t * 5) * 6} ${258 + 45} ${968})`} />
@@ -1753,7 +1870,7 @@ const BOLUMLER: Bolum[] = [
   { baslikSahne: 'vitrin', baslik: 'BÖLÜM 1 · İLK GÜN', kararSahne: 'karar', kararAn: 4.3, sonAn: 9.75, sonraki: 2, kart: [['RİNGE ÇIK', 'Korkmadığını hemen göster'], ['BEKLE, ÖNCE ÖĞREN', 'Sabret, zamanı gelince çık']] },
 ];
 
-const ALT_Y: Record<string, number> = { b2dovus: 230, i8giris: 1660, i8dovus: 1660, i8havlu: 1660, h7acilis: 1640, f5ko: 1660, f5zafer: 1660, f5sampiyon: 1640, e4baski: 1660, e4kose: 1660, e4final: 1660, d4acilis: 1660, d4kalk: 1640, d4dovus: 1640, d4dikkat: 1660, d4golge: 1500, d4golge2: 1500, d4anne: 1560, c4dokuz: 1660, c4kalk: 1640, c4dovus: 1640, c4zafer: 1640, c4karar: 1500, c3soguk: 1640, c3final: 1640 };
+const ALT_Y: Record<string, number> = { b2dovus: 230, i8dovus: 1660, i8havlu: 1660, h7acilis: 1640, f5ko: 1660, f5zafer: 1660, f5sampiyon: 1640, e4baski: 1660, e4kose: 1660, e4final: 1660, d4acilis: 1660, d4kalk: 1640, d4dovus: 1640, d4dikkat: 1660, d4golge: 1500, d4golge2: 1500, d4anne: 1560, c4dokuz: 1660, c4kalk: 1640, c4dovus: 1640, c4zafer: 1640, c4karar: 1500, c3soguk: 1640, c3final: 1640 };
 // Fragman yazıları: [başlangıç, bitiş, metin, y, boyut, renk]
 const FR: Record<string, [number, number, string, number, number?, string?][]> = {
   fr1: [[0.05, 1.5, 'HER EFSANE...', 1480, 104], [1.55, 3.0, 'BİR YERDEN BAŞLAR.', 1480, 104]],
@@ -1784,7 +1901,7 @@ const FR: Record<string, [number, number, string, number, number?, string?][]> =
 const ALT: Record<string, Alt[]> = {
   i8kabul: [[0.3, 1.05, 'mert', 'Kabul ediyorum...'], [1.5, 2.4, 'mert', '...ama bir şartla.'], [2.6, 3.3, 'can', 'Ne şartı?'], [3.5, 4.62, 'mert', 'Köşemde sen olacaksın.']],
   i8kamp: [[0.2, 3.0, '', 'Bir hafta boyunca Can, onu kendi yöntemleriyle hazırladı.']],
-  i8giris: [[0.3, 1.55, '', 'Ve kemer maçı başladı.']],
+  i8giris: [[0.6, 1.85, '', 'Ve kemer maçı başladı.']],
   i8dovus: [[5.2, 5.7, 'sampiyon', 'Bitti,'], [5.91, 6.3, 'sampiyon', 'Bitti, çocuk.'], [6.35, 7.3, 'can', 'Kalk Mert! Kalk!']],
   i8havlu: [[0.2, 1.4, 'hoca', 'Havluyu at Can!'], [1.87, 2.65, 'hoca', 'Onu bitirecek!'], [3.0, 3.5, 'mert', 'Atma...']],
   h7acilis: [[0.5, 1.0, 'sampiyon', 'Kaçtı.'], [1.34, 2.05, 'sampiyon', 'Çünkü korktu.']],
