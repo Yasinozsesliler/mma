@@ -1,9 +1,10 @@
 {"islem":"karakter","roller":[
- {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
-  {"ad":"r9a","metin":"On sekiz sıfırlık şampiyon... yerde!"},
-  {"ad":"r9b","metin":"Ve onu deviren, sıfırdan gelen bir çaylak."},
-  {"ad":"r9c","metin":"Kafese yürü."},
-  {"ad":"r9d","metin":"Taktiğini sen seç. Yumrukları sen at."},
-  {"ad":"r9e","metin":"Kemer seni bekliyor."},
-  {"ad":"r9f","metin":"YOL. Ücretsiz indir!"}]}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
+  {"ad":"w1","metin":"Oyunda sıfırdan büyüttüğüm dövüşçünün, artık kendi ansiklopedi sayfası var."},
+  {"ad":"w2","metin":"Mahalle salonunda, sıfır maçla başladı. Ağabeyinin eldivenleriyle."},
+  {"ad":"w3","metin":"Sonra karşısına, on sekiz sıfırlık şampiyon çıktı."},
+  {"ad":"w4","metin":"İkinci raunt... karaciğere bir tekme."},
+  {"ad":"w5","metin":"Ve yeni şampiyon!"},
+  {"ad":"w6","metin":"Senin dövüşçünün sayfası nasıl olurdu?"},
+  {"ad":"w7","metin":"YOL. App Store ve Google Play'de ücretsiz."}]}
 ]}
