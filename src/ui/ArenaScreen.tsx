@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../analytics';
 import { useSoundScene } from '../audio';
-import { arenaFighterKey, arenaSupported, enterArena, findOpponents, leagueOf, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense, type League } from '../arena';
+import { arenaFighterKey, arenaSupported, enterArena, findOpponents, leagueOf, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
 import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTickets } from '../arenaTickets';
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
@@ -17,6 +17,7 @@ import { TICKET_SKUS } from '../monetization/skus';
 import { myLegendOf, useMyLegends } from '../myLegends';
 import { getPref, setPref } from '../prefs';
 import { AdOffer } from './AdOffer';
+import { ArenaHero, DefenseRow, leagueName, OpponentCard, Podium, Section, VersusBanner } from './ArenaParts';
 import { Compare } from './Compare';
 import { Button, Card, Icon, Screen, SLANT, Title, upName } from './components';
 import { resultText } from './DailyScreen';
@@ -30,9 +31,6 @@ const fname = (f: DreamFighter) => `${f.ad} ${f.soyad}`;
 /** Başlayıp bitmeyen maç: uygulama ortada kapatılırsa bir sonraki girişte mağlubiyet sayılır (kaybederken çıkmak işe yaramasın). */
 const OPEN = 'yol_arena_acik';
 
-export function leagueName(l: League) {
-  return { bronz: L("Bronz Lig"), gumus: L("Gümüş Lig"), altin: L("Altın Lig"), elmas: L("Elmas Lig"), efsane: L("Efsane Lig") }[l.id];
-}
 
 function left(ms: number) {
   const h = Math.max(0, Math.floor(ms / 3_600_000));
@@ -194,13 +192,11 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   if (rakip && ben)
     return (
       <Screen footer={<Button label={L("Geri")} icon="arrow-left" tone="ghost" onPress={() => setRakip(null)} />}>
-        <Title art="tribun" kicker={L("🏟️ ONLINE ARENA")} sub={L("Bir bilet · 5 raunt")}>
-          {L("{0} vs {1}", [upName(ben.soyad, ben.uyruk), upName(rakip.f.soyad, rakip.f.uyruk)])}
-        </Title>
-        <Versus a={ben} b={rakip.f} />
+        {me ? <VersusBanner ben={ben} me={me} r={rakip} /> : null}
+        <Section>{L("Güç karşılaştırması")}</Section>
         <Compare me={ben.stats} opp={rakip.f.stats} oppLabel={upName(rakip.f.soyad, rakip.f.uyruk)} />
         {msg ? <Text style={st.msg}>{msg}</Text> : null}
-        <Text style={st.pick}>{L("Oyun planını seç")}</Text>
+        <Section>{L("Oyun planını seç")}</Section>
         <ArenaPlan ben={ben} rakip={rakip.f} onPick={start} />
       </Screen>
     );
@@ -233,92 +229,58 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       </Screen>
     );
 
-  const lig = leagueOf(me.puan);
   return (
     <Screen footer={<Button label={L("Menüye dön")} icon="arrow-left" tone="ghost" onPress={onExit} />}>
-      <Title art="tribun" kicker={L("🏟️ ONLINE ARENA")} sub={L("Sezon bitişine {0}", [left(seasonEnds(now) - now)])}>
-        {leagueName(lig)}
-      </Title>
-
-      <Card accent={lig.renk}>
-        <View style={st.meRow}>
-          {ben ? <FighterAvatar look={ben.gorunum} size={56} ring={lig.renk} /> : null}
-          <View style={{ flex: 1 }}>
-            <Text style={st.rowName} numberOfLines={1}>
-              {ben ? upName(fname(ben), ben.uyruk) : ''}
-            </Text>
-            <Text style={[st.big, { color: lig.renk }]}>{me.puan}</Text>
-            <Text style={st.meta}>
-              {L("Arena karnesi: {0}-{1}", [me.g, me.m])} · {L("Bu hafta {0} puan", [me.hp])}
-              {rank ? ` · #${rank}` : ''}
-            </Text>
-          </View>
-        </View>
-      </Card>
+      <ArenaHero me={me} ben={ben} rank={rank} seasonLeft={left(seasonEnds(now) - now)} />
 
       <View style={st.tabs}>
         {(['lobi', 'sira'] as const).map((k) => (
           <Pressable key={k} onPress={() => setTab(k)} style={[st.tab, tab === k && st.tabOn]}>
-            <Text style={[st.tabText, tab === k && { color: '#111' }]}>{k === 'lobi' ? L("Dövüş") : L("Haftalık sıralama")}</Text>
+            <Icon name={k === 'lobi' ? 'sword-cross' : 'trophy'} size={15} color={tab === k ? '#1f1605' : C.dim} />
+            <Text style={[st.tabText, tab === k && { color: '#1f1605' }]}>{k === 'lobi' ? L("Dövüş") : L("Haftalık sıralama")}</Text>
           </Pressable>
         ))}
       </View>
 
       {tab === 'sira' ? (
-        <Leaderboard me={me} />
+        <Leaderboard me={me} rank={rank} />
       ) : (
         <>
           <Tickets />
           {msg ? <Text style={st.msg}>{msg}</Text> : null}
 
           {savunmalar.length ? (
-            <Card>
-              <Text style={st.kicker}>{L("SEN YOKKEN")}</Text>
-              {savunmalar.slice(0, 8).map((d) => (
-                <Text key={d.id} style={[st.meta, { color: d.kazandin ? C.green : C.red, marginBottom: 3 }]}>
-                  {d.kazandin ? L("🛡️ {0} saldırdı, kazandın (+{1})", [d.rakip, d.p]) : L("⚔️ {0} seni yendi (-{1})", [d.rakip, d.p])}
-                </Text>
-              ))}
-            </Card>
+            <>
+              <Section>{L("Sen yokken")}</Section>
+              <View style={st.feed}>
+                {savunmalar.slice(0, 8).map((d) => (
+                  <DefenseRow key={d.id} rakip={d.rakip} kazandin={d.kazandin} p={d.p} />
+                ))}
+              </View>
+            </>
           ) : null}
 
           {rakipler ? (
             <>
-              <Text style={st.pick}>{L("RAKİBİNİ SEÇ")}</Text>
-              {rakipler.map((r) => {
-                const rl = leagueOf(r.puan);
-                return (
-                  <Pressable
-                    key={r.uid}
-                    onPress={() => {
-                      if (t.total <= 0) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
-                      setMsg('');
-                      setRakip(r);
-                    }}
-                    style={({ pressed }) => [st.row, pressed && { borderColor: C.gold }]}
-                  >
-                    <FighterAvatar look={r.f.gorunum} size={46} ring={rl.renk} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={st.rowName} numberOfLines={1}>
-                        {upName(fname(r.f), r.f.uyruk)}
-                      </Text>
-                      <Text style={st.meta} numberOfLines={1}>
-                        {r.f.lakap ? `“${r.f.lakap}” · ` : ''}
-                        {r.f.rekor.g}-{r.f.rekor.m}-{r.f.rekor.b}
-                      </Text>
-                      <Text style={[st.meta, { color: rl.renk }]}>
-                        {leagueName(rl)} · {r.puan}
-                      </Text>
-                    </View>
-                    <Text style={[st.win, { color: C.green }]}>+{Math.max(5, Math.round(32 * (1 - 1 / (1 + 10 ** ((r.puan - me.puan) / 400)))))}</Text>
-                    <Icon name="sword-cross" size={20} color={C.gold} />
-                  </Pressable>
-                );
-              })}
+              <Section>{L("Rakibini seç")}</Section>
+              {rakipler.map((r) => (
+                <OpponentCard
+                  key={r.uid}
+                  r={r}
+                  me={me}
+                  onPress={() => {
+                    if (t.total <= 0) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
+                    setMsg('');
+                    setRakip(r);
+                  }}
+                />
+              ))}
               <Button label={L("Başka rakipler")} icon="refresh" tone="ghost" disabled={busy} onPress={() => void search()} />
             </>
           ) : (
-            <Button label={busy ? L("Aranıyor…") : L("Rakip bul")} icon="sword-cross" tone="red" disabled={busy} onPress={() => void search()} />
+            <View style={{ marginTop: 14 }}>
+              <Button label={busy ? L("Aranıyor…") : L("Rakip bul")} icon="sword-cross" tone="red" disabled={busy} onPress={() => void search()} />
+            </View>
           )}
           <Text style={st.note}>{L("Kazandığın maç puan getirir; yenilirsen puan kaybedersin. Sen yokken dövüşçüne saldıranlar da puanını etkiler.")}</Text>
         </>
@@ -331,16 +293,27 @@ function Tickets() {
   const t = useTickets();
   const [msg, setMsg] = useState('');
   return (
-    <Card>
-      <View style={st.ticketRow}>
-        <Icon name="ticket-confirmation" size={22} color={C.gold} />
-        <Text style={st.ticketBig}>{t.total}</Text>
-        <Text style={[st.meta, { flex: 1 }]}>
-          {L("bilet · bugün {0} ücretsiz", [t.free])}
-          {t.bought ? ` · ${L("{0} paketten", [t.bought])}` : ''}
-        </Text>
+    <View style={st.tk}>
+      <View style={st.tkRow}>
+        <View style={st.tkIcon}>
+          <Icon name="ticket-confirmation" size={22} color="#1f1605" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={st.tkBig}>
+            {t.total} <Text style={st.tkUnit}>{L("BİLET")}</Text>
+          </Text>
+          <Text style={st.tkSub}>
+            {L("Bugün {0} ücretsiz", [t.free])}
+            {t.bought ? ` · ${L("{0} paketten", [t.bought])}` : ''}
+          </Text>
+        </View>
+        <View style={st.tkDots}>
+          {Array.from({ length: FREE_PER_DAY }, (_, i) => (
+            <View key={i} style={[st.tkDot, i < Math.min(t.free, FREE_PER_DAY) && st.tkDotOn]} />
+          ))}
+        </View>
       </View>
-      <Text style={st.hint}>{L("Her gün {0} ücretsiz bilet yenilenir.", [FREE_PER_DAY])}</Text>
+      <Text style={st.tkHint}>{L("Her gün {0} ücretsiz bilet yenilenir.", [FREE_PER_DAY])}</Text>
       {MONETIZATION && t.ads > 0 ? (
         <AdOffer
           icon="ticket"
@@ -354,17 +327,17 @@ function Tickets() {
       ) : null}
       {PURCHASES ? (
         <View style={st.packs}>
-          {Object.entries(TICKET_SKUS).map(([sku, n]) => (
-            <Pack key={sku} sku={sku} n={n} onMsg={setMsg} />
+          {Object.entries(TICKET_SKUS).map(([sku, n], i) => (
+            <Pack key={sku} sku={sku} n={n} best={i === 1} onMsg={setMsg} />
           ))}
         </View>
       ) : null}
       {msg ? <Text style={st.msg}>{msg}</Text> : null}
-    </Card>
+    </View>
   );
 }
 
-function Pack({ sku, n, onMsg }: { sku: string; n: number; onMsg: (s: string) => void }) {
+function Pack({ sku, n, best, onMsg }: { sku: string; n: number; best?: boolean; onMsg: (s: string) => void }) {
   const price = usePrice(sku);
   const [busy, setBusy] = useState(false);
   // Fiyat mağazadan gelmediyse (ürün henüz tanımlı değil ya da bağlantı yok) paket gösterilmez
@@ -380,39 +353,21 @@ function Pack({ sku, n, onMsg }: { sku: string; n: number; onMsg: (s: string) =>
         if (r === 'ok') onMsg(L("🎟️ {0} bilet eklendi!", [n]));
         else if (r === 'hata') onMsg(buyErrorText());
       }}
-      style={({ pressed }) => [st.pack, (pressed || busy) && { opacity: 0.7 }]}
+      style={({ pressed }) => [st.pack, best && st.packBest, (pressed || busy) && { opacity: 0.7 }]}
     >
+      {best ? <Text style={st.packTag}>{L("EN POPÜLER")}</Text> : null}
       <Text style={st.packN}>🎟️ {n}</Text>
       <Text style={st.packP}>{busy ? '…' : price}</Text>
     </Pressable>
   );
 }
 
-function Leaderboard({ me }: { me: ArenaPlayer }) {
+function Leaderboard({ me, rank }: { me: ArenaPlayer; rank: number | null }) {
   const [list, setList] = useState<ArenaPlayer[] | null>(null);
   useEffect(() => {
     void weeklyTop(50).then(setList);
   }, []);
-  if (!list) return <ActivityIndicator color={C.gold} style={{ marginTop: 20 }} />;
-  if (!list.length) return <Text style={st.hint}>{L("Bu hafta henüz kimse dövüşmedi. İlk sen ol!")}</Text>;
-  return (
-    <Card>
-      {list.map((p, i) => {
-        const lig = leagueOf(p.puan);
-        const mine = p.uid === me.uid;
-        return (
-          <View key={p.uid} style={[st.lbRow, mine && { backgroundColor: '#2a2210' }]}>
-            <Text style={[st.lbNo, i < 3 && { color: C.gold }]}>{i + 1}</Text>
-            <FighterAvatar look={p.f.gorunum} size={30} ring={lig.renk} />
-            <Text style={[st.lbName, mine && { color: C.gold }]} numberOfLines={1}>
-              {upName(fname(p.f), p.f.uyruk)}
-            </Text>
-            <Text style={st.lbHp}>{p.hp}</Text>
-          </View>
-        );
-      })}
-    </Card>
-  );
+  return <Podium list={list} me={me} rank={rank} />;
 }
 
 function ArenaFight({ s, act }: { s: GameState; act: (fn: (s: GameState) => void) => void }) {
@@ -462,14 +417,27 @@ const st = StyleSheet.create({
   cellMeta: { color: C.dim, fontFamily: F.semi, fontSize: 10 },
   meRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   big: { fontFamily: F.display, fontSize: 30 },
-  tabs: { flexDirection: 'row', gap: 6, marginVertical: 10 },
-  tab: { flex: 1, borderWidth: 1, borderColor: C.border, borderRadius: 16, paddingVertical: 7, alignItems: 'center' },
-  tabOn: { backgroundColor: C.gold, borderColor: C.gold },
-  tabText: { color: C.text, fontFamily: F.semi, fontSize: 12 },
+  tabs: { flexDirection: 'row', gap: 4, padding: 4, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 14, marginBottom: 12 },
+  tab: { flex: 1, flexDirection: 'row', gap: 6, justifyContent: 'center', borderRadius: 10, paddingVertical: 9, alignItems: 'center' },
+  tabOn: { backgroundColor: C.gold },
+  tabText: { color: C.dim, fontFamily: F.bold, fontSize: 12.5 },
+  feed: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 14, paddingHorizontal: 12 },
+  tk: { backgroundColor: '#100d06', borderWidth: 1, borderColor: C.goldDeep + '88', borderRadius: 16, padding: 14 },
+  tkRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  tkIcon: { width: 42, height: 42, borderRadius: 12, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
+  tkBig: { color: C.gold, fontFamily: F.display, fontSize: 26 },
+  tkUnit: { color: C.dim, fontFamily: F.semi, fontSize: 11, letterSpacing: 1.4 },
+  tkSub: { color: C.dim, fontFamily: F.medium, fontSize: 11.5 },
+  tkDots: { flexDirection: 'row', gap: 4 },
+  tkDot: { width: 8, height: 14, borderRadius: 2, backgroundColor: '#ffffff18' },
+  tkDotOn: { backgroundColor: C.gold },
+  tkHint: { color: C.faint, fontFamily: F.body, fontSize: 11, marginTop: 8 },
+  packBest: { borderColor: C.gold, backgroundColor: '#2a2210' },
+  packTag: { position: 'absolute', top: -9, backgroundColor: C.gold, color: '#1f1605', fontFamily: F.bold, fontSize: 8.5, letterSpacing: 0.8, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' },
   ticketRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   ticketBig: { color: C.gold, fontFamily: F.display, fontSize: 24 },
-  packs: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  pack: { flex: 1, alignItems: 'center', borderWidth: 1, borderColor: C.goldDeep, borderRadius: 10, paddingVertical: 8, backgroundColor: '#15120a' },
+  packs: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  pack: { flex: 1, alignItems: 'center', borderWidth: 1, borderColor: C.goldDeep + '99', borderRadius: 12, paddingVertical: 11, backgroundColor: '#15120a' },
   packN: { color: C.text, fontFamily: F.bold, fontSize: 14 },
   packP: { color: C.gold, fontFamily: F.semi, fontSize: 12, marginTop: 2 },
   lbRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, paddingHorizontal: 4, borderRadius: 8 },
