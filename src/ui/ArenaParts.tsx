@@ -155,6 +155,7 @@ export function OpponentCard({ r, me, onPress }: { r: ArenaPlayer; me: ArenaPlay
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={[st.oppName, SLANT]} numberOfLines={1}>
           {upName(fname(r.f), r.f.uyruk)}
+          {r.k ? <Text> <Icon name="check-decagram" size={14} color={C.gold} /></Text> : null}
         </Text>
         <Text style={st.oppSub} numberOfLines={1}>
           {r.f.lakap ? `“${r.f.lakap}” · ` : ''}
@@ -253,6 +254,7 @@ export function Podium({ list, me, rank }: { list: ArenaPlayer[] | null; me: Are
               <FighterAvatar look={p.f.gorunum} size={place === 0 ? 70 : 56} ring={MEDAL[place]} />
               <Text style={[st.podName, p.uid === me.uid && { color: C.gold }]} numberOfLines={1}>
                 {upName(p.f.soyad, p.f.uyruk)}
+                {p.k ? <Text> <Icon name="check-decagram" size={14} color={C.gold} /></Text> : null}
               </Text>
               <LinearGradient colors={[MEDAL[place] + 'aa', MEDAL[place] + '18']} style={[st.podBlock, { height: h, borderColor: MEDAL[place] + '99' }]}>
                 <Text style={[st.podNo, { color: MEDAL[place] }]}>{place + 1}</Text>
@@ -285,6 +287,7 @@ function LbRow({ no, p, mine }: { no: number | null; p: ArenaPlayer; mine: boole
       <View style={{ flex: 1 }}>
         <Text style={[st.lbName, mine && { color: C.gold }]} numberOfLines={1}>
           {upName(fname(p.f), p.f.uyruk)}
+          {p.k ? <Text> <Icon name="check-decagram" size={14} color={C.gold} /></Text> : null}
           {mine ? ` · ${L("SEN")}` : ''}
         </Text>
         <Text style={[st.lbLig, { color: lig.renk }]}>{leagueName(lig)}</Text>

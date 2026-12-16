@@ -3,6 +3,7 @@
 // kendi cihazında sonuç kayıtlarından düşülür; böylece kimse başkasının kaydına yazamaz ve sunucu kodu gerekmez.
 // Bağlantı Firebase'in REST arayüzüyle (fetch) kurulur: yerel modül gerekmez, eski derlemeleri ve Android/iOS
 // derleme araçlarını etkilemez. Kimlik: Firebase Anonim Giriş (hesap yok); jeton cihazda saklanır.
+import { clubActive } from './monetization/club';
 import { track } from './analytics';
 import type { DreamFighter } from './engine/dreamFight';
 import { ghostCode, parseGhost } from './ghostCode';
@@ -183,7 +184,7 @@ const randomId = () => Array.from({ length: 20 }, () => 'abcdefghijklmnopqrstuvw
 
 // ---------- Kayıtlar ----------
 
-export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; /** Öne çıkarma bitişi (ms) */ vit?: number };
+export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; /** Öne çıkarma bitişi (ms) */ vit?: number; /** YOL Kulüp üyesi (Onaylı Dövüşçü işareti) */ k?: boolean };
 type Doc = Record<string, unknown>;
 
 /** Sunucudaki kayıt → doğrulanmış dövüşçü (Hayalet kodunun süzgecinden geçer; bozuk kayıt oyunu bozamaz). */
@@ -197,7 +198,7 @@ function toPlayer(uid: string, d: Doc): ArenaPlayer | null {
     f.soyad = cleanName(f.soyad);
     f.lakap = cleanName(f.lakap);
     const n = (v: unknown) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0);
-    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp), vit: typeof d.vit === 'number' ? d.vit : undefined };
+    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp), vit: typeof d.vit === 'number' ? d.vit : undefined, k: d.k === true };
   } catch {
     return null;
   }
@@ -257,7 +258,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
     const old = await getDoc(PLAYERS, uid);
     const hafta = isoWeek();
     if (!old) {
-      const doc = { ...snapshot(f), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1 };
+      const doc = { ...snapshot(f), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1, ...(clubActive() ? { k: true } : {}) };
       await commit([setW(PLAYERS, uid, doc, { create: true })]);
       saveLocal({ key: f.key, bekleyen: 0, bekleyenM: 0, son: Date.now() });
       track('arena_join');
@@ -292,6 +293,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
       hp: yeniHafta ? 0 : Number(old.hp) || 0,
       rnd: typeof old.rnd === 'number' ? old.rnd : Math.random() + 1e-9,
       ...(typeof old.vit === 'number' ? { vit: old.vit } : {}),
+      ...(clubActive() ? { k: true } : {}),
       v: 1,
     };
     await gap();

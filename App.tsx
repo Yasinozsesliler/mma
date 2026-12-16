@@ -97,6 +97,7 @@ import { initMonetization, PremiumManager } from './src/monetization';
 import { ExitOfferModal, PremiumNudge, PremiumOfferModal } from './src/ui/PremiumCard';
 import { ShopModal } from './src/ui/ShopSheet';
 import { BuyHelpModal } from './src/ui/BuyHelp';
+import { ClubModal } from './src/ui/ClubScreen';
 import { milestoneOffer } from './src/monetization';
 import { addSeasonXp } from './src/season';
 import { noteGoal } from './src/dailyGoals';
@@ -689,6 +690,7 @@ export default function App() {
       <ExitOfferModal />
       <ShopModal />
       <BuyHelpModal />
+      <ClubModal />
       <PremiumNudge />
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         {/* Tarayıcıda telefon genişliğinde ortalanır */}

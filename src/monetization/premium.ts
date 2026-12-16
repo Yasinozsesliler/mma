@@ -1,6 +1,7 @@
 // Satın alınan ürünler (tüm platformlar). Satın alma yerelde doğrulanır ve cihazda saklanır; mağazadan geri yüklenebilir.
 import { useSyncExternalStore } from 'react';
 import { getPref, setPref } from '../prefs';
+import { onClubChange } from './club';
 import { ADFREE_SKU, BUNDLE_SKU, DEAL_SKU, EXIT_SKU, LASTCHANCE_SKU, PREMIUM_SKU, ULTIMATE_SKU, UPGRADE_SKU } from './skus';
 
 /** Tam Paket Fırsatı = Tam Paket; Tam Paket (Şampiyon + Koleksiyon) içerdiği ürünleri de verir (diğer kontroller değişmeden çalışsın). */
@@ -28,8 +29,19 @@ function load(): ReadonlySet<string> {
   return expand(set);
 }
 
-let owned = load();
+/** Kalıcı satın almalar (cihazda saklanır). */
+let base = load();
+/** YOL Kulüp üyesi mi: üyelik sürdükçe Tam Paket (Şampiyon + Koleksiyon) içeriği açık; saklanmaz. */
+let club = false;
+const view = () => (club ? expand(new Set([...base, ULTIMATE_SKU])) : base);
+let owned: ReadonlySet<string> = view();
 const subs = new Set<() => void>();
+onClubChange((on) => {
+  if (on === club) return;
+  club = on;
+  owned = view();
+  subs.forEach((f) => f());
+});
 
 export const owns = (sku: string) => owned.has(sku);
 export const isPremium = () => owned.has(PREMIUM_SKU);
@@ -39,12 +51,15 @@ export const hasAll = () => owned.has(ULTIMATE_SKU);
 export const isAdFree = () => owned.has(PREMIUM_SKU) || owned.has(ADFREE_SKU);
 
 export function grant(sku: string) {
-  if (owned.has(sku)) return;
-  owned = expand(new Set([...owned, sku]));
-  setPref(KEY, JSON.stringify([...owned]));
-  if (owned.has(PREMIUM_SKU)) setPref(LEGACY_KEY, '1');
+  if (base.has(sku)) return;
+  base = expand(new Set([...base, sku]));
+  setPref(KEY, JSON.stringify([...base]));
+  if (base.has(PREMIUM_SKU)) setPref(LEGACY_KEY, '1');
+  owned = view();
   subs.forEach((f) => f());
 }
+/** Kalıcı olarak satın alınmış mı (Kulüp üyeliğiyle açılanlar sayılmaz). */
+export const ownsForever = (sku: string) => base.has(sku);
 
 const subscribe = (f: () => void) => {
   subs.add(f);

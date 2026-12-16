@@ -92,3 +92,9 @@ export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BU
  *  ALL_SKUS'ta değildir: sahiplik (owns/grant) değil, bilet bakiyesi verir (arenaTickets.ts). */
 export const TICKET_SKUS: Record<string, number> = { arena_bilet_10: 10, arena_bilet_30: 30, arena_bilet_80: 80 };
 export const isTicketSku = (sku: string) => sku in TICKET_SKUS;
+
+/** YOL Kulüp aboneliği (Google Play): tek abonelik, üç temel plan. Aylık planda 3 gün ücretsiz deneme teklifi. */
+export const CLUB_SUB = 'yol_kulup';
+export const CLUB_PLANS = ['yillik', 'aylik', 'haftalik'] as const;
+export type ClubPlanId = (typeof CLUB_PLANS)[number];
+export const CLUB_TRIAL_OFFER = 'deneme-3-gun';

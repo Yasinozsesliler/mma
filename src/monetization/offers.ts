@@ -1,6 +1,7 @@
 // Şampiyon Paketi teklif anları. Sakin kural: aynı oturumda en fazla bir pencere; sıradan teklifler arasında en az
 // 20 saat; kilometre taşları (10. galibiyet, UCC, emeklilik, sezon sonu) bekleme süresine takılmaz ama her biri bir
 // kez çıkar. Yenilgiden sonra hiç gösterilmez (çağıran taraflar yalnızca iyi/tarafsız anlarda çağırır).
+import { maybeOfferClub } from './club';
 import { useSyncExternalStore } from 'react';
 import { getPref, setPref } from '../prefs';
 import { isPremium } from './premium';
@@ -56,7 +57,11 @@ export function noteRewardedWatched() {
     setPref('yol_teklif_reklam10', String(Date.now()));
     setPref('yol_odullu_sayac', '0');
     setTimeout(() => openOffer('reklam10', 'milestone'), 1500);
-  } else if (sessionAds === 3) setTimeout(() => openOffer('reklam'), 1500);
+  } else if (sessionAds === 3)
+    setTimeout(() => {
+      // Android'de abonelik satıştaysa üçüncü reklamdan sonra YOL Kulüp (reklamsız oyun) önerilir
+      if (!maybeOfferClub('reklam3')) openOffer('reklam');
+    }, 1500);
 }
 
 /** Kaç ödüllü reklam izlendi (haftalık teklif metninde). */

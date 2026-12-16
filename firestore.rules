@@ -12,13 +12,14 @@ service cloud.firestore {
     }
     function okName(v) { return v is string && v.size() <= 24; }
     function okPlayer(d) {
-      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit'])
+      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit', 'k'])
         && okName(d.ad) && okName(d.soyad) && okName(d.lakap)
         && okStats(d.stats)
         && d.puan is int && d.puan >= 0 && d.puan <= 4000
         && d.hp is int && d.hp >= 0 && d.hp <= 5000
         && d.g is int && d.m is int && d.rnd is number && d.hafta is string && d.hafta.size() <= 10
         && (!('vit' in d) || (d.vit is int && d.vit <= request.time.toMillis() + 90000000))
+        && (!('k' in d) || d.k is bool)
         && d.upd == request.time;
     }
 

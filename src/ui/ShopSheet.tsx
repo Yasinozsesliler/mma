@@ -22,6 +22,7 @@ import {
   PURCHASES,
   restorePurchases,
   useAmounts,
+  useClubPlans,
   useDeal,
   useNow,
   useOwned,
@@ -36,6 +37,7 @@ import { track } from '../analytics';
 import { pct as salePct } from '../monetization/sale';
 import { BUNDLE_SKU, COACH_SKU, DEAL_SKU, MGR_SKU, PATRON_SKU, PREMIUM_SKU, REF_SKU, ULTIMATE_SKU, UPGRADE_SKU } from '../monetization/skus';
 import { Icon, type IconName } from './components';
+import { ClubCard } from './ClubScreen';
 import { PremiumCompare } from './PremiumCard';
 import { WeeklyShowcase } from './Vitrin';
 import { C, F, R } from './theme';
@@ -291,6 +293,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
   const src = useShop();
   const top = useShopHost(nested);
   const owned = useOwned();
+  const clubPlans = useClubPlans();
   const deal = useDeal();
   const dealPrice = usePrice(deal?.sku ?? DEAL_SKU);
   const ins = useSafeAreaInsets();
@@ -311,6 +314,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
     }, 2500);
     return () => clearTimeout(t);
   }, [visible, shown, src]);
+  const clubOn = Object.keys(clubPlans).length > 0;
   if (!visible) return null;
   const all = owned.has(ULTIMATE_SKU);
   const prem = owned.has(PREMIUM_SKU);
@@ -327,6 +331,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
           </View>
           <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
             {!all ? <SaleBanner /> : null}
+            {!all ? <ClubCard kaynak="magaza" before={closeShop} /> : null}
             {all ? <WeeklyShowcase /> : null}
             {all ? (
               <View style={[s.card, { alignItems: 'center' }]}>
@@ -342,7 +347,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
                 <WeeklyShowcase />
               </>
             )}
-            <Text style={s.small}>{L("Hepsi tek seferlik alım; abonelik yok. Oyunun kendisi ücretsiz kalır.")}</Text>
+            <Text style={s.small}>{clubOn ? L("Paketler tek seferlik alımdır. Oyunun kendisi ücretsiz kalır.") : L("Hepsi tek seferlik alım; abonelik yok. Oyunun kendisi ücretsiz kalır.")}</Text>
             <Pressable onPress={async () => setRmsg((await restorePurchases()) ? L("Satın alımların geri yüklendi.") : L("Bu hesapta satın alma bulunamadı."))} hitSlop={8} style={{ alignSelf: 'center' }}>
               <Text style={s.link}>{L("Satın alımları geri yükle")}</Text>
             </Pressable>

@@ -12,11 +12,12 @@ import { isCoach } from '../engine/coachMode';
 import { endDreamFight, heavierClass, studioGame, type DreamFighter } from '../engine/dreamFight';
 import type { GameState, PlanKey } from '../engine/types';
 import { L } from '../i18n';
-import { buy, buyErrorText, maybeArenaInterstitial, MONETIZATION, noteArenaFight, prepareArenaInterstitial, PURCHASES, usePrice } from '../monetization';
+import { buy, buyErrorText, maybeArenaInterstitial, maybeOfferClub, MONETIZATION, useClub, CLUB_DAILY_TICKETS, noteArenaFight, prepareArenaInterstitial, PURCHASES, usePrice } from '../monetization';
 import { TICKET_SKUS } from '../monetization/skus';
 import { myLegendOf, useMyLegends } from '../myLegends';
 import { getPref, setPref } from '../prefs';
 import { AdOffer } from './AdOffer';
+import { ClubCard } from './ClubScreen';
 import { ArenaHero, DefenseRow, leagueName, OpponentCard, Podium, Section, VersusBanner } from './ArenaParts';
 import { Compare } from './Compare';
 import { Button, Card, Icon, Screen, SLANT, Title, upName } from './components';
@@ -173,7 +174,11 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const start = (plan: PlanKey) => {
     const ben = mine.find((f) => f.key === secili);
     if (!ben || !rakip) return;
-    if (mode === 'mac' && !spendTicket()) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
+    if (mode === 'mac' && !spendTicket()) {
+      // Bilet bitti: Kulüp (her gün +5 bilet) tam bu anda önerilir
+      maybeOfferClub('arena_bilet_bitti');
+      return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
+    }
     if (mode !== 'deneme') setPref(OPEN, JSON.stringify(rakip));
     prepareArenaInterstitial();
     track('arena_fight_start', { plan });
@@ -342,6 +347,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
 
 function Tickets() {
   const t = useTickets();
+  const club = useClub();
   const [msg, setMsg] = useState('');
   return (
     <View style={st.tk}>
@@ -364,7 +370,7 @@ function Tickets() {
           ))}
         </View>
       </View>
-      <Text style={st.tkHint}>{L("Her gün {0} ücretsiz bilet yenilenir.", [FREE_PER_DAY])}</Text>
+      <Text style={st.tkHint}>{L("Her gün {0} ücretsiz bilet yenilenir.", [FREE_PER_DAY + (club ? CLUB_DAILY_TICKETS : 0)])}</Text>
       {MONETIZATION && t.ads > 0 ? (
         <AdOffer
           icon="ticket"
@@ -384,6 +390,9 @@ function Tickets() {
         </View>
       ) : null}
       {msg ? <Text style={st.msg}>{msg}</Text> : null}
+      <View style={{ marginTop: 10 }}>
+        <ClubCard kaynak="arena_bilet" compact />
+      </View>
     </View>
   );
 }

@@ -3,9 +3,12 @@
 // Satın alınan biletler mağaza işlem kimliğiyle bir kez verilir (aynı satın alma iki kez bildirilse de çift bilet çıkmaz).
 import { useSyncExternalStore } from 'react';
 import { getPref, setPref } from './prefs';
+import { CLUB_DAILY_TICKETS, clubActive, onClubChange } from './monetization/club';
 
 export const FREE_PER_DAY = 5;
 export const AD_PER_DAY = 3;
+/** Bugünkü ücretsiz bilet hakkı (YOL Kulüp üyelerine +5) */
+const freeDay = () => FREE_PER_DAY + (clubActive() ? CLUB_DAILY_TICKETS : 0);
 const KEY = 'yol_arena_bilet';
 
 type St = { gun: string; harcanan: number; reklam: number; bakiye: number; islemler: string[] };
@@ -34,13 +37,21 @@ function commit(next: St) {
 
 export type Tickets = { free: number; ads: number; bought: number; total: number };
 function view(s: St): Tickets {
-  const free = Math.max(0, FREE_PER_DAY + s.reklam - s.harcanan);
+  const free = Math.max(0, freeDay() + s.reklam - s.harcanan);
   return { free, ads: AD_PER_DAY - s.reklam, bought: s.bakiye, total: free + s.bakiye };
 }
 let cache: { s: St; v: Tickets } | null = null;
+let cacheClub = false;
+onClubChange(() => {
+  cache = null;
+  subs.forEach((f) => f());
+});
 export function tickets(): Tickets {
   const s = fresh();
-  if (cache?.s !== s) cache = { s, v: view(s) };
+  if (cache?.s !== s || cacheClub !== clubActive()) {
+    cacheClub = clubActive();
+    cache = { s, v: view(s) };
+  }
   return cache.v;
 }
 export function useTickets(): Tickets {
@@ -57,7 +68,7 @@ export function useTickets(): Tickets {
 /** Bir bilet harcar; bilet yoksa false. */
 export function spendTicket(): boolean {
   const s = fresh();
-  if (FREE_PER_DAY + s.reklam - s.harcanan > 0) return commit({ ...s, harcanan: s.harcanan + 1 }), true;
+  if (freeDay() + s.reklam - s.harcanan > 0) return commit({ ...s, harcanan: s.harcanan + 1 }), true;
   if (s.bakiye > 0) return commit({ ...s, bakiye: s.bakiye - 1 }), true;
   return false;
 }

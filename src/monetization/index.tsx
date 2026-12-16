@@ -1,7 +1,7 @@
 // Yerel (Android): AdMob ödüllü + geçiş reklamları ve Google Play satın alma (Şampiyon Paketi).
 // Web sürümü reklamsızdır (index.web.tsx).
 import { isUserCancelledError, useIAP } from 'expo-iap';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import mobileAds, { AdEventType, AdsConsent, InterstitialAd, RewardedAd, RewardedAdEventType } from 'react-native-google-mobile-ads';
@@ -10,7 +10,8 @@ import { pushScene } from '../audio/engine';
 import { L } from '../i18n';
 import { AD_IDS } from './ids';
 import { grant, isAdFree, isPremium, owns } from './premium';
-import { ALL_SKUS, isTicketSku, PREMIUM_SKU, TICKET_SKUS, ULTIMATE_SKU } from './skus';
+import { ALL_SKUS, CLUB_PLANS, CLUB_SUB, CLUB_TRIAL_OFFER, isTicketSku, PREMIUM_SKU, TICKET_SKUS, ULTIMATE_SKU, type ClubPlanId } from './skus';
+import { clubPlan, setClubFromStore, setClubPlans, type ClubPlan } from './club';
 import { grantTickets } from '../arenaTickets';
 import { activeSale, isDiscounted, pct, SALE_REF, type Sale } from './sale';
 
@@ -19,7 +20,8 @@ import { initRevenueCat, rcBuyAndroid, rcLastErr, rcOwnedAndroid, rcRecordPurcha
 import { noteRewardedWatched } from './offers';
 import { noteAdShown } from './upsell';
 import { hourActive } from './hour';
-export { hasAll, isAdFree, isPremium, owns, useAdFree, useOwned, usePremium } from './premium';
+export { hasAll, isAdFree, isPremium, owns, ownsForever, useAdFree, useOwned, usePremium } from './premium';
+export { chestReady, clubActive, clubAvailable, closeClub, CLUB_CHEST_TICKETS, CLUB_DAILY_TICKETS, maybeOfferClub, openClub, takeChest, useChestReady, useClub, useClubOpen, useClubPlans, type ClubPlan } from './club';
 
 /** Bu platformda reklam ve satın alma var mı? */
 export const MONETIZATION = true;
@@ -441,6 +443,15 @@ async function failPurchase(e: unknown) {
 }
 
 async function recover(cur: NonNullable<typeof pending>, code: string) {
+  // Abonelik: "zaten üyesin" → mağazadan doğrula; başka hatada yeniden deneme ya da yedek yol yok
+  if (cur.sku === CLUB_SUB) {
+    if (code === 'already_owned') {
+      await restoreFn?.().catch(() => undefined);
+      setClubFromStore(true);
+      return settle('ok');
+    }
+    return settle('hata');
+  }
   // Mağaza "zaten sahipsin" diyorsa: daha önce alınmış ama açılmamış → geri yükle ve aç
   if (code === 'already_owned') {
     await restoreFn?.().catch(() => undefined);
@@ -547,6 +558,20 @@ export function buy(sku: string): Promise<BuyResult> {
 }
 export const buyPremium = () => buy(PREMIUM_SKU);
 
+/** YOL Kulüp aboneliği: seçilen plan (deneme teklifi varsa onunla) Google Play'den satın alınır. */
+export function buyClub(plan: ClubPlanId, trial = true): Promise<BuyResult> {
+  const p = clubPlan(plan);
+  if (!subBuyFn || !p) return Promise.resolve('hata');
+  settle('iptal');
+  const token = (trial && p.trialToken) || p.token;
+  track('club_buy_start', { plan, deneme: token === p.trialToken ? 1 : 0 });
+  return new Promise((resolve) => {
+    pending = { sku: CLUB_SUB, resolve };
+    lastErr = '';
+    void subBuyFn!(token).catch((e) => void failPurchase(e));
+  });
+}
+
 /** Play'e ulaşılamadı penceresindeki "Tekrar dene": pencere kapanır, aynı ürün yeniden satın alınır. */
 export async function retryBuyHelp(): Promise<BuyResult> {
   const h = buyHelp;
@@ -585,13 +610,73 @@ const startPromoted = () => {
   if (ALL_SKUS.includes(sku)) void buyFn(sku).catch(() => undefined);
 };
 
+let subBuyFn: ((offerToken: string) => Promise<unknown>) | null = null;
+
+/** Satın almanın temel planı (Android currentPlanId) */
+const planOf = (p: unknown) => String((p as { currentPlanId?: unknown } | null)?.currentPlanId ?? '');
+
+type SubOffer = {
+  id: string;
+  basePlanIdAndroid?: string | null;
+  offerTokenAndroid?: string | null;
+  pricingPhasesAndroid?: { pricingPhaseList: { billingPeriod: string; formattedPrice: string; priceAmountMicros: string; priceCurrencyCode: string; recurrenceMode: number }[] } | null;
+};
+/** Play abonelik tekliflerinden plan başına yenilenen fiyat ve (uygunsa) ücretsiz deneme. */
+function clubPlansOf(sub: unknown): Partial<Record<ClubPlanId, ClubPlan>> {
+  const offers = ((sub as { subscriptionOffers?: SubOffer[] }).subscriptionOffers ?? []).filter((o) => o.offerTokenAndroid);
+  const out: Partial<Record<ClubPlanId, ClubPlan>> = {};
+  for (const id of CLUB_PLANS) {
+    const mine = offers.filter((o) => o.basePlanIdAndroid === id);
+    const phases = (o: SubOffer) => o.pricingPhasesAndroid?.pricingPhaseList ?? [];
+    // Temel teklif: tek aşamalı (yalnızca yenilenen fiyat) olan; yoksa herhangi biri
+    const base = mine.find((o) => phases(o).length === 1) ?? mine[0];
+    if (!base) continue;
+    const last = phases(base)[phases(base).length - 1];
+    if (!last) continue;
+    const trial = mine.find((o) => o.id === CLUB_TRIAL_OFFER || phases(o).some((x) => x.priceAmountMicros === '0'));
+    const free = trial ? phases(trial).find((x) => x.priceAmountMicros === '0') : undefined;
+    const days = free ? isoDays(free.billingPeriod) : 0;
+    out[id] = {
+      id,
+      price: last.formattedPrice,
+      n: Number(last.priceAmountMicros) / 1e6,
+      cur: last.priceCurrencyCode,
+      token: base.offerTokenAndroid!,
+      ...(trial && days ? { trialToken: trial.offerTokenAndroid!, trialDays: days } : {}),
+    };
+  }
+  return out;
+}
+/** ISO 8601 süre (P3D, P1W) → gün */
+function isoDays(p: string) {
+  const m = p.match(/^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$/);
+  if (!m) return 0;
+  return Number(m[1] ?? 0) * 365 + Number(m[2] ?? 0) * 30 + Number(m[3] ?? 0) * 7 + Number(m[4] ?? 0);
+}
+
 function StoreManager() {
-  const { connected, products, availablePurchases, fetchProducts, requestPurchase, finishTransaction, getAvailablePurchases } = useIAP({
+  const { connected, products, subscriptions, availablePurchases, fetchProducts, requestPurchase, finishTransaction, getAvailablePurchases } = useIAP({
     onPromotedProductIOS: (product) => {
       promotedSku = product.id;
       startPromoted();
     },
     onPurchaseSuccess: async (purchase) => {
+      if (purchase.productId === CLUB_SUB) {
+        if (isPendingPurchase(purchase)) {
+          if (pending?.sku === CLUB_SUB) {
+            lastErr = 'bekliyor';
+            settle('hata');
+          }
+          return;
+        }
+        setClubFromStore(true, planOf(purchase));
+        track('club_buy_ok', { plan: planOf(purchase) });
+        await rcRecordPurchase(CLUB_SUB);
+        // Abonelik onaylanır (onaylanmayan abonelik 3 gün sonra iade edilir); tüketilmez
+        await finishTransaction({ purchase, isConsumable: false }).catch(() => undefined);
+        if (pending?.sku === CLUB_SUB) settle('ok');
+        return;
+      }
       if (!ALL_SKUS.includes(purchase.productId) && !isTicketSku(purchase.productId)) return;
       // Ödemesi henüz onaylanmamış (bekleyen) satın alma: ürün açılmaz, onaylanınca mağaza yeniden bildirir
       if (isPendingPurchase(purchase)) {
@@ -623,10 +708,43 @@ function StoreManager() {
   useEffect(() => {
     void rcOwnedAndroid().then((ids) => ids.forEach((id) => ALL_SKUS.includes(id) && grant(id)));
   }, []);
+  // Satın alma listesi mağazadan geldi mi (abonelik durumu yalnızca o zaman güncellenir; boş ilk liste üyeliği kapatmasın)
+  const [checked, setChecked] = useState(false);
   useEffect(() => {
     if (!connected) return;
-    void getAvailablePurchases().catch(() => undefined);
+    void getAvailablePurchases()
+      .then(() => setChecked(true))
+      .catch(() => undefined);
   }, [connected, getAvailablePurchases]);
+
+  // YOL Kulüp (yalnız Android; App Store'da abonelik ürünü yok): planlar ve fiyatlar
+  useEffect(() => {
+    if (!connected || Platform.OS !== 'android') return;
+    let n = 0;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const go = () => {
+      void fetchProducts({ skus: [CLUB_SUB], type: 'subs' }).catch(() => undefined);
+      if (++n < 5) t = setTimeout(go, 4_000 * n);
+    };
+    go();
+    return () => {
+      if (t) clearTimeout(t);
+    };
+  }, [connected, fetchProducts]);
+  const subKey = subscriptions.map((p) => `${p.id}:${(p as { subscriptionOffers?: unknown[] }).subscriptionOffers?.length ?? 0}`).join('|');
+  useEffect(() => {
+    const sub = subscriptions.find((p) => p.id === CLUB_SUB);
+    setClubPlans(sub ? clubPlansOf(sub) : {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subKey]);
+  // Etkin abonelik var mı: mağazanın listesi gelince karar verilir
+  useEffect(() => {
+    if (!checked || Platform.OS !== 'android') return;
+    const p = availablePurchases.find((x) => x.productId === CLUB_SUB && !isPendingPurchase(x));
+    setClubFromStore(!!p, p ? planOf(p) : '');
+    // Onaylanmamış abonelik (satın alma sırasında uygulama kapandıysa) burada onaylanır
+    if (p) void finishTransaction({ purchase: p, isConsumable: false }).catch(() => undefined);
+  }, [checked, availablePurchases, finishTransaction]);
   useEffect(() => {
     if (!connected || loaded) return;
     let n = 0;
@@ -656,6 +774,7 @@ function StoreManager() {
         void finishTransaction({ purchase: p, isConsumable: true }).catch(() => undefined);
         continue;
       }
+      if (p.productId === CLUB_SUB) continue;
       if (!ALL_SKUS.includes(p.productId) || found.has(p.productId) || isPendingPurchase(p)) continue;
       found.add(p.productId);
       grant(p.productId);
@@ -676,6 +795,10 @@ function StoreManager() {
     restoreFn = connected ? () => getAvailablePurchases() : null;
     fetchFn = connected ? () => Promise.all(CHUNKS.map((c) => fetchProducts({ skus: c, type: 'in-app' }).catch(() => undefined))) : null;
     fetchOneFn = connected ? (sku) => fetchProducts({ skus: [sku], type: 'in-app' }) : null;
+    subBuyFn =
+      connected && Platform.OS === 'android'
+        ? (offerToken) => requestPurchase({ request: { google: { skus: [CLUB_SUB], subscriptionOffers: [{ sku: CLUB_SUB, offerToken }] } }, type: 'subs' })
+        : null;
     startPromoted();
   }, [connected, requestPurchase, getAvailablePurchases, fetchProducts]);
 

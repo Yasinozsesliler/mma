@@ -1,5 +1,6 @@
 // Web: reklam ve satın alma yok (web sürümü tamamen ücretsiz ve reklamsız). Arayüz yerel sürümle aynıdır.
-export { hasAll, isAdFree, isPremium, owns, useAdFree, useOwned, usePremium } from './premium';
+export { hasAll, isAdFree, isPremium, owns, ownsForever, useAdFree, useOwned, usePremium } from './premium';
+export { chestReady, clubActive, clubAvailable, closeClub, CLUB_CHEST_TICKETS, CLUB_DAILY_TICKETS, maybeOfferClub, openClub, takeChest, useChestReady, useClub, useClubOpen, useClubPlans, type ClubPlan } from './club';
 
 export const MONETIZATION = false;
 export const PURCHASES = false;
@@ -49,6 +50,9 @@ export function buy(_sku: string): Promise<'ok' | 'iptal' | 'hata'> {
   return Promise.resolve('hata');
 }
 export const buyPremium = () => buy('');
+export function buyClub(_plan: import('./skus').ClubPlanId, _trial = true): Promise<'ok' | 'iptal' | 'hata'> {
+  return Promise.resolve('hata');
+}
 export const buyErrorText = () => '';
 /** Play'e ulaşılamadı penceresi yalnızca Android'de. */
 export const useBuyHelp = (): { sku: string; code: string } | null => null;

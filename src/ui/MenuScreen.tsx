@@ -24,6 +24,7 @@ import { loadDaily } from './DailyScreen';
 import { STAGE_LABELS } from '../engine/career';
 import { WEIGHT_CLASSES } from '../engine/data';
 import { slotsFor, type Slot } from '../storage';
+import { ClubCard } from './ClubScreen';
 import { PremiumCard, SlotsFullOffer } from './PremiumCard';
 import { SettingsSheet } from './SettingsSheet';
 import { COACH_STORE, MGR_STORE, REF_STORE, LEGENDS_STORE, maybeStartWelcome, milestoneOffer, openOffer, PURCHASES, usePremium, usePrice } from '../monetization';
@@ -454,6 +455,8 @@ export function MenuScreen({
       {/* Efsane vitrini her iki görünümde: kilitli efsaneler "ilk 2 bölüm ücretsiz" ile Efsaneler Paketi'ne götürür */}
       <LegendShowcase onOpen={openLegends} />
       {/* Yeni görünümde paket kartı üstte (klasikte sayfanın sonunda kalır) */}
+      {/* YOL Kulüp: üye değilse tanıtım, üyeyse haftalık sandık */}
+      <ClubCard kaynak="menu" />
       {yeni ? <PremiumCard /> : null}
 
       {/* Kariyerler */}
