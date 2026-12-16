@@ -86,3 +86,9 @@ export const MOMENT_SKUS: Record<MomentId, string> = {
 };
 
 export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BUNDLE_SKU, LEGENDS_SKU, ANADOLU_SKU, FIRSTBLOOD_SKU, ULTIMATE_SKU, COACH_SKU, REF_SKU, MGR_SKU, PATRON_SKU, DEAL_SKU, UPGRADE_SKU, EXIT_SKU, LASTCHANCE_SKU, ...VITRIN_SKUS, ...Object.values(SEASON_PASS_SKUS), ...Object.values(MOMENT_SKUS)];
+
+/** Arena Bileti paketleri (TÜKETİLEN ürünler: tekrar tekrar alınabilir). Mağazada "consumable" olarak tanımlanır;
+ *  RevenueCat'te de tüketilen (consumable) olmalı. Ürün → bilet sayısı. Önerilen: 10 ≈ 0,99 $, 30 ≈ 1,99 $, 80 ≈ 3,99 $.
+ *  ALL_SKUS'ta değildir: sahiplik (owns/grant) değil, bilet bakiyesi verir (arenaTickets.ts). */
+export const TICKET_SKUS: Record<string, number> = { arena_bilet_10: 10, arena_bilet_30: 30, arena_bilet_80: 80 };
+export const isTicketSku = (sku: string) => sku in TICKET_SKUS;

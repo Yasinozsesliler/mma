@@ -11,5 +11,7 @@ module.exports = {
   dependencies: {
     '@react-native-firebase/app': { platforms },
     '@react-native-firebase/analytics': { platforms },
+    '@react-native-firebase/auth': { platforms },
+    '@react-native-firebase/firestore': { platforms },
   },
 };

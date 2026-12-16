@@ -39,6 +39,7 @@ import { MenuScreen } from './src/ui/MenuScreen';
 import { DailyScreen } from './src/ui/DailyScreen';
 import { DreamScreen } from './src/ui/DreamScreen';
 import { GhostScreen } from './src/ui/GhostScreen';
+import { ArenaScreen } from './src/ui/ArenaScreen';
 import { RefereeScreen } from './src/ui/RefereeScreen';
 import { ManagerScreen } from './src/ui/ManagerScreen';
 import { PatronScreen } from './src/ui/PatronScreen';
@@ -157,7 +158,7 @@ const PHASE_LABELS: Record<Phase, string> = {
   memleket: L("Memleketim"),
 };
 
-type View_ = 'loading' | 'menu' | 'create' | 'game' | 'daily' | 'dream' | 'ghost' | 'referee' | 'manager' | 'patron' | 'locker' | 'season' | 'evren' | 'editor';
+type View_ = 'loading' | 'menu' | 'create' | 'game' | 'daily' | 'dream' | 'ghost' | 'arena' | 'referee' | 'manager' | 'patron' | 'locker' | 'season' | 'evren' | 'editor';
 
 installErrorLog();
 installImmersive();
@@ -375,7 +376,7 @@ export default function App() {
   // Android geri tuşu: oyundan ve karakter oluşturmadan menüye döner; menüdeyse uygulamadan çıkar.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (view === 'game' || view === 'create' || view === 'daily' || view === 'dream' || view === 'ghost' || view === 'referee' || view === 'manager' || view === 'patron' || view === 'locker' || view === 'season' || view === 'evren' || view === 'editor') {
+      if (view === 'game' || view === 'create' || view === 'daily' || view === 'dream' || view === 'ghost' || view === 'arena' || view === 'referee' || view === 'manager' || view === 'patron' || view === 'locker' || view === 'season' || view === 'evren' || view === 'editor') {
         setView('menu');
         return true;
       }
@@ -449,6 +450,7 @@ export default function App() {
           track('ghost_open');
           setView('ghost');
         }}
+        onArena={() => setView('arena')}
         onReferee={() => {
           track('referee_open');
           setView('referee');
@@ -491,6 +493,8 @@ export default function App() {
     content = <DreamScreen onExit={() => setView('menu')} />;
   } else if (view === 'ghost') {
     content = <GhostScreen saves={saves} onExit={() => setView('menu')} />;
+  } else if (view === 'arena') {
+    content = <ArenaScreen saves={saves} onExit={() => setView('menu')} />;
   } else if (view === 'referee') {
     content = <RefereeScreen onExit={() => setView('menu')} />;
   } else if (view === 'manager') {
@@ -676,7 +680,7 @@ export default function App() {
     }
   }
 
-  const topLabel = view === 'locker' ? L("Dolap") : view === 'daily' ? L("Günün Dövüşü") : view === 'dream' ? L("Hayalî Maçlar") : view === 'ghost' ? L("Hayalet Maç") : view === 'referee' ? L("Hakem Modu") : view === 'manager' ? L("Menajer Modu") : view === 'patron' ? L("Patron Modu") : view === 'evren' ? L("YOL Evreni") : view === 'editor' ? L("Editör") : view === 'season' ? L("Sezon Kemeri") : view === 'create' ? L("Karakter Oluşturma") : view === 'game' && game ? PHASE_LABELS[game.phase] : null;
+  const topLabel = view === 'locker' ? L("Dolap") : view === 'daily' ? L("Günün Dövüşü") : view === 'dream' ? L("Hayalî Maçlar") : view === 'ghost' ? L("Hayalet Maç") : view === 'arena' ? L("Online Arena") : view === 'referee' ? L("Hakem Modu") : view === 'manager' ? L("Menajer Modu") : view === 'patron' ? L("Patron Modu") : view === 'evren' ? L("YOL Evreni") : view === 'editor' ? L("Editör") : view === 'season' ? L("Sezon Kemeri") : view === 'create' ? L("Karakter Oluşturma") : view === 'game' && game ? PHASE_LABELS[game.phase] : null;
 
   return (
     <SafeAreaProvider>

@@ -10,7 +10,8 @@ import { pushScene } from '../audio/engine';
 import { L } from '../i18n';
 import { AD_IDS } from './ids';
 import { grant, isAdFree, isPremium, owns } from './premium';
-import { ALL_SKUS, PREMIUM_SKU, ULTIMATE_SKU } from './skus';
+import { ALL_SKUS, isTicketSku, PREMIUM_SKU, TICKET_SKUS, ULTIMATE_SKU } from './skus';
+import { grantTickets } from '../arenaTickets';
 import { activeSale, isDiscounted, pct, SALE_REF, type Sale } from './sale';
 
 import { initMeta } from './meta';
@@ -294,7 +295,14 @@ const priceSubs = new Set<() => void>();
 let buyFn: ((sku: string) => Promise<unknown>) | null = null;
 let fetchFn: (() => Promise<unknown>) | null = null;
 /** Ürünler 15'lik gruplar halinde istenir: Play tek istekte çok ürünü bazı cihazlarda reddedebiliyor. */
-const CHUNKS: string[][] = Array.from({ length: Math.ceil(ALL_SKUS.length / 15) }, (_, i) => ALL_SKUS.slice(i * 15, i * 15 + 15));
+/** Fiyatı istenen bütün ürünler: sahiplik ürünleri + tüketilen Arena bileti paketleri. */
+const FETCH_SKUS = [...ALL_SKUS, ...Object.keys(TICKET_SKUS)];
+const CHUNKS: string[][] = Array.from({ length: Math.ceil(FETCH_SKUS.length / 15) }, (_, i) => FETCH_SKUS.slice(i * 15, i * 15 + 15));
+/** Tüketilen ürünün işlem kimliği (aynı satın almanın iki kez bilet vermemesi için). */
+const txId = (p: unknown) => {
+  const x = p as { purchaseToken?: unknown; transactionId?: unknown; id?: unknown } | null;
+  return String(x?.purchaseToken ?? x?.transactionId ?? x?.id ?? '');
+};
 let fetchOneFn: ((sku: string) => Promise<unknown>) | null = null;
 let restoreFn: (() => Promise<unknown>) | null = null;
 let pending: { sku: string; resolve: (r: BuyResult) => void; tries?: number; rc?: boolean; busy?: boolean; code?: string } | null = null;
@@ -392,6 +400,8 @@ async function recover(cur: NonNullable<typeof pending>, code: string) {
   // Mağaza "zaten sahipsin" diyorsa: daha önce alınmış ama açılmamış → geri yükle ve aç
   if (code === 'already_owned') {
     await restoreFn?.().catch(() => undefined);
+    // Bilet paketi: tüketilmemiş eski satın alma, geri yüklenen listede bilete çevrilip tüketilir (aşağıdaki StoreManager)
+    if (isTicketSku(cur.sku)) return settle('hata');
     grant(cur.sku);
     void rcSync();
     return settle('ok');
@@ -414,7 +424,7 @@ async function recover(cur: NonNullable<typeof pending>, code: string) {
   }
   // Android: expo-iap Play'e ulaşamadıysa (çoğunlukla query_product) aynı satın alma RevenueCat'in kendi Play bağlantısıyla
   // bir kez denenir. Oyuncu yalnızca Google'ın ödeme penceresini görür.
-  if (Platform.OS === 'android' && !cur.rc && code !== 'developer_error') {
+  if (Platform.OS === 'android' && !cur.rc && code !== 'developer_error' && !isTicketSku(cur.sku)) {
     cur.rc = true;
     track('iap_rc_try', { sku: cur.sku });
     const r = await rcBuyAndroid(cur.sku);
@@ -538,7 +548,7 @@ function StoreManager() {
       startPromoted();
     },
     onPurchaseSuccess: async (purchase) => {
-      if (!ALL_SKUS.includes(purchase.productId)) return;
+      if (!ALL_SKUS.includes(purchase.productId) && !isTicketSku(purchase.productId)) return;
       // Ödemesi henüz onaylanmamış (bekleyen) satın alma: ürün açılmaz, onaylanınca mağaza yeniden bildirir
       if (isPendingPurchase(purchase)) {
         track('iap_pending', { sku: purchase.productId });
@@ -548,10 +558,13 @@ function StoreManager() {
         }
         return;
       }
-      grant(purchase.productId);
+      const consumable = isTicketSku(purchase.productId);
+      if (consumable) {
+        if (grantTickets(TICKET_SKUS[purchase.productId], txId(purchase))) track('arena_ticket_buy', { sku: purchase.productId });
+      } else grant(purchase.productId);
       await rcRecordPurchase(purchase.productId);
-      // Onaylanmayan satın alımlar 3 gün sonra iade edilir.
-      await finishTransaction({ purchase, isConsumable: false }).catch(() => undefined);
+      // Onaylanmayan satın alımlar 3 gün sonra iade edilir. Bilet paketi tüketilir (yeniden alınabilsin).
+      await finishTransaction({ purchase, isConsumable: consumable }).catch(() => undefined);
       if (pending?.sku === purchase.productId) settle('ok');
     },
     onPurchaseError: (error) => void failPurchase(error),
@@ -593,6 +606,12 @@ function StoreManager() {
   useEffect(() => {
     const found = new Set<string>();
     for (const p of availablePurchases) {
+      // Tüketilmeden kalmış bilet paketi (uygulama satın alma sırasında kapandıysa): bilete çevrilip tüketilir
+      if (isTicketSku(p.productId) && !isPendingPurchase(p)) {
+        grantTickets(TICKET_SKUS[p.productId], txId(p));
+        void finishTransaction({ purchase: p, isConsumable: true }).catch(() => undefined);
+        continue;
+      }
       if (!ALL_SKUS.includes(p.productId) || found.has(p.productId) || isPendingPurchase(p)) continue;
       found.add(p.productId);
       grant(p.productId);

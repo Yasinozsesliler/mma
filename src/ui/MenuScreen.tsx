@@ -297,6 +297,7 @@ export function MenuScreen({
   onDaily,
   onDream,
   onGhost,
+  onArena,
   onReferee,
   onManager,
   onPatron,
@@ -319,6 +320,7 @@ export function MenuScreen({
   onDaily: () => void;
   onDream: () => void;
   onGhost: () => void;
+  onArena: () => void;
   onReferee: () => void;
   onManager: () => void;
   onPatron: () => void;
@@ -373,6 +375,7 @@ export function MenuScreen({
   const yeni = look === 'yeni';
   const doneCount = chIds.filter((i) => doneCh.includes(i)).length;
   const modes: ModeCard[] = [
+    { key: 'arena', icon: 'stadium', color: C.red, title: L("Online Arena"), sub: L("Gerçek oyunculara karşı lig"), badge: L("YENİ"), onPress: onArena },
     ...(MGR_STORE ? [{ key: 'menajer', icon: 'briefcase' as const, color: C.green, title: L("Menajer Modu"), sub: L("Dövüşçü yönet, pazarlık yap"), onPress: onManager }] : []),
     { key: 'meydan', icon: 'sword-cross', color: C.red, title: L("Meydan Okumalar"), sub: L("{0}/{1} tamamlandı", [doneCount, chIds.length]), onPress: () => setSheet('meydan') },
     { key: 'gunun', icon: 'fire', color: C.orange, title: L("Günün Dövüşü"), sub: daily.kayit[gun] ? L("Bugün oynandı") : L("Tek hakkın var"), badge: seri ? `🔥 ${seri}` : undefined, onPress: onDaily },
@@ -528,6 +531,7 @@ export function MenuScreen({
         </LinearGradient>
       </Pressable>
       <View style={ms.grid}>
+        <ModeTile icon="stadium" color={C.red} title={L("Online Arena")} sub={L("Gerçek oyuncuların dövüşçülerine karşı dövüş, ligde yüksel")} badge={L("YENİ")} onPress={onArena} />
         <ModeTile
           icon="fire"
           color={C.orange}

@@ -1,0 +1,49 @@
+rules_version = '2';
+// YOL Arena: asenkron oyuncu dövüşleri.
+// Her oyuncu yalnızca kendi kaydını yazar. Yenilenin puanı rakip tarafından değil, yenilen oyuncunun kendi cihazında
+// (sonuç kayıtlarından) düşülür; böylece kimse başkasının kaydına yazamaz.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function isStat(v) { return v is int && v >= 0 && v <= 100; }
+    function okStats(s) {
+      return s is map && s.keys().hasOnly(['vurus', 'gures', 'yer', 'kondisyon', 'cene', 'hiz', 'iq'])
+        && isStat(s.vurus) && isStat(s.gures) && isStat(s.yer) && isStat(s.kondisyon) && isStat(s.cene) && isStat(s.hiz) && isStat(s.iq);
+    }
+    function okName(v) { return v is string && v.size() <= 24; }
+    function okPlayer(d) {
+      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v'])
+        && okName(d.ad) && okName(d.soyad) && okName(d.lakap)
+        && okStats(d.stats)
+        && d.puan is int && d.puan >= 0 && d.puan <= 4000
+        && d.hp is int && d.hp >= 0 && d.hp <= 5000
+        && d.g is int && d.m is int && d.rnd is number && d.hafta is string && d.hafta.size() <= 10
+        && d.upd == request.time;
+    }
+
+    match /arena_players/{uid} {
+      allow read: if signed();
+      allow create: if signed() && request.auth.uid == uid && okPlayer(request.resource.data)
+        && request.resource.data.puan == 1000 && request.resource.data.g == 0 && request.resource.data.m == 0;
+      // Bir yazışta puan en fazla 40 artabilir; haftalık puan en fazla 6 artabilir (ya da yeni haftada sıfırdan başlar)
+      allow update: if signed() && request.auth.uid == uid && okPlayer(request.resource.data)
+        && request.resource.data.puan <= resource.data.puan + 40
+        && request.resource.data.g <= resource.data.g + 1
+        // çok sık yazmayı engelle (maç arası en az 15 sn)
+        && request.time > resource.data.upd + duration.value(15, 's')
+        && (request.resource.data.hafta != resource.data.hafta ? request.resource.data.hp <= 6 : request.resource.data.hp <= resource.data.hp + 6);
+      allow delete: if signed() && request.auth.uid == uid;
+    }
+
+    match /arena_results/{id} {
+      // a: saldıran, d: savunan. Sonucu yalnızca saldıran yazar; okuma yalnızca iki taraf.
+      allow create: if signed() && request.resource.data.a == request.auth.uid && request.resource.data.d is string
+        && request.resource.data.d != request.auth.uid
+        && request.resource.data.w in ['a', 'd'] && request.resource.data.p is int && request.resource.data.p >= 0 && request.resource.data.p <= 40
+        && request.resource.data.keys().hasOnly(['a', 'd', 'w', 'p', 'an', 'al', 't']) && okName(request.resource.data.an);
+      allow read: if signed() && (resource.data.a == request.auth.uid || resource.data.d == request.auth.uid);
+      // Savunan, puanına işledikten sonra kaydı siler.
+      allow delete: if signed() && resource.data.d == request.auth.uid;
+    }
+  }
+}
