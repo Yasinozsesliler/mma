@@ -1,8 +1,11 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"k1","metin":"Bunu nasıl kaybettim ya?!"},
-  {"ad":"k2","metin":"On sekiz sıfırlık şampiyon. Ben de dedim ki, baskı kurayım, erken bitireyim."},
-  {"ad":"k3","metin":"İlk raunt fena gitmedi aslında..."},
-  {"ad":"k4","metin":"Sonra bir anda... her şey karardı."},
-  {"ad":"k5","metin":"Sen olsan hangisini seçerdin? Kontra mı, takedown mı? Yorumlara yaz."}]}
+  {"ad":"t1","metin":"Ünvan maçına iki gün kala tartıya çıktım... üç kilo fazlam var."},
+  {"ad":"t2","metin":"Perşembe sabah, sauna."},
+  {"ad":"t3","metin":"Akşam, suyu kestim."},
+  {"ad":"t4","metin":"Cuma sabah, ter kıyafetiyle koşu."},
+  {"ad":"t5","metin":"Son gece herkes, bir sauna daha dedi... Ben dinlendim."},
+  {"ad":"t6","metin":"Altmış dokuz sekiz. Limitin iki yüz gram altı."},
+  {"ad":"t7","metin":"Ve kafeste... ondan iri olan bendim."},
+  {"ad":"t8","metin":"Sen olsan son gece ne yapardın?"}]}
 ]}
