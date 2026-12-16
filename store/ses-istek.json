@@ -1,10 +1,8 @@
 {"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
-  {"ad":"w1","metin":"Oyunda sıfırdan büyüttüğüm dövüşçünün, artık kendi ansiklopedi sayfası var."},
-  {"ad":"w2","metin":"Mahalle salonunda, sıfır maçla başladı. Ağabeyinin eldivenleriyle."},
-  {"ad":"w3","metin":"Sonra karşısına, on sekiz sıfırlık şampiyon çıktı."},
-  {"ad":"w4","metin":"İkinci raunt... karaciğere bir tekme."},
-  {"ad":"w5","metin":"Ve yeni şampiyon!"},
-  {"ad":"w6","metin":"Senin dövüşçünün sayfası nasıl olurdu?"},
-  {"ad":"w7","metin":"YOL. App Store ve Google Play'de ücretsiz."}]}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
+  {"ad":"k1","metin":"Bunu nasıl kaybettim ya?!"},
+  {"ad":"k2","metin":"On sekiz sıfırlık şampiyon. Ben de dedim ki, baskı kurayım, erken bitireyim."},
+  {"ad":"k3","metin":"İlk raunt fena gitmedi aslında..."},
+  {"ad":"k4","metin":"Sonra bir anda... her şey karardı."},
+  {"ad":"k5","metin":"Sen olsan hangisini seçerdin? Kontra mı, takedown mı? Yorumlara yaz."}]}
 ]}
