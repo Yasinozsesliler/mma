@@ -1,8 +1,8 @@
 // Online Arena: oyuncuların dövüşçüleri sunucuda (Firestore) durur, başka oyuncular onlara karşı yapay zekâyla dövüşür.
 // Herkes yalnızca kendi kaydını yazar (firestore.rules). Saldıran kazanırsa savunanın puanı, savunan oyunu açınca
 // kendi cihazında sonuç kayıtlarından düşülür; böylece kimse başkasının kaydına yazamaz ve sunucu kodu gerekmez.
-// Firebase yerel modülü bağlı değilse (web, eski derleme) Arena kapalıdır: her çağrı null/boş döner, oyun etkilenmez.
-import { NativeModules, Platform, TurboModuleRegistry } from 'react-native';
+// Bağlantı Firebase'in REST arayüzüyle (fetch) kurulur: yerel modül gerekmez, eski derlemeleri ve Android/iOS
+// derleme araçlarını etkilemez. Kimlik: Firebase Anonim Giriş (hesap yok); jeton cihazda saklanır.
 import { track } from './analytics';
 import type { DreamFighter } from './engine/dreamFight';
 import { ghostCode, parseGhost } from './ghostCode';
@@ -11,54 +11,174 @@ import { cleanName, eloDelta, isoWeek, leagueOf, START_PUAN, weekPoints } from '
 
 export * from './arenaCore';
 
-type Auth = typeof import('@react-native-firebase/auth');
-type Fs = typeof import('@react-native-firebase/firestore');
-
+// Firebase istemci yapılandırması (herkese açık tanımlayıcılar; gizli değildir). google-services.json depoda duruyor.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const GS = require('../google-services.json') as { project_info: { project_id: string }; client: { api_key: { current_key: string }[] }[] };
+const KEY = GS.client[0].api_key[0].current_key;
+const PROJECT = GS.project_info.project_id;
+const ROOT = `projects/${PROJECT}/databases/(default)/documents`;
+const API = `https://firestore.googleapis.com/v1/${ROOT}`;
 const PLAYERS = 'arena_players';
 const RESULTS = 'arena_results';
 const PREF = 'yol_arena';
+const AUTH = 'yol_arena_auth';
 /** Sunucu, aynı oyuncunun iki yazışı arasında en az 15 sn ister (kural); biraz pay bırakılır. */
 const GAP = 16_000;
+const TIMEOUT = 12_000;
 
-// ---------- Yerel modül ----------
+export const arenaSupported = () => true;
 
-let mods: { a: Auth; f: Fs } | null = null;
-let tried = false;
-function fb() {
-  if (tried) return mods;
-  tried = true;
-  if (Platform.OS === 'web') return null;
-  try {
-    const linked = !!(NativeModules?.RNFBAppModule || TurboModuleRegistry?.get?.('RNFBAppModule'));
-    if (!linked && Platform.OS !== 'android') return null;
-    mods = { a: require('@react-native-firebase/auth') as Auth, f: require('@react-native-firebase/firestore') as Fs };
-  } catch {
-    mods = null;
+// ---------- Ağ ----------
+
+class ArenaError extends Error {
+  constructor(public code: string) {
+    super(code);
   }
-  return mods;
 }
-export const arenaSupported = () => !!fb();
+async function req(url: string, init: RequestInit & { json?: unknown } = {}): Promise<unknown> {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), TIMEOUT);
+  try {
+    const r = await fetch(url, {
+      ...init,
+      body: init.json !== undefined ? JSON.stringify(init.json) : init.body,
+      headers: { ...(init.json !== undefined ? { 'content-type': 'application/json' } : {}), ...(init.headers as Record<string, string>) },
+      signal: ctl.signal,
+    });
+    const body = (await r.json().catch(() => null)) as unknown;
+    if (!r.ok) throw new ArenaError(r.status === 404 ? 'yok' : String((body as { error?: { status?: string } })?.error?.status ?? r.status));
+    return body;
+  } catch (e) {
+    if (e instanceof ArenaError) throw e;
+    throw new ArenaError('ag');
+  } finally {
+    clearTimeout(t);
+  }
+}
+const errCode = (e: unknown) => (e instanceof ArenaError ? e.code : 'x').slice(0, 30);
 
-let uidP: Promise<string | null> | null = null;
-/** Anonim oturum (hesap gerekmez; uygulama silinirse Arena kaydı da kaybolur). */
-export function arenaUid(): Promise<string | null> {
-  const m = fb();
-  if (!m) return Promise.resolve(null);
-  if (!uidP)
-    uidP = (async () => {
+// ---------- Kimlik (anonim) ----------
+
+type Tok = { uid: string; id: string; refresh: string; exp: number };
+let tok: Tok | null = (() => {
+  try {
+    return JSON.parse(getPref(AUTH) || 'null') as Tok | null;
+  } catch {
+    return null;
+  }
+})();
+const saveTok = (t: Tok) => {
+  tok = t;
+  setPref(AUTH, JSON.stringify(t));
+};
+let tokP: Promise<Tok | null> | null = null;
+async function token(): Promise<Tok | null> {
+  if (tok && tok.exp - Date.now() > 120_000) return tok;
+  if (!tokP)
+    tokP = (async () => {
       try {
-        const auth = m.a.getAuth();
-        if (auth.currentUser) return auth.currentUser.uid;
-        const r = await m.a.signInAnonymously(auth);
-        return r.user.uid;
-      } catch {
-        uidP = null;
+        if (tok?.refresh) {
+          const r = (await req(`https://securetoken.googleapis.com/v1/token?key=${KEY}`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/x-www-form-urlencoded' },
+            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(tok.refresh)}`,
+          })) as { id_token: string; refresh_token: string; user_id: string; expires_in: string };
+          saveTok({ uid: r.user_id, id: r.id_token, refresh: r.refresh_token, exp: Date.now() + Number(r.expires_in) * 1000 });
+        } else {
+          const r = (await req(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${KEY}`, { method: 'POST', json: { returnSecureToken: true } })) as {
+            idToken: string;
+            refreshToken: string;
+            localId: string;
+            expiresIn: string;
+          };
+          saveTok({ uid: r.localId, id: r.idToken, refresh: r.refreshToken, exp: Date.now() + Number(r.expiresIn) * 1000 });
+        }
+        return tok;
+      } catch (e) {
+        track('arena_err', { yer: 'kimlik', kod: errCode(e) });
         return null;
+      } finally {
+        tokP = null;
       }
     })();
-  return uidP;
+  return tokP;
 }
-const db = () => fb()!.f.getFirestore();
+/** Anonim kimlik (hesap gerekmez; uygulama silinirse Arena kaydı da kaybolur). */
+export const arenaUid = async () => (await token())?.uid ?? null;
+const auth = async () => {
+  const t = await token();
+  if (!t) throw new ArenaError('kimlik');
+  return { authorization: `Bearer ${t.id}` };
+};
+
+// ---------- Firestore değer dönüşümü ----------
+
+type V = Record<string, unknown>;
+function enc(v: unknown): V {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (typeof v === 'string') return { stringValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
+  return { mapValue: { fields: encFields(v as Record<string, unknown>) } };
+}
+const encFields = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, x]) => x !== undefined).map(([k, x]) => [k, enc(x)]));
+function dec(v: V): unknown {
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('stringValue' in v) return v.stringValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('timestampValue' in v) return Date.parse(String(v.timestampValue));
+  if ('arrayValue' in v) return (((v.arrayValue as V).values as V[]) ?? []).map(dec);
+  if ('mapValue' in v) return decFields(((v.mapValue as V).fields as Record<string, V>) ?? {});
+  return null;
+}
+const decFields = (f: Record<string, V>) => Object.fromEntries(Object.entries(f).map(([k, x]) => [k, dec(x)]));
+type FsDoc = { name: string; fields?: Record<string, V> };
+const idOf = (d: FsDoc) => d.name.slice(d.name.lastIndexOf('/') + 1);
+
+async function commit(writes: unknown[]) {
+  await req(`${API}:commit`, { method: 'POST', headers: await auth(), json: { writes } });
+}
+/** Belge yazışı; `upd` alanına sunucu saati konur (kural bunu ister). */
+const setW = (col: string, id: string, data: Record<string, unknown>, opts: { create?: boolean; mask?: string[] } = {}) => ({
+  update: { name: `${ROOT}/${col}/${id}`, fields: encFields(data) },
+  ...(opts.mask ? { updateMask: { fieldPaths: opts.mask } } : {}),
+  ...(col === PLAYERS ? { updateTransforms: [{ fieldPath: 'upd', setToServerValue: 'REQUEST_TIME' }] } : {}),
+  ...(opts.create ? { currentDocument: { exists: false } } : {}),
+});
+async function getDoc(col: string, id: string): Promise<Record<string, unknown> | null> {
+  try {
+    const d = (await req(`${API}/${col}/${id}`, { headers: await auth() })) as FsDoc;
+    return decFields(d.fields ?? {});
+  } catch (e) {
+    if (e instanceof ArenaError && e.code === 'yok') return null;
+    throw e;
+  }
+}
+type Filter = [string, 'EQUAL' | 'GREATER_THAN_OR_EQUAL' | 'LESS_THAN_OR_EQUAL' | 'GREATER_THAN', unknown];
+function structured(col: string, where: Filter[], order?: [string, 'ASCENDING' | 'DESCENDING'], limit?: number) {
+  const fs = where.map(([f, op, value]) => ({ fieldFilter: { field: { fieldPath: f }, op, value: enc(value) } }));
+  return {
+    from: [{ collectionId: col }],
+    ...(fs.length ? { where: fs.length === 1 ? fs[0] : { compositeFilter: { op: 'AND', filters: fs } } } : {}),
+    ...(order ? { orderBy: [{ field: { fieldPath: order[0] }, direction: order[1] }] } : {}),
+    ...(limit ? { limit } : {}),
+  };
+}
+async function query(col: string, where: Filter[], order?: [string, 'ASCENDING' | 'DESCENDING'], limit?: number): Promise<{ id: string; data: Record<string, unknown> }[]> {
+  const r = (await req(`${API}:runQuery`, { method: 'POST', headers: await auth(), json: { structuredQuery: structured(col, where, order, limit) } })) as { document?: FsDoc }[];
+  return r.filter((x) => x.document).map((x) => ({ id: idOf(x.document!), data: decFields(x.document!.fields ?? {}) }));
+}
+async function count(col: string, where: Filter[], order?: [string, 'ASCENDING' | 'DESCENDING']): Promise<number> {
+  const r = (await req(`${API}:runAggregationQuery`, {
+    method: 'POST',
+    headers: await auth(),
+    json: { structuredAggregationQuery: { structuredQuery: structured(col, where, order), aggregations: [{ alias: 'n', count: {} }] } },
+  })) as { result?: { aggregateFields?: { n?: V } } }[];
+  return Number(dec(r[0]?.result?.aggregateFields?.n ?? { integerValue: '0' })) || 0;
+}
+const randomId = () => Array.from({ length: 20 }, () => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[Math.floor(Math.random() * 62)]).join('');
 
 // ---------- Kayıtlar ----------
 
@@ -122,6 +242,7 @@ async function gap() {
 }
 const wrote = () => saveLocal({ ...local(), son: Date.now() });
 
+
 export type Defense = { id: string; rakip: string; kazandin: boolean; p: number };
 
 /**
@@ -130,28 +251,26 @@ export type Defense = { id: string; rakip: string; kazandin: boolean; p: number 
  */
 export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; savunmalar: Defense[] } | null> {
   const uid = await arenaUid();
-  const m = fb();
-  if (!uid || !m) return null;
-  const F = m.f;
+  if (!uid) return null;
   try {
-    const ref = F.doc(db(), PLAYERS, uid);
-    const snap = await F.getDoc(ref);
+    const old = await getDoc(PLAYERS, uid);
     const hafta = isoWeek();
-    if (!snap.exists()) {
-      await F.setDoc(ref, { ...snapshot(f), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random(), upd: F.serverTimestamp(), v: 1 });
+    if (!old) {
+      const doc = { ...snapshot(f), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1 };
+      await commit([setW(PLAYERS, uid, doc, { create: true })]);
       saveLocal({ key: f.key, bekleyen: 0, bekleyenM: 0, son: Date.now() });
       track('arena_join');
-      const me = toPlayer(uid, { ...snapshot(f), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0 });
+      const me = toPlayer(uid, doc);
       return me ? { me, savunmalar: [] } : null;
     }
     // Yokken yapılan dövüşler: saldıran kazandıysa puanının yarısı düşer, kaybettiyse yarısı eklenir.
     const savunmalar: Defense[] = [];
-    const rs = await F.getDocs(F.query(F.collection(db(), RESULTS), F.where('d', '==', uid), F.limit(50)));
+    const rs = await query(RESULTS, [['d', 'EQUAL', uid]], undefined, 50);
     let l = local();
     let delta = l.bekleyen;
     let kayip = l.bekleyenM;
-    for (const d of rs.docs) {
-      const x = d.data() as Doc;
+    for (const d of rs) {
+      const x = d.data;
       const p = Math.max(0, Math.min(40, Math.round(Number(x.p) || 0)));
       const kazandin = x.w === 'd';
       const half = Math.ceil(p / 2);
@@ -159,55 +278,52 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
       if (!kazandin) kayip++;
       savunmalar.push({ id: d.id, rakip: cleanName(String(x.an ?? '').slice(0, 24)), kazandin, p: half });
     }
-    const old = snap.data() as Doc;
     const puan0 = Number(old.puan) || START_PUAN;
     // Kural bir yazışta en çok +40'a izin verir; artan kısım sonraki girişe kalır.
     const apply = Math.min(40, delta);
     const yeniHafta = old.hafta !== hafta;
-    await gap();
-    await F.updateDoc(ref, {
+    const next = {
       ...snapshot(f),
       puan: Math.max(0, puan0 + apply),
+      g: Number(old.g) || 0,
       m: (Number(old.m) || 0) + kayip,
       hafta,
       hp: yeniHafta ? 0 : Number(old.hp) || 0,
-      upd: F.serverTimestamp(),
-    });
+      rnd: typeof old.rnd === 'number' ? old.rnd : Math.random() + 1e-9,
+      v: 1,
+    };
+    await gap();
+    await commit([setW(PLAYERS, uid, next)]);
     l = { ...l, key: f.key, bekleyen: delta - apply, bekleyenM: 0, son: Date.now() };
     saveLocal(l);
     // İşlenen sonuç kayıtları silinir (bir daha sayılmasın; veritabanı da şişmesin)
-    await Promise.all(rs.docs.map((d) => F.deleteDoc(d.ref).catch(() => undefined)));
+    if (rs.length) await commit(rs.map((d) => ({ delete: `${ROOT}/${RESULTS}/${d.id}` }))).catch(() => undefined);
     if (savunmalar.length) track('arena_defenses', { n: savunmalar.length });
-    const me = toPlayer(uid, { ...old, ...snapshot(f), puan: Math.max(0, puan0 + apply), m: (Number(old.m) || 0) + kayip, hafta, hp: yeniHafta ? 0 : Number(old.hp) || 0 });
+    const me = toPlayer(uid, next);
     return me ? { me, savunmalar } : null;
   } catch (e) {
-    track('arena_err', { yer: 'giris', kod: String((e as { code?: unknown })?.code ?? 'x').slice(0, 30) });
+    track('arena_err', { yer: 'giris', kod: errCode(e) });
     return null;
   }
 }
 
 /** Puanı yakın üç rakip (aynı kategori: erkek/kadın). Az oyuncu varsa aralık genişler. */
 export async function findOpponents(me: ArenaPlayer, n = 3): Promise<ArenaPlayer[]> {
-  const m = fb();
-  if (!m) return [];
-  const F = m.f;
-  const col = F.collection(db(), PLAYERS);
   const pool = new Map<string, ArenaPlayer>();
-  const add = (docs: { id: string; data: () => unknown }[]) =>
+  const add = (docs: { id: string; data: Record<string, unknown> }[]) =>
     docs.forEach((d) => {
       if (d.id === me.uid || pool.has(d.id)) return;
-      const p = toPlayer(d.id, d.data() as Doc);
+      const p = toPlayer(d.id, d.data);
       if (p && !!p.f.kadin === !!me.f.kadin) pool.set(d.id, p);
     });
   try {
     for (const w of [150, 400]) {
-      const q = F.query(col, F.where('puan', '>=', me.puan - w), F.where('puan', '<=', me.puan + w), F.orderBy('puan'), F.limit(25));
-      add((await F.getDocs(q)).docs);
+      add(await query(PLAYERS, [['puan', 'GREATER_THAN_OR_EQUAL', me.puan - w], ['puan', 'LESS_THAN_OR_EQUAL', me.puan + w]], ['puan', 'ASCENDING'], 25));
       if (pool.size >= n * 2) break;
     }
-    if (pool.size < n) add((await F.getDocs(F.query(col, F.orderBy('upd', 'desc'), F.limit(30)))).docs);
+    if (pool.size < n) add(await query(PLAYERS, [], ['upd', 'DESCENDING'], 30));
   } catch (e) {
-    track('arena_err', { yer: 'rakip', kod: String((e as { code?: unknown })?.code ?? 'x').slice(0, 30) });
+    track('arena_err', { yer: 'rakip', kod: errCode(e) });
   }
   const list = [...pool.values()];
   for (let i = list.length - 1; i > 0; i--) {
@@ -223,37 +339,32 @@ export async function findOpponents(me: ArenaPlayer, n = 3): Promise<ArenaPlayer
  */
 export async function reportFight(me: ArenaPlayer, opp: ArenaPlayer, sonuc: 'G' | 'M' | 'B'): Promise<{ me: ArenaPlayer; delta: number } | null> {
   const uid = await arenaUid();
-  const m = fb();
-  if (!uid || !m || uid !== me.uid) return null;
-  const F = m.f;
+  if (!uid || uid !== me.uid) return null;
   const delta = eloDelta(me.puan, opp.puan, sonuc);
   const hafta = isoWeek();
   const hp = (me.hafta === hafta ? me.hp : 0) + weekPoints(sonuc);
   const next: ArenaPlayer = { ...me, puan: Math.max(0, me.puan + delta), g: me.g + (sonuc === 'G' ? 1 : 0), m: me.m + (sonuc === 'M' ? 1 : 0), hafta, hp };
   try {
     await gap();
-    await F.updateDoc(F.doc(db(), PLAYERS, uid), { puan: next.puan, g: next.g, m: next.m, hafta, hp, upd: F.serverTimestamp() });
+    await commit([setW(PLAYERS, uid, { puan: next.puan, g: next.g, m: next.m, hafta, hp }, { mask: ['puan', 'g', 'm', 'hafta', 'hp'] })]);
     wrote();
     // Rakibe bırakılan kayıt: kim, kim kazandı, kaç puan (rakip açınca yarısı onun puanına işlenir)
     const w = delta > 0 ? 'a' : 'd';
     const an = `${me.f.ad} ${me.f.soyad}`.slice(0, 24);
-    await F.addDoc(F.collection(db(), RESULTS), { a: uid, d: opp.uid, w, p: Math.abs(delta), an, al: (me.f.lakap ?? '').slice(0, 24), t: Date.now() }).catch(() => undefined);
+    await commit([setW(RESULTS, randomId(), { a: uid, d: opp.uid, w, p: Math.abs(delta), an, al: (me.f.lakap ?? '').slice(0, 24), t: Date.now() }, { create: true })]).catch(() => undefined);
     track('arena_fight', { sonuc, delta, lig: leagueOf(next.puan).id });
     return { me: next, delta };
   } catch (e) {
-    track('arena_err', { yer: 'sonuc', kod: String((e as { code?: unknown })?.code ?? 'x').slice(0, 30) });
+    track('arena_err', { yer: 'sonuc', kod: errCode(e) });
     return null;
   }
 }
 
 /** Haftalık sezon sıralaması (ilk n). */
 export async function weeklyTop(n = 50): Promise<ArenaPlayer[]> {
-  const m = fb();
-  if (!m) return [];
-  const F = m.f;
   try {
-    const q = F.query(F.collection(db(), PLAYERS), F.where('hafta', '==', isoWeek()), F.orderBy('hp', 'desc'), F.limit(n));
-    return (await F.getDocs(q)).docs.map((d) => toPlayer(d.id, d.data() as Doc)).filter((x): x is ArenaPlayer => !!x);
+    const docs = await query(PLAYERS, [['hafta', 'EQUAL', isoWeek()]], ['hp', 'DESCENDING'], n);
+    return docs.map((d) => toPlayer(d.id, d.data)).filter((x): x is ArenaPlayer => !!x);
   } catch {
     return [];
   }
@@ -261,12 +372,9 @@ export async function weeklyTop(n = 50): Promise<ArenaPlayer[]> {
 
 /** Bu haftaki sıran (1'den başlar); haftada hiç dövüşmediysen null. */
 export async function weeklyRank(me: ArenaPlayer): Promise<number | null> {
-  const m = fb();
-  if (!m || me.hafta !== isoWeek() || me.hp <= 0) return null;
-  const F = m.f;
+  if (me.hafta !== isoWeek() || me.hp <= 0) return null;
   try {
-    const q = F.query(F.collection(db(), PLAYERS), F.where('hafta', '==', me.hafta), F.where('hp', '>', me.hp), F.orderBy('hp', 'desc'));
-    return (await F.getCountFromServer(q)).data().count + 1;
+    return (await count(PLAYERS, [['hafta', 'EQUAL', me.hafta], ['hp', 'GREATER_THAN', me.hp]], ['hp', 'DESCENDING'])) + 1;
   } catch {
     return null;
   }
