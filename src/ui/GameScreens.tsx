@@ -1,4 +1,6 @@
 import { ScoutNote } from './ScoutNote';
+import { LockedPreview } from './LockedPreview';
+import { DealBadge, MilestoneTriggers } from './MilestoneOffers';
 import { MainEventScreen } from './MainEventScreen';
 import { L, LOC } from '../i18n';
 import { AdOffer } from './AdOffer';
@@ -319,6 +321,8 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
       <MomentGrant act={act} />
       <MomentPopup s={s} act={act} />
       <OfferTriggers s={s} act={act} />
+      <MilestoneTriggers s={s} />
+      {tab !== 'ana' || firstBloodEnds() ? <DealBadge /> : null}
       <PhoneSheet s={s} act={act} open={phoneOpen} start={phoneStart} onClose={() => (setPhoneOpen(false), setPhoneStart(undefined))} />
       {tab === 'ana' ? (
         <>
@@ -327,6 +331,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
           <MomentCard s={s} act={act} compact />
           {!firstBloodEnds() ? <PackStrip /> : null}
           <PersonalOffer s={s} />
+          <LockedPreview />
           <HubSubTabs value={sub} onChange={setSub} items={subItems} />
           {sub === 'bugun' ? (
             <>

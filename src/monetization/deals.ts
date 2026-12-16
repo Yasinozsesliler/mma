@@ -1,6 +1,6 @@
 // Tam Paket Fırsatı pencereleri ve Paket Mağazası'nın açık/kapalı durumu.
 // Fırsat ayrı bir üründür (DEAL_SKU) ve yalnızca gerçek süreli pencerelerde satılır; sayaç gerçektir, pencere bitince kapanır:
-//  • Hoş Geldin: oyuncu 3. maçını bitirince (oyunu tanıdıktan sonra) 72 saat, bir kez.
+//  • Hoş Geldin: oyuncu 2. maçını bitirince 72 saat, bir kez (ilk maçta İlk Kan paketi çıkar; yeni oyuncuların çoğu 3. maça kalmıyor).
 //  • Kara Cuma: Kara Cuma Gecesi etkinliği boyunca; etkinliğin penceresi şimdilik kapalı (specialEvent.ts).
 //  • Şampiyon: ilk UCC kemerinden sonra 24 saat, bir kez (Hoş Geldin bittiyse).
 //  • Doğum günü: dövüşçünün doğum gününde 24 saat (en fazla 45 günde bir, başka fırsat açık değilse).
@@ -68,7 +68,7 @@ export function currentDeal(now = Date.now()): Deal | null {
 
 /** 3. maçtan sonra Hoş Geldin penceresini bir kez açar. ready: fırsat ürünü mağazada bulundu (yoksa pencere boşa yanmaz). */
 export function maybeStartWelcome(careerFights: number, ready: boolean) {
-  if (!ready || st.hos || careerFights < 3 || hasAll()) return;
+  if (!ready || st.hos || careerFights < 2 || hasAll()) return;
   commit({ ...st, hos: Date.now() });
   track('deal_start', { tur: 'hosgeldin' });
   onStart?.();

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { sfx } from '../audio';
+import { track } from '../analytics';
 import { L } from '../i18n';
 import { buy, buyErrorText, buyPremium, closeExit, closeNudge, closeOffer, exitEnds, fmtLeft, maybeShowExit, noteOfferDismissed, useExitOpen, useNow, COACH_STORE, dismissUpsell, LEGENDS_STORE, maybeStartBeltDeal, openOffer, openShop, REF_STORE, rewardedCount, useDeal, useNudge, MONETIZATION, PURCHASES, useOffer, useOwned, usePremium, usePremiumPrice, usePrice, useUpsellDue, type OfferReason } from '../monetization';
 import { CORE_LEGEND_IDS } from '../engine/legendRun';
@@ -149,6 +150,54 @@ export function FullVersionNudge() {
   );
 }
 
+/** Maç sonunda her maç çıkan teklif kartı (2. maçtan itibaren): sonuca göre metin; açık fırsat varsa sayaçlı fırsat kartı.
+ *  "Şimdi değil" 3 maç boyunca gizler. Pencere açmaz, devam etmeyi engellemez. */
+export function PostFightPitch({ fights, win }: { fights: number; win: boolean }) {
+  const owned = useOwned();
+  const deal = useDeal();
+  const dealPrice = usePrice(deal?.sku ?? DEAL_SKU);
+  const [hidden, setHidden] = useState(() => fights < 2 || fights < Number(getPref('yol_mac_sonu_gizle') || 0));
+  useEffect(() => {
+    if (!hidden) track('pitch_view', { sonuc: win ? 'G' : 'M', firsat: deal ? 1 : 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (!MONETIZATION || !PURCHASES || hidden || owned.has(PREMIUM_SKU) || owned.has(ULTIMATE_SKU)) return null;
+  const later = () => {
+    setPref('yol_mac_sonu_gizle', String(fights + 3));
+    track('pitch_later');
+    setHidden(true);
+  };
+  if (deal && dealPrice)
+    return (
+      <View style={{ gap: 6, marginBottom: 12 }}>
+        <DealCard deal={deal} compact />
+        <Pressable onPress={later} hitSlop={8} style={{ alignSelf: 'center' }}>
+          <Text style={st.later}>{L("Şimdi değil")}</Text>
+        </Pressable>
+      </View>
+    );
+  return (
+    <LinearGradient colors={['#2a1d05', '#0c0d10']} style={[st.box, { marginTop: 0, marginBottom: 12 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Icon name="crown" size={20} color={C.gold} />
+        <Text style={[st.title, { fontSize: 15, flex: 1 }]}>{win ? L("ZAFERİ ŞAMPİYON GİBİ YAŞA") : L("BİR SONRAKİ MAÇA GÜÇLÜ DÖN")}</Text>
+      </View>
+      <Text style={st.lead}>
+        {win
+          ? L("Şampiyon Paketi: reklamsız oyun, bütün ödüller anında, 5 kariyer yuvası ve bütün efsaneler. Tek seferlik alım.")
+          : L("Şampiyon Paketi ile ödüller reklam izlemeden anında gelir, kampa hızlı dönersin. Reklamsız oyun ve 5 kariyer yuvası da içinde.")}
+      </Text>
+      <BuyPremium />
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
+        <FullPackLink kaynak={win ? 'mac_sonu_g' : 'mac_sonu_m'} />
+        <Pressable onPress={later} hitSlop={8}>
+          <Text style={st.later}>{L("Şimdi değil")}</Text>
+        </Pressable>
+      </View>
+    </LinearGradient>
+  );
+}
+
 /** Ücretsiz ve Şampiyon karşılaştırması: oyunun tamamı ücretsiz kalır, paket rahatlık ve ekstralar getirir. */
 export function PremiumCompare() {
   const rows: [string, string, string][] = [
@@ -224,6 +273,10 @@ const OFFER_TEXT: Record<OfferReason, () => [string, string]> = {
   ilkKO: () => [L("İLK NAKAVTIN!"), L("Kafesi salladın. Şampiyon Paketi ile bu kariyeri reklamsız yaşa, ödüller anında gelsin, 5 yuvada yeni hikâyeler başlat.")],
   seri3: () => [L("3 MAÇLIK GALİBİYET SERİSİ"), L("Durdurulamıyorsun. Şampiyon Paketi ile seriyi reklam arası vermeden sürdür.")],
   galibiyet5: () => [L("5 PROFESYONEL GALİBİYET"), L("Artık adın konuşuluyor. Şampiyon Paketi ile reklamsız oyun, anında ödüller ve 5 kariyer yuvası.")],
+  efsane: () => [L("BÜTÜN EFSANE YOLLARI"), L("Şampiyon Paketi ile {0} efsanenin kariyerinin tamamı açılır: her birinin büyük maçlarını yeniden yaz.", [CORE_LEGEND_IDS.length])],
+  studyo: () => [L("HAYALÎ MAÇ STÜDYOSU"), L("İstediğin iki dövüşçüyü kafese koy, maçı izle. Şampiyon Paketi ile açılır, 10 Efsanem yuvasıyla birlikte.")],
+  tasarim: () => [L("DÖVÜŞÇÜNÜ TASARLA"), L("Şort, kemer, saç rengi, dövme ve maç afişi: Şampiyon Paketi ile dövüşçün tamamen senin olur.")],
+  reklamsiz: () => [L("REKLAMSIZ OYUN"), L("Geçiş reklamları kalkar, bütün ödüller reklam izlemeden anında gelir. Tek seferlik alım, abonelik yok.")],
   sezon: () => [L("SEZON BİTMEK ÜZERE"), L("Şampiyon sırasındaki ödüller sezonla birlikte kaybolacak. Şampiyon Paketi ile hepsini şimdi al.")],
 };
 

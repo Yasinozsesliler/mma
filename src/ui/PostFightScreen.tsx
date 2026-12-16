@@ -11,7 +11,7 @@ import { canNeuroCheck, neuroCheck } from '../engine/campOffers';
 import { FirstBloodPopup } from './FirstBlood';
 import { adShootAmount, canWinBonus, careerFights, claimAdShoot, claimWinBonus, winBonusAmount } from '../engine/rewards';
 import { AdOffer } from './AdOffer';
-import { FullVersionNudge } from './PremiumCard';
+import { PostFightPitch } from './PremiumCard';
 import { NightResults } from './FightNight';
 import { CoachTip } from './CoachTip';
 import { winCard } from '../share/build';
@@ -346,8 +346,8 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
           <Text style={pf.tarihText}>{l}</Text>
         </LinearGradient>
       ))}
-      {ps.roportajSonucu ? <FullVersionNudge /> : null}
-      {ps.roportajSonucu && key === 'win' ? <WelcomeDeal fights={careerFights(s)} /> : null}
+      {ps.roportajSonucu && key !== 'nc' ? <PostFightPitch fights={careerFights(s)} win={key === 'win'} /> : null}
+      {ps.roportajSonucu ? <WelcomeDeal fights={careerFights(s)} /> : null}
       {/* İlk Kan ilk maçtan sonra açılır (kazansa da kaybetse de): ödeyenlerin çoğu ilk gün ödüyor */}
       {ps.roportajSonucu ? <FirstBloodPopup s={s} act={act} win={key === 'win'} /> : null}
 
@@ -472,7 +472,7 @@ const pf = StyleSheet.create({
   quoteText: { flex: 1, color: C.text, fontFamily: F.medium, fontSize: 14, lineHeight: 20, fontStyle: 'italic' },
 });
 
-/** Galibiyetten sonra: 3. maçla Hoş Geldin Fırsatı penceresi açılır ve duyurusu bir kez çıkar. */
+/** Maç sonunda: 2. maçla Hoş Geldin Fırsatı penceresi açılır ve duyurusu bir kez çıkar. */
 function WelcomeDeal({ fights }: { fights: number }) {
   const ready = !!usePrice(DEAL_SKU);
   useEffect(() => maybeStartWelcome(fights, ready), [fights, ready]);
