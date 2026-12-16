@@ -1,8 +1,10 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"t1b","metin":"Ünvan maçına iki gün kala tartıya çıktım... iki buçuk kilo fazlam var."},
-  {"ad":"t3b","metin":"Akşam suyu kestim... tamam, tartıdayım."},
-  {"ad":"t4b","metin":"Cuma sabah, garanti olsun diye koştum."},
-  {"ad":"t6b","metin":"Altmış dokuz dört. Tartıdayım, üstelik tazeyim."},
-  {"ad":"t7b","metin":"Ve kafeste... taze olan bendim."}]}
+  {"ad":"f1","metin":"Son dakika. Ceza sahasında temas... herkes penaltı diye bağırıyor."},
+  {"ad":"f2","metin":"Yayından bakınca, net penaltı."},
+  {"ad":"f3","metin":"Ben de verdim."},
+  {"ad":"f4","metin":"Hatalı karar mı?!"},
+  {"ad":"f5","metin":"Ağır çekimde bak... savunmacı önce topa dokunmuş."},
+  {"ad":"f6","metin":"Sen olsan fark eder miydin?"},
+  {"ad":"f7","metin":"Refmania. Hakem sensin. Ücretsiz."}]}
 ]}
