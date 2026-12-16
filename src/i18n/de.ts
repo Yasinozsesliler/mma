@@ -13437,4 +13437,8 @@ export const DE: Record<string, string> = {
   "Bu hesapta etkin abonelik bulunamadı.": "Kein aktives Abo in diesem Konto gefunden.",
   "Gizlilik": "Datenschutz",
   "Paketler tek seferlik alımdır. Oyunun kendisi ücretsiz kalır.": "Pakete sind Einmalkäufe. Das Spiel selbst bleibt kostenlos.",
+  "PAKET SAHİPLERİNE ÖZEL": "NUR FÜR PAKETBESITZER",
+  "İlk ay yalnızca {0}": "Erster Monat nur {0}",
+  "İLK AY {0}": "ERSTER MONAT {0}",
+  "İlk ay {0}, sonra her ay {1} ücretlendirilir.": "{0} im ersten Monat, danach {1} monatlich.",
 };

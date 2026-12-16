@@ -9,8 +9,8 @@ import { track } from '../analytics';
 import { pushScene } from '../audio/engine';
 import { L } from '../i18n';
 import { AD_IDS } from './ids';
-import { grant, isAdFree, isPremium, owns } from './premium';
-import { ALL_SKUS, CLUB_PLANS, CLUB_SUB, CLUB_TRIAL_OFFER, isTicketSku, PREMIUM_SKU, TICKET_SKUS, ULTIMATE_SKU, type ClubPlanId } from './skus';
+import { grant, isAdFree, isPremium, owns, ownsForever } from './premium';
+import { ALL_SKUS, CLUB_PLANS, CLUB_SUB, CLUB_LOYAL_OFFER, CLUB_TRIAL_OFFER, isTicketSku, PREMIUM_SKU, TICKET_SKUS, ULTIMATE_SKU, type ClubPlanId } from './skus';
 import { clubPlan, setClubFromStore, setClubPlans, type ClubPlan } from './club';
 import { grantTickets } from '../arenaTickets';
 import { activeSale, isDiscounted, pct, SALE_REF, type Sale } from './sale';
@@ -559,11 +559,15 @@ export function buy(sku: string): Promise<BuyResult> {
 export const buyPremium = () => buy(PREMIUM_SKU);
 
 /** YOL Kulüp aboneliği: seçilen plan (deneme teklifi varsa onunla) Google Play'den satın alınır. */
+/** Paketi kalıcı olarak satın almış (Kulüp üyeliğiyle açılan sayılmaz) */
+export const clubLoyal = () => ownsForever(PREMIUM_SKU);
+
 export function buyClub(plan: ClubPlanId, trial = true): Promise<BuyResult> {
   const p = clubPlan(plan);
   if (!subBuyFn || !p) return Promise.resolve('hata');
   settle('iptal');
-  const token = (trial && p.trialToken) || p.token;
+  // Şampiyon / Tam Paket'i satın almış oyuncu: ilk ay indirimi (deneme yerine)
+  const token = (clubLoyal() && p.loyalToken) || (trial && p.trialToken) || p.token;
   track('club_buy_start', { plan, deneme: token === p.trialToken ? 1 : 0 });
   return new Promise((resolve) => {
     pending = { sku: CLUB_SUB, resolve };
@@ -634,6 +638,7 @@ function clubPlansOf(sub: unknown): Partial<Record<ClubPlanId, ClubPlan>> {
     const last = phases(base)[phases(base).length - 1];
     if (!last) continue;
     const trial = mine.find((o) => o.id === CLUB_TRIAL_OFFER || phases(o).some((x) => x.priceAmountMicros === '0'));
+    const loyal = mine.find((o) => o.id === CLUB_LOYAL_OFFER);
     const free = trial ? phases(trial).find((x) => x.priceAmountMicros === '0') : undefined;
     const days = free ? isoDays(free.billingPeriod) : 0;
     out[id] = {
@@ -643,6 +648,7 @@ function clubPlansOf(sub: unknown): Partial<Record<ClubPlanId, ClubPlan>> {
       cur: last.priceCurrencyCode,
       token: base.offerTokenAndroid!,
       ...(trial && days ? { trialToken: trial.offerTokenAndroid!, trialDays: days } : {}),
+      ...(loyal && phases(loyal)[0] ? { loyalToken: loyal.offerTokenAndroid!, loyalPrice: phases(loyal)[0].formattedPrice } : {}),
     };
   }
   return out;

@@ -98,3 +98,5 @@ export const CLUB_SUB = 'yol_kulup';
 export const CLUB_PLANS = ['yillik', 'aylik', 'haftalik'] as const;
 export type ClubPlanId = (typeof CLUB_PLANS)[number];
 export const CLUB_TRIAL_OFFER = 'deneme-3-gun';
+/** Paket sahiplerine (Şampiyon / Tam Paket) özel: aylık planda ilk ay %75 indirim (geliştirici belirler) */
+export const CLUB_LOYAL_OFFER = 'sadik-ilk-ay';

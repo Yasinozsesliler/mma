@@ -13346,4 +13346,8 @@ export const RU: Record<string, string> = {
   "Bu hesapta etkin abonelik bulunamadı.": "На этом аккаунте нет активной подписки.",
   "Gizlilik": "Конфиденциальность",
   "Paketler tek seferlik alımdır. Oyunun kendisi ücretsiz kalır.": "Наборы покупаются один раз. Сама игра остаётся бесплатной.",
+  "PAKET SAHİPLERİNE ÖZEL": "ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦЕВ НАБОРА",
+  "İlk ay yalnızca {0}": "Первый месяц всего {0}",
+  "İLK AY {0}": "ПЕРВЫЙ МЕСЯЦ {0}",
+  "İlk ay {0}, sonra her ay {1} ücretlendirilir.": "{0} за первый месяц, затем {1} ежемесячно.",
 };

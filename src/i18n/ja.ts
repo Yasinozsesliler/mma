@@ -13437,4 +13437,8 @@ export const JA: Record<string, string> = {
   "Bu hesapta etkin abonelik bulunamadı.": "このアカウントに有効なサブスクリプションはありません。",
   "Gizlilik": "プライバシー",
   "Paketler tek seferlik alımdır. Oyunun kendisi ücretsiz kalır.": "パックは買い切りです。ゲーム自体は無料のままです。",
+  "PAKET SAHİPLERİNE ÖZEL": "パック所有者限定",
+  "İlk ay yalnızca {0}": "初月わずか{0}",
+  "İLK AY {0}": "初月{0}",
+  "İlk ay {0}, sonra her ay {1} ücretlendirilir.": "初月{0}、その後毎月{1}が請求されます。",
 };

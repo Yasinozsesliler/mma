@@ -50,6 +50,7 @@ export function buy(_sku: string): Promise<'ok' | 'iptal' | 'hata'> {
   return Promise.resolve('hata');
 }
 export const buyPremium = () => buy('');
+export const clubLoyal = () => false;
 export function buyClub(_plan: import('./skus').ClubPlanId, _trial = true): Promise<'ok' | 'iptal' | 'hata'> {
   return Promise.resolve('hata');
 }

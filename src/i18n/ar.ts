@@ -13437,4 +13437,8 @@ export const AR: Record<string, string> = {
   "Bu hesapta etkin abonelik bulunamadı.": "لم يُعثر على اشتراك نشط في هذا الحساب.",
   "Gizlilik": "الخصوصية",
   "Paketler tek seferlik alımdır. Oyunun kendisi ücretsiz kalır.": "الحزم شراء لمرة واحدة. تبقى اللعبة نفسها مجانية.",
+  "PAKET SAHİPLERİNE ÖZEL": "حصريًا لأصحاب الحزمة",
+  "İlk ay yalnızca {0}": "الشهر الأول فقط {0}",
+  "İLK AY {0}": "الشهر الأول {0}",
+  "İlk ay {0}, sonra her ay {1} ücretlendirilir.": "{0} للشهر الأول، ثم {1} كل شهر.",
 };

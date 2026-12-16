@@ -13298,4 +13298,8 @@ export const ES: Record<string, string> = {
   "Bu hesapta etkin abonelik bulunamadı.": "No se encontró ninguna suscripción activa en esta cuenta.",
   "Gizlilik": "Privacidad",
   "Paketler tek seferlik alımdır. Oyunun kendisi ücretsiz kalır.": "Los paquetes son compras únicas. El juego sigue siendo gratis.",
+  "PAKET SAHİPLERİNE ÖZEL": "SOLO PARA DUEÑOS DEL PAQUETE",
+  "İlk ay yalnızca {0}": "Primer mes solo {0}",
+  "İLK AY {0}": "PRIMER MES {0}",
+  "İlk ay {0}, sonra her ay {1} ücretlendirilir.": "{0} el primer mes, luego {1} cada mes.",
 };

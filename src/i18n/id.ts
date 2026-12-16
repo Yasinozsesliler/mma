@@ -13020,4 +13020,8 @@ export const ID: Record<string, string> = {
   "Bu hesapta etkin abonelik bulunamadı.": "Tidak ada langganan aktif di akun ini.",
   "Gizlilik": "Privasi",
   "Paketler tek seferlik alımdır. Oyunun kendisi ücretsiz kalır.": "Paket adalah pembelian sekali. Game-nya tetap gratis.",
+  "PAKET SAHİPLERİNE ÖZEL": "KHUSUS PEMILIK PAKET",
+  "İlk ay yalnızca {0}": "Bulan pertama hanya {0}",
+  "İLK AY {0}": "BULAN PERTAMA {0}",
+  "İlk ay {0}, sonra her ay {1} ücretlendirilir.": "{0} untuk bulan pertama, lalu {1} setiap bulan.",
 };

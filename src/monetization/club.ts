@@ -1,23 +1,45 @@
 // YOL Kulüp aboneliği: durum, planlar (mağaza fiyatları), ödeme ekranı açma ve üyelik ayrıcalıkları.
 // Üyelik yalnızca mağazanın bildirdiği etkin abonelikle açılır (premium.ts kalıcı satın almalara dokunmaz; üyelik
 // bitince Tam Paket içeriği de kapanır). Mağazaya ulaşılamazsa son doğrulamadan sonra en çok 3 gün önbellek geçerlidir.
-import { useSyncExternalStore } from 'react';
-import { track } from '../analytics';
-import { getPref, setPref } from '../prefs';
-import type { ClubPlanId } from './skus';
+import { useSyncExternalStore } from "react";
+import { track } from "../analytics";
+import { getPref, setPref } from "../prefs";
+import type { ClubPlanId } from "./skus";
 
-const KEY = 'yol_kulup';
+const KEY = "yol_kulup";
 const DAY = 86_400_000;
 /** Mağazaya ulaşılamadığında son doğrulanmış üyeliğin geçerli kaldığı süre */
 const OFFLINE_GRACE = 3 * DAY;
 
-type St = { aktif: boolean; plan: string; dogrulama: number; ilk: number; sandik: string; teklif: number };
+type St = {
+  aktif: boolean;
+  plan: string;
+  dogrulama: number;
+  ilk: number;
+  sandik: string;
+  teklif: number;
+};
 function load(): St {
   try {
-    const s = JSON.parse(getPref(KEY) || 'null') as Partial<St> | null;
-    if (s) return { aktif: !!s.aktif, plan: s.plan ?? '', dogrulama: s.dogrulama ?? 0, ilk: s.ilk ?? 0, sandik: s.sandik ?? '', teklif: s.teklif ?? 0 };
+    const s = JSON.parse(getPref(KEY) || "null") as Partial<St> | null;
+    if (s)
+      return {
+        aktif: !!s.aktif,
+        plan: s.plan ?? "",
+        dogrulama: s.dogrulama ?? 0,
+        ilk: s.ilk ?? 0,
+        sandik: s.sandik ?? "",
+        teklif: s.teklif ?? 0,
+      };
   } catch {}
-  return { aktif: false, plan: '', dogrulama: 0, ilk: 0, sandik: '', teklif: 0 };
+  return {
+    aktif: false,
+    plan: "",
+    dogrulama: 0,
+    ilk: 0,
+    sandik: "",
+    teklif: 0,
+  };
 }
 let st = load();
 const subs = new Set<() => void>();
@@ -37,7 +59,8 @@ let available = false;
 export const clubAvailable = () => available;
 
 /** Kulüp üyesi mi? (mağaza doğruladı ya da çevrimdışı önbellek süresi dolmadı) */
-export const clubActive = () => st.aktif && Date.now() - st.dogrulama < OFFLINE_GRACE;
+export const clubActive = () =>
+  st.aktif && Date.now() - st.dogrulama < OFFLINE_GRACE;
 
 /** Kulüp ilk katılım zamanı (0: hiç üye olmadı) */
 export const clubSince = () => st.ilk;
@@ -51,13 +74,19 @@ export function onClubChange(f: (on: boolean) => void) {
 }
 
 /** Mağazanın son sözü: etkin abonelik var mı? (StoreManager satın alma listesi gelince ve satın almada çağırır) */
-export function setClubFromStore(aktif: boolean, plan = '') {
+export function setClubFromStore(aktif: boolean, plan = "") {
   const was = clubActive();
   const now = Date.now();
-  commit({ ...st, aktif, plan: aktif ? plan || st.plan : st.plan, dogrulama: aktif ? now : st.dogrulama, ilk: aktif && !st.ilk ? now : st.ilk });
+  commit({
+    ...st,
+    aktif,
+    plan: aktif ? plan || st.plan : st.plan,
+    dogrulama: aktif ? now : st.dogrulama,
+    ilk: aktif && !st.ilk ? now : st.ilk,
+  });
   const on = clubActive();
   if (on !== was) {
-    track(on ? 'club_on' : 'club_off', { plan: st.plan });
+    track(on ? "club_on" : "club_off", { plan: st.plan });
     listeners.forEach((f) => f(on));
   }
 }
@@ -79,9 +108,12 @@ export type ClubPlan = {
   /** Ücretsiz deneme teklifi (oyuncu uygunsa mağaza verir) */
   trialToken?: string;
   trialDays?: number;
+  /** Paket sahiplerine ilk ay indirimi (fiyatı) */
+  loyalToken?: string;
+  loyalPrice?: string;
 };
 let plans: Partial<Record<ClubPlanId, ClubPlan>> = {};
-let plansKey = '';
+let plansKey = "";
 export function setClubPlans(p: Partial<Record<ClubPlanId, ClubPlan>>) {
   const k = JSON.stringify(p);
   if (k === plansKey) return;
@@ -103,7 +135,7 @@ let open: string | null = null;
 export function openClub(kaynak: string, uyeyse = false) {
   if (!clubActive() ? !available : !uyeyse) return false;
   open = kaynak;
-  track('club_open', { kaynak });
+  track("club_open", { kaynak });
   notify();
   return true;
 }
@@ -118,7 +150,8 @@ export function useClubOpen(): string | null {
 
 /** Kendiliğinden açılan teklif (oyuncu istemeden): en çok 2 günde bir. Açıldıysa true. */
 export function maybeOfferClub(kaynak: string): boolean {
-  if (!available || clubActive() || Date.now() - st.teklif < 2 * DAY) return false;
+  if (!available || clubActive() || Date.now() - st.teklif < 2 * DAY)
+    return false;
   if (!openClub(kaynak)) return false;
   commit({ ...st, teklif: Date.now() });
   return true;
@@ -137,7 +170,7 @@ function isoWeek(d = new Date()) {
   t.setUTCDate(t.getUTCDate() + 4 - day);
   const y = t.getUTCFullYear();
   const w = 1 + Math.floor((t.getTime() - Date.UTC(y, 0, 1)) / (7 * DAY));
-  return `${y}-W${String(w).padStart(2, '0')}`;
+  return `${y}-W${String(w).padStart(2, "0")}`;
 }
 /** Bu haftanın sandığı açılabilir mi? */
 export const chestReady = () => clubActive() && st.sandik !== isoWeek();
@@ -149,6 +182,6 @@ export function takeChest(): { n: number; id: string } | null {
   if (!chestReady()) return null;
   const w = isoWeek();
   commit({ ...st, sandik: w });
-  track('club_chest');
+  track("club_chest");
   return { n: CLUB_CHEST_TICKETS, id: `kulup-sandik-${w}` };
 }

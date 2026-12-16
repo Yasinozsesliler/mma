@@ -45,6 +45,10 @@ T = {
 "Bu hesapta etkin abonelik bulunamadı.": ["No active subscription found on this account.","No se encontró ninguna suscripción activa en esta cuenta.","Nenhuma assinatura ativa encontrada nesta conta.","На этом аккаунте нет активной подписки.","Na tym koncie nie znaleziono aktywnej subskrypcji.","Kein aktives Abo in diesem Konto gefunden.","Aucun abonnement actif trouvé sur ce compte.","Nessun abbonamento attivo trovato su questo account.","Tidak ada langganan aktif di akun ini.","لم يُعثر على اشتراك نشط في هذا الحساب."],
 "Gizlilik": ["Privacy","Privacidad","Privacidade","Конфиденциальность","Prywatność","Datenschutz","Confidentialité","Privacy","Privasi","الخصوصية"],
 "Paketler tek seferlik alımdır. Oyunun kendisi ücretsiz kalır.": ["Packs are one-time purchases. The game itself stays free.","Los paquetes son compras únicas. El juego sigue siendo gratis.","Os pacotes são compras únicas. O jogo continua grátis.","Наборы покупаются один раз. Сама игра остаётся бесплатной.","Pakiety to jednorazowe zakupy. Sama gra pozostaje darmowa.","Pakete sind Einmalkäufe. Das Spiel selbst bleibt kostenlos.","Les packs sont des achats uniques. Le jeu reste gratuit.","I pacchetti sono acquisti una tantum. Il gioco resta gratuito.","Paket adalah pembelian sekali. Game-nya tetap gratis.","الحزم شراء لمرة واحدة. تبقى اللعبة نفسها مجانية."],
+"PAKET SAHİPLERİNE ÖZEL": ["PACK OWNERS ONLY","SOLO PARA DUEÑOS DEL PAQUETE","EXCLUSIVO PARA DONOS DO PACOTE","ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦЕВ НАБОРА","TYLKO DLA POSIADACZY PAKIETU","NUR FÜR PAKETBESITZER","RÉSERVÉ AUX DÉTENTEURS DU PACK","SOLO PER CHI HA IL PACCHETTO","KHUSUS PEMILIK PAKET","حصريًا لأصحاب الحزمة"],
+"İlk ay yalnızca {0}": ["First month only {0}","Primer mes solo {0}","Primeiro mês só {0}","Первый месяц всего {0}","Pierwszy miesiąc tylko {0}","Erster Monat nur {0}","Premier mois seulement {0}","Primo mese solo {0}","Bulan pertama hanya {0}","الشهر الأول فقط {0}"],
+"İLK AY {0}": ["FIRST MONTH {0}","PRIMER MES {0}","PRIMEIRO MÊS {0}","ПЕРВЫЙ МЕСЯЦ {0}","PIERWSZY MIESIĄC {0}","ERSTER MONAT {0}","PREMIER MOIS {0}","PRIMO MESE {0}","BULAN PERTAMA {0}","الشهر الأول {0}"],
+"İlk ay {0}, sonra her ay {1} ücretlendirilir.": ["{0} for the first month, then {1} every month.","{0} el primer mes, luego {1} cada mes.","{0} no primeiro mês, depois {1} por mês.","{0} за первый месяц, затем {1} ежемесячно.","{0} za pierwszy miesiąc, potem {1} co miesiąc.","{0} im ersten Monat, danach {1} monatlich.","{0} le premier mois, puis {1} chaque mois.","{0} il primo mese, poi {1} ogni mese.","{0} untuk bulan pertama, lalu {1} setiap bulan.","{0} للشهر الأول، ثم {1} كل شهر."],
 }
 JA = {
 "Tam Paket + Şampiyon Paketi":"フルパック＋チャンピオンパック",
@@ -88,6 +92,10 @@ JA = {
 "Bu hesapta etkin abonelik bulunamadı.":"このアカウントに有効なサブスクリプションはありません。",
 "Gizlilik":"プライバシー",
 "Paketler tek seferlik alımdır. Oyunun kendisi ücretsiz kalır.":"パックは買い切りです。ゲーム自体は無料のままです。",
+"PAKET SAHİPLERİNE ÖZEL":"パック所有者限定",
+"İlk ay yalnızca {0}":"初月わずか{0}",
+"İLK AY {0}":"初月{0}",
+"İlk ay {0}, sonra her ay {1} ücretlendirilir.":"初月{0}、その後毎月{1}が請求されます。",
 }
 if __name__ == '__main__':
     assert all(len(v) == 10 for v in T.values()) and set(T) == set(JA), [k for k,v in T.items() if len(v)!=10]
