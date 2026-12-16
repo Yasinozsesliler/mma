@@ -12,7 +12,7 @@ import { isCoach } from '../engine/coachMode';
 import { endDreamFight, heavierClass, studioGame, type DreamFighter } from '../engine/dreamFight';
 import type { GameState, PlanKey } from '../engine/types';
 import { L } from '../i18n';
-import { buy, buyErrorText, MONETIZATION, PURCHASES, usePrice } from '../monetization';
+import { buy, buyErrorText, maybeArenaInterstitial, MONETIZATION, noteArenaFight, prepareArenaInterstitial, PURCHASES, usePrice } from '../monetization';
 import { TICKET_SKUS } from '../monetization/skus';
 import { myLegendOf, useMyLegends } from '../myLegends';
 import { getPref, setPref } from '../prefs';
@@ -118,6 +118,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       const r = cur.pending.dovus!.sonuc!;
       const sonuc: Sonuc = r.kazanan === 'p' ? 'G' : r.kazanan === 'o' ? 'M' : 'B';
       endDreamFight();
+      noteArenaFight();
       gRef.current = null;
       setGame(null);
       setSon({ sonuc, yontem: r.yontem, raunt: r.raunt, delta: null });
@@ -139,11 +140,21 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     setGame(copy);
   };
 
+  /** Sonuç ekranından çıkış: sırası geldiyse önce geçiş reklamı. */
+  const leaveResult = async (again: boolean) => {
+    await maybeArenaInterstitial();
+    setSon(null);
+    setRakip(null);
+    setRakipler(null);
+    if (again) void search();
+  };
+
   const start = (plan: PlanKey) => {
     const ben = mine.find((f) => f.key === secili);
     if (!ben || !rakip) return;
     if (!spendTicket()) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
     setPref(OPEN, JSON.stringify(rakip));
+    prepareArenaInterstitial();
     track('arena_fight_start', { plan });
     const s = studioGame(ben, rakip.f, heavierClass(ben.siklet, rakip.f.siklet), plan);
     gRef.current = s;
@@ -162,8 +173,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       <Screen
         footer={
           <View style={{ gap: 8 }}>
-            <Button label={L("Yeni rakip bul")} icon="sword-cross" tone="red" onPress={() => { setSon(null); setRakip(null); setRakipler(null); void search(); }} />
-            <Button label={L("Arena'ya dön")} icon="arrow-left" tone="ghost" onPress={() => { setSon(null); setRakip(null); setRakipler(null); }} />
+            <Button label={L("Yeni rakip bul")} icon="sword-cross" tone="red" onPress={() => void leaveResult(true)} />
+            <Button label={L("Arena'ya dön")} icon="arrow-left" tone="ghost" onPress={() => void leaveResult(false)} />
           </View>
         }
       >

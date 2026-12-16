@@ -26,6 +26,12 @@ export const rewardedAvailable = () => false;
 export async function prepareInterstitial(_careerFights: number) {}
 export const adPrivacyRequired = () => false;
 export async function showAdPrivacyOptions() {}
+export const ARENA_AD_EVERY = 3;
+export function prepareArenaInterstitial() {}
+export function noteArenaFight() {}
+export async function maybeArenaInterstitial(): Promise<boolean> {
+  return false;
+}
 export async function maybeInterstitial(_careerFights: number, _afterLoss = false): Promise<boolean> {
   return false;
 }

@@ -250,6 +250,50 @@ let lastAdAt = 0;
 
 /** Maç sonrası geçiş reklamı (oyuncuyu bunaltmadan): ilk 5 dövüş reklamsız, sonra en az 4 dövüşte ve 6 dakikada bir;
  *  mağlubiyetten hemen sonra hiç gösterilmez (kötü anı reklamla bölmeyiz). */
+// ---------- Arena geçiş reklamı ----------
+// Her 3 Arena maçında bir; sonuç ekranından çıkarken gösterilir (sonucu görmeden araya girmez).
+// Kariyer reklamlarıyla aynı "son reklamdan bu yana" süresini paylaşır (iki mod arasında art arda reklam çıkmaz).
+export const ARENA_AD_EVERY = 3;
+let arenaSinceAd = 0;
+/** Arena maçı başlarken: bu maçın sonunda reklam sırası geliyorsa reklam şimdiden yüklenir. */
+export function prepareArenaInterstitial() {
+  if (isAdFree() || hourActive() || !canAds) return;
+  if (arenaSinceAd + 1 < ARENA_AD_EVERY || Date.now() - lastAdAt < 180_000) return;
+  wantInterstitial = true;
+  loadNow(iSlot, interstitialReady, loadInterstitial);
+}
+/** Arena maçı bitti (sayaç artar). */
+export function noteArenaFight() {
+  arenaSinceAd++;
+}
+/** Sonuç ekranından çıkarken: sırası geldiyse ve reklam hazırsa gösterir. */
+export async function maybeArenaInterstitial(): Promise<boolean> {
+  if (isAdFree() || hourActive() || !canAds) return false;
+  if (arenaSinceAd < ARENA_AD_EVERY || Date.now() - lastAdAt < 180_000) return false;
+  const ad = interstitial;
+  if (!ad || !interstitialReady) return false;
+  await new Promise<void>((resolve) => {
+    const unmute = pushScene('off');
+    const offs: (() => void)[] = [];
+    const done = () => {
+      offs.forEach((f) => f());
+      unmute();
+      resolve();
+    };
+    offs.push(ad.addAdEventListener(AdEventType.CLOSED, done));
+    offs.push(ad.addAdEventListener(AdEventType.ERROR, done));
+    ad.show().catch(done);
+  });
+  arenaSinceAd = 0;
+  fightsSinceAd = 0;
+  lastAdAt = Date.now();
+  noteAdShown();
+  track('interstitial_shown', { yer: 'arena' });
+  interstitial = null;
+  interstitialReady = false;
+  wantInterstitial = false;
+  return true;
+}
 export async function maybeInterstitial(careerFights: number, afterLoss = false): Promise<boolean> {
   if (isAdFree() || hourActive() || !canAds) return false;
   fightsSinceAd++;
