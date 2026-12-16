@@ -1,14 +1,16 @@
 {"islem":"karakter","roller":[
  {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.6,"similarity_boost":0.8,"style":0.2,"use_speaker_boost":true},"replikler":[
-  {"ad":"h7n1","metin":"Can, elinin iyileşmesini bekledi."},
-  {"ad":"h7n2","metin":"Ama zaman... onu beklemedi."},
-  {"ad":"h7n3","metin":"Sence Mert ne yapmalı? Bir: maçı kabul etsin. İki: Can için reddetsin."},
-  {"ad":"h7n4","metin":"Yorumlara yaz. Sekizinci bölüm, sizin kararınızla başlayacak."}]},
- {"rol":"sampiyon","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.6,"similarity_boost":0.8,"style":0.25},"replikler":[{"ad":"h7s1","metin":"Kaçtı. Çünkü korktu."}]},
- {"rol":"anne","ses":"uvU9jrgGLWNPeNA4NgNT","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.25},"replikler":[{"ad":"h7a1","metin":"Onları dinleme oğlum."}]},
- {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.25},"replikler":[
-  {"ad":"h7c1","metin":"Herkes korktuğumu sanıyor..."},
-  {"ad":"h7c2","metin":"Kim?"}]},
- {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.25},"replikler":[{"ad":"h7h1","metin":"Can... şampiyon yeni rakibini açıkladı."}]},
- {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.25},"replikler":[{"ad":"h7m1","metin":"Bana teklif geldi... Can."}]}
+  {"ad":"i8n1","metin":"Bir hafta boyunca Can, onu kendi yöntemleriyle hazırladı."},
+  {"ad":"i8n2","metin":"Ve kemer maçı başladı."},
+  {"ad":"i8n3","metin":"Sence Can ne yapmalı? Bir: havluyu atsın. İki: Mert'e güvensin."},
+  {"ad":"i8n4","metin":"Yorumlara yaz. Dokuzuncu bölüm, sizin kararınızla başlayacak."}]},
+ {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.25},"replikler":[
+  {"ad":"i8m1","metin":"Kabul ediyorum... ama bir şartla."},
+  {"ad":"i8m2","metin":"Köşemde sen olacaksın."},
+  {"ad":"i8m3","metin":"Atma..."}]},
+ {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
+  {"ad":"i8c1","metin":"Ne şartı?"},
+  {"ad":"i8c2","metin":"Kalk Mert! Kalk!"}]},
+ {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[{"ad":"i8h1","metin":"Havluyu at Can! Onu bitirecek!"}]},
+ {"rol":"sampiyon","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.6,"similarity_boost":0.8,"style":0.25},"replikler":[{"ad":"i8s1","metin":"Bitti, çocuk."}]}
 ]}
