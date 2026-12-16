@@ -43,7 +43,7 @@ import {
   weightOptions,
   weightStatDelta,
 } from '../engine/career';
-import { currentOrg, fullName, statAverage } from '../engine/character';
+import { ageRescue, AGE_RESCUE_MAX, canAgeRescue, currentOrg, fullName, statAverage } from '../engine/character';
 import { ORGS, WEIGHT_CLASSES } from '../engine/data';
 import { chooseEvent, closeEvent } from '../engine/events';
 import { describeOpponent, oppRecord } from '../engine/opponents';
@@ -336,6 +336,15 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
             <DailyGoals s={s} act={act} />
             <DailyBox s={s} act={act} />
             <FatigueCard s={s} act={act} />
+            {canAgeRescue(s) ? (
+              <AdOffer
+                yer="yas_zirve"
+                icon="timer-sand"
+                title={L("Bir sezon daha zirvede")}
+                desc={L("{0} yaşına girdin ve vücut biraz yavaşladı. Reklam izle, bu yılki düşüş geri gelsin. Kalan hak: {1}", [s.fighter.yas, AGE_RESCUE_MAX - (s.yasKurtarma ?? 0)])}
+                onReward={() => act(ageRescue)}
+              />
+            ) : null}
             {banned(s) ? (
               <Notice color={C.red} icon="cancel" action={<Button label={L("Cezanı çek (zamanı ilerlet)")} icon="timer-sand" tone="ghost" onPress={() => act((x) => { x.haberler.unshift(serveBan(x)); })} />}>
                 {s.ceza?.sebep}{L(". Men cezan sürüyor:")}{' '}{banWeeksLeft(s)} {L("hafta kaldı.")}

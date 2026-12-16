@@ -1,4 +1,5 @@
 import { L } from '../i18n';
+import { AdOffer } from './AdOffer';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { money } from '../engine/career';
 import {
@@ -13,6 +14,9 @@ import {
   upgradeBusiness,
   upgradeCost,
   weeklyBusinessIncome,
+  bizBoost,
+  bizBoostActive,
+  canBizBoost,
   withdraw,
 } from '../engine/economy';
 import type { GameState } from '../engine/types';
@@ -38,6 +42,11 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
       </View>
 
       <Section>{L("İŞLETMELER")}</Section>
+      {canBizBoost(s) ? (
+        <AdOffer yer="isletme_kar" icon="cash-multiple" title={L("İşletme kârını katla")} desc={L("Reklam izle, 2 hafta boyunca bütün işletmelerinin geliri ikiye katlansın (+{0}/hafta).", [money(weeklyBusinessIncome(s))])} onReward={() => act(bizBoost)} />
+      ) : bizBoostActive(s) ? (
+        <Text style={iv.hint}>{L("🔥 Kâr kampanyası sürüyor: işletme gelirin {0} hafta daha ×2.", [Math.max(1, (s.isKatla?.bitis ?? 0) - s.hafta)])}</Text>
+      ) : null}
       {BUSINESSES.map((b) => {
         const lvl = owned.get(b.id) ?? 0;
         const cost = lvl ? upgradeCost(b, lvl) : b.fiyat;
@@ -134,6 +143,7 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
 }
 
 const iv = StyleSheet.create({
+  hint: { color: C.gold, fontFamily: F.semi, fontSize: 12.5, marginVertical: 6 },
   summary: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: R, padding: 14, marginBottom: 4 },
   label: { color: C.faint, fontFamily: F.display, fontSize: 10, letterSpacing: 1.5 },
   big: { color: C.text, fontFamily: F.display, fontSize: 24 },

@@ -122,12 +122,24 @@ export function withdraw(s: GameState, id: string): string {
 }
 
 /** Haftalar geçerken işletme geliri toplanır, yatırımlar dalgalanır. */
+/** İşletme kârını katla (ödüllü reklam): 2 hafta boyunca işletme geliri ×2. 6 haftada bir. */
+export const BIZ_BOOST_WEEKS = 2;
+export const bizBoostActive = (s: GameState) => !!s.isKatla && s.hafta < s.isKatla.bitis;
+export const canBizBoost = (s: GameState) => (s.isletmeler ?? []).length > 0 && !bizBoostActive(s) && (!s.isKatla || s.hafta - s.isKatla.son >= 6);
+export function bizBoost(s: GameState) {
+  if (!canBizBoost(s)) return;
+  s.isKatla = { bitis: s.hafta + BIZ_BOOST_WEEKS, son: s.hafta };
+}
+
 export function economyTick(s: GameState, weeks: number): string[] {
   const notes: string[] = [];
-  const gelir = weeklyBusinessIncome(s) * weeks;
+  // advanceWeeks haftayı önce ilerletir: kampanya haftaları (bitis'ten önceki haftalar) ×2 sayılır
+  const once = s.hafta - weeks;
+  const katli = s.isKatla ? Math.max(0, Math.min(s.hafta, s.isKatla.bitis) - Math.max(once, s.isKatla.son)) : 0;
+  const gelir = weeklyBusinessIncome(s) * (weeks + katli);
   if (gelir > 0) {
     s.para += gelir;
-    notes.push(L("🏪 İşletme gelirleri: +{0}", [$(gelir)]));
+    notes.push(katli ? L("🏪 İşletme gelirleri (kâr kampanyası ×2): +{0}", [$(gelir)]) : L("🏪 İşletme gelirleri: +{0}", [$(gelir)]));
   }
   const kadro = weeklyStaffCost(s) * weeks;
   if (kadro > 0) {

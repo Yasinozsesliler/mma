@@ -153,7 +153,11 @@ export function grade(skor: number) {
 
 // ---------- Kayıt (cihazda, kariyerlerden bağımsız) ----------
 
-export type DailyStore = { son?: number; seri: number; enIyiSeri: number; toplam: number; kayit: Record<number, DailyResult> };
+export type DailyStore = { son?: number; seri: number; enIyiSeri: number; toplam: number; kayit: Record<number, DailyResult>; /** Son seri kurtarma günü (reklamla) */ kurtarma?: number };
+
+/** Seri kurtarma: tek bir gün atlandıysa (dün oynanmadı, önceki gün oynandı) ve seri en az 2 ise, haftada bir kez reklamla seri sürer. */
+export const canSaveStreak = (st: DailyStore, gun: number) => st.son === gun - 2 && st.seri >= 2 && !st.kayit[gun] && (st.kurtarma ?? -99) <= gun - 7;
+export const saveStreak = (st: DailyStore, gun: number): DailyStore => (canSaveStreak(st, gun) ? { ...st, son: gun - 1, kurtarma: gun } : st);
 
 export const emptyDaily = (): DailyStore => ({ seri: 0, enIyiSeri: 0, toplam: 0, kayit: {} });
 

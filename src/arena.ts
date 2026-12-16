@@ -182,7 +182,7 @@ const randomId = () => Array.from({ length: 20 }, () => 'abcdefghijklmnopqrstuvw
 
 // ---------- Kayıtlar ----------
 
-export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number };
+export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; /** Öne çıkarma bitişi (ms) */ vit?: number };
 type Doc = Record<string, unknown>;
 
 /** Sunucudaki kayıt → doğrulanmış dövüşçü (Hayalet kodunun süzgecinden geçer; bozuk kayıt oyunu bozamaz). */
@@ -196,7 +196,7 @@ function toPlayer(uid: string, d: Doc): ArenaPlayer | null {
     f.soyad = cleanName(f.soyad);
     f.lakap = cleanName(f.lakap);
     const n = (v: unknown) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0);
-    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp) };
+    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp), vit: typeof d.vit === 'number' ? d.vit : undefined };
   } catch {
     return null;
   }
@@ -243,7 +243,7 @@ async function gap() {
 const wrote = () => saveLocal({ ...local(), son: Date.now() });
 
 
-export type Defense = { id: string; rakip: string; kazandin: boolean; p: number };
+export type Defense = { id: string; rakip: string; kazandin: boolean; p: number; /** Saldıranın kimliği (rövanş için) */ uid: string };
 
 /**
  * Arena'ya giriş: kayıt yoksa açılır; seçilen dövüşçünün güncel hâli yazılır; yokken yapılan savunmalar işlenir.
@@ -276,7 +276,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
       const half = Math.ceil(p / 2);
       delta += kazandin ? half : -half;
       if (!kazandin) kayip++;
-      savunmalar.push({ id: d.id, rakip: cleanName(String(x.an ?? '').slice(0, 24)), kazandin, p: half });
+      savunmalar.push({ id: d.id, rakip: cleanName(String(x.an ?? '').slice(0, 24)), kazandin, p: half, uid: String(x.a ?? '') });
     }
     const puan0 = Number(old.puan) || START_PUAN;
     // Kural bir yazışta en çok +40'a izin verir; artan kısım sonraki girişe kalır.
@@ -290,6 +290,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
       hafta,
       hp: yeniHafta ? 0 : Number(old.hp) || 0,
       rnd: typeof old.rnd === 'number' ? old.rnd : Math.random() + 1e-9,
+      ...(typeof old.vit === 'number' ? { vit: old.vit } : {}),
       v: 1,
     };
     await gap();
@@ -325,12 +326,23 @@ export async function findOpponents(me: ArenaPlayer, n = 3): Promise<ArenaPlayer
   } catch (e) {
     track('arena_err', { yer: 'rakip', kod: errCode(e) });
   }
-  const list = [...pool.values()];
+  // Öne çıkan (vitrindeki) dövüşçüler: varsa biri listeye girer
+  let vitrin: ArenaPlayer | null = null;
+  try {
+    const vs = (await query(PLAYERS, [['vit', 'GREATER_THAN', Date.now()]], ['vit', 'DESCENDING'], 10)).filter((d) => d.id !== me.uid);
+    const d = vs[Math.floor(Math.random() * vs.length)];
+    const p = d ? toPlayer(d.id, d.data) : null;
+    if (p && !!p.f.kadin === !!me.f.kadin) vitrin = p;
+  } catch {
+    // vitrin isteği başarısızsa listeyi etkilemez
+  }
+  const list = [...pool.values()].filter((p) => p.uid !== vitrin?.uid);
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
   }
-  return list.slice(0, n).sort((a, b) => b.puan - a.puan);
+  const out = [...(vitrin ? [vitrin] : []), ...list].slice(0, n);
+  return out.sort((a, b) => b.puan - a.puan);
 }
 
 /**
@@ -376,6 +388,35 @@ export async function weeklyRank(me: ArenaPlayer): Promise<number | null> {
   try {
     return (await count(PLAYERS, [['hafta', 'EQUAL', me.hafta], ['hp', 'GREATER_THAN', me.hp]], ['hp', 'DESCENDING'])) + 1;
   } catch {
+    return null;
+  }
+}
+
+/** Tek oyuncu (rövanş için). */
+export async function getPlayer(uid: string): Promise<ArenaPlayer | null> {
+  if (!uid) return null;
+  try {
+    const d = await getDoc(PLAYERS, uid);
+    return d ? toPlayer(uid, d) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Dövüşçünü 24 saat öne çıkar: diğer oyuncuların rakip listesine daha sık düşer (ödüllü reklam). */
+export const FEATURE_MS = 24 * 3600 * 1000;
+export async function featureMe(me: ArenaPlayer): Promise<number | null> {
+  const uid = await arenaUid();
+  if (!uid || uid !== me.uid) return null;
+  const vit = Date.now() + FEATURE_MS;
+  try {
+    await gap();
+    await commit([setW(PLAYERS, uid, { vit }, { mask: ['vit'] })]);
+    wrote();
+    track('arena_feature');
+    return vit;
+  } catch (e) {
+    track('arena_err', { yer: 'vitrin', kod: errCode(e) });
     return null;
   }
 }

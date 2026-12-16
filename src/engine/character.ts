@@ -187,6 +187,7 @@ export function advanceWeeks(s: GameState, weeks: number): string[] {
     if (s.fighter.yas >= 34) {
       // Yaş: 34-35 hafif, 36-38 belirgin, 39+ sert düşüş. Rakipler zirve gücüne göre seçildiği için hissedilir.
       const st = s.fighter.stats;
+      const once = { ...st };
       const y = s.fighter.yas;
       const d = y >= 39 ? 3 : y >= 36 ? 2 : 1;
       addStat(st, 'hiz', -d);
@@ -195,6 +196,11 @@ export function advanceWeeks(s: GameState, weeks: number): string[] {
       if (y >= 36) addStat(st, 'vurus', -(d - 1));
       if (y >= 39) addStat(st, 'gures', -1);
       addStat(st, 'iq', 1);
+      const kayip: Partial<Stats> = {};
+      STAT_KEYS.forEach((k) => {
+        if (st[k] < once[k]) kayip[k] = once[k] - st[k];
+      });
+      s.yasKaybi = { yas: y, d: kayip };
       notes.push(
         y >= 39
           ? L("Yıllar ağır basıyor: hız, çene ve kondisyon belirgin şekilde düştü. Veda maçını düşünme zamanı olabilir.")
@@ -234,4 +240,18 @@ export function generateBackstory(input: Pick<NewFighterInput, 'memleket' | 'gec
 export function weightLabel(w: WeightClass) {
   const c = WEIGHT_CLASSES[w];
   return L("{0} ({1} kg)", [c.ad, c.kg]);
+}
+
+/** "Bir sezon daha zirvede" (ödüllü reklam): son doğum gününün götürdüğü istatistikler geri gelir. Kariyerde en fazla 2 kez. */
+export const AGE_RESCUE_MAX = 2;
+export function canAgeRescue(s: GameState) {
+  const k = s.yasKaybi;
+  return !!k && !k.geriAlindi && k.yas === s.fighter.yas && (s.yasKurtarma ?? 0) < AGE_RESCUE_MAX && Object.keys(k.d).length > 0;
+}
+export function ageRescue(s: GameState) {
+  if (!canAgeRescue(s)) return;
+  const k = s.yasKaybi!;
+  (Object.keys(k.d) as StatKey[]).forEach((key) => (s.fighter.stats[key] = Math.min(99, s.fighter.stats[key] + (k.d[key] ?? 0))));
+  s.yasKaybi = { ...k, geriAlindi: true };
+  s.yasKurtarma = (s.yasKurtarma ?? 0) + 1;
 }

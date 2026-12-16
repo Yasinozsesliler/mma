@@ -18,6 +18,19 @@ export interface ContractTable {
   ipucu?: string;
   /** Ödüllü piyasa araştırması yapıldı (kesin tavan ipucu) */
   arastirma?: boolean;
+  /** Ödüllü "menajerin ikinci turu" kullanıldı (+2 sabır, masa başına bir kez) */
+  ikinciTur?: boolean;
+}
+
+/** Sabır bitmek üzereyken (1 kaldı) menajer araya girer: +2 sabır, ruh yumuşar. Ödüllü reklam, masa başına bir kez. */
+export const canSecondRound = (o: Offer) => !!o.masa && !o.masa.ikinciTur && o.masa.ruh !== 'son' && o.masa.sabir <= 1;
+export function secondRound(s: GameState, id: string) {
+  const t = s.pending.teklifler?.find((x) => x.id === id)?.masa;
+  if (!t || t.ikinciTur || t.ruh === 'son' || t.sabir > 1) return;
+  t.ikinciTur = true;
+  t.sabir = Math.min(t.sabirMax, t.sabir + 2);
+  t.ruh = 'gergin';
+  t.mesaj = L("Menajerin araya girdi: “Masadan kalkmadan önce bir tur daha konuşalım.” Karşı taraf biraz yumuşadı.");
 }
 
 const r100 = (n: number) => Math.round(n / 100) * 100;

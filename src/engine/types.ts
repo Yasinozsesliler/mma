@@ -731,6 +731,8 @@ export interface GameState {
   /** Geniş mağaza kataloğu sayaçları (catalog.ts) */
   katalog?: import('./catalog').CatState;
   isletmeler?: { id: string; seviye: number }[];
+  /** İşletme gelirinin ödüllü reklamla ikiye katlandığı kampanya: bitiş haftası ve başlangıç haftası */
+  isKatla?: { bitis: number; son: number };
   yatirimlar?: { id: string; deger: number; anapara: number }[];
   kemerler?: Belt[];
   /** UCC eleme maçını kazandı: sıradaki maç kemer maçı */
@@ -925,6 +927,10 @@ export interface GameState {
   tarz?: { gures: number; vurus: number };
   /** Zirve gücüne ulaşıldığı andaki istatistikler (Efsanelerim için) */
   zirveStats?: Stats;
+  /** Son doğum gününde yaşın götürdüğü istatistikler (ödüllü reklamla "bir sezon daha zirvede" geri alınabilir) */
+  yasKaybi?: { yas: number; d: Partial<Stats>; geriAlindi?: boolean };
+  /** Kariyer boyunca "bir sezon daha zirvede" kullanım sayısı (en fazla 2) */
+  yasKurtarma?: number;
   /** İlan edilen veda maçı (35 yaş sonrası); oynanınca emeklilik gelir. */
   veda?: import('./farewell').Farewell;
   /** Bu hafta izlenen hikâyeler (sosyal medya ana sayfası) */

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../analytics';
 import { useSoundScene } from '../audio';
-import { arenaFighterKey, arenaSupported, enterArena, findOpponents, leagueOf, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
+import { arenaFighterKey, arenaSupported, enterArena, featureMe, findOpponents, getPlayer, leagueOf, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
 import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTickets } from '../arenaTickets';
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
@@ -54,9 +54,12 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const [son, setSon] = useState<{ sonuc: Sonuc; yontem: string; raunt: number; delta: number | null } | null>(null);
   const [tab, setTab] = useState<'lobi' | 'sira'>('lobi');
   const [rank, setRank] = useState<number | null>(null);
+  /** mac: normal (bilet + puan) · rovans: reklamla biletsiz, puanlı · deneme: reklamla, puan değişmez */
+  const [mode, setMode] = useState<'mac' | 'rovans' | 'deneme'>('mac');
   const gRef = useRef<GameState | null>(null);
   const t = useTickets();
   const [now] = useState(() => Date.now());
+  const [rovanslar, setRovanslar] = useState<string[]>([]);
 
   useEffect(() => {
     track('arena_open');
@@ -121,13 +124,17 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       noteArenaFight();
       gRef.current = null;
       setGame(null);
-      setSon({ sonuc, yontem: r.yontem, raunt: r.raunt, delta: null });
+      setSon({ sonuc, yontem: r.yontem, raunt: r.raunt, delta: mode === 'deneme' ? 0 : null });
+      if (mode === 'deneme') {
+        track('arena_trial_end', { sonuc });
+        return;
+      }
       if (me && rakip)
         void reportFight(me, rakip, sonuc).then((x) => {
           setPref(OPEN, '');
           if (!x) {
-            refundTicket();
-            return setMsg(L("Sonuç sunucuya kaydedilemedi; biletin geri verildi."));
+            if (mode === 'mac') refundTicket();
+            return setMsg(mode === 'mac' ? L("Sonuç sunucuya kaydedilemedi; biletin geri verildi.") : L("Sonuç sunucuya kaydedilemedi."));
           }
           setMe(x.me);
           setSon((s) => (s ? { ...s, delta: x.delta } : s));
@@ -146,14 +153,28 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     setSon(null);
     setRakip(null);
     setRakipler(null);
+    setMode('mac');
     if (again) void search();
+  };
+
+  /** Ödüllü reklamla açılan maçlar: rövanş (biletsiz, puanlı) ve haftanın şampiyonuna deneme (puansız). */
+  const openSpecial = async (m: 'rovans' | 'deneme', uidOrPlayer: string | ArenaPlayer) => {
+    setBusy(true);
+    const p = typeof uidOrPlayer === 'string' ? await getPlayer(uidOrPlayer) : uidOrPlayer;
+    setBusy(false);
+    if (!p) return setMsg(L("Bu dövüşçüye şu an ulaşılamadı. Biraz sonra tekrar dene."));
+    setMsg('');
+    setMode(m);
+    setTab('lobi');
+    setRakip(p);
+    track(m === 'rovans' ? 'arena_rematch_ad' : 'arena_trial_ad');
   };
 
   const start = (plan: PlanKey) => {
     const ben = mine.find((f) => f.key === secili);
     if (!ben || !rakip) return;
-    if (!spendTicket()) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
-    setPref(OPEN, JSON.stringify(rakip));
+    if (mode === 'mac' && !spendTicket()) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
+    if (mode !== 'deneme') setPref(OPEN, JSON.stringify(rakip));
     prepareArenaInterstitial();
     track('arena_fight_start', { plan });
     const s = studioGame(ben, rakip.f, heavierClass(ben.siklet, rakip.f.siklet), plan);
@@ -184,7 +205,9 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
           <Text style={[st.resTitle, SLANT, { color: son.sonuc === 'G' ? C.gold : son.sonuc === 'B' ? C.dim : C.red }]}>
             {resultText({ skor: 0, sonuc: son.sonuc, yontem: son.yontem as never, raunt: son.raunt })}
           </Text>
-          {son.delta == null ? (
+          {mode === 'deneme' ? (
+            <Text style={st.meta}>{L("Deneme maçı · puanın değişmedi")}</Text>
+          ) : son.delta == null ? (
             <ActivityIndicator color={C.gold} />
           ) : (
             <Text style={[st.delta, { color: son.delta >= 0 ? C.green : C.red }]}>
@@ -202,7 +225,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   // Plan seçimi
   if (rakip && ben)
     return (
-      <Screen footer={<Button label={L("Geri")} icon="arrow-left" tone="ghost" onPress={() => setRakip(null)} />}>
+      <Screen footer={<Button label={L("Geri")} icon="arrow-left" tone="ghost" onPress={() => { setRakip(null); setMode('mac'); }} />}>
+        {mode !== 'mac' ? <Text style={st.modeTag}>{mode === 'rovans' ? L("🔁 RÖVANŞ · BİLETSİZ") : L("🧪 DENEME MAÇI · PUAN DEĞİŞMEZ")}</Text> : null}
         {me ? <VersusBanner ben={ben} me={me} r={rakip} /> : null}
         <Section>{L("Güç karşılaştırması")}</Section>
         <Compare me={ben.stats} opp={rakip.f.stats} oppLabel={upName(rakip.f.soyad, rakip.f.uyruk)} />
@@ -254,10 +278,11 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       </View>
 
       {tab === 'sira' ? (
-        <Leaderboard me={me} rank={rank} />
+        <Leaderboard me={me} rank={rank} onTry={(p) => void openSpecial('deneme', p)} />
       ) : (
         <>
           <Tickets />
+          <Feature me={me} onDone={(vit) => setMe({ ...me, vit })} />
           {msg ? <Text style={st.msg}>{msg}</Text> : null}
 
           {savunmalar.length ? (
@@ -268,6 +293,21 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
                   <DefenseRow key={d.id} rakip={d.rakip} kazandin={d.kazandin} p={d.p} />
                 ))}
               </View>
+              {(() => {
+                const l = savunmalar.find((d) => !d.kazandin && d.uid && !rovanslar.includes(d.id));
+                return l ? (
+                  <AdOffer
+                    yer="arena_rovans"
+                    icon="sword-cross"
+                    title={L("Rövanş: {0}", [l.rakip])}
+                    desc={L("Seni yenen dövüşçüye karşı biletsiz rövanş. Kazanırsan puan senin.")}
+                    onReward={() => {
+                      setRovanslar((x) => [...x, l.id]);
+                      void openSpecial('rovans', l.uid);
+                    }}
+                  />
+                ) : null;
+              })()}
             </>
           ) : null}
 
@@ -373,12 +413,53 @@ function Pack({ sku, n, best, onMsg }: { sku: string; n: number; best?: boolean;
   );
 }
 
-function Leaderboard({ me, rank }: { me: ArenaPlayer; rank: number | null }) {
+function Leaderboard({ me, rank, onTry }: { me: ArenaPlayer; rank: number | null; onTry: (p: ArenaPlayer) => void }) {
   const [list, setList] = useState<ArenaPlayer[] | null>(null);
   useEffect(() => {
     void weeklyTop(50).then(setList);
   }, []);
-  return <Podium list={list} me={me} rank={rank} />;
+  const champ = list?.[0];
+  return (
+    <>
+      {champ && champ.uid !== me.uid && !!champ.f.kadin === !!me.f.kadin ? (
+        <AdOffer
+          yer="arena_deneme"
+          icon="crown"
+          title={L("Haftanın şampiyonuna karşı dene")}
+          desc={L("{0} ile deneme maçı yap. Puanın değişmez, bilet harcanmaz.", [`${champ.f.ad} ${champ.f.soyad}`])}
+          onReward={() => onTry(champ)}
+        />
+      ) : null}
+      <Podium list={list} me={me} rank={rank} />
+    </>
+  );
+}
+
+/** Dövüşçünü 24 saat öne çıkar: diğer oyuncuların rakip listesinde daha sık görün (ödüllü reklam). */
+function Feature({ me, onDone }: { me: ArenaPlayer; onDone: (vit: number) => void }) {
+  const [now] = useState(() => Date.now());
+  const [err, setErr] = useState('');
+  if (me.vit && me.vit > now) {
+    const h = Math.max(1, Math.ceil((me.vit - now) / 3_600_000));
+    return <Text style={st.featured}>{L("⭐ Dövüşçün öne çıkarıldı · {0} saat kaldı", [h])}</Text>;
+  }
+  return (
+    <>
+      <AdOffer
+        yer="arena_vitrin"
+        icon="star-shooting"
+        title={L("Dövüşçünü öne çıkar")}
+        desc={L("24 saat boyunca diğer oyuncuların rakip listesinde daha sık çık. Daha çok savunma, daha çok puan şansı.")}
+        onReward={() =>
+          void featureMe(me).then((v) => {
+            if (v) onDone(v);
+            else setErr(L("Şu an kaydedilemedi. Biraz sonra tekrar dene."));
+          })
+        }
+      />
+      {err ? <Text style={st.msg}>{err}</Text> : null}
+    </>
+  );
 }
 
 function ArenaFight({ s, act }: { s: GameState; act: (fn: (s: GameState) => void) => void }) {
@@ -464,4 +545,6 @@ const st = StyleSheet.create({
   grade: { fontSize: 56 },
   resTitle: { fontFamily: F.display, fontSize: 26, textAlign: 'center' },
   delta: { fontFamily: F.display, fontSize: 22 },
+  modeTag: { color: C.gold, fontFamily: F.bold, fontSize: 12, letterSpacing: 1.2, textAlign: 'center', marginBottom: 8 },
+  featured: { color: C.gold, fontFamily: F.semi, fontSize: 12.5, textAlign: 'center', marginTop: 10 },
 });

@@ -10,7 +10,7 @@ import { grantCosmetic } from '../cosmetics';
 import { getGoals, setGoals, useGoals } from '../dailyGoals';
 import { cosmeticById } from '../engine/cosmetics';
 import { dayNumber } from '../engine/daily';
-import { allDone, canDoubleChest, canRescue, doubleChest, chestPara, claimChest, GOAL_INFO, goalRows, nextStreakReward, rescue, streakOf, today } from '../engine/dailyGoals';
+import { allDone, canDoubleChest, canRescue, canSkipGoal, skipGoal, doubleChest, chestPara, claimChest, GOAL_INFO, goalRows, nextStreakReward, rescue, streakOf, today } from '../engine/dailyGoals';
 import type { GameState } from '../engine/types';
 import { L } from '../i18n';
 import { AdOffer } from './AdOffer';
@@ -113,6 +113,20 @@ export function DailyGoals({ s, act }: { s: GameState; act: Act }) {
           {sonraki && odul ? ` ${L("{0}. günde: {1}", [sonraki.gun, odul.ad])}` : ''}
         </Text>
       )}
+      {canSkipGoal(st, gun) ? (
+        <AdOffer
+          yer="hedef_tamamla"
+          icon="check-decagram"
+          title={L("Son hedefi tamamla")}
+          desc={L("Bir hedef kaldı. Reklam izle, tamamlanmış sayılsın ve sandığı aç (günde bir).")}
+          onReward={() => {
+            const cur = getGoals();
+            if (!canSkipGoal(cur, gun)) return;
+            setGoals(skipGoal(cur, gun));
+            track('goal_skip_ad');
+          }}
+        />
+      ) : null}
       {canRescue(st, gun) ? (
         <View style={{ marginTop: 8 }}>
           <AdOffer

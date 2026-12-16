@@ -24,6 +24,8 @@ export type GoalState = {
   /** Bugünkü sandığın içeriği ve ödüllü reklamla ikiye katlandı mı */
   sandik?: { para: number; fans: number };
   katlandi?: boolean;
+  /** Bugün bir hedef ödüllü reklamla tamamlandı mı (günde bir) */
+  atlandi?: boolean;
 };
 
 export const GOAL_INFO: Record<GoalKind, { icon: string; metin: (n: number) => string }> = {
@@ -50,7 +52,7 @@ export function goalsOf(gun: number): { k: GoalKind; n: number }[] {
 /** Bugünün durumu (gün değiştiyse sayaçlar sıfır; seri bilgisi korunur). */
 export function today(st: GoalState | undefined, gun: number): GoalState {
   if (st && st.gun === gun) return st;
-  return { ...(st ?? {}), gun, say: {}, alindi: false, sandik: undefined, katlandi: false };
+  return { ...(st ?? {}), gun, say: {}, alindi: false, sandik: undefined, katlandi: false, atlandi: false };
 }
 
 export function addGoal(st: GoalState | undefined, gun: number, k: GoalKind, times = 1): GoalState {
@@ -122,4 +124,17 @@ export function doubleChest(s: GameState, st: GoalState, gun: number): { st: Goa
   s.para += para;
   const n = addFollowers(s, fans);
   return { st: { ...st, katlandi: true }, metin: L("🔥 Sandık ikiye katlandı: +${0} · {1} takipçi", [para.toLocaleString(), fmtDelta(n)]) };
+}
+
+/** Tek hedef kaldıysa ve bugün kullanılmadıysa: son hedef ödüllü reklamla tamamlanabilir (günde bir). */
+export function canSkipGoal(st: GoalState | undefined, gun: number): boolean {
+  const t = today(st, gun);
+  if (t.alindi || t.atlandi) return false;
+  return goalRows(t, gun).filter((g) => !g.bitti).length === 1;
+}
+export function skipGoal(st: GoalState | undefined, gun: number): GoalState {
+  const t = today(st, gun);
+  if (!canSkipGoal(t, gun)) return t;
+  const g = goalRows(t, gun).find((r) => !r.bitti)!;
+  return { ...t, say: { ...t.say, [g.k]: Math.max(t.say[g.k] ?? 0, g.n) }, atlandi: true };
 }

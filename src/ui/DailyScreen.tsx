@@ -19,8 +19,7 @@ import {
   TWISTS,
   type DailyResult,
   type DailySpec,
-  type DailyStore,
-} from '../engine/daily';
+  type DailyStore, canSaveStreak, saveStreak } from '../engine/daily';
 import { BACKGROUNDS, WEIGHT_CLASSES } from '../engine/data';
 import { lookFor } from '../engine/tale';
 import type { GameState, PlanKey } from '../engine/types';
@@ -31,6 +30,7 @@ import { getPref, setPref } from '../prefs';
 import { ShareButton } from '../share/ShareButton';
 import { enableNotifications, NOTIFY, rescheduleNotifications, useNotifyState } from '../notify';
 import type { ShareCardData } from '../share/types';
+import { AdOffer } from './AdOffer';
 import { Compare } from './Compare';
 import { Button, Card, Icon, Screen, SLANT, Title, upName, type IconName } from './components';
 import { FighterAvatar } from './FighterAvatar';
@@ -115,7 +115,13 @@ export function DailyScreen({ onExit }: { onExit: () => void }) {
 
   if (game && !today) return <DailyFight s={game} act={act} />;
   if (today) return <DailyResultView gun={gun} spec={spec} r={today} store={store} onExit={onExit} />;
-  return <DailyIntro gun={gun} spec={spec} store={store} onStart={start} />;
+  const rescue = () => {
+    const next = saveStreak(loadDaily(), gun);
+    setPref(STORE_KEY, JSON.stringify(next));
+    setStore(next);
+    void rescheduleNotifications(next);
+  };
+  return <DailyIntro gun={gun} spec={spec} store={store} onStart={start} onRescue={rescue} />;
 }
 
 function DailyFight({ s, act }: { s: GameState; act: (fn: (s: GameState) => void) => void }) {
@@ -133,7 +139,7 @@ function Head({ gun, store }: { gun: number; store: DailyStore }) {
   );
 }
 
-function DailyIntro({ gun, spec, store, onStart }: { gun: number; spec: DailySpec; store: DailyStore; onStart: (p: PlanKey) => void }) {
+function DailyIntro({ gun, spec, store, onStart, onRescue }: { gun: number; spec: DailySpec; store: DailyStore; onStart: (p: PlanKey) => void; onRescue: () => void }) {
   const t = TWISTS[spec.twist];
   const ben = spec.ben;
   const o = spec.rakip;
@@ -143,6 +149,15 @@ function DailyIntro({ gun, spec, store, onStart }: { gun: number; spec: DailySpe
   return (
     <Screen>
       <Head gun={gun} store={store} />
+      {canSaveStreak(store, gun) ? (
+        <AdOffer
+          yer="seri_kurtar"
+          icon="fire"
+          title={L("Seriyi kurtar")}
+          desc={L("Dün oynamadın, {0} günlük serin bozulmak üzere. Reklam izle, serin devam etsin (haftada bir).", [store.seri])}
+          onReward={onRescue}
+        />
+      ) : null}
       {challengeFor(gun) ? (
         <View style={st.chalBanner}>
           <Icon name="sword-cross" size={18} color={C.gold} />

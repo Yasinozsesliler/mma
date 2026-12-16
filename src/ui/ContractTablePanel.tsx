@@ -1,6 +1,6 @@
 // Kontrat pazarlık masası paneli: organizasyonun sözü, sabır, ücret/bonus artırma ve rakip teklif kozu.
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { leaveTable, leverageOf, tableAsk } from '../engine/contractTable';
+import { canSecondRound, leaveTable, leverageOf, secondRound, tableAsk } from '../engine/contractTable';
 import { ORGS } from '../engine/data';
 import { canMarketResearch, claimMarketResearch } from '../engine/rewards';
 import type { GameState, Offer } from '../engine/types';
@@ -84,6 +84,9 @@ export function ContractTablePanel({ s, o, act, setMsg }: { s: GameState; o: Off
       )}
       {canMarketResearch(o) ? (
         <AdOffer yer="piyasa" icon="chart-box-outline" title={L("Piyasa araştırması")} desc={L("Menajerin piyasayı tarasın: ücrette ve bonusta nereye kadar esneyeceklerini kesin öğren.")} onReward={() => act((x) => claimMarketResearch(x, o.id))} />
+      ) : null}
+      {canSecondRound(o) ? (
+        <AdOffer yer="pazarlik_tur" icon="account-tie-voice" title={L("Menajerin ikinci turu")} desc={L("Karşı tarafın sabrı tükenmek üzere. Reklam izle, menajerin araya girsin: +2 sabır, bir tur daha pazarlık.")} onReward={() => act((x) => secondRound(x, o.id))} />
       ) : null}
       {t.ruh !== 'son' ? (
         <View style={st.row}>
