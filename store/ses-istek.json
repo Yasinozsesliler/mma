@@ -1,11 +1,8 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"t1","metin":"Ünvan maçına iki gün kala tartıya çıktım... üç kilo fazlam var."},
-  {"ad":"t2","metin":"Perşembe sabah, sauna."},
-  {"ad":"t3","metin":"Akşam, suyu kestim."},
-  {"ad":"t4","metin":"Cuma sabah, ter kıyafetiyle koşu."},
-  {"ad":"t5","metin":"Son gece herkes, bir sauna daha dedi... Ben dinlendim."},
-  {"ad":"t6","metin":"Altmış dokuz sekiz. Limitin iki yüz gram altı."},
-  {"ad":"t7","metin":"Ve kafeste... ondan iri olan bendim."},
-  {"ad":"t8","metin":"Sen olsan son gece ne yapardın?"}]}
+  {"ad":"t1b","metin":"Ünvan maçına iki gün kala tartıya çıktım... iki buçuk kilo fazlam var."},
+  {"ad":"t3b","metin":"Akşam suyu kestim... tamam, tartıdayım."},
+  {"ad":"t4b","metin":"Cuma sabah, garanti olsun diye koştum."},
+  {"ad":"t6b","metin":"Altmış dokuz dört. Tartıdayım, üstelik tazeyim."},
+  {"ad":"t7b","metin":"Ve kafeste... taze olan bendim."}]}
 ]}
