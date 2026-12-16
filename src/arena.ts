@@ -8,6 +8,7 @@ import type { DreamFighter } from './engine/dreamFight';
 import { ghostCode, parseGhost } from './ghostCode';
 import { getPref, setPref } from './prefs';
 import { cleanName, eloDelta, isoWeek, leagueOf, START_PUAN, weekPoints } from './arenaCore';
+import { isBot, sparringBots } from './arenaBots';
 
 export * from './arenaCore';
 
@@ -342,6 +343,8 @@ export async function findOpponents(me: ArenaPlayer, n = 3): Promise<ArenaPlayer
     [list[i], list[j]] = [list[j], list[i]];
   }
   const out = [...(vitrin ? [vitrin] : []), ...list].slice(0, n);
+  // Gerçek rakip yetmezse boşluk sparring rakipleriyle dolar (açıkça işaretli)
+  if (out.length < n) out.push(...sparringBots(me, n - out.length));
   return out.sort((a, b) => b.puan - a.puan);
 }
 
@@ -360,7 +363,11 @@ export async function reportFight(me: ArenaPlayer, opp: ArenaPlayer, sonuc: 'G' 
     await gap();
     await commit([setW(PLAYERS, uid, { puan: next.puan, g: next.g, m: next.m, hafta, hp }, { mask: ['puan', 'g', 'm', 'hafta', 'hp'] })]);
     wrote();
-    // Rakibe bırakılan kayıt: kim, kim kazandı, kaç puan (rakip açınca yarısı onun puanına işlenir)
+    // Rakibe bırakılan kayıt: kim, kim kazandı, kaç puan (rakip açınca yarısı onun puanına işlenir). Sparring rakibine kayıt yok.
+    if (isBot(opp.uid)) {
+      track('arena_fight', { sonuc, delta, lig: leagueOf(next.puan).id, sparring: 1 });
+      return { me: next, delta };
+    }
     const w = delta > 0 ? 'a' : 'd';
     const an = `${me.f.ad} ${me.f.soyad}`.slice(0, 24);
     await commit([setW(RESULTS, randomId(), { a: uid, d: opp.uid, w, p: Math.abs(delta), an, al: (me.f.lakap ?? '').slice(0, 24), t: Date.now() }, { create: true })]).catch(() => undefined);

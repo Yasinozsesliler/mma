@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { eloDelta, LEAGUES, leagueOf, type ArenaPlayer, type League } from '../arena';
+import { isBot } from '../arenaBots';
 import type { DreamFighter } from '../engine/dreamFight';
 import { STAT_KEYS } from '../engine/types';
 import { L, LOC } from '../i18n';
@@ -164,6 +165,11 @@ export function OpponentCard({ r, me, onPress }: { r: ArenaPlayer; me: ArenaPlay
           <View style={[st.tag, { borderColor: zor.c + '77' }]}>
             <Text style={[st.tagText, { color: zor.c }]}>{zor.t}</Text>
           </View>
+          {isBot(r.uid) ? (
+            <View style={[st.tag, { borderColor: C.dim + '77' }]}>
+              <Text style={[st.tagText, { color: C.dim }]}>{L("SPARRING")}</Text>
+            </View>
+          ) : null}
         </View>
       </View>
       <View style={st.oppRight}>
