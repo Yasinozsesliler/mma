@@ -107,6 +107,9 @@ export const SHOP_PHOTO: Record<string, ImageSourcePropType> = {
 export const EQ_PHOTO: Record<string, ImageSourcePropType> = {
   eldiven1: require('../../assets/shop/ekipman/eldiven1.jpg'),
   bandaj: require('../../assets/shop/ekipman/bandaj.jpg'),
+  mt_eldiven: require('../../assets/shop/ekipman/mt_eldiven.jpg'),
+  telefon: require('../../assets/shop/foto/telefon.jpg'),
+  sanat: require('../../assets/shop/foto/sanat.jpg'),
   mma_sort: require('../../assets/shop/ekipman/mma_sort.jpg'),
   mma_eldiven1: require('../../assets/shop/ekipman/mma_eldiven1.jpg'),
   mma_eldiven2: require('../../assets/shop/ekipman/mma_eldiven2.jpg'),
