@@ -201,7 +201,7 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
 }
 
 const iv = StyleSheet.create({
-  banner: { width: '100%', aspectRatio: 1.35, borderRadius: 8, marginBottom: 10, backgroundColor: '#0b0f16' },
+  banner: { width: '100%', aspectRatio: 1.15, borderRadius: 8, marginBottom: 10, backgroundColor: '#0b0f16' },
   thumb: { width: 64, height: 64, borderRadius: 8, backgroundColor: '#0b0f16' },
   news: { backgroundColor: C.card, borderRadius: R, borderWidth: 1, borderColor: C.border, padding: 12, marginBottom: 10, gap: 6 },
   newsText: { color: C.text, fontFamily: F.body, fontSize: 12.5, lineHeight: 18 },

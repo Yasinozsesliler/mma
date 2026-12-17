@@ -66,7 +66,7 @@ function photoOf(it: CatItem) {
 }
 function ItemPic({ it }: { it: CatItem }) {
   const src = photoOf(it);
-  if (src) return <Image source={src} style={StyleSheet.absoluteFill} resizeMode="cover" />;
+  if (src) return <Image source={src} style={cs.fill} resizeMode="cover" />;
   return <SvgXml xml={itemImage(it)} width="100%" height="100%" />;
 }
 
@@ -248,7 +248,7 @@ export function CatalogPanel({ s, act, app, onMsg }: { s: GameState; act: Act; a
           return (
             <View key={x.id} style={cs.exp}>
               <View style={cs.expArt}>
-                {EXP_PHOTO[x.id] ? <Image source={EXP_PHOTO[x.id]} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <SvgXml xml={expImage(x)} width="100%" height="100%" />}
+                {EXP_PHOTO[x.id] ? <Image source={EXP_PHOTO[x.id]} style={cs.fill} resizeMode="cover" /> : <SvgXml xml={expImage(x)} width="100%" height="100%" />}
               </View>
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={cs.expName}>{L(x.name)}</Text>
@@ -341,7 +341,9 @@ const cs = StyleSheet.create({
   deptText: { color: '#3a3f47', fontFamily: F.semi, fontSize: 12.5 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   card: { width: '48.5%', backgroundColor: '#ffffff', borderRadius: 12, overflow: 'hidden' },
-  cardArt: { aspectRatio: 1, backgroundColor: '#eef0f3' },
+  // Fotoğraflar 300×240 (5:4): kutu aynı oranda, görsel kesilmeden sığar
+  cardArt: { width: '100%', aspectRatio: 1.25, backgroundColor: '#eef0f3', overflow: 'hidden' },
+  fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   crown: { position: 'absolute', right: 6, top: 4, fontSize: 16 },
   lock: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15,16,20,0.72)', paddingVertical: 4 },
   lockText: { color: '#fff', fontFamily: F.semi, fontSize: 10.5 },
@@ -357,7 +359,7 @@ const cs = StyleSheet.create({
   moreText: { color: C.text, fontFamily: F.semi, fontSize: 13.5 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   sheet: { maxHeight: '90%', backgroundColor: '#ffffff', borderTopLeftRadius: 18, borderTopRightRadius: 18, overflow: 'hidden', width: '100%', maxWidth: 560, alignSelf: 'center' },
-  bigArt: { width: '100%', aspectRatio: 1.25, backgroundColor: '#eef0f3', marginBottom: 12 },
+  bigArt: { width: '100%', aspectRatio: 1.25, backgroundColor: '#eef0f3', marginBottom: 12, overflow: 'hidden' },
   close: { position: 'absolute', right: 12, top: 12, width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
   dBrand: { color: '#f07a2a', fontFamily: F.bold, fontSize: 12, letterSpacing: 1.5 },
   dTitle: { color: '#111', fontFamily: F.display, fontSize: 26, lineHeight: 30 },
@@ -377,7 +379,7 @@ const cs = StyleSheet.create({
   giftText: { color: '#8c1846', fontFamily: F.semi, fontSize: 13 },
   note: { color: C.dim, fontFamily: F.body, fontSize: 12.5, lineHeight: 18 },
   exp: { flexDirection: 'row', gap: 12, backgroundColor: '#ffffff', borderRadius: 12, padding: 10 },
-  expArt: { width: 92, height: 92, borderRadius: 10, overflow: 'hidden', backgroundColor: '#eef0f3' },
+  expArt: { width: 120, height: 60, borderRadius: 10, overflow: 'hidden', backgroundColor: '#eef0f3' },
   expName: { color: '#111', fontFamily: F.bold, fontSize: 14.5 },
   expFx: { color: '#6b7079', fontFamily: F.body, fontSize: 12 },
   expPrice: { color: '#111', fontFamily: F.black, fontSize: 16 },

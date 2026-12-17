@@ -55,7 +55,7 @@ function ItemGrid({ s, items, act, onMsg }: { s: GameState; items: ShopItem[]; a
               const fx = itemEffects(it)[0];
               return (
                 <Pressable key={it.id} onPress={() => setOpen(it)} style={({ pressed }) => [sh.gCard, { width: cw }, pressed && { transform: [{ scale: 0.97 }] }]}>
-                  <View style={[sh.gArt, { height: cw }]}>
+                  <View style={[sh.gArt, { height: Math.round(cw * 1.25) }, EQ_PHOTO[it.id] ? sh.photoBg : null]}>
                     <Art it={it} width={cw} />
                     {have ? (
                       <View style={sh.own}>
@@ -91,7 +91,7 @@ function ItemGrid({ s, items, act, onMsg }: { s: GameState; items: ShopItem[]; a
 
 function Art({ it, width }: { it: ShopItem; width: number }) {
   const eq = EQ_PHOTO[it.id];
-  if (eq) return <Image source={eq} style={StyleSheet.absoluteFill} resizeMode="cover" />;
+  if (eq) return <Image source={eq} style={sh.fill} resizeMode="contain" />;
   const ph = SHOP_PHOTO[it.id];
   if (ph) return <Image source={ph} style={{ width, height: Math.round(width * 0.8), borderRadius: 8 }} resizeMode="cover" />;
   if (it.art) return <ItemArt art={it.art} width={width} light />;
@@ -108,7 +108,7 @@ function ItemDetail({ s, it, act, onMsg, onClose }: { s: GameState; it: ShopItem
       <Pressable style={sh.backdrop} onPress={onClose}>
         <Pressable style={sh.sheet} onPress={() => undefined}>
           <ScrollView contentContainerStyle={{ paddingBottom: 18 }}>
-            <View style={sh.bigArt} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+            <View style={[sh.bigArt, EQ_PHOTO[it.id] ? sh.photoBg : null]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
               {w ? <Art it={it} width={Math.min(w, 420)} /> : null}
             </View>
             <View style={{ paddingHorizontal: 16, gap: 4 }}>
@@ -261,6 +261,9 @@ const sh = StyleSheet.create({
   subText: { color: C.dim, fontFamily: F.display, fontSize: 12, letterSpacing: 0.6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   gCard: { backgroundColor: '#ffffff', borderRadius: 12, overflow: 'hidden' },
+  fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  /** Koyu vitrin fotoğraflarının zemini (contain ile kalan boşluklar fotoğrafla aynı tonda) */
+  photoBg: { backgroundColor: '#141a24' },
   gArt: { backgroundColor: '#eef0f3', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   own: { position: 'absolute', left: 6, top: 6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#2e9b5f', alignItems: 'center', justifyContent: 'center' },
   lock: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', backgroundColor: 'rgba(15,16,20,0.72)', paddingVertical: 4 },
