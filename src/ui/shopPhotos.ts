@@ -102,3 +102,9 @@ export const SHOP_PHOTO: Record<string, ImageSourcePropType> = {
   sneaker: require('../../assets/shop/urun/spor-ayakkabi.jpg'),
   tekne: require('../../assets/shop/emlak/boat.jpg'),
 };
+
+/** Ekipman fotoğrafları (3:4, koyu kafes sahnesi); kartı tamamen kaplar. */
+export const EQ_PHOTO: Record<string, ImageSourcePropType> = {
+  eldiven1: require('../../assets/shop/ekipman/eldiven1.jpg'),
+  bandaj: require('../../assets/shop/ekipman/bandaj.jpg'),
+};
