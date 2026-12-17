@@ -32,6 +32,11 @@ const ADV: Record<Tactic, Record<Tactic, number>> = {
   mesafe: { baski: -0.11, kontra: 0.05, takedown: 0.11, clinch: 0.07, mesafe: 0 },
 };
 
+/** Rakibin taktiğine karşı en etkili taktik (maç sonu analizi). */
+export function bestCounter(opp: Tactic): Tactic {
+  return (Object.keys(ADV) as Tactic[]).reduce((a, b) => (ADV[b][opp] > ADV[a][opp] ? b : a));
+}
+
 /** Canlı akış: her raunt BEATS anda oynanır; anların etkisi BEAT_SCALE ile ölçeklenir. */
 export const BEATS = 5;
 const BEAT_SCALE = 3 / BEATS;

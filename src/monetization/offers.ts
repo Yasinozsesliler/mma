@@ -7,7 +7,7 @@ import { getPref, setPref } from '../prefs';
 import { isPremium } from './premium';
 import { noteHourAd } from './hour';
 
-export type OfferReason = 'reklam' | 'reklam10' | 'yuva' | 'yuva5' | 'kemer' | 'galibiyet10' | 'ucc' | 'emeklilik' | 'sezon' | 'ligKemer' | 'genclik' | 'seri7' | 'ilkKO' | 'seri3' | 'galibiyet5' | 'efsane' | 'studyo' | 'tasarim' | 'reklamsiz' | 'onayli' | 'analist';
+export type OfferReason = 'reklam' | 'reklam10' | 'yuva' | 'yuva5' | 'kemer' | 'galibiyet10' | 'ucc' | 'emeklilik' | 'sezon' | 'ligKemer' | 'genclik' | 'seri7' | 'ilkKO' | 'seri3' | 'galibiyet5' | 'efsane' | 'studyo' | 'tasarim' | 'reklamsiz' | 'onayli' | 'analist' | 'analiz';
 
 const LAST_KEY = 'yol_teklif_son';
 const GAP = 4 * 3600 * 1000;

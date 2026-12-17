@@ -2,10 +2,10 @@
 // Puan (Elo) ligini belirler; haftalık sezon puanı sıralamaya yazılır. Her maç bir bilet: günde 5 ücretsiz, reklamla
 // +3, istersen bilet paketi. Biletler güç vermez; yalnızca daha çok maç.
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../analytics';
 import { useSoundScene } from '../audio';
-import { arenaFighterKey, arenaSupported, enterArena, featureMe, findOpponents, getPlayer, leagueOf, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
+import { arenaFighterKey, arenaSupported, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
 import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTickets } from '../arenaTickets';
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
@@ -18,17 +18,16 @@ import { myLegendOf, useMyLegends } from '../myLegends';
 import { getPref, setPref } from '../prefs';
 import { AdOffer } from './AdOffer';
 import { ClubCard } from './ClubScreen';
-import { ArenaHero, DefenseRow, leagueName, OpponentCard, Podium, Section, VersusBanner } from './ArenaParts';
+import { ArenaHero, DefenseRow, OpponentCard, Podium, Section, VersusBanner } from './ArenaParts';
 import { Compare } from './Compare';
-import { Button, Card, Icon, Screen, SLANT, Title, upName } from './components';
-import { resultText } from './DailyScreen';
+import { Button, Icon, Screen, Title, upName } from './components';
 import { FighterAvatar } from './FighterAvatar';
 import { FightScreen } from './FightScreen';
 import { PlanPicker } from './PlanPicker';
+import { ArenaResult, recordArenaResult, type ArenaStats } from './ArenaResult';
 import { C, F } from './theme';
 
 type Sonuc = 'G' | 'M' | 'B';
-const fname = (f: DreamFighter) => `${f.ad} ${f.soyad}`;
 /** Başlayıp bitmeyen maç: uygulama ortada kapatılırsa bir sonraki girişte mağlubiyet sayılır (kaybederken çıkmak işe yaramasın). */
 const OPEN = 'yol_arena_acik';
 
@@ -53,6 +52,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const [rakip, setRakip] = useState<ArenaPlayer | null>(null);
   const [game, setGame] = useState<GameState | null>(null);
   const [son, setSon] = useState<{ sonuc: Sonuc; yontem: string; raunt: number; delta: number | null } | null>(null);
+  /** Maç sonu ekranı için: motor istatistikleri, maç öncesi puan ve sıra, aranızdaki geçmiş, seri */
+  const [ozet, setOzet] = useState<{ st: ArenaStats | null; eski: number; rankOnce: number | null; h2h: [number, number, number]; seri: number } | null>(null);
   const [tab, setTab] = useState<'lobi' | 'sira'>('lobi');
   const [rank, setRank] = useState<number | null>(null);
   /** mac: normal (bilet + puan) · rovans: reklamla biletsiz, puanlı · deneme: reklamla, puan değişmez */
@@ -119,8 +120,22 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     const cur = gRef.current;
     if (!cur) return;
     if (fn === finishFight) {
-      const r = cur.pending.dovus!.sonuc!;
+      const fs = cur.pending.dovus!;
+      const r = fs.sonuc!;
       const sonuc: Sonuc = r.kazanan === 'p' ? 'G' : r.kazanan === 'o' ? 'M' : 'B';
+      const st: ArenaStats = {
+        pHasar: fs.pHasar, oHasar: fs.oHasar,
+        pGovde: fs.pBolge?.govde ?? 0, oGovde: fs.oBolge?.govde ?? 0,
+        pBacak: fs.pBolge?.bacak ?? 0, oBacak: fs.oBolge?.bacak ?? 0,
+        pKd: fs.pKnockdown, oKd: fs.oKnockdown,
+        pKondisyon: fs.pKondisyon, oKondisyon: fs.oKondisyon,
+        rauntlar: [...fs.rauntFarklari],
+        pTaktik: [...(fs.oyuncuTaktikGecmisi ?? [])], oTaktik: [...fs.rakipTaktikGecmisi],
+        anlar: [...(fs.oneCikan ?? [])].sort((a, b) => b.puan - a.puan),
+        maxRaunt: fs.maxRaunt,
+      };
+      const rec = rakip ? recordArenaResult(rakip.uid, sonuc) : { h2h: [0, 0, 0] as [number, number, number], seri: 0 };
+      setOzet({ st, eski: me?.puan ?? 0, rankOnce: rank, h2h: rec.h2h, seri: rec.seri });
       endDreamFight();
       noteArenaFight();
       gRef.current = null;
@@ -152,6 +167,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const leaveResult = async (again: boolean) => {
     await maybeArenaInterstitial();
     setSon(null);
+    setOzet(null);
     setRakip(null);
     setRakipler(null);
     setMode('mac');
@@ -194,36 +210,32 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
 
   // Sonuç
   if (son && rakip && ben && me) {
-    const lig = leagueOf(me.puan);
+    const r0 = rakip;
     return (
-      <Screen
-        footer={
-          <View style={{ gap: 8 }}>
-            <Button label={L("Yeni rakip bul")} icon="sword-cross" tone="red" onPress={() => void leaveResult(true)} />
-            <Button label={L("Arena'ya dön")} icon="arrow-left" tone="ghost" onPress={() => void leaveResult(false)} />
-          </View>
-        }
-      >
-        <Versus a={ben} b={rakip.f} />
-        <View style={st.result}>
-          <Text style={st.grade}>{son.sonuc === 'G' ? '🏆' : son.sonuc === 'B' ? '🤝' : '💪'}</Text>
-          <Text style={[st.resTitle, SLANT, { color: son.sonuc === 'G' ? C.gold : son.sonuc === 'B' ? C.dim : C.red }]}>
-            {resultText({ skor: 0, sonuc: son.sonuc, yontem: son.yontem as never, raunt: son.raunt })}
-          </Text>
-          {mode === 'deneme' ? (
-            <Text style={st.meta}>{L("Deneme maçı · puanın değişmedi")}</Text>
-          ) : son.delta == null ? (
-            <ActivityIndicator color={C.gold} />
-          ) : (
-            <Text style={[st.delta, { color: son.delta >= 0 ? C.green : C.red }]}>
-              {son.delta >= 0 ? '+' : ''}
-              {son.delta} {L("puan")} · {me.puan}
-            </Text>
-          )}
-          <Text style={[st.meta, { color: lig.renk }]}>{leagueName(lig)}</Text>
-          {msg ? <Text style={st.msg}>{msg}</Text> : null}
-        </View>
-      </Screen>
+      <ArenaResult
+        ben={ben}
+        rakip={rakip}
+        eskiPuan={ozet?.eski ?? me.puan}
+        sonuc={son.sonuc}
+        yontem={son.yontem}
+        raunt={son.raunt}
+        delta={son.delta}
+        deneme={mode === 'deneme'}
+        st={ozet?.st ?? null}
+        rankOnce={ozet?.rankOnce ?? null}
+        rankSonra={son.delta == null ? null : rank}
+        h2h={ozet?.h2h ?? [0, 0, 0]}
+        seri={ozet?.seri ?? 0}
+        kalan={t.total}
+        msg={msg}
+        onAgain={() => void leaveResult(true)}
+        onBack={() => void leaveResult(false)}
+        onRematch={() => {
+          setSon(null);
+          setOzet(null);
+          void openSpecial('rovans', r0);
+        }}
+      />
     );
   }
 
@@ -482,26 +494,6 @@ function ArenaPlan({ ben, rakip, onPick }: { ben: DreamFighter; rakip: DreamFigh
   return <PlanPicker s={preview} onPick={onPick} />;
 }
 
-function Versus({ a, b }: { a: DreamFighter; b: DreamFighter }) {
-  return (
-    <Card>
-      <View style={st.vs}>
-        {[a, b].map((f, i) => (
-          <View key={f.key} style={st.side}>
-            <FighterAvatar look={f.gorunum} size={78} ring={i === 0 ? C.red : C.blue} />
-            <Text style={[st.name, SLANT]} numberOfLines={2}>
-              {upName(fname(f), f.uyruk)}
-            </Text>
-            <Text style={st.meta}>
-              {f.rekor.g}-{f.rekor.m}-{f.rekor.b}
-            </Text>
-          </View>
-        ))}
-      </View>
-      <Text style={st.vsText}>VS</Text>
-    </Card>
-  );
-}
 
 const st = StyleSheet.create({
   kicker: { color: C.gold, fontFamily: F.semi, fontSize: 11, letterSpacing: 1.5, marginBottom: 8 },
