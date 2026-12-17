@@ -1,8 +1,9 @@
 // Geniş mağaza: Sepet (yüzlerce kurgusal markalı ürün), Emlak, Galeri (otomobil, tekne, jet) ve Deneyimler.
 // Kartlar alışveriş uygulaması gibi açık zeminli; dokununca ayrıntı penceresi açılır (satın al / hediye et).
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
+import { BODY_PHOTO, CAT_PHOTO, EXP_PHOTO, HOUSE_PHOTO } from './shopPhotos';
 import { sfx } from '../audio';
 import { money } from '../engine/career';
 import {
@@ -56,6 +57,19 @@ function Stars({ v }: { v: number }) {
   );
 }
 
+/** Ürünün fotoğrafı (kategori / ev türü / gövde); yoksa çizimi. */
+function photoOf(it: CatItem) {
+  const p = it.p as { kind?: string; body?: string } | undefined;
+  if (it.app === 'emlak') return p?.kind ? HOUSE_PHOTO[p.kind] : undefined;
+  if (it.app === 'oto') return BODY_PHOTO[p?.body ?? it.art];
+  return CAT_PHOTO[it.kind];
+}
+function ItemPic({ it }: { it: CatItem }) {
+  const src = photoOf(it);
+  if (src) return <Image source={src} style={StyleSheet.absoluteFill} resizeMode="cover" />;
+  return <SvgXml xml={itemImage(it)} width="100%" height="100%" />;
+}
+
 function Card({ it, s, premium, onOpen }: { it: CatItem; s: GameState; premium: boolean; onOpen: () => void }) {
   const lvl = catLevel(s);
   const lock = it.lvl > lvl;
@@ -64,7 +78,7 @@ function Card({ it, s, premium, onOpen }: { it: CatItem; s: GameState; premium: 
   return (
     <Pressable onPress={onOpen} style={({ pressed }) => [cs.card, pressed && { transform: [{ scale: 0.97 }] }]}>
       <View style={cs.cardArt}>
-        <SvgXml xml={itemImage(it)} width="100%" height="100%" />
+        <ItemPic it={it} />
         {it.pex ? <Text style={cs.crown}>👑</Text> : null}
         {lock ? (
           <View style={cs.lock}>
@@ -126,7 +140,7 @@ function Detail({ it, s, act, premium, onClose, onMsg }: { it: CatItem; s: GameS
         <Pressable style={cs.sheet} onPress={() => undefined}>
           <ScrollView contentContainerStyle={{ paddingBottom: 18 }}>
             <View style={cs.bigArt}>
-              <SvgXml xml={itemImage(it)} width="100%" height="100%" />
+              <ItemPic it={it} />
               {it.pex ? <Text style={[cs.crown, { fontSize: 22 }]}>👑</Text> : null}
             </View>
             <View style={{ paddingHorizontal: 16, gap: 4 }}>
@@ -234,7 +248,7 @@ export function CatalogPanel({ s, act, app, onMsg }: { s: GameState; act: Act; a
           return (
             <View key={x.id} style={cs.exp}>
               <View style={cs.expArt}>
-                <SvgXml xml={expImage(x)} width="100%" height="100%" />
+                {EXP_PHOTO[x.id] ? <Image source={EXP_PHOTO[x.id]} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <SvgXml xml={expImage(x)} width="100%" height="100%" />}
               </View>
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={cs.expName}>{L(x.name)}</Text>

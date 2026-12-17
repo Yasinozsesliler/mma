@@ -1,8 +1,9 @@
 // Alışveriş uygulamalarının içeriği. Eski tam ekran Mağaza kaldırıldı: her bölüm telefonda ayrı bir uygulama (bkz. PhoneShop.tsx).
+import { SHOP_PHOTO } from './shopPhotos';
 import { L } from '../i18n';
 import { sfx } from '../audio';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CatalogPanel } from './CatalogPanel';
 import { money } from '../engine/career';
 import { VACATIONS } from '../engine/gyms';
@@ -78,6 +79,8 @@ function ItemGrid({ s, items, act, onMsg }: { s: GameState; items: ShopItem[]; a
 }
 
 function Art({ it, width }: { it: ShopItem; width: number }) {
+  const ph = SHOP_PHOTO[it.id];
+  if (ph) return <Image source={ph} style={{ width, height: Math.round(width * 0.8), borderRadius: 8 }} resizeMode="cover" />;
   if (it.art) return <ItemArt art={it.art} width={width} light />;
   return <OctIcon name={it.ikon as IconName} color={it.kategori === 'ekipman' ? C.red : '#8e4fd6'} size={Math.round(width * 0.42)} />;
 }
