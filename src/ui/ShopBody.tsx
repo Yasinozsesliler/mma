@@ -55,7 +55,7 @@ function ItemGrid({ s, items, act, onMsg }: { s: GameState; items: ShopItem[]; a
               const fx = itemEffects(it)[0];
               return (
                 <Pressable key={it.id} onPress={() => setOpen(it)} style={({ pressed }) => [sh.gCard, { width: cw }, pressed && { transform: [{ scale: 0.97 }] }]}>
-                  <View style={[sh.gArt, { height: Math.round(cw * 1.25) }, EQ_PHOTO[it.id] ? sh.photoBg : null]}>
+                  <View style={[sh.gArt, { height: Math.round(cw * (SHOP_PHOTO[it.id] && !EQ_PHOTO[it.id] ? 0.8 : 1.25)) }, EQ_PHOTO[it.id] ? sh.photoBg : null]}>
                     <Art it={it} width={cw} />
                     {have ? (
                       <View style={sh.own}>
@@ -93,7 +93,7 @@ function Art({ it, width }: { it: ShopItem; width: number }) {
   const eq = EQ_PHOTO[it.id];
   if (eq) return <Image source={eq} style={sh.fill} resizeMode="contain" />;
   const ph = SHOP_PHOTO[it.id];
-  if (ph) return <Image source={ph} style={{ width, height: Math.round(width * 0.8), borderRadius: 8 }} resizeMode="cover" />;
+  if (ph) return <Image source={ph} style={sh.fill} resizeMode="cover" />;
   if (it.art) return <ItemArt art={it.art} width={width} light />;
   return <OctIcon name={it.ikon as IconName} color={it.kategori === 'ekipman' ? C.red : '#8e4fd6'} size={Math.round(width * 0.42)} />;
 }
