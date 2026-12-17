@@ -256,6 +256,8 @@ export const earnedNow = (c: UnlockCtx) => COSMETICS.filter((x) => x.kaynak.tur 
 export function isUnlocked(x: Cosmetic, earned: ReadonlySet<string>, owned: ReadonlySet<string>) {
   const k = x.kaynak;
   if (k.tur === 'hazir') return true;
+  // Doğrudan verilen eşyalar (Kulüp aylık hediyesi gibi) kaynağı ne olursa olsun açıktır
+  if (earned.has(x.id)) return true;
   if (k.tur === 'basari' || k.tur === 'sezon') return earned.has(x.id);
   if (k.tur === 'sampiyon') return owned.has(PREMIUM_SKU);
   if (k.tur === 'anadolu') return owned.has(ANADOLU_SKU);
@@ -267,3 +269,6 @@ export function isUnlocked(x: Cosmetic, earned: ReadonlySet<string>, owned: Read
 /** Paket sende mi? Efsane Koleksiyonu bütün paketleri, Tam Sürüm (Şampiyon Paketi) Altın Seri'yi de açar. */
 export const packOwned = (owned: ReadonlySet<string>, sku: string) =>
   owned.has(sku) || owned.has(BUNDLE_SKU) || (sku === 'paket_altin' && owned.has(PREMIUM_SKU));
+
+/** Satın alınabilen (ücretli) kozmetik mi? Kulüp aylık hediyesi bunlardan seçilir. */
+export const isPaidCosmetic = (x: Cosmetic) => ['paket', 'vitrin', 'an', 'anadolu', 'ilkkan', 'sampiyon'].includes(x.kaynak.tur);

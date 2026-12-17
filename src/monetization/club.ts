@@ -18,6 +18,8 @@ type St = {
   ilk: number;
   sandik: string;
   teklif: number;
+  /** Aylık hediye kozmetiğin alındığı ay (YYYY-MM) */
+  hediye: string;
 };
 function load(): St {
   try {
@@ -30,6 +32,7 @@ function load(): St {
         ilk: s.ilk ?? 0,
         sandik: s.sandik ?? "",
         teklif: s.teklif ?? 0,
+        hediye: s.hediye ?? "",
       };
   } catch {}
   return {
@@ -39,6 +42,7 @@ function load(): St {
     ilk: 0,
     sandik: "",
     teklif: 0,
+    hediye: "",
   };
 }
 let st = load();
@@ -184,4 +188,28 @@ export function takeChest(): { n: number; id: string } | null {
   commit({ ...st, sandik: w });
   track("club_chest");
   return { n: CLUB_CHEST_TICKETS, id: `kulup-sandik-${w}` };
+}
+
+// ---- Aylık hediye kozmetik ----
+/** Üyeler her takvim ayında ücretli kozmetiklerden birini hediye seçer (kalıcıdır, üyelik bitse de kalır).
+ *  Deneme süresinde verilmez: ilk katılımdan 3 gün sonra açılır. */
+export const CLUB_GIFT_AFTER = 3 * DAY;
+const monthKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+export const giftReady = () =>
+  clubActive() && st.ilk > 0 && Date.now() - st.ilk >= CLUB_GIFT_AFTER && st.hediye !== monthKey();
+/** Deneme süresinde: hediyenin açılacağı zaman (değilse 0) */
+export const giftOpensAt = () =>
+  clubActive() && st.hediye !== monthKey() && Date.now() - st.ilk < CLUB_GIFT_AFTER ? st.ilk + CLUB_GIFT_AFTER : 0;
+export function useGiftReady(): boolean {
+  return useSyncExternalStore(subscribe, giftReady, giftReady);
+}
+/** Bu ayın hediyesini kullanır; kozmetiği vermek çağıranın işi (cosmetics.grantCosmetic). */
+export function takeGift(id: string): boolean {
+  if (!giftReady()) return false;
+  commit({ ...st, hediye: monthKey() });
+  track("club_gift", { id });
+  return true;
 }

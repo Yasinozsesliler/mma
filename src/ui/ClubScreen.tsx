@@ -26,7 +26,9 @@ import {
   openClub,
   restorePurchases,
   takeChest,
+  takeGift,
   useChestReady,
+  useGiftReady,
   useClub,
   useClubOpen,
   useClubPlans,
@@ -34,6 +36,10 @@ import {
 } from "../monetization";
 import type { ClubPlanId } from "../monetization/skus";
 import { Icon, type IconName } from "./components";
+import { giftPool, grantCosmetic, equip } from "../cosmetics";
+import { RARITY, rarityOf, type Cosmetic } from "../engine/cosmetics";
+import { Swatch } from "./LockerScreen";
+import { DEFAULT_LOOK } from "./FighterAvatar";
 import { C, F } from "./theme";
 
 const PKG = "com.yolmma.game";
@@ -73,6 +79,11 @@ const PERKS: { icon: IconName; t: () => string; d: () => string }[] = [
     d: () => L("Her hafta {0} Arena bileti", [CLUB_CHEST_TICKETS]),
   },
   {
+    icon: "gift",
+    t: () => L("Her ay 1 premium kozmetik hediye"),
+    d: () => L("Eldiven, şort, çerçeve ya da giriş efekti; seçtiğin hediye sende kalır"),
+  },
+  {
     icon: "check-decagram",
     t: () => L("Onaylı Dövüşçü işareti"),
     d: () => L("Arena'da ve sıralamada isminin yanında"),
@@ -108,34 +119,40 @@ export function ClubCard({
   const member = useClub();
   const plans = useClubPlans();
   const chest = useChestReady();
+  const gift = useGiftReady() && giftPool().length > 0;
   const [msg, setMsg] = useState("");
   if (member) {
-    if (!chest && !msg) return null;
+    if (!chest && !msg && !gift) return null;
     return (
-      <Pressable
-        onPress={() => {
-          const c = takeChest();
-          if (c && grantTickets(c.n, c.id)) {
-            sfx("cash");
-            setMsg(L("🎟️ Sandıktan {0} bilet çıktı!", [c.n]));
-          }
-        }}
-        style={({ pressed }) => [pressed && { opacity: 0.8 }]}
-      >
-        <LinearGradient colors={["#2b2108", "#120e04"]} style={st.card}>
-          <Icon name="treasure-chest" size={26} color={C.gold} />
-          <View style={{ flex: 1 }}>
-            <Text style={st.cardT}>
-              {msg || L("Haftalık Kulüp sandığın hazır")}
-            </Text>
-            {!msg ? (
-              <Text style={st.cardD}>
-                {L("Dokun ve {0} Arena biletini al", [CLUB_CHEST_TICKETS])}
-              </Text>
-            ) : null}
-          </View>
-        </LinearGradient>
-      </Pressable>
+      <View style={{ gap: 8 }}>
+        {chest || msg ? (
+          <Pressable
+            onPress={() => {
+              const c = takeChest();
+              if (c && grantTickets(c.n, c.id)) {
+                sfx("cash");
+                setMsg(L("🎟️ Sandıktan {0} bilet çıktı!", [c.n]));
+              }
+            }}
+            style={({ pressed }) => [pressed && { opacity: 0.8 }]}
+          >
+            <LinearGradient colors={["#2b2108", "#120e04"]} style={st.card}>
+              <Icon name="treasure-chest" size={26} color={C.gold} />
+              <View style={{ flex: 1 }}>
+                <Text style={st.cardT}>
+                  {msg || L("Haftalık Kulüp sandığın hazır")}
+                </Text>
+                {!msg ? (
+                  <Text style={st.cardD}>
+                    {L("Dokun ve {0} Arena biletini al", [CLUB_CHEST_TICKETS])}
+                  </Text>
+                ) : null}
+              </View>
+            </LinearGradient>
+          </Pressable>
+        ) : null}
+        {gift ? <GiftCard /> : null}
+      </View>
     );
   }
   const m = plans.aylik;
@@ -178,6 +195,94 @@ export function ClubCard({
         <Icon name="chevron-right" size={22} color={C.gold} />
       </LinearGradient>
     </Pressable>
+  );
+}
+
+/** Kulüp üyesine aylık hediye kozmetik: dokununca seçim penceresi açılır. */
+export function GiftCard() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Pressable onPress={() => setOpen(true)} style={({ pressed }) => [pressed && { opacity: 0.8 }]}>
+        <LinearGradient colors={["#2b2108", "#120e04"]} style={st.card}>
+          <Icon name="gift" size={26} color={C.gold} />
+          <View style={{ flex: 1 }}>
+            <Text style={st.cardT}>{L("Ayın Kulüp hediyesi hazır")}</Text>
+            <Text style={st.cardD}>{L("Dokun ve bir premium kozmetik seç")}</Text>
+          </View>
+          <Icon name="chevron-right" size={22} color={C.gold} />
+        </LinearGradient>
+      </Pressable>
+      {open ? <GiftPicker onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+const RANK = { efsane: 0, epik: 1, nadir: 2, siradan: 3 } as const;
+
+function GiftPicker({ onClose }: { onClose: () => void }) {
+  const insets = useSafeAreaInsets();
+  const [pool] = useState(() => giftPool().sort((a, b) => RANK[rarityOf(a)] - RANK[rarityOf(b)]));
+  const [sel, setSel] = useState<Cosmetic | null>(null);
+  const [done, setDone] = useState<Cosmetic | null>(null);
+  useEffect(() => {
+    track("club_gift_view", { n: pool.length });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const take = () => {
+    if (!sel || !takeGift(sel.id)) return;
+    grantCosmetic(sel.id);
+    equip(sel);
+    sfx("win");
+    setDone(sel);
+  };
+  return (
+    <Modal animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <View style={[st.root, { paddingTop: insets.top + 12 }]}>
+        <View style={st.giftHead}>
+          <Text style={st.giftTitle}>{done ? L("Hediyen dolabında!") : L("Ayın Kulüp hediyesi")}</Text>
+          <Pressable onPress={onClose} hitSlop={12}>
+            <Icon name="close" size={24} color={C.dim} />
+          </Pressable>
+        </View>
+        {done ? (
+          <View style={{ alignItems: "center", padding: 24, gap: 12 }}>
+            <Swatch x={done} look={DEFAULT_LOOK} />
+            <Text style={st.giftName}>{done.ad}</Text>
+            <Text style={st.cardD}>{L("Kuşandın. Üyeliğin bitse de bu kozmetik sende kalır.")}</Text>
+            <Pressable onPress={onClose} style={st.giftBtn}>
+              <Text style={st.giftBtnT}>{L("Tamam")}</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <>
+            <Text style={[st.cardD, { paddingHorizontal: 16 }]}>
+              {L("Her ay bir tane seçebilirsin. Seçtiğin kozmetik kalıcı olarak senin olur.")}
+            </Text>
+            <ScrollView contentContainerStyle={st.giftGrid}>
+              {pool.map((x) => {
+                const r = RARITY[rarityOf(x)];
+                const on = sel?.id === x.id;
+                return (
+                  <Pressable key={x.id} onPress={() => setSel(x)} style={[st.giftItem, { borderColor: on ? C.gold : r.renk + "55" }, on && { backgroundColor: "#2b2108" }]}>
+                    <Swatch x={x} look={DEFAULT_LOOK} />
+                    <Text style={st.giftItemT} numberOfLines={1}>
+                      {x.ad}
+                    </Text>
+                    <Text style={[st.giftItemR, { color: r.renk }]}>{r.ad()}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <View style={{ padding: 16, paddingBottom: insets.bottom + 16 }}>
+              <Pressable disabled={!sel} onPress={take} style={[st.giftBtn, !sel && { opacity: 0.4 }]}>
+                <Text style={st.giftBtnT}>{sel ? L("{0} benim olsun", [sel.ad]) : L("Bir kozmetik seç")}</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
+      </View>
+    </Modal>
   );
 }
 
@@ -469,6 +574,15 @@ function Perks() {
 
 const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
+  giftHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, marginBottom: 8 },
+  giftTitle: { color: C.gold, fontFamily: F.display, fontSize: 22, letterSpacing: 0.5 },
+  giftName: { color: C.text, fontFamily: F.display, fontSize: 20 },
+  giftGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, padding: 16, justifyContent: "space-between" },
+  giftItem: { width: "31%", alignItems: "center", borderWidth: 1.5, borderRadius: 10, paddingVertical: 8, backgroundColor: C.card },
+  giftItemT: { color: C.text, fontFamily: F.semi, fontSize: 12, marginTop: 4, maxWidth: "92%" },
+  giftItemR: { fontFamily: F.semi, fontSize: 10.5 },
+  giftBtn: { backgroundColor: C.gold, borderRadius: 10, paddingVertical: 14, paddingHorizontal: 22, alignItems: "center" },
+  giftBtnT: { color: "#1f1605", fontFamily: F.display, fontSize: 16, letterSpacing: 0.5 },
   head: { alignItems: "center", paddingBottom: 18 },
   close: { position: "absolute", right: 16, zIndex: 2 },
   crown: {

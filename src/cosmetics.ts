@@ -1,7 +1,7 @@
 // Kozmetik durumu: kuşanılanlar ve oynayarak açılanlar (cihazda, tüm kariyerler için ortak).
 import { useSyncExternalStore } from 'react';
-import { cosmeticById, COSMETICS, DEFAULT_EQUIP, earnedNow, isUnlocked, type Cosmetic, type CosSlot, type UnlockCtx } from './engine/cosmetics';
-import { owns, useOwned } from './monetization/premium';
+import { cosmeticById, COSMETICS, DEFAULT_EQUIP, earnedNow, isPaidCosmetic, isUnlocked, type Cosmetic, type CosSlot, type UnlockCtx } from './engine/cosmetics';
+import { owns, ownsForever, useOwned } from './monetization/premium';
 import { ALL_SKUS } from './monetization/skus';
 import { getPref, setPref } from './prefs';
 import './customKit';
@@ -120,3 +120,10 @@ export function walkoutNow() {
 
 export const newCount = () => state.yeni.length;
 export const ALL_COSMETICS = COSMETICS;
+
+/** Kulüp aylık hediyesi için seçilebilecekler: kalıcı olarak sahip olunmayan ücretli eldiven, şort, çerçeve ve giriş efektleri. */
+export function giftPool(): Cosmetic[] {
+  const forever = new Set(ALL_SKUS.filter(ownsForever));
+  const acik = new Set(state.acik);
+  return COSMETICS.filter((x) => ['eldiven', 'sort', 'cerceve', 'efekt'].includes(x.slot) && isPaidCosmetic(x) && !x.bolge && !isUnlocked(x, acik, forever));
+}

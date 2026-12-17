@@ -1,6 +1,6 @@
 // Web: reklam ve satın alma yok (web sürümü tamamen ücretsiz ve reklamsız). Arayüz yerel sürümle aynıdır.
 export { hasAll, isAdFree, isPremium, owns, ownsForever, useAdFree, useOwned, usePremium } from './premium';
-export { chestReady, clubActive, clubAvailable, closeClub, CLUB_CHEST_TICKETS, CLUB_DAILY_TICKETS, maybeOfferClub, openClub, takeChest, useChestReady, useClub, useClubOpen, useClubPlans, type ClubPlan } from './club';
+export { chestReady, clubActive, clubAvailable, closeClub, CLUB_CHEST_TICKETS, CLUB_DAILY_TICKETS, maybeOfferClub, openClub, takeChest, useChestReady, giftReady, giftOpensAt, takeGift, useGiftReady, useClub, useClubOpen, useClubPlans, type ClubPlan } from './club';
 
 export const MONETIZATION = false;
 export const PURCHASES = false;

@@ -22,7 +22,7 @@ import { noteRewardedWatched } from './offers';
 import { noteAdShown } from './upsell';
 import { hourActive } from './hour';
 export { hasAll, isAdFree, isPremium, owns, ownsForever, useAdFree, useOwned, usePremium } from './premium';
-export { chestReady, clubActive, clubAvailable, closeClub, CLUB_CHEST_TICKETS, CLUB_DAILY_TICKETS, maybeOfferClub, openClub, takeChest, useChestReady, useClub, useClubOpen, useClubPlans, type ClubPlan } from './club';
+export { chestReady, clubActive, clubAvailable, closeClub, CLUB_CHEST_TICKETS, CLUB_DAILY_TICKETS, maybeOfferClub, openClub, takeChest, useChestReady, giftReady, giftOpensAt, takeGift, useGiftReady, useClub, useClubOpen, useClubPlans, type ClubPlan } from './club';
 
 /** Bu platformda reklam ve satın alma var mı? */
 export const MONETIZATION = true;
