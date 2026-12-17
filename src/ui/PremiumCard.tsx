@@ -276,6 +276,7 @@ const OFFER_TEXT: Record<OfferReason, () => [string, string]> = {
   efsane: () => [L("BÜTÜN EFSANE YOLLARI"), L("Şampiyon Paketi ile {0} efsanenin kariyerinin tamamı açılır: her birinin büyük maçlarını yeniden yaz.", [CORE_LEGEND_IDS.length])],
   studyo: () => [L("HAYALÎ MAÇ STÜDYOSU"), L("İstediğin iki dövüşçüyü kafese koy, maçı izle. Şampiyon Paketi ile açılır, 10 Efsanem yuvasıyla birlikte.")],
   tasarim: () => [L("DÖVÜŞÇÜNÜ TASARLA"), L("Şort, kemer, saç rengi, dövme ve maç afişi: Şampiyon Paketi ile dövüşçün tamamen senin olur.")],
+  analist: () => [L("PİYASA ANALİSTİ"), L("Gelecek haftanın büyük piyasa hareketlerini önceden gör, yatırımlarını ona göre yap. Bütün Şampiyon Paketi ayrıcalıklarıyla birlikte, tek seferlik alım.")],
   onayli: () => [L("ŞAMPİYON ROZETİ"), L("Sosyal medyada isminin yanında altın Şampiyon rozeti, premium fotoğraf filtreleri ve bütün Şampiyon Paketi ayrıcalıkları. Tek seferlik alım.")],
   reklamsiz: () => [L("REKLAMSIZ OYUN"), L("Geçiş reklamları kalkar, bütün ödüller reklam izlemeden anında gelir. Tek seferlik alım, abonelik yok.")],
   sezon: () => [L("SEZON BİTMEK ÜZERE"), L("Şampiyon sırasındaki ödüller sezonla birlikte kaybolacak. Şampiyon Paketi ile hepsini şimdi al.")],

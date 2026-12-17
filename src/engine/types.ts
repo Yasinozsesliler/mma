@@ -734,6 +734,8 @@ export interface GameState {
   /** İşletme gelirinin ödüllü reklamla ikiye katlandığı kampanya: bitiş haftası ve başlangıç haftası */
   isKatla?: { bitis: number; son: number };
   yatirimlar?: { id: string; deger: number; anapara: number }[];
+  /** Piyasa: her yatırım aracının haftalık fiyat geçmişi (100'den başlar, son 26 hafta), son piyasa haberi ve bir sonraki haftanın beklenen olayı */
+  piyasa?: { fiyat: Record<string, number[]>; haber?: { id: string; metin: string; hafta: number }; sonraki?: { id: string; etki: number } };
   kemerler?: Belt[];
   /** UCC eleme maçını kazandı: sıradaki maç kemer maçı */
   eleme?: boolean;

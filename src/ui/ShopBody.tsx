@@ -7,7 +7,7 @@ import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'rea
 import { CatalogPanel } from './CatalogPanel';
 import { money } from '../engine/career';
 import { VACATIONS } from '../engine/gyms';
-import { buy, fightItemMods, itemBonusTotal, itemEffects, ITEM_STAT_CAP, ITEM_TOTAL_CAP, outclassed, owns, SHOP, takeVacation, type ShopCategory, type ShopItem } from '../engine/shop';
+import { buy, fightItemMods, itemBonusTotal, itemEffects, ITEM_STAT_CAP, ITEM_TOTAL_CAP, outclassed, owns, SHOP, takeVacation, type Brans, type ShopCategory, type ShopItem } from '../engine/shop';
 import { STAT_LABELS } from '../engine/types';
 import type { GameState } from '../engine/types';
 import { Card, Icon, OctIcon, P, Pill, SLANT, type IconName } from './components';
@@ -27,6 +27,17 @@ const SUBS: [NonNullable<ShopItem['alt']>, string, IconName][] = [
   ['moda', L('MODA'), 'hanger'],
   ['tasit', L("TAŞIT"), 'airplane'],
   ['diger', L("DİĞER"), 'palette'],
+];
+
+const BRANS: [Brans | 'hepsi', string, IconName][] = [
+  ['hepsi', L("TÜMÜ"), 'view-grid'],
+  ['boks', L("BOKS"), 'boxing-glove'],
+  ['muaythai', L("MUAY THAI"), 'shield-half-full'],
+  ['gures', L("GÜREŞ"), 'human-handsdown'],
+  ['bjj', L("BJJ"), 'karate'],
+  ['mma', 'MMA', 'fence'],
+  ['koruma', L("KORUMA"), 'shield-account'],
+  ['performans', L("PERFORMANS"), 'kettlebell'],
 ];
 
 /** Ekipman ve Yaşam ürünleri, Sepet/Arabalar gibi iki sütunlu açık kartlar; dokununca ayrıntı penceresi. */
@@ -155,8 +166,9 @@ export type ShopTab = Tab;
 /** Bir alışveriş uygulamasının içeriği (telefonun içinde açılır; başlık ve bakiye telefon uygulamasında). */
 export function ShopBody({ s, act, tab }: { s: GameState; act: Act; tab: Tab }) {
   const [alt, setAlt] = useState<NonNullable<ShopItem['alt']>>('ev');
+  const [brans, setBrans] = useState<Brans | 'hepsi'>('hepsi');
   const [msg, setMsg] = useState<string | null>(null);
-  const items = SHOP.filter((i) => i.kategori === tab && (tab !== 'yasam' || (i.alt ?? 'diger') === alt)).sort((a, b) => a.fiyat - b.fiyat);
+  const items = SHOP.filter((i) => i.kategori === tab && (tab !== 'yasam' || (i.alt ?? 'diger') === alt) && (tab !== 'ekipman' || brans === 'hepsi' || i.brans === brans)).sort((a, b) => a.fiyat - b.fiyat);
   return (
     <View>
       {msg ? (
@@ -176,6 +188,16 @@ export function ShopBody({ s, act, tab }: { s: GameState; act: Act; tab: Tab }) 
             {L("\nBir istatistiğe en fazla +{0}, toplamda en fazla +{1} ekipman bonusu gelir.", [ITEM_STAT_CAP, ITEM_TOTAL_CAP])}
           </Text>
         </View>
+      ) : null}
+      {tab === 'ekipman' ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={sh.subs} style={{ marginBottom: 12 }}>
+          {BRANS.map(([k, l, ic]) => (
+            <Pressable key={k} onPress={() => setBrans(k)} style={[sh.sub, brans === k && sh.subOn]}>
+              <Icon name={ic} size={14} color={brans === k ? '#1f1605' : C.dim} />
+              <Text style={[sh.subText, brans === k && { color: '#1f1605' }]}>{l}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
       ) : null}
       {tab === 'yasam' ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={sh.subs} style={{ marginBottom: 12 }}>

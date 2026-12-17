@@ -16,6 +16,7 @@ import type { GameState, Stats } from './types';
 import { catAsShopItem } from './catalog';
 
 export type ShopCategory = 'ekipman' | 'yasam';
+export type Brans = 'boks' | 'muaythai' | 'gures' | 'bjj' | 'mma' | 'koruma' | 'performans';
 
 export interface ShopItem {
   id: string;
@@ -45,23 +46,63 @@ export interface ShopItem {
   gelir?: number;
   /** Görsel: araba modeli ya da ev tipi */
   art?: { kind: 'car' | 'house' | 'obj' | 'watch'; model: string; color?: string };
+  /** Ekipman branşı (mağazada sekme) */
+  brans?: Brans;
   /** Yaşam alt kategorisi */
   alt?: 'ev' | 'araba' | 'saat' | 'teknoloji' | 'moda' | 'tasit' | 'diger';
 }
 
 export const SHOP: ShopItem[] = [
   // ---- Ekipman ----
-  { id: 'eldiven1', ad: L("Antrenman Eldiveni"), kategori: 'ekipman', grup: 'eldiven', seviye: 1, fiyat: 900, ikon: 'boxing-glove', aciklama: L("Salonun yırtık eldivenlerinden kurtul."), dovus: { vurus: 1 } , art: { kind: 'obj', model: 'eldiven', color: '#8a8f99' } },
-  { id: 'eldiven2', ad: L("Pro Sparring Eldiveni"), kategori: 'ekipman', grup: 'eldiven', seviye: 2, fiyat: 7500, ikon: 'boxing-glove', aciklama: L("Deri, el yapımı dolgu. Yumruklarını sakınmadan çalışırsın."), dovus: { vurus: 1, hiz: 1 } , art: { kind: 'obj', model: 'eldiven', color: '#e63946' } },
-  { id: 'eldiven3', ad: L("Elit Japon Eldiveni"), kategori: 'ekipman', grup: 'eldiven', seviye: 3, fiyat: 48000, ikon: 'boxing-glove', aciklama: L("Şampiyonların tercihi. Kusursuz bilek desteği."), dovus: { vurus: 2, hiz: 1 } , art: { kind: 'obj', model: 'eldiven', color: '#1b1e24' } },
-  { id: 'eldiven4', ad: L("Altın Kaplama İmza Eldiveni"), kategori: 'ekipman', grup: 'eldiven', seviye: 4, fiyat: 280000, ikon: 'boxing-glove', aciklama: L("Senin adına özel üretim. Hem güç hem gösteriş."), dovus: { vurus: 3, hiz: 1 }, populerlik: 3 , art: { kind: 'obj', model: 'eldiven', color: '#f2c14e' } },
-  { id: 'dislik', ad: L("Özel Kalıp Dişlik"), kategori: 'ekipman', fiyat: 1800, ikon: 'shield-check', aciklama: L("Diş hekimi yapımı. Darbeyi daha iyi emer."), dovus: { cene: 1 } , art: { kind: 'obj', model: 'dislik', color: '#3a86ff' } },
-  { id: 'ayakkabi', ad: L("Güreş Ayakkabısı"), kategori: 'ekipman', fiyat: 4200, ikon: 'shoe-sneaker', aciklama: L("Minderde kaymayan taban, daha iyi dalış."), dovus: { gures: 1 } , art: { kind: 'obj', model: 'ayakkabi', color: '#e63946' } },
-  { id: 'kimono', ad: L("Premium BJJ Kimonosu"), kategori: 'ekipman', fiyat: 5500, ikon: 'karate', aciklama: L("Gi’de daha çok saat = daha iyi yer oyunu."), dovus: { yer: 1 } , art: { kind: 'obj', model: 'kimono', color: '#f4f1ea' } },
-  { id: 'maske', ad: L("İrtifa Antrenman Maskesi"), kategori: 'ekipman', fiyat: 11000, ikon: 'gas-cylinder', aciklama: L("Nefesini zorlar, ciğerlerini genişletir."), dovus: { kondisyon: 2 } , art: { kind: 'obj', model: 'maske', color: '#e63946' } },
-  { id: 'kask', ad: L("Sparring Kaskı ve Koruyucular"), kategori: 'ekipman', fiyat: 3000, ikon: 'hard-hat', aciklama: L("Kampta sakatlanma riski %30 azalır."), sakatlikRiski: 0.7 , art: { kind: 'obj', model: 'kask', color: '#e63946' } },
-  { id: 'analiz', ad: L("Video Analiz Yazılımı"), kategori: 'ekipman', fiyat: 38000, ikon: 'monitor-eye', aciklama: L("Rakiplerini kare kare incele."), dovus: { iq: 2 } , art: { kind: 'obj', model: 'analiz', color: '#3ecf7a' } },
-  { id: 'kriyo', ad: L("Kriyoterapi Kabini"), kategori: 'ekipman', fiyat: 220000, ikon: 'snowflake', aciklama: L("Elit toparlanma. Kondisyon ve iyileşme artar."), dovus: { kondisyon: 1 }, dinlenme: 0.25 , art: { kind: 'obj', model: 'kriyo', color: '#9be3f5' } },
+  { id: 'eldiven1', brans: 'boks', ad: L("Antrenman Eldiveni"), kategori: 'ekipman', grup: 'eldiven', seviye: 1, fiyat: 900, ikon: 'boxing-glove', aciklama: L("Salonun yırtık eldivenlerinden kurtul."), dovus: { vurus: 1 } , art: { kind: 'obj', model: 'eldiven', color: '#8a8f99' } },
+  { id: 'eldiven2', brans: 'boks', ad: L("Pro Sparring Eldiveni"), kategori: 'ekipman', grup: 'eldiven', seviye: 2, fiyat: 7500, ikon: 'boxing-glove', aciklama: L("Deri, el yapımı dolgu. Yumruklarını sakınmadan çalışırsın."), dovus: { vurus: 1, hiz: 1 } , art: { kind: 'obj', model: 'eldiven', color: '#e63946' } },
+  { id: 'eldiven3', brans: 'boks', ad: L("Elit Japon Eldiveni"), kategori: 'ekipman', grup: 'eldiven', seviye: 3, fiyat: 48000, ikon: 'boxing-glove', aciklama: L("Şampiyonların tercihi. Kusursuz bilek desteği."), dovus: { vurus: 2, hiz: 1 } , art: { kind: 'obj', model: 'eldiven', color: '#1b1e24' } },
+  { id: 'eldiven4', brans: 'boks', ad: L("Altın Kaplama İmza Eldiveni"), kategori: 'ekipman', grup: 'eldiven', seviye: 4, fiyat: 280000, ikon: 'boxing-glove', aciklama: L("Senin adına özel üretim. Hem güç hem gösteriş."), dovus: { vurus: 3, hiz: 1 }, populerlik: 3 , art: { kind: 'obj', model: 'eldiven', color: '#f2c14e' } },
+  { id: 'dislik', brans: 'koruma', ad: L("Özel Kalıp Dişlik"), kategori: 'ekipman', fiyat: 1800, ikon: 'shield-check', aciklama: L("Diş hekimi yapımı. Darbeyi daha iyi emer."), dovus: { cene: 1 } , art: { kind: 'obj', model: 'dislik', color: '#3a86ff' } },
+  { id: 'ayakkabi', brans: 'gures', ad: L("Güreş Ayakkabısı"), kategori: 'ekipman', grup: 'gures_ayakkabi', seviye: 1, fiyat: 4200, ikon: 'shoe-sneaker', aciklama: L("Minderde kaymayan taban, daha iyi dalış."), dovus: { gures: 1 } , art: { kind: 'obj', model: 'ayakkabi', color: '#e63946' } },
+  { id: 'kimono', brans: 'bjj', ad: L("Premium BJJ Kimonosu"), kategori: 'ekipman', grup: 'gi', seviye: 2, fiyat: 9500, ikon: 'karate', aciklama: L("Gi’de daha çok saat = daha iyi yer oyunu."), dovus: { yer: 2 } , art: { kind: 'obj', model: 'kimono', color: '#f4f1ea' } },
+  { id: 'maske', brans: 'performans', ad: L("İrtifa Antrenman Maskesi"), kategori: 'ekipman', fiyat: 11000, ikon: 'gas-cylinder', aciklama: L("Nefesini zorlar, ciğerlerini genişletir."), dovus: { kondisyon: 2 } , art: { kind: 'obj', model: 'maske', color: '#e63946' } },
+  { id: 'kask', brans: 'koruma', ad: L("Sparring Kaskı ve Koruyucular"), kategori: 'ekipman', fiyat: 3000, ikon: 'hard-hat', aciklama: L("Kampta sakatlanma riski %30 azalır."), sakatlikRiski: 0.7 , art: { kind: 'obj', model: 'kask', color: '#e63946' } },
+  { id: 'analiz', brans: 'performans', ad: L("Video Analiz Yazılımı"), kategori: 'ekipman', fiyat: 38000, ikon: 'monitor-eye', aciklama: L("Rakiplerini kare kare incele."), dovus: { iq: 2 } , art: { kind: 'obj', model: 'analiz', color: '#3ecf7a' } },
+  { id: 'kriyo', brans: 'performans', ad: L("Kriyoterapi Kabini"), kategori: 'ekipman', fiyat: 220000, ikon: 'snowflake', aciklama: L("Elit toparlanma. Kondisyon ve iyileşme artar."), dovus: { kondisyon: 1 }, dinlenme: 0.25 , art: { kind: 'obj', model: 'kriyo', color: '#9be3f5' } },
+
+  // ---- Boks ----
+  { id: 'bandaj', brans: 'boks', ad: L("El Bandajı (4,5 m)"), kategori: 'ekipman', fiyat: 150, ikon: 'bandage', aciklama: L("Bilekleri ve el kemiklerini sarar. Her salonun ilk dersi."), sakatlikRiski: 0.95 },
+  { id: 'lapa', brans: 'boks', ad: L("Lapa ve Odak Eldiveni Seti"), kategori: 'ekipman', fiyat: 2600, ikon: 'target', aciklama: L("Hocanla kombinasyon çalış. Ellerin hızlanır."), dovus: { hiz: 1 } },
+  { id: 'boks_ayakkabi', brans: 'boks', ad: L("Boks Ayakkabısı"), kategori: 'ekipman', fiyat: 2400, ikon: 'shoe-sneaker', aciklama: L("İnce taban, bileği saran bağcık. Ayak oyunun hafifler."), dovus: { hiz: 1 } },
+  { id: 'boks_sort', brans: 'boks', ad: L("Saten Boks Şortu"), kategori: 'ekipman', fiyat: 850, ikon: 'hanger', aciklama: L("Adın belinde işli. Ringe çıkarken giydiğin ilk şey."), motivasyon: 1, populerlik: 1 },
+  { id: 'kum_torbasi', brans: 'boks', ad: L("Ağır Kum Torbası (40 kg)"), kategori: 'ekipman', fiyat: 5200, ikon: 'boxing-glove', aciklama: L("Evde her akşam üç raunt. Yumruklarına ağırlık gelir."), dovus: { vurus: 1 } },
+  // ---- Muay Thai / Kick Boks ----
+  { id: 'mt_eldiven', brans: 'muaythai', ad: L("Muay Thai Eldiveni (10 oz)"), kategori: 'ekipman', fiyat: 3800, ikon: 'boxing-glove', aciklama: L("Avucu esnek, klinçte rahat tutuş sağlar."), dovus: { gures: 1 } },
+  { id: 'tekmelik1', brans: 'muaythai', ad: L("Bez Kaval Koruyucu"), kategori: 'ekipman', grup: 'tekmelik', seviye: 1, fiyat: 1100, ikon: 'shield-half-full', aciklama: L("Kaval kemiğini korur. Tekme sparringinin olmazsa olmazı."), sakatlikRiski: 0.92 },
+  { id: 'tekmelik2', brans: 'muaythai', ad: L("Deri Muay Thai Tekmeliği"), kategori: 'ekipman', grup: 'tekmelik', seviye: 2, fiyat: 6500, ikon: 'shield-half-full', aciklama: L("Ayak üstünü de kapatan kalın deri. Sert tekmeyi rahat çalışırsın."), sakatlikRiski: 0.85, dovus: { vurus: 1 } },
+  { id: 'thai_pao', brans: 'muaythai', ad: L("Thai Pao (Tekme Yastığı) Seti"), kategori: 'ekipman', fiyat: 4800, ikon: 'target', aciklama: L("Ön kola bağlanan kalın yastıklar. Dirsek, diz, tekme hepsi tutulur."), dovus: { kondisyon: 1 } },
+  { id: 'mt_sort', brans: 'muaythai', ad: L("Muay Thai Şortu"), kategori: 'ekipman', fiyat: 900, ikon: 'hanger', aciklama: L("Geniş paça, yüksek bel. Tekmeler serbest kalır."), motivasyon: 1 },
+  { id: 'mongkol', brans: 'muaythai', ad: L("Mongkol ve Prajied"), kategori: 'ekipman', fiyat: 2500, ikon: 'flower-poppy', aciklama: L("Geleneksel baş bandı ve kol bağı. Hocandan alınca anlamı büyük."), motivasyon: 2, populerlik: 1 },
+  // ---- Güreş ----
+  { id: 'gures_mayo', brans: 'gures', ad: L("Güreş Mayosu"), kategori: 'ekipman', fiyat: 1100, ikon: 'human-handsdown', aciklama: L("Tek parça, vücudu saran mayo. Tutacak yer bırakmaz."), motivasyon: 1 },
+  { id: 'ayakkabi2', brans: 'gures', ad: L("Pro Güreş Ayakkabısı"), kategori: 'ekipman', grup: 'gures_ayakkabi', seviye: 2, fiyat: 9500, ikon: 'shoe-sneaker', aciklama: L("Tek parça kauçuk taban, bileği kilitleyen bağcık. Dalışların patlar."), dovus: { gures: 1, hiz: 1 } },
+  { id: 'kulak', brans: 'gures', ad: L("Güreş Kulak Koruyucu"), kategori: 'ekipman', fiyat: 800, ikon: 'ear-hearing', aciklama: L("Karnabahar kulağa geçit yok."), sakatlikRiski: 0.95 },
+  { id: 'minder', brans: 'gures', ad: L("Ev Güreş Minderi"), kategori: 'ekipman', fiyat: 18000, ikon: 'grid', aciklama: L("Garajda kendi minderin. Dalış ve sprawl her gün."), dovus: { gures: 1 } },
+  // ---- BJJ / Grappling ----
+  { id: 'gi1', brans: 'bjj', ad: L("Başlangıç BJJ Kimonosu"), kategori: 'ekipman', grup: 'gi', seviye: 1, fiyat: 1600, ikon: 'karate', aciklama: L("Kalın pamuk, beyaz kuşak. Herkes buradan başlar."), dovus: { yer: 1 } },
+  { id: 'rash1', brans: 'bjj', ad: L("Uzun Kollu Rashguard"), kategori: 'ekipman', grup: 'rash', seviye: 1, fiyat: 1300, ikon: 'tshirt-crew', aciklama: L("Sürtünmeyi ve cilt enfeksiyonunu önler."), sakatlikRiski: 0.95 },
+  { id: 'rash2', brans: 'bjj', ad: L("Kompresyon Rashguard ve Spats Seti"), kategori: 'ekipman', grup: 'rash', seviye: 2, fiyat: 4200, ikon: 'tshirt-crew', aciklama: L("Kas titreşimini azaltır, toparlanmayı hızlandırır."), sakatlikRiski: 0.93, dinlenme: 0.04 },
+  { id: 'nogi_sort', brans: 'bjj', ad: L("No-Gi Grappling Şortu"), kategori: 'ekipman', fiyat: 750, ikon: 'hanger', aciklama: L("Cebi, düğmesi yok. Ayak kilidine takılmaz."), motivasyon: 1 },
+  { id: 'manken', brans: 'bjj', ad: L("Grappling Mankeni"), kategori: 'ekipman', fiyat: 14000, ikon: 'human-male', aciklama: L("Partner yokken de guard pas ve submission tekrarı."), dovus: { yer: 1 } },
+  // ---- MMA ----
+  { id: 'mma_eldiven1', brans: 'mma', ad: L("MMA Sparring Eldiveni (7 oz)"), kategori: 'ekipman', grup: 'mma_eldiven', seviye: 1, fiyat: 2200, ikon: 'boxing-glove', aciklama: L("Parmaklar açık, dolgu kalın. Hem vurur hem tutarsın."), dovus: { vurus: 1 } },
+  { id: 'mma_eldiven2', brans: 'mma', ad: L("Pro MMA Müsabaka Eldiveni (4 oz)"), kategori: 'ekipman', grup: 'mma_eldiven', seviye: 2, fiyat: 14000, ikon: 'boxing-glove', aciklama: L("Organizasyonların kullandığı ince dolgu. Kafeste hissettiğin eldiven."), dovus: { vurus: 1, yer: 1 } },
+  { id: 'mma_sort', brans: 'mma', ad: L("MMA Şortu"), kategori: 'ekipman', fiyat: 1000, ikon: 'hanger', aciklama: L("Yanı yırtmaçlı, esnek kumaş. Tekme de atarsın güreş de."), motivasyon: 1 },
+  { id: 'kafes', brans: 'mma', ad: L("Ev Antrenman Kafesi"), kategori: 'ekipman', fiyat: 650000, ikon: 'fence', aciklama: L("Kendi kafesin. Duvar güreşi ve kafes kontrolü her gün."), dovus: { gures: 1, yer: 1 }, motivasyon: 2, populerlik: 2 },
+  // ---- Koruma ----
+  { id: 'kasik', brans: 'koruma', ad: L("Kasık Koruyucu"), kategori: 'ekipman', fiyat: 600, ikon: 'shield-account', aciklama: L("Yanlış bir dizin bedeli ağır olur."), sakatlikRiski: 0.95 },
+  { id: 'dizlik', brans: 'koruma', ad: L("Diz ve Dirsek Destek Seti"), kategori: 'ekipman', fiyat: 900, ikon: 'arm-flex', aciklama: L("Eklemleri ısıtır, minderde darbeyi azaltır."), sakatlikRiski: 0.95 },
+  // ---- Performans ve toparlanma ----
+  { id: 'ip', brans: 'performans', ad: L("Rulmanlı Atlama İpi"), kategori: 'ekipman', fiyat: 350, ikon: 'jump-rope', aciklama: L("Her antrenmanın ilk on dakikası. Ayakların ve nefesin açılır."), dovus: { kondisyon: 1 } },
+  { id: 'kettlebell', brans: 'performans', ad: L("Kettlebell ve Dambıl Seti"), kategori: 'ekipman', fiyat: 2800, ikon: 'kettlebell', aciklama: L("Patlayıcı güç ve dayanıklılık için evde kuvvet seti."), dovus: { kondisyon: 1 } },
+  { id: 'masaj', brans: 'performans', ad: L("Masaj Tabancası"), kategori: 'ekipman', fiyat: 2500, ikon: 'vibrate', aciklama: L("Sert antrenmandan sonra kasları gevşetir."), dinlenme: 0.05 },
+  { id: 'sauna_seti', brans: 'performans', ad: L("Kilo Kesme Seti"), kategori: 'ekipman', fiyat: 1500, ikon: 'hot-tub', aciklama: L("Sauna kıyafeti, tartı ve elektrolit. Tartıya güvenle çık."), kilo: 0.04 },
 
   // ---- Yaşam ----
   { id: 'konsol', ad: L("Oyun Konsolu"), kategori: 'yasam', fiyat: 600, ikon: 'controller-classic', aciklama: L("Kamp arası kafa dağıtmak için. Dinlenme biraz daha verimli."), dinlenme: 0.08 , art: { kind: 'obj', model: 'konsol', color: '#3a86ff' }, alt: 'teknoloji' },

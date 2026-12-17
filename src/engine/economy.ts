@@ -2,7 +2,7 @@
 // Bilinçli olarak character.ts'i içe aktarmaz; advanceWeeks buradan beslenir.
 import { L, LOC } from '../i18n';
 import { gymTick } from './academy';
-import { clamp, noise } from './rng';
+import { chance, clamp, noise, pick } from './rng';
 import { nightTick } from './nightlifeCore';
 import { petTick, weeklyPetCost } from './pets';
 import { weeklyStaffCost } from './staff';
@@ -29,7 +29,10 @@ export const BUSINESSES: BusinessDef[] = [
   { id: 'giyim', ad: L("Giyim Markası"), aciklama: L("Tişört, şort, eşofman. Taraftarlar senin logonu giyer."), ikon: 'tshirt-crew', fiyat: 60000, haftalik: 900, populerlikEtkisi: true, seviyeAdlari: [L("Online mağaza"), L("Butik"), L("AVM mağazası"), L("Ülke çapı"), L("Uluslararası")] },
   { id: 'galeri', ad: L("Oto Galeri"), aciklama: L("Lüks ikinci el araçlar. Ünlüler senden alır."), ikon: 'car-estate', fiyat: 250000, haftalik: 3000, populerlikEtkisi: false, seviyeAdlari: [L("Küçük galeri"), L("Galeri"), L("Plaza"), L("Bayilik"), L("Otomotiv grubu")] },
   { id: 'restoran', ad: L("Steakhouse Restoran"), aciklama: L("Dövüş gecelerinde dolup taşan bir et restoranı."), ikon: 'silverware-fork-knife', fiyat: 400000, haftalik: 4800, populerlikEtkisi: true, seviyeAdlari: [L("Tek restoran"), L("İkinci şube"), L("Şehir zinciri"), L("Ülke zinciri"), L("Uluslararası zincir")] },
+  { id: 'podcast', ad: L("Podcast Stüdyosu"), aciklama: L("Haftada bir yayın, konuk dövüşçüler. Sponsorlar sıraya girer."), ikon: 'microphone-variant', fiyat: 120000, haftalik: 1700, populerlikEtkisi: true, seviyeAdlari: [L("Ev stüdyosu"), L("Profesyonel stüdyo"), L("Canlı yayın seti"), L("Medya şirketi"), L("Yayın ağı")] },
+  { id: 'espor', ad: L("E-spor Takımı"), aciklama: L("Dövüş oyunlarında yarışan bir takım. Gençler seni oradan tanır."), ikon: 'controller-classic', fiyat: 320000, haftalik: 3800, populerlikEtkisi: true, seviyeAdlari: [L("Amatör kadro"), L("Profesyonel kadro"), L("Lig takımı"), L("Şampiyon kadro"), L("Global organizasyon")] },
   { id: 'otel', ad: L("Butik Otel"), aciklama: L("Sahilde bir otel. Yaz sezonunda para basar."), ikon: 'bed-king', fiyat: 1500000, haftalik: 16000, populerlikEtkisi: false, seviyeAdlari: [L("Butik otel"), L("Resort"), L("Otel zinciri"), L("Tatil köyü"), L("Otel imparatorluğu")] },
+  { id: 'organizasyon', ad: L("Dövüş Organizasyonu"), aciklama: L("Kendi dövüş gecelerini düzenle. Bilet, yayın hakkı, sponsor: hepsi senin."), ikon: 'trophy', fiyat: 4000000, haftalik: 38000, populerlikEtkisi: true, seviyeAdlari: [L("Yerel gece"), L("Bölgesel lig"), L("Ulusal organizasyon"), L("Kıta organizasyonu"), L("Dünya organizasyonu")] },
 ];
 
 export const MAX_LEVEL = 5;
@@ -88,11 +91,35 @@ export interface InvestDef {
 
 export const INVESTMENTS: InvestDef[] = [
   { id: 'tahvil', ad: L("Devlet Tahvili"), aciklama: L("Sıkıcı ama güvenli. Kaybetmezsin, çok da kazanmazsın."), ikon: 'bank', ortalama: 0.0012, oynaklik: 0, risk: L("Düşük") },
+  { id: 'doviz', ad: L("Döviz Hesabı"), aciklama: L("Paranı dolarda tut. Yavaş ama istikrarlı."), ikon: 'currency-usd', ortalama: 0.0016, oynaklik: 0.008, risk: L("Düşük") },
+  { id: 'altin', ad: L("Altın"), aciklama: L("Kriz anlarında güvenli liman. Borsa düşerken çoğu zaman yükselir."), ikon: 'gold', ortalama: 0.0019, oynaklik: 0.014, risk: L("Düşük") },
   { id: 'gayrimenkul', ad: L("Gayrimenkul Fonu"), aciklama: L("Kira gelirleri ve yavaş değer artışı."), ikon: 'home-city', ortalama: 0.0022, oynaklik: 0.006, risk: L("Düşük") },
   { id: 'borsa', ad: L("Borsa Endeksi"), aciklama: L("Uzun vadede büyür, kısa vadede sallanır."), ikon: 'chart-line', ortalama: 0.0028, oynaklik: 0.025, risk: L("Orta") },
+  { id: 'kulup', ad: L("Spor Kulübü Hissesi"), aciklama: L("Taraftarı bol bir kulübün hissesi. Kupa haftalarında uçar, kötü sezonda düşer."), ikon: 'soccer', ortalama: 0.003, oynaklik: 0.04, risk: L("Orta") },
   { id: 'teknoloji', ad: L("Teknoloji Hisseleri"), aciklama: L("Büyük kazanç potansiyeli, sert düşüşler."), ikon: 'chip', ortalama: 0.004, oynaklik: 0.05, risk: L("Yüksek") },
+  { id: 'girisim', ad: L("Girişim Fonu"), aciklama: L("Yeni kurulan şirketlere ortak ol. Çoğu batar, biri her şeyi kurtarır."), ikon: 'rocket-launch', ortalama: 0.005, oynaklik: 0.07, risk: L("Yüksek") },
   { id: 'kripto', ad: L("Kripto Para"), aciklama: L("Bir gecede ikiye katlanır… ya da yarıya iner."), ikon: 'bitcoin', ortalama: 0.004, oynaklik: 0.12, risk: L("Çok yüksek") },
 ];
+
+/** Piyasa olayları: haftada küçük bir olasılıkla bir araçta sert hareket. etki: o haftaki ek getiri. */
+const MARKET_EVENTS: { id: string; etki: number; metin: string }[] = [
+  { id: 'kripto', etki: 0.35, metin: L("Kripto paralarda çılgın yükseliş: büyük bir şirket ödeme olarak kabul etmeye başladı.") },
+  { id: 'kripto', etki: -0.4, metin: L("Kripto piyasası çöktü: büyük bir borsa iflas etti.") },
+  { id: 'teknoloji', etki: 0.18, metin: L("Teknoloji hisseleri rekor kırdı: yapay zekâ çılgınlığı sürüyor.") },
+  { id: 'teknoloji', etki: -0.2, metin: L("Teknoloji hisselerinde sert düşüş: faiz artışı korkusu.") },
+  { id: 'borsa', etki: 0.08, metin: L("Borsa güne coşkuyla başladı: ekonomik büyüme beklentinin üstünde.") },
+  { id: 'borsa', etki: -0.12, metin: L("Borsada kara hafta: küresel resesyon endişesi.") },
+  { id: 'altin', etki: 0.09, metin: L("Altın fiyatları zirvede: yatırımcılar güvenli limana kaçıyor.") },
+  { id: 'altin', etki: -0.06, metin: L("Altında kâr satışı: fiyatlar geriledi.") },
+  { id: 'doviz', etki: 0.07, metin: L("Dolar sert yükseldi: kur rekor seviyede.") },
+  { id: 'gayrimenkul', etki: 0.05, metin: L("Konut fiyatları yükselişte: kira gelirleri arttı.") },
+  { id: 'gayrimenkul', etki: -0.05, metin: L("Konut piyasası soğudu: satışlar yavaşladı.") },
+  { id: 'kulup', etki: 0.22, metin: L("Kulüp kupayı kazandı: hisseler tavan yaptı.") },
+  { id: 'kulup', etki: -0.18, metin: L("Kulüp küme düşme hattında: hisseler eridi.") },
+  { id: 'girisim', etki: 0.6, metin: L("Fondaki bir girişim dev bir şirkete satıldı: fon değeri uçtu!") },
+  { id: 'girisim', etki: -0.3, metin: L("Fondaki iki girişim battı: fon değer kaybetti.") },
+];
+const HISTORY = 26;
 
 export const investDef = (id: string) => INVESTMENTS.find((i) => i.id === id);
 export const investValue = (s: GameState, id: string) => (s.yatirimlar ?? []).find((x) => x.id === id)?.deger ?? 0;
@@ -112,13 +139,71 @@ export function invest(s: GameState, id: string, tutar: number): string {
   return L("{0} için {1} yatırdın.", [d.ad, $(tutar)]);
 }
 
-export function withdraw(s: GameState, id: string): string {
+/** oran: çekilecek pay (0.5 = yarısı, 1 = tamamı) */
+export function withdraw(s: GameState, id: string, oran = 1): string {
   const cur = (s.yatirimlar ?? []).find((x) => x.id === id);
   if (!cur) return L("Bu yatırımda paran yok.");
-  const kar = cur.deger - cur.anapara;
-  s.para += Math.round(cur.deger);
-  s.yatirimlar = s.yatirimlar!.filter((x) => x.id !== id);
-  return L("{0} çektin. {1}.", [$(cur.deger), kar >= 0 ? L("Kâr: +{0}", [$(kar)]) : L("Zarar: -{0}", [$(-kar)])]);
+  const o = oran >= 1 || cur.deger * oran < 100 ? 1 : oran;
+  const tutar = Math.round(cur.deger * o);
+  const kar = Math.round((cur.deger - cur.anapara) * o);
+  s.para += tutar;
+  if (o >= 1) s.yatirimlar = s.yatirimlar!.filter((x) => x.id !== id);
+  else {
+    cur.deger -= tutar;
+    cur.anapara = Math.round(cur.anapara * (1 - o));
+  }
+  return L("{0} çektin. {1}.", [$(tutar), kar >= 0 ? L("Kâr: +{0}", [$(kar)]) : L("Zarar: -{0}", [$(-kar)])]);
+}
+
+/** Bir aracın fiyat geçmişi (son 26 hafta). Hiç yoksa düz bir başlangıç çizgisi. */
+export function priceHistory(s: GameState, id: string): number[] {
+  return s.piyasa?.fiyat[id] ?? [100];
+}
+/** Son haftalık değişim (%) */
+export function weeklyChange(s: GameState, id: string) {
+  const h = priceHistory(s, id);
+  if (h.length < 2) return 0;
+  return ((h[h.length - 1] - h[h.length - 2]) / h[h.length - 2]) * 100;
+}
+/** Analist notu: gelecek hafta beklenen hareket (Şampiyon Paketi ayrıcalığı) */
+export function analystNote(s: GameState): string | null {
+  const n = s.piyasa?.sonraki;
+  if (!n) return null;
+  const d = investDef(n.id);
+  if (!d) return null;
+  return n.etki > 0 ? L("{0} için gelecek hafta güçlü yükseliş bekleniyor.", [d.ad]) : L("{0} için gelecek hafta sert düşüş riski var.", [d.ad]);
+}
+
+/** Piyasayı bir hafta ilerletir: her aracın fiyatı hareket eder, bazen bir haber patlar. Araç başına haftalık çarpanı döndürür. */
+function marketWeek(s: GameState, notes: string[]): Record<string, number> {
+  const p = (s.piyasa = s.piyasa ?? { fiyat: {} });
+  const ev = p.sonraki;
+  p.sonraki = undefined;
+  let olay: (typeof MARKET_EVENTS)[number] | undefined;
+  if (ev) olay = MARKET_EVENTS.find((e) => e.id === ev.id && e.etki === ev.etki);
+  const borsaSok = olay?.id === 'borsa' || olay?.id === 'teknoloji' ? olay.etki : 0;
+  const carpan: Record<string, number> = {};
+  INVESTMENTS.forEach((d) => {
+    let r = d.ortalama + noise(d.oynaklik);
+    if (olay?.id === d.id) r += olay.etki;
+    // altın, hisse düşüşlerinde güvenli liman olarak yükselir
+    if (d.id === 'altin' && borsaSok < 0) r += -borsaSok * 0.3;
+    r = Math.max(-0.9, r);
+    carpan[d.id] = 1 + r;
+    const h = p.fiyat[d.id] ?? [100];
+    h.push(Math.max(1, Math.round(h[h.length - 1] * (1 + r) * 100) / 100));
+    p.fiyat[d.id] = h.slice(-HISTORY);
+  });
+  if (olay) {
+    p.haber = { id: olay.id, metin: olay.metin, hafta: s.hafta };
+    if ((s.yatirimlar ?? []).some((y) => y.id === olay!.id)) notes.push(`📰 ${olay.metin}`);
+  }
+  // gelecek haftanın olayı önceden belirlenir (analist notu bunu görür)
+  if (chance(0.14)) {
+    const e = pick(MARKET_EVENTS);
+    p.sonraki = { id: e.id, etki: e.etki };
+  }
+  return carpan;
 }
 
 /** Haftalar geçerken işletme geliri toplanır, yatırımlar dalgalanır. */
@@ -153,12 +238,24 @@ export function economyTick(s: GameState, weeks: number): string[] {
   }
   notes.push(...petTick(s, weeks, s.para < 0), ...nightTick(s, weeks));
   notes.push(...gymTick(s, weeks));
+  for (let w = 0; w < Math.min(weeks, HISTORY); w++) {
+    const c = marketWeek(s, notes);
+    (s.yatirimlar ?? []).forEach((y) => {
+      if (c[y.id]) y.deger = Math.max(0, y.deger * c[y.id]);
+    });
+  }
   (s.yatirimlar ?? []).forEach((y) => {
-    const d = investDef(y.id);
-    if (!d) return;
-    for (let w = 0; w < weeks; w++) y.deger = Math.max(0, y.deger * (1 + d.ortalama + noise(d.oynaklik)));
     y.deger = Math.round(y.deger);
   });
+  // spor kulübü hissesi: 4 haftada bir temettü
+  const kulup = (s.yatirimlar ?? []).find((y) => y.id === 'kulup');
+  if (kulup && weeks > 0 && Math.floor(s.hafta / 4) !== Math.floor((s.hafta - weeks) / 4)) {
+    const tem = Math.round(kulup.deger * 0.006);
+    if (tem > 0) {
+      s.para += tem;
+      notes.push(L("⚽ Kulüp hissesi temettüsü: +{0}", [$(tem)]));
+    }
+  }
   if (weeks >= 4 && (s.yatirimlar ?? []).length) {
     const t = portfolioValue(s);
     const a = (s.yatirimlar ?? []).reduce((x, y) => x + y.anapara, 0);

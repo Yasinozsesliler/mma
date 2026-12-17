@@ -1,6 +1,9 @@
 import { L } from '../i18n';
 import { AdOffer } from './AdOffer';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Polyline } from 'react-native-svg';
+import { track } from '../analytics';
+import { MONETIZATION, openOffer, PURCHASES, usePremium } from '../monetization';
 import { money } from '../engine/career';
 import {
   BUSINESSES,
@@ -9,8 +12,11 @@ import {
   INVESTMENTS,
   invest,
   MAX_LEVEL,
+  analystNote,
   pctChange,
   portfolioValue,
+  priceHistory,
+  weeklyChange,
   upgradeBusiness,
   upgradeCost,
   weeklyBusinessIncome,
@@ -25,6 +31,44 @@ import type { Act } from './GameScreens';
 import { C, F, R } from './theme';
 
 const AMOUNTS = [1000, 10000, 100000, 1000000];
+
+/** Son 26 haftanın fiyat çizgisi */
+function Spark({ data, color }: { data: number[]; color: string }) {
+  if (data.length < 2) return <View style={{ width: 90, height: 30 }} />;
+  const lo = Math.min(...data);
+  const hi = Math.max(...data);
+  const pts = data.map((v, i) => `${((i / (data.length - 1)) * 88 + 1).toFixed(1)},${(29 - ((v - lo) / Math.max(0.0001, hi - lo)) * 28).toFixed(1)}`).join(' ');
+  return (
+    <Svg width={90} height={30}>
+      <Polyline points={pts} fill="none" stroke={color} strokeWidth={1.8} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** Piyasa haberi ve analist notu (analist notu Şampiyon Paketi ayrıcalığı) */
+function MarketNews({ s }: { s: GameState }) {
+  const premium = usePremium();
+  const haber = s.piyasa?.haber && s.hafta - s.piyasa.haber.hafta <= 3 ? s.piyasa.haber : null;
+  const not = analystNote(s);
+  return (
+    <View style={iv.news}>
+      <Text style={iv.label}>{L("PİYASA GÜNDEMİ")}</Text>
+      <Text style={iv.newsText}>{haber ? `📰 ${haber.metin}` : L("Piyasalar sakin. Büyük bir haber yok.")}</Text>
+      {premium ? (
+        <Text style={[iv.newsText, { color: C.gold }]}>{`👑 ${L("Analist notu")}: ${not ?? L("Gelecek hafta için olağan dışı bir hareket beklenmiyor.")}`}</Text>
+      ) : MONETIZATION && PURCHASES ? (
+        <Pressable
+          onPress={() => {
+            track('spot_tap', { yer: 'analist' });
+            openOffer('analist', true);
+          }}
+        >
+          <Text style={[iv.newsText, { color: C.gold }]}>{L("🔒 Analist notu: gelecek haftanın büyük hareketini önceden gör · Şampiyon Paketi ›")}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
 
 export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: (m: string) => void }) {
   const owned = new Map((s.isletmeler ?? []).map((x) => [x.id, x.seviye]));
@@ -90,6 +134,7 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
       })}
 
       <Section>{L("YATIRIMLAR")}</Section>
+      <MarketNews s={s} />
       {INVESTMENTS.map((d) => {
         const y = (s.yatirimlar ?? []).find((x) => x.id === d.id);
         const pct = y ? pctChange(y.deger, y.anapara) : 0;
@@ -103,6 +148,12 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
                 <Text style={iv.desc}>{d.aciklama}</Text>
               </View>
               <Pill text={`Risk: ${d.risk}`} color={riskColor} />
+            </View>
+            <View style={iv.chartRow}>
+              <Spark data={priceHistory(s, d.id)} color={weeklyChange(s, d.id) >= 0 ? C.green : C.red} />
+              <Text style={[iv.posSmall, { color: weeklyChange(s, d.id) >= 0 ? C.green : C.red }]}>
+                {weeklyChange(s, d.id) >= 0 ? '▲' : '▼'} {Math.abs(weeklyChange(s, d.id)).toFixed(1)}% {L("bu hafta")}
+              </Text>
             </View>
             {y ? (
               <View style={iv.pos}>
@@ -130,9 +181,14 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
                 </Pressable>
               ))}
               {y ? (
-                <Pressable onPress={() => act((x) => onMsg(withdraw(x, d.id)))} style={[iv.amt, { borderColor: C.red }]}>
-                  <Text style={[iv.amtText, { color: C.red }]}>{L("ÇEK")}</Text>
-                </Pressable>
+                <>
+                  <Pressable onPress={() => act((x) => onMsg(withdraw(x, d.id, 0.5)))} style={[iv.amt, { borderColor: C.red }]}>
+                    <Text style={[iv.amtText, { color: C.red }]}>{L("YARISINI ÇEK")}</Text>
+                  </Pressable>
+                  <Pressable onPress={() => act((x) => onMsg(withdraw(x, d.id)))} style={[iv.amt, { borderColor: C.red }]}>
+                    <Text style={[iv.amtText, { color: C.red }]}>{L("TAMAMINI ÇEK")}</Text>
+                  </Pressable>
+                </>
               ) : null}
             </View>
           </View>
@@ -143,6 +199,9 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
 }
 
 const iv = StyleSheet.create({
+  news: { backgroundColor: C.card, borderRadius: R, borderWidth: 1, borderColor: C.border, padding: 12, marginBottom: 10, gap: 6 },
+  newsText: { color: C.text, fontFamily: F.body, fontSize: 12.5, lineHeight: 18 },
+  chartRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   hint: { color: C.gold, fontFamily: F.semi, fontSize: 12.5, marginVertical: 6 },
   summary: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: R, padding: 14, marginBottom: 4 },
   label: { color: C.faint, fontFamily: F.display, fontSize: 10, letterSpacing: 1.5 },
