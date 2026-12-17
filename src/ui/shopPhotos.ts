@@ -107,4 +107,18 @@ export const SHOP_PHOTO: Record<string, ImageSourcePropType> = {
 export const EQ_PHOTO: Record<string, ImageSourcePropType> = {
   eldiven1: require('../../assets/shop/ekipman/eldiven1.jpg'),
   bandaj: require('../../assets/shop/ekipman/bandaj.jpg'),
+  boks_sort: require('../../assets/shop/ekipman/boks_sort.jpg'),
+  lapa: require('../../assets/shop/ekipman/lapa.jpg'),
+  kum_torbasi: require('../../assets/shop/ekipman/kum_torbasi.jpg'),
+  eldiven2: require('../../assets/shop/ekipman/eldiven2.jpg'),
+  eldiven3: require('../../assets/shop/ekipman/eldiven3.jpg'),
+  eldiven4: require('../../assets/shop/ekipman/eldiven4.jpg'),
+  mt_sort: require('../../assets/shop/ekipman/mt_sort.jpg'),
+  tekmelik1: require('../../assets/shop/ekipman/tekmelik1.jpg'),
+  mongkol: require('../../assets/shop/ekipman/mongkol.jpg'),
+  thai_pao: require('../../assets/shop/ekipman/thai_pao.jpg'),
+  tekmelik2: require('../../assets/shop/ekipman/tekmelik2.jpg'),
+  kulak: require('../../assets/shop/ekipman/kulak.jpg'),
+  gures_mayo: require('../../assets/shop/ekipman/gures_mayo.jpg'),
+  minder: require('../../assets/shop/ekipman/minder.jpg'),
 };
