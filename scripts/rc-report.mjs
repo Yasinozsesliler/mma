@@ -53,6 +53,24 @@ try {
   console.log('! genel bakış: ' + e.message);
 }
 
+// Ürün tanımları, yetkiler ve teklifler (hangi SKU'lar RevenueCat'te tanımlı)
+try {
+  const apps = await api(`/projects/${PROJ}/apps?limit=20`);
+  console.log('\n## Uygulamalar');
+  for (const a of apps.items ?? []) console.log(`  ${a.id} ${a.type} ${a.name}`);
+  const pr = await api(`/projects/${PROJ}/products?limit=200`);
+  console.log(`\n## Ürünler (${(pr.items ?? []).length})`);
+  for (const x of pr.items ?? []) console.log(`  ${x.app_id} · ${x.store_identifier} · ${x.type} · ${x.display_name ?? ''}`);
+  const en = await api(`/projects/${PROJ}/entitlements?limit=50&expand=items.product`);
+  console.log('\n## Yetkiler');
+  for (const e of en.items ?? []) console.log(`  ${e.lookup_key}: ${(e.products?.items ?? []).map((x) => x.store_identifier).join(', ')}`);
+  const of = await api(`/projects/${PROJ}/offerings?limit=20`);
+  console.log('\n## Teklifler');
+  for (const o of of.items ?? []) console.log(`  ${o.lookup_key}${o.is_current ? ' (geçerli)' : ''}`);
+} catch (e) {
+  console.log('! ürünler: ' + e.message.slice(0, 300));
+}
+
 const CHARTS = (process.env.CHARTS || 'revenue,customers_new,actives,initial_conversion,conversion_to_paying,non-subscription_purchases,refund_rate,ad_revenue').split(',');
 const WANT_SEG = (process.env.SEG || 'platform,country,product,product_identifier,app_version').split(',');
 
