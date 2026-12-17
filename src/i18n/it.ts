@@ -13046,4 +13046,10 @@ export const IT: Record<string, string> = {
   "Şort, kemer, saç rengi, dövme ve maç afişi: Şampiyon Paketi ile dövüşçün tamamen senin olur.": "Pantaloncini, cintura, colore dei capelli, tatuaggi e locandina: con il Pacchetto Campione il tuo lottatore è davvero tuo.",
   "REKLAMSIZ OYUN": "GIOCO SENZA PUBBLICITÀ",
   "Geçiş reklamları kalkar, bütün ödüller reklam izlemeden anında gelir. Tek seferlik alım, abonelik yok.": "Niente più pubblicità interstiziali e tutti i premi arrivano subito senza guardare pubblicità. Acquisto una tantum, nessun abbonamento.",
+  "Ödeme yöntemin mi yok?": "Nessun metodo di pagamento?",
+  "Google Play'de kayıtlı bir ödeme yöntemin yoksa kredi kartı olmadan da ödeyebilirsin:": "Se non hai un metodo di pagamento su Google Play, puoi pagare anche senza carta di credito:",
+  "• Hat faturana ya da TL bakiyene yansıt (Google Play'de operatör ödemesi, ör. Turkcell Paycell)": "• Addebitalo sul conto o credito telefonico (pagamento tramite operatore su Google Play, se disponibile)",
+  "• Google Play hediye kodu kullan (marketlerde ve online satılır)": "• Usa un codice regalo Google Play (in vendita nei negozi e online)",
+  "• Banka kartı ya da kredi kartı ekle": "• Aggiungi una carta di debito o di credito",
+  "Ödeme yöntemlerini aç": "Apri metodi di pagamento",
 };

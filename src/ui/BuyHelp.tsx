@@ -21,10 +21,17 @@ async function openPlay() {
   }
 }
 
+/** Play'in ödeme yöntemleri sayfası (kart ekle, operatör faturası, hediye kodu) */
+async function openPayments() {
+  track('pay_help_open');
+  await Linking.openURL('https://play.google.com/store/paymentmethods').catch(() => undefined);
+}
+
 export function BuyHelpModal() {
   const help = useBuyHelp();
   const [busy, setBusy] = useState(false);
   if (!help) return null;
+  if (help.code === 'iptal') return <PayHelp busy={busy} setBusy={setBusy} />;
   const noBilling = help.code === 'billing_unavailable';
   return (
     <Modal transparent animationType="fade" onRequestClose={closeBuyHelp}>
@@ -60,6 +67,46 @@ export function BuyHelpModal() {
             }}
           />
           <Button label={L("Play Store'u aç")} icon="google-play" onPress={() => void openPlay()} />
+          <Pressable onPress={closeBuyHelp} hitSlop={8} style={{ alignSelf: 'center' }}>
+            <Text style={st.later}>{L("Kapat")}</Text>
+          </Pressable>
+        </LinearGradient>
+      </View>
+    </Modal>
+  );
+}
+
+/** Google'ın ödeme penceresinden geri dönen oyuncuya: ödeme yöntemi yoksa nasıl ödeyebileceği. */
+function PayHelp({ busy, setBusy }: { busy: boolean; setBusy: (v: boolean) => void }) {
+  return (
+    <Modal transparent animationType="fade" onRequestClose={closeBuyHelp}>
+      <View style={st.wrap}>
+        <LinearGradient colors={['#14202e', '#0c0d10']} style={st.box}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon name="credit-card-outline" size={22} color={C.gold} />
+            <Text style={[st.title, { flex: 1 }]}>{L("Ödeme yöntemin mi yok?")}</Text>
+            <Pressable onPress={closeBuyHelp} hitSlop={10}>
+              <Icon name="close" size={20} color={C.faint} />
+            </Pressable>
+          </View>
+          <Text style={st.lead}>{L("Google Play'de kayıtlı bir ödeme yöntemin yoksa kredi kartı olmadan da ödeyebilirsin:")}</Text>
+          <View style={{ gap: 6 }}>
+            <Text style={st.step}>{L("• Hat faturana ya da TL bakiyene yansıt (Google Play'de operatör ödemesi, ör. Turkcell Paycell)")}</Text>
+            <Text style={st.step}>{L("• Google Play hediye kodu kullan (marketlerde ve online satılır)")}</Text>
+            <Text style={st.step}>{L("• Banka kartı ya da kredi kartı ekle")}</Text>
+          </View>
+          <Button label={L("Ödeme yöntemlerini aç")} icon="google-play" tone="gold" onPress={() => void openPayments()} />
+          <Button
+            label={busy ? L("Deneniyor…") : L("Tekrar dene")}
+            icon="refresh"
+            disabled={busy}
+            onPress={async () => {
+              setBusy(true);
+              const r = await retryBuyHelp();
+              setBusy(false);
+              if (r === 'ok') sfx('fanfare');
+            }}
+          />
           <Pressable onPress={closeBuyHelp} hitSlop={8} style={{ alignSelf: 'center' }}>
             <Text style={st.later}>{L("Kapat")}</Text>
           </Pressable>

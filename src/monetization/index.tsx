@@ -5,7 +5,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import mobileAds, { AdEventType, AdsConsent, InterstitialAd, RewardedAd, RewardedAdEventType } from 'react-native-google-mobile-ads';
-import { track } from '../analytics';
+import { track, trackAdRevenue, trackPurchase } from '../analytics';
+import { getPref, setPref } from '../prefs';
 import { pushScene } from '../audio/engine';
 import { L } from '../i18n';
 import { AD_IDS } from './ids';
@@ -112,6 +113,13 @@ function loadNow(slot: Slot, ready: boolean, load: () => void, force = false) {
   load();
 }
 
+/** Gösterim başına reklam geliri Analytics'e (oyuncu başına toplam gelir hesaplanabilsin). */
+function paid(e: { value?: number; currency?: string; responseInfo?: unknown } | undefined, format: string) {
+  if (!e || !(Number(e.value) > 0)) return;
+  const src = (e.responseInfo as { loadedAdapterResponse?: { adSourceName?: unknown } | null } | null | undefined)?.loadedAdapterResponse?.adSourceName;
+  trackAdRevenue({ value: Number(e.value), currency: e.currency || 'USD', format, source: typeof src === 'string' ? src : '' });
+}
+
 function loadRewarded() {
   if (rSlot.loading) return;
   try {
@@ -123,6 +131,7 @@ function loadRewarded() {
       rewardedReady = true;
       rSlot.loading = false;
     });
+    ad.addAdEventListener(AdEventType.PAID, (e) => paid(e, 'rewarded'));
     ad.addAdEventListener(AdEventType.ERROR, () => {
       // Gösterim sırasındaki hata showRewarded'da ele alınır; burada yalnızca yükleme hatası yeniden denenir
       if (rewardedReady) return;
@@ -145,6 +154,7 @@ function loadInterstitial() {
       interstitialReady = true;
       iSlot.loading = false;
     });
+    ad.addAdEventListener(AdEventType.PAID, (e) => paid(e, 'interstitial'));
     ad.addAdEventListener(AdEventType.ERROR, () => {
       if (interstitialReady) return;
       failed(iSlot);
@@ -378,10 +388,30 @@ export const useBuyHelp = () =>
 /** Pencereyi gerektiren hatalar: Play'e/ürün bilgisine ulaşılamadı ya da ödeme sistemi kullanılamıyor. */
 const HELP_CODES = new Set(['query_product', 'sku_not_found', 'network_error', 'service_unavailable', 'service_disconnected', 'service_error', 'service_timeout', 'not_prepared', 'billing_unavailable', 'item_unavailable']);
 
+/** Android: Google'ın ödeme penceresinden geri dönen oyuncuya (çoğunlukla Play'de ödeme yöntemi yok) en çok 3 günde bir
+ *  ödeme yolu yardımı gösterilir. */
+const PAY_HELP_KEY = 'yol_odeme_yardim';
+function payHelpDue() {
+  return Platform.OS === 'android' && Date.now() - Number(getPref(PAY_HELP_KEY) || 0) > 3 * 86_400_000;
+}
+
+/** Satın alma geliri Analytics'e (GA4 "purchase"): oyuncu başına gelir ve kampanya kârı ölçülebilsin. */
+function logRevenue(sku: string) {
+  const a = amounts[sku];
+  if (!a || !(a.n > 0)) return;
+  trackPurchase({ value: a.n, currency: a.cur, sku, tur: isTicketSku(sku) ? 'bilet' : 'paket' });
+}
+
 const settle = (r: BuyResult) => {
   // Sonuç olay adında: Analytics'te özel boyut tanımlamadan vazgeçme ile hatayı ve ürünü ayırabilmek için
   if (pending) {
     track(r === 'ok' ? 'iap_success' : 'iap_fail', { sku: pending.sku, sonuc: r });
+    if (r === 'ok' && pending.sku !== CLUB_SUB) logRevenue(pending.sku);
+    if (r === 'iptal' && payHelpDue() && pending.sku !== CLUB_SUB) {
+      setPref(PAY_HELP_KEY, String(Date.now()));
+      track('pay_help_shown', { sku: pending.sku });
+      setBuyHelp({ sku: pending.sku, code: 'iptal' });
+    }
     track(`iap_${r === 'ok' ? 'ok' : r === 'iptal' ? 'cancel' : 'error'}_${pending.sku}`.slice(0, 40));
     // Android'de Play'e hiç ulaşılamadıysa oyuncuya çözümü gösteren pencere açılır (yalnız oyuncunun başlattığı satın almada)
     if (r === 'hata' && Platform.OS === 'android' && pending.code && HELP_CODES.has(pending.code)) {
@@ -568,6 +598,8 @@ export function buyClub(plan: ClubPlanId, trial = true): Promise<BuyResult> {
   settle('iptal');
   // Şampiyon / Tam Paket'i satın almış oyuncu: ilk ay indirimi (deneme yerine)
   const token = (clubLoyal() && p.loyalToken) || (trial && p.trialToken) || p.token;
+  // Deneme ya da ilk ay indirimi: tam fiyat gelir olarak yazılmaz
+  lastClubTrial = token !== p.token;
   track('club_buy_start', { plan, deneme: token === p.trialToken ? 1 : 0 });
   return new Promise((resolve) => {
     pending = { sku: CLUB_SUB, resolve };
@@ -614,6 +646,7 @@ const startPromoted = () => {
   if (ALL_SKUS.includes(sku)) void buyFn(sku).catch(() => undefined);
 };
 
+let lastClubTrial = false;
 let subBuyFn: ((offerToken: string) => Promise<unknown>) | null = null;
 
 /** Satın almanın temel planı (Android currentPlanId) */
@@ -677,6 +710,11 @@ function StoreManager() {
         }
         setClubFromStore(true, planOf(purchase));
         track('club_buy_ok', { plan: planOf(purchase) });
+        {
+          const pl = clubPlan(planOf(purchase) as ClubPlanId);
+          // Deneme başlangıcı gelir değildir; yalnız ücretli planın fiyatı yazılır (deneme sonrası yenileme mağazada görünür)
+          if (pl && pending?.sku === CLUB_SUB && !lastClubTrial) trackPurchase({ value: pl.n, currency: pl.cur, sku: `${CLUB_SUB}_${pl.id}`, tur: 'abonelik' });
+        }
         await rcRecordPurchase(CLUB_SUB);
         // Abonelik onaylanır (onaylanmayan abonelik 3 gün sonra iade edilir); tüketilmez
         await finishTransaction({ purchase, isConsumable: false }).catch(() => undefined);

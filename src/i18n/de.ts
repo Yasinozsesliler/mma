@@ -13464,4 +13464,10 @@ export const DE: Record<string, string> = {
   "Şort, kemer, saç rengi, dövme ve maç afişi: Şampiyon Paketi ile dövüşçün tamamen senin olur.": "Shorts, Gürtel, Haarfarbe, Tattoos und Kampfplakat: Mit dem Champion-Paket gehört dein Fighter ganz dir.",
   "REKLAMSIZ OYUN": "WERBEFREI SPIELEN",
   "Geçiş reklamları kalkar, bütün ödüller reklam izlemeden anında gelir. Tek seferlik alım, abonelik yok.": "Keine Zwischenwerbung mehr, alle Belohnungen kommen sofort ohne Werbung. Einmalkauf, kein Abo.",
+  "Ödeme yöntemin mi yok?": "Keine Zahlungsmethode?",
+  "Google Play'de kayıtlı bir ödeme yöntemin yoksa kredi kartı olmadan da ödeyebilirsin:": "Wenn in Google Play keine Zahlungsmethode hinterlegt ist, kannst du auch ohne Kreditkarte zahlen:",
+  "• Hat faturana ya da TL bakiyene yansıt (Google Play'de operatör ödemesi, ör. Turkcell Paycell)": "• Über die Handyrechnung oder das Guthaben zahlen (Mobilfunkabrechnung in Google Play, wo verfügbar)",
+  "• Google Play hediye kodu kullan (marketlerde ve online satılır)": "• Einen Google Play-Geschenkcode verwenden (im Handel und online erhältlich)",
+  "• Banka kartı ya da kredi kartı ekle": "• Debit- oder Kreditkarte hinzufügen",
+  "Ödeme yöntemlerini aç": "Zahlungsmethoden öffnen",
 };

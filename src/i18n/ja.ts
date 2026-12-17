@@ -13464,4 +13464,10 @@ export const JA: Record<string, string> = {
   "Şort, kemer, saç rengi, dövme ve maç afişi: Şampiyon Paketi ile dövüşçün tamamen senin olur.": "トランクス、ベルト、髪色、タトゥー、試合ポスター：チャンピオンパックでファイターを完全に自分仕様に。",
   "REKLAMSIZ OYUN": "広告なしでプレイ",
   "Geçiş reklamları kalkar, bütün ödüller reklam izlemeden anında gelir. Tek seferlik alım, abonelik yok.": "インタースティシャル広告がなくなり、すべての報酬が広告なしですぐ届きます。買い切り、サブスクなし。",
+  "Ödeme yöntemin mi yok?": "お支払い方法がありませんか？",
+  "Google Play'de kayıtlı bir ödeme yöntemin yoksa kredi kartı olmadan da ödeyebilirsin:": "Google Playに支払い方法が未登録でも、クレジットカードなしで支払えます：",
+  "• Hat faturana ya da TL bakiyene yansıt (Google Play'de operatör ödemesi, ör. Turkcell Paycell)": "• 携帯料金と合算（Google Playのキャリア決済、対応地域のみ）",
+  "• Google Play hediye kodu kullan (marketlerde ve online satılır)": "• Google Playギフトコードを使う（店舗やオンラインで販売）",
+  "• Banka kartı ya da kredi kartı ekle": "• デビットカードまたはクレジットカードを追加",
+  "Ödeme yöntemlerini aç": "支払い方法を開く",
 };

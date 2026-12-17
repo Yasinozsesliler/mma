@@ -99,6 +99,30 @@ export function track(name: string, params?: Params) {
   } catch {}
 }
 
+/** Satın alma geliri (GA4 "purchase"): Analytics'te gelir, oyuncu başına gelir ve kampanya getirisi bununla hesaplanır. */
+export function trackPurchase(p: { value: number; currency: string; sku: string; tur: string }) {
+  if (!on) return;
+  const f = fa();
+  if (!f) return;
+  try {
+    void Promise.resolve(
+      f.m.logPurchase(f.a, { value: Math.round(p.value * 100) / 100, currency: p.currency, items: [{ item_id: p.sku, item_name: p.sku, item_category: p.tur, quantity: 1, price: p.value }] }),
+    ).catch(() => undefined);
+  } catch {}
+}
+
+/** Reklam gösterim geliri (GA4 "ad_impression"): AdMob'un gösterim başına bildirdiği gelir Analytics'te reklam geliri olur. */
+export function trackAdRevenue(p: { value: number; currency: string; format: string; source?: string }) {
+  if (!on || !(p.value > 0)) return;
+  const f = fa();
+  if (!f) return;
+  try {
+    void Promise.resolve(
+      f.m.logEvent(f.a, 'ad_impression', { ad_platform: 'admob', ad_format: p.format, ad_source: (p.source ?? '').slice(0, 100), currency: p.currency, value: p.value }),
+    ).catch(() => undefined);
+  } catch {}
+}
+
 let lastScreen = '';
 export function trackScreen(screen: string) {
   if (!on || screen === lastScreen) return;

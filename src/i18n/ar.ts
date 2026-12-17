@@ -13464,4 +13464,10 @@ export const AR: Record<string, string> = {
   "Şort, kemer, saç rengi, dövme ve maç afişi: Şampiyon Paketi ile dövüşçün tamamen senin olur.": "الشورت والحزام ولون الشعر والوشوم وملصق النزال: مع حزمة البطل يصبح مقاتلك لك بالكامل.",
   "REKLAMSIZ OYUN": "لعب بلا إعلانات",
   "Geçiş reklamları kalkar, bütün ödüller reklam izlemeden anında gelir. Tek seferlik alım, abonelik yok.": "تختفي الإعلانات البينية وتصل كل المكافآت فورًا دون مشاهدة إعلانات. شراء لمرة واحدة بلا اشتراك.",
+  "Ödeme yöntemin mi yok?": "ليس لديك وسيلة دفع؟",
+  "Google Play'de kayıtlı bir ödeme yöntemin yoksa kredi kartı olmadan da ödeyebilirsin:": "إن لم تكن لديك وسيلة دفع في Google Play فيمكنك الدفع دون بطاقة ائتمان:",
+  "• Hat faturana ya da TL bakiyene yansıt (Google Play'de operatör ödemesi, ör. Turkcell Paycell)": "• احسبها على فاتورة أو رصيد هاتفك (الدفع عبر المشغّل في Google Play حيث يتوفر)",
+  "• Google Play hediye kodu kullan (marketlerde ve online satılır)": "• استخدم رمز هدية Google Play (يُباع في المتاجر وعبر الإنترنت)",
+  "• Banka kartı ya da kredi kartı ekle": "• أضف بطاقة خصم أو ائتمان",
+  "Ödeme yöntemlerini aç": "افتح وسائل الدفع",
 };
