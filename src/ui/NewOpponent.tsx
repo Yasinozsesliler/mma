@@ -1,6 +1,7 @@
 // Yeni görünüm: rakip seçimi ve dövüş teklifi. Klasik görünümde hiç çizilmez.
 // Seçili rakip arena sahnesinde tam boy; isim levhası, ölçüler, "Eğilimler" kutusu ve karşılaştırma.
 // Kabul / seçim / reddetme mevcut motor fonksiyonlarıyla yapılır (pickOpponent, rejectImposed); kurallar aynı.
+import { LockedLegendCard } from './PremiumSpots';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -259,6 +260,7 @@ export function NewOpponentScreen({ s, act }: { s: GameState; act: Act }) {
           {L(". reddedişin olur. Üçüncüde kontratın feshedilir.")}
         </Text>
       ) : null}
+      {imposed || s.efsane ? null : <LockedLegendCard />}
     </Screen>
   );
 }

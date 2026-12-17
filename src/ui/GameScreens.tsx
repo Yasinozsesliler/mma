@@ -1,5 +1,6 @@
 import { ScoutNote } from './ScoutNote';
 import { LockedPreview } from './LockedPreview';
+import { LockedLegendCard } from './PremiumSpots';
 import { DealBadge, MilestoneTriggers } from './MilestoneOffers';
 import { MainEventScreen } from './MainEventScreen';
 import { L, LOC } from '../i18n';
@@ -827,6 +828,7 @@ export function OpponentScreen({ s, act }: { s: GameState; act: Act }) {
           </View>
         </Card>
       ))}
+      {s.efsane ? null : <LockedLegendCard />}
     </Screen>
   );
 }

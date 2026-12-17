@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { sfx } from '../audio';
 import { L } from '../i18n';
-import { hourActive, MONETIZATION, noteRewardedOffer, PURCHASES, showRewarded, useHour, usePremium } from '../monetization';
+import { track } from '../analytics';
+import { hourActive, MONETIZATION, noteRewardedOffer, openOffer, PURCHASES, showRewarded, useHour, usePremium } from '../monetization';
 import { Icon, type IconName } from './components';
 import { C, F } from './theme';
 
@@ -42,7 +43,18 @@ export function AdOffer({ icon, title, desc, onReward, yer }: { icon: IconName; 
         <Text style={st.title}>{title}</Text>
         <Text style={st.desc}>{desc}</Text>
         {msg ? <Text style={st.msg}>{msg}</Text> : null}
-        {PURCHASES && !premium ? <Text style={st.note}>{L("👑 Şampiyon Paketi ile reklamsız, anında")}</Text> : null}
+        {PURCHASES && !premium ? (
+          <Text
+            style={st.note}
+            suppressHighlighting
+            onPress={() => {
+              track('spot_tap', { yer: `odullu_${id}` });
+              openOffer('reklamsiz', true);
+            }}
+          >
+            {L("👑 Şampiyon Paketi ile reklamsız, anında")} <Text style={st.noteLink}>{L("Gör ›")}</Text>
+          </Text>
+        ) : null}
       </View>
       <View style={st.pill}>
         {busy ? <ActivityIndicator size="small" color="#1f1605" /> : <Icon name={premium ? 'crown' : 'play-circle'} size={14} color="#1f1605" />}
@@ -58,7 +70,8 @@ const st = StyleSheet.create({
   title: { color: C.gold, fontFamily: F.bold, fontSize: 13 },
   desc: { color: C.dim, fontFamily: F.body, fontSize: 12, marginTop: 1 },
   msg: { color: C.faint, fontFamily: F.semi, fontSize: 11, marginTop: 3 },
-  note: { color: C.faint, fontFamily: F.body, fontSize: 10, marginTop: 3, opacity: 0.8 },
+  note: { color: C.gold, fontFamily: F.semi, fontSize: 11, marginTop: 4, opacity: 0.85 },
+  noteLink: { color: C.gold, fontFamily: F.bold, textDecorationLine: 'underline' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.gold, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
   pillText: { color: '#1f1605', fontFamily: F.bold, fontSize: 11 },
 });

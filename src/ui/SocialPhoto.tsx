@@ -1,4 +1,7 @@
 // Sosyal medyanın fotoğraf tarafı: paylaşım ekranı, akıştaki fotoğraf kartı ve profil ızgarası.
+import { track } from '../analytics';
+import { MONETIZATION, openOffer, PURCHASES, usePremium } from '../monetization';
+import { ChampionBadge } from './PremiumSpots';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
@@ -98,6 +101,8 @@ export function PhotoComposer({ s, act, onMsg }: { s: GameState; act: Act; onMsg
   const first = PHOTO_KINDS.find((k) => !photoLock(s, k.id) && !['antrenman', 'taraftar', 'sponsor'].includes(k.id))?.id ?? 'antrenman';
   const [kind, setKind] = useState<PhotoKind>(first);
   const [filtre, setFiltre] = useState(0);
+  const premium = usePremium();
+  const canPitch = MONETIZATION && PURCHASES;
   const [pro, setPro] = useState(false);
   const [caption, setCaption] = useState('');
   const [tur, setTur] = useState(0);
@@ -149,12 +154,25 @@ export function PhotoComposer({ s, act, onMsg }: { s: GameState; act: Act; onMsg
         )}
       </Measure>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {PHOTO_FILTERS.map((f, i) => (
-          <Pressable key={f.ad} onPress={() => setFiltre(i)} style={[st.chip, filtre === i && { borderColor: C.gold }]}>
-            <View style={[st.dot, { backgroundColor: f.renk ?? '#ddd' }]} />
-            <Text style={[st.chipText, filtre === i && { color: C.gold }]}>{f.ad}</Text>
-          </Pressable>
-        ))}
+        {PHOTO_FILTERS.map((f, i) => {
+          // Şampiyon filtreleri: paket sahibine açık; değilse dokununca teklif açılır
+          const kilit = !!f.prem && !premium;
+          if (kilit && !canPitch) return null;
+          return (
+            <Pressable
+              key={f.ad}
+              onPress={() => {
+                if (!kilit) return setFiltre(i);
+                track('spot_tap', { yer: 'sosyal_filtre' });
+                openOffer('onayli', true);
+              }}
+              style={[st.chip, filtre === i && { borderColor: C.gold }, kilit && { borderColor: '#5a4614' }]}
+            >
+              {kilit ? <Icon name="lock" size={11} color={C.gold} /> : <View style={[st.dot, { backgroundColor: f.renk ?? '#ddd' }]} />}
+              <Text style={[st.chipText, (filtre === i || f.prem) && { color: C.gold }]}>{f.ad}</Text>
+            </Pressable>
+          );
+        })}
       </ScrollView>
       <TextInput disableFullscreenUI style={st.input} value={caption} onChangeText={setCaption} placeholder={L("Açıklama yaz…")} placeholderTextColor={C.faint} maxLength={200} multiline />
       <View style={{ gap: 6 }}>
@@ -263,7 +281,10 @@ export function ProfileHeader({ s, takipci, tier, onEdit, onNew, editing }: { s:
           ))}
         </View>
       </View>
-      <Text style={[st.author, { marginTop: 10 }]}>{fullName(s.fighter)}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
+        <Text style={st.author}>{fullName(s.fighter)}</Text>
+        <ChampionBadge />
+      </View>
       <Text style={st.sub}>{L("Sporcu")}</Text>
       <Text style={st.caption} numberOfLines={1}>
         {L("MMA dövüşçüsü")} · {satir}

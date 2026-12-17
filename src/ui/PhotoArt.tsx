@@ -372,6 +372,13 @@ function Base({ p, size }: Props) {
       <Scene p={p} />
       {over}
       {flt.renk ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: flt.renk, opacity: flt.op }]} /> : null}
+      {flt.prem === 'cerceve' ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderWidth: Math.max(3, size * 0.025), borderColor: '#e8b64a' }]} /> : null}
+      {flt.prem === 'sinema' ? (
+        <>
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: h * 0.1, backgroundColor: '#000' }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: h * 0.1, backgroundColor: '#000' }} />
+        </>
+      ) : null}
     </View>
   );
 }

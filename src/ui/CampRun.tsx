@@ -1,6 +1,7 @@
 // Kamp akışı: maça kadarki haftalar (serbest haftalar ve kamp haftaları) kendiliğinden akar. Ekranda hafta sayacı,
 // takvim ve son olaylar görünür; yalnızca bir karar gerektiğinde (takvim etkinliği, kamp seansı, kamp anı,
 // antrenman ortağı, rakip kampından haber) akış durur ve kart çıkar. İstersen duraklatır ya da hızlandırırsın.
+import { CampPremiumCard } from './PremiumSpots';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -104,6 +105,7 @@ export function CampRun({ s, header, choose, act }: { s: GameState; header: Reac
       <View style={st.bar}>
         <View style={[st.fill, { width: `${(gecen / Math.max(1, toplam)) * 100}%` }]} />
       </View>
+      {!karar && !s.efsane ? <CampPremiumCard /> : null}
 
       {/* Karar kartları */}
       {ev ? (

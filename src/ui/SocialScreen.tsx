@@ -1,4 +1,6 @@
 import { L, LOC } from '../i18n';
+import { usePremium } from '../monetization';
+import { ChampionBadge } from './PremiumSpots';
 import { closeCrisis } from '../engine/crisis';
 import { CrisisCard } from './CrisisCard';
 import { fmtFollowers, followerBoard, followers, followerTier } from '../engine/fame';
@@ -67,6 +69,7 @@ function PostCard({ s, p, act, onMsg }: { s: GameState; p: Post; act: Act; onMsg
             <Text style={so.author} numberOfLines={1}>
               {p.yazar}
             </Text>
+            {p.tur === 'oyuncu' ? <ChampionBadge size={13} locked={false} /> : null}
             <View style={[so.badge, { borderColor: color }]}>
               <Icon name={t.ikon} size={10} color={color} />
               <Text style={[so.badgeText, { color }]}>{t.etiket}</Text>
@@ -105,6 +108,7 @@ function PostCard({ s, p, act, onMsg }: { s: GameState; p: Post; act: Act; onMsg
 }
 
 function FollowerBoard({ s }: { s: GameState }) {
+  const premium = usePremium();
   const all = followerBoard(s);
   const myIdx = all.findIndex((r) => r.oyuncu);
   const top = all.slice(0, 10);
@@ -125,6 +129,7 @@ function FollowerBoard({ s }: { s: GameState }) {
               <Text style={so.boardName} numberOfLines={1}>
                 {r.ad}
                 {r.sampiyon ? ' 👑' : ''}
+                {r.oyuncu && premium ? <Text style={{ color: C.gold }}> ✔</Text> : null}
                 {r.oyuncu ? <Text style={{ color: C.red }}>{L('  SEN')}</Text> : null}
               </Text>
               <View style={so.boardBar}>

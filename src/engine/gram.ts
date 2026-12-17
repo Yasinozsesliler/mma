@@ -71,12 +71,15 @@ export const PHOTO_KINDS: { id: PhotoKind; ad: string; ikon: string }[] = [
   { id: 'sponsor', ad: L("Sponsor ürünü"), ikon: 'briefcase' },
 ];
 
-export const PHOTO_FILTERS: { ad: string; renk: string | null; op: number }[] = [
+/** `prem`: Şampiyon Paketi filtresi (altın çerçeve / sinema şeritleri); yalnız paket sahibi seçebilir. */
+export const PHOTO_FILTERS: { ad: string; renk: string | null; op: number; prem?: 'cerceve' | 'sinema' }[] = [
   { ad: L("Doğal"), renk: null, op: 0 },
   { ad: L("Sıcak"), renk: '#ff8a3d', op: 0.18 },
   { ad: L("Soğuk"), renk: '#3aa8ff', op: 0.18 },
   { ad: L("Noir"), renk: '#808080', op: 0.42 },
   { ad: L("Altın"), renk: '#f2c14e', op: 0.22 },
+  { ad: L("Şampiyon"), renk: '#f2c14e', op: 0.12, prem: 'cerceve' },
+  { ad: L("Sinema"), renk: '#0b3b4a', op: 0.28, prem: 'sinema' },
 ];
 
 const MAX_PHOTOS = 30;
