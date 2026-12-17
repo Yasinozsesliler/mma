@@ -1,0 +1,108 @@
+<tr-TR>
+YOL 1.3.23
+• Arena'da yeni maç sonu ekranı: istatistikler, lig ilerlemesi, rakip geçmişi ve maç analizi
+• Mağaza yenilendi: yeni ürün fotoğrafları ve daha şık katalog
+• Branşa göre ekipman: boks, muay thai, güreş, BJJ ve MMA için 30 yeni ürün
+• Yatırımlar zenginleşti: 9 yatırım aracı, piyasa haberleri ve yeni işletmeler (podcast, e-spor, organizasyon)
+• YOL Kulüp: her ay ücretsiz bir premium kozmetik hediye, ilk ay %50 indirimli
+• Hata düzeltmeleri ve iyileştirmeler
+</tr-TR>
+<en-US>
+YOL 1.3.23
+• New Arena post-fight screen: stats, league progress, head-to-head and fight analysis
+• Refreshed shop: new product photos and a sleeker catalog
+• Gear by discipline: 30 new items for boxing, Muay Thai, wrestling, BJJ and MMA
+• Richer investing: 9 instruments, market news and new businesses (podcast, esports, promotion)
+• YOL Club: a free premium cosmetic every month, 50% off your first month
+• Bug fixes and improvements
+</en-US>
+<es-ES>
+YOL 1.3.23
+• Nueva pantalla de fin de pelea en la Arena: estadísticas, progreso de liga, cara a cara y análisis
+• Tienda renovada: nuevas fotos de productos y un catálogo más elegante
+• Equipo por disciplina: 30 artículos nuevos para boxeo, muay thai, lucha, BJJ y MMA
+• Inversiones más completas: 9 instrumentos, noticias del mercado y nuevos negocios (pódcast, esports, promotora)
+• Club YOL: un cosmético premium gratis cada mes, 50% de descuento el primer mes
+• Corrección de errores y mejoras
+</es-ES>
+<pt-BR>
+YOL 1.3.23
+• Nova tela pós-luta na Arena: estatísticas, progresso na liga, confronto direto e análise
+• Loja renovada: novas fotos de produtos e um catálogo mais elegante
+• Equipamento por modalidade: 30 itens novos para boxe, muay thai, wrestling, BJJ e MMA
+• Investimentos mais ricos: 9 opções, notícias do mercado e novos negócios (podcast, e-sports, organização)
+• Clube YOL: um cosmético premium grátis por mês, 50% off no primeiro mês
+• Correções de bugs e melhorias
+</pt-BR>
+<ru-RU>
+YOL 1.3.23
+• Новый экран после боя на Арене: статистика, прогресс в лиге, личные встречи и разбор боя
+• Обновлённый магазин: новые фото товаров и более стильный каталог
+• Экипировка по дисциплинам: 30 новых предметов для бокса, муай-тай, борьбы, BJJ и ММА
+• Больше инвестиций: 9 инструментов, новости рынка и новый бизнес (подкаст, киберспорт, промоушен)
+• Клуб YOL: премиум-косметика в подарок каждый месяц, −50% на первый месяц
+• Исправления ошибок и улучшения
+</ru-RU>
+<pl-PL>
+YOL 1.3.23
+• Nowy ekran po walce na Arenie: statystyki, postęp w lidze, bilans starć i analiza walki
+• Odświeżony sklep: nowe zdjęcia produktów i ładniejszy katalog
+• Sprzęt według dyscypliny: 30 nowych przedmiotów do boksu, muay thai, zapasów, BJJ i MMA
+• Bogatsze inwestycje: 9 instrumentów, wiadomości rynkowe i nowe biznesy (podcast, e-sport, federacja)
+• Klub YOL: darmowy kosmetyk premium co miesiąc, −50% za pierwszy miesiąc
+• Poprawki błędów i ulepszenia
+</pl-PL>
+<de-DE>
+YOL 1.3.23
+• Neuer Bildschirm nach Arena-Kämpfen: Statistiken, Liga-Fortschritt, direkter Vergleich und Kampfanalyse
+• Erneuerter Shop: neue Produktfotos und ein schickerer Katalog
+• Ausrüstung nach Disziplin: 30 neue Artikel für Boxen, Muay Thai, Ringen, BJJ und MMA
+• Mehr Investments: 9 Anlagen, Marktnachrichten und neue Unternehmen (Podcast, E-Sport, Veranstalter)
+• YOL Club: jeden Monat ein Premium-Kosmetikartikel gratis, 50% Rabatt im ersten Monat
+• Fehlerbehebungen und Verbesserungen
+</de-DE>
+<fr-FR>
+YOL 1.3.23
+• Nouvel écran d'après-combat dans l'Arène : stats, ligue, face-à-face et analyse
+• Boutique repensée : nouvelles photos de produits et catalogue plus élégant
+• Équipement par discipline : 30 nouveaux articles pour boxe, muay-thaï, lutte, JJB et MMA
+• Investissements enrichis : 9 placements, actus du marché, nouvelles entreprises (podcast, e-sport, organisation)
+• Club YOL : un cosmétique premium offert chaque mois, −50 % le premier mois
+• Corrections de bugs et améliorations
+</fr-FR>
+<it-IT>
+YOL 1.3.23
+• Nuova schermata post-incontro in Arena: statistiche, progressi in lega, scontri diretti e analisi
+• Negozio rinnovato: nuove foto dei prodotti e un catalogo più elegante
+• Attrezzatura per disciplina: 30 nuovi articoli per boxe, muay thai, lotta, BJJ e MMA
+• Investimenti più ricchi: 9 strumenti, notizie di mercato e nuove attività (podcast, esport, organizzazione)
+• Club YOL: un cosmetico premium gratis ogni mese, 50% di sconto il primo mese
+• Correzioni di bug e miglioramenti
+</it-IT>
+<id>
+YOL 1.3.23
+• Layar pasca-laga Arena baru: statistik, progres liga, head to head dan analisis laga
+• Toko diperbarui: foto produk baru dan katalog lebih keren
+• Perlengkapan per cabang: 30 item baru untuk tinju, muay thai, gulat, BJJ dan MMA
+• Investasi lebih lengkap: 9 instrumen, berita pasar dan bisnis baru (podcast, esports, promotor)
+• Klub YOL: kosmetik premium gratis tiap bulan, diskon 50% bulan pertama
+• Perbaikan bug dan peningkatan
+</id>
+<ar>
+YOL 1.3.23
+• شاشة جديدة بعد نزالات الساحة: إحصائيات وتقدّم الدوري والمواجهات المباشرة وتحليل النزال
+• متجر متجدد: صور منتجات جديدة وكتالوج أنيق
+• معدات حسب الرياضة: 30 منتجًا جديدًا للملاكمة والمواي تاي والمصارعة والجوجيتسو والـMMA
+• استثمارات أغنى: 9 أدوات ونشرات السوق وأعمال جديدة (بودكاست، رياضات إلكترونية، منظمة نزالات)
+• نادي YOL: مظهر مميز مجاني كل شهر، وخصم 50% على الشهر الأول
+• إصلاح الأخطاء وتحسينات
+</ar>
+<ja-JP>
+YOL 1.3.23
+• アリーナの新しい試合後画面:スタッツ、リーグ進行、対戦成績、試合分析
+• ショップ刷新:新しい商品写真と洗練されたカタログ
+• 競技別の装備:ボクシング、ムエタイ、レスリング、BJJ、MMA向け新アイテム30点
+• 投資が充実:9種類の投資先、市場ニュース、新ビジネス(ポッドキャスト、eスポーツ、興行)
+• YOLクラブ:毎月プレミアム装飾を1つプレゼント、初月50%オフ
+• 不具合の修正と改善
+</ja-JP>
