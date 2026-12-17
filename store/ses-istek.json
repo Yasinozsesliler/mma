@@ -1,10 +1,10 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"f1","metin":"Son dakika. Ceza sahasında temas... herkes penaltı diye bağırıyor."},
-  {"ad":"f2","metin":"Yayından bakınca, net penaltı."},
-  {"ad":"f3","metin":"Ben de verdim."},
-  {"ad":"f4","metin":"Hatalı karar mı?!"},
-  {"ad":"f5","metin":"Ağır çekimde bak... savunmacı önce topa dokunmuş."},
-  {"ad":"f6","metin":"Sen olsan fark eder miydin?"},
-  {"ad":"f7","metin":"Refmania. Hakem sensin. Ücretsiz."}]}
+  {"ad":"o1","metin":"Sabah uyandım... ben uyurken dövüşçüme altı kişi saldırmış."},
+  {"ad":"o2","metin":"Beşini yenmiş. Biri hariç... Volkan."},
+  {"ad":"o3","metin":"YOL'a online arena geldi. Rakiplerin artık bot değil, gerçek oyuncular."},
+  {"ad":"o4","metin":"Volkan'ı buldum."},
+  {"ad":"o5","metin":"Rövanş."},
+  {"ad":"o6","metin":"Altın lige çıktım. Bu hafta sıralamada otuz yedinciyim."},
+  {"ad":"o7","metin":"Senin dövüşçün benimkini yenebilir mi?"}]}
 ]}
