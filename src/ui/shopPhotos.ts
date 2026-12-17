@@ -103,10 +103,44 @@ export const SHOP_PHOTO: Record<string, ImageSourcePropType> = {
   tekne: require('../../assets/shop/emlak/boat.jpg'),
 };
 
-/** Ekipman fotoğrafları (3:4, koyu kafes sahnesi); kartı tamamen kaplar. */
+/** Koyu vitrin fotoğrafları (ekipman ve yaşam ürünleri); kartı tamamen kaplar. */
 export const EQ_PHOTO: Record<string, ImageSourcePropType> = {
   eldiven1: require('../../assets/shop/ekipman/eldiven1.jpg'),
   bandaj: require('../../assets/shop/ekipman/bandaj.jpg'),
+  mma_sort: require('../../assets/shop/ekipman/mma_sort.jpg'),
+  mma_eldiven1: require('../../assets/shop/ekipman/mma_eldiven1.jpg'),
+  mma_eldiven2: require('../../assets/shop/ekipman/mma_eldiven2.jpg'),
+  kafes: require('../../assets/shop/ekipman/kafes.jpg'),
+  kasik: require('../../assets/shop/ekipman/kasik.jpg'),
+  dizlik: require('../../assets/shop/ekipman/dizlik.jpg'),
+  dislik: require('../../assets/shop/ekipman/dislik.jpg'),
+  kask: require('../../assets/shop/ekipman/kask.jpg'),
+  ip: require('../../assets/shop/ekipman/ip.jpg'),
+  sauna_seti: require('../../assets/shop/ekipman/sauna_seti.jpg'),
+  masaj: require('../../assets/shop/ekipman/masaj.jpg'),
+  kettlebell: require('../../assets/shop/ekipman/kettlebell.jpg'),
+  maske: require('../../assets/shop/ekipman/maske.jpg'),
+  analiz: require('../../assets/shop/ekipman/analiz.jpg'),
+  kriyo: require('../../assets/shop/ekipman/kriyo.jpg'),
+  boks_ayakkabi: require('../../assets/shop/ekipman/boks_ayakkabi.jpg'),
+  ayakkabi: require('../../assets/shop/ekipman/ayakkabi.jpg'),
+  ayakkabi2: require('../../assets/shop/ekipman/ayakkabi2.jpg'),
+  nogi_sort: require('../../assets/shop/ekipman/nogi_sort.jpg'),
+  rash1: require('../../assets/shop/ekipman/rash1.jpg'),
+  gi1: require('../../assets/shop/ekipman/gi1.jpg'),
+  rash2: require('../../assets/shop/ekipman/rash2.jpg'),
+  kimono: require('../../assets/shop/ekipman/kimono.jpg'),
+  manken: require('../../assets/shop/ekipman/manken.jpg'),
+  saat1: require('../../assets/shop/foto/saat1.jpg'),
+  saat2: require('../../assets/shop/foto/saat2.jpg'),
+  kupe: require('../../assets/shop/foto/kupe.jpg'),
+  vr: require('../../assets/shop/foto/vr.jpg'),
+  pc: require('../../assets/shop/foto/pc.jpg'),
+  fotograf: require('../../assets/shop/foto/fotograf.jpg'),
+  vakif: require('../../assets/shop/foto/vakif.jpg'),
+  merch: require('../../assets/shop/foto/merch.jpg'),
+  motor: require('../../assets/shop/foto/motor.jpg'),
+  heli: require('../../assets/shop/foto/heli.jpg'),
   boks_sort: require('../../assets/shop/ekipman/boks_sort.jpg'),
   lapa: require('../../assets/shop/ekipman/lapa.jpg'),
   kum_torbasi: require('../../assets/shop/ekipman/kum_torbasi.jpg'),
@@ -121,4 +155,32 @@ export const EQ_PHOTO: Record<string, ImageSourcePropType> = {
   kulak: require('../../assets/shop/ekipman/kulak.jpg'),
   gures_mayo: require('../../assets/shop/ekipman/gures_mayo.jpg'),
   minder: require('../../assets/shop/ekipman/minder.jpg'),
+};
+
+/** İşletme fotoğrafları (işletme kimliğiyle) */
+export const BIZ_PHOTO: Record<string, ImageSourcePropType> = {
+  akademi: require('../../assets/shop/foto/is_akademi.jpg'),
+  doner: require('../../assets/shop/foto/is_doner.jpg'),
+  espor: require('../../assets/shop/foto/is_espor.jpg'),
+  galeri: require('../../assets/shop/foto/is_galeri.jpg'),
+  giyim: require('../../assets/shop/foto/is_giyim.jpg'),
+  kafe: require('../../assets/shop/foto/is_kafe.jpg'),
+  organizasyon: require('../../assets/shop/foto/is_organizasyon.jpg'),
+  otel: require('../../assets/shop/foto/is_otel.jpg'),
+  podcast: require('../../assets/shop/foto/is_podcast.jpg'),
+  restoran: require('../../assets/shop/foto/is_restoran.jpg'),
+  supplement: require('../../assets/shop/foto/is_supplement.jpg'),
+};
+
+/** Yatırım aracı fotoğrafları */
+export const INV_PHOTO: Record<string, ImageSourcePropType> = {
+  altin: require('../../assets/shop/foto/yat_altin.jpg'),
+  borsa: require('../../assets/shop/foto/yat_borsa.jpg'),
+  doviz: require('../../assets/shop/foto/yat_doviz.jpg'),
+  gayrimenkul: require('../../assets/shop/foto/yat_gayrimenkul.jpg'),
+  girisim: require('../../assets/shop/foto/yat_girisim.jpg'),
+  kripto: require('../../assets/shop/foto/yat_kripto.jpg'),
+  kulup: require('../../assets/shop/foto/yat_kulup.jpg'),
+  tahvil: require('../../assets/shop/foto/yat_tahvil.jpg'),
+  teknoloji: require('../../assets/shop/foto/yat_teknoloji.jpg'),
 };

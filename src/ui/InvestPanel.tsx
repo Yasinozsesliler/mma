@@ -1,6 +1,7 @@
 import { L } from '../i18n';
 import { AdOffer } from './AdOffer';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BIZ_PHOTO, INV_PHOTO } from './shopPhotos';
 import Svg, { Polyline } from 'react-native-svg';
 import { track } from '../analytics';
 import { MONETIZATION, openOffer, PURCHASES, usePremium } from '../monetization';
@@ -98,8 +99,9 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
         const afford = s.para >= cost;
         return (
           <View key={b.id} style={[iv.card, lvl > 0 && { borderColor: C.green + '88' }]}>
+            {BIZ_PHOTO[b.id] ? <Image source={BIZ_PHOTO[b.id]} style={iv.banner} resizeMode="cover" /> : null}
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <OctIcon name={b.ikon as IconName} color={lvl ? C.green : C.gold} size={48} />
+              {BIZ_PHOTO[b.id] ? null : <OctIcon name={b.ikon as IconName} color={lvl ? C.green : C.gold} size={48} />}
               <View style={{ flex: 1 }}>
                 <Text style={iv.name}>{b.ad}</Text>
                 <Text style={iv.desc}>{lvl ? L("{0} · Seviye {1}/{2}", [b.seviyeAdlari[lvl - 1], lvl, MAX_LEVEL]) : b.aciklama}</Text>
@@ -142,7 +144,7 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
         return (
           <View key={d.id} style={iv.card}>
             <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <OctIcon name={d.ikon as IconName} color={C.blue} size={46} />
+              {INV_PHOTO[d.id] ? <Image source={INV_PHOTO[d.id]} style={iv.thumb} resizeMode="cover" /> : <OctIcon name={d.ikon as IconName} color={C.blue} size={46} />}
               <View style={{ flex: 1 }}>
                 <Text style={iv.name}>{d.ad}</Text>
                 <Text style={iv.desc}>{d.aciklama}</Text>
@@ -199,6 +201,8 @@ export function InvestPanel({ s, act, onMsg }: { s: GameState; act: Act; onMsg: 
 }
 
 const iv = StyleSheet.create({
+  banner: { width: '100%', aspectRatio: 1.35, borderRadius: 8, marginBottom: 10, backgroundColor: '#0b0f16' },
+  thumb: { width: 64, height: 64, borderRadius: 8, backgroundColor: '#0b0f16' },
   news: { backgroundColor: C.card, borderRadius: R, borderWidth: 1, borderColor: C.border, padding: 12, marginBottom: 10, gap: 6 },
   newsText: { color: C.text, fontFamily: F.body, fontSize: 12.5, lineHeight: 18 },
   chartRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
