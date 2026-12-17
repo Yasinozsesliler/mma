@@ -1852,11 +1852,106 @@ const SAHNELER: Record<string, Sahne> = {
     const v = SAHNELER.i8havlu(4.4);
     return { kam: v.kam, el: <G>{v.el}<Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={lin(t, 0, 0.5, 0.1, 0.42)} /></G> };
   },
+
+  // ===== BÖLÜM 9: Güven (Can havluyu atmadı) =====
+  j9havlu: (t) => {
+    const indi = t > 0.55;
+    const ty = indi ? lin(t, 0.55, 0.9, 968, 1330) : 968;
+    return {
+      kam: { x: lin(t, 0, 4.6, 360, 300), y: 60, s: lin(t, 0, 4.6, 1.62, 1.5) },
+      el: (
+        <G>
+          <Arena t={t} coskun={1} ekran={null} />
+          <RingArka altin />
+          <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} hasar={0.9} keys={[{ t: 0, p: 'hurt', o: { head: 4 }, X: 560 }, { t: 1.4, p: 'hurt', o: { head: 10 + kon(t, [[3.2, 3.8]]) * 0.5 } }, { t: 3.6, p: 'stance', o: { head: 6 }, X: 560 }]} />
+          <RingOn altin />
+          <Aktor kim="hoca" f={1} t={t} floor={1700} keys={[{ t: 0, p: 'cagir', o: { aL1: 110, aL2: 40, head: -6 }, X: 40 }, { t: 0.8, p: 'elBel', o: { head: -10 } }]} />
+          <Aktor kim="can" f={1} t={t} floor={1700} keys={[{ t: 0, p: 'cagir', o: { aR1: 150, aR2: 10, aL1: 20, head: -8 + kon(t, [[0.2, 0.62]]) }, X: 230 }, { t: 0.6, p: 'isaret', o: { aL1: 40, head: -6 + kon(t, [[1.0, 4.42]]) } }]} />
+          <Rect x={258} y={ty} width={90} height={150} rx={10} fill="#f4f4f4" stroke="#ccc" strokeWidth={3} transform={`rotate(${indi ? lin(t, 0.55, 0.9, 0, 70) : Math.sin(t * 5) * 6} ${258 + 45} ${ty})`} opacity={indi ? lin(t, 0.8, 1.1, 1, 0) : 1} />
+        </G>
+      ),
+    };
+  },
+  j9kontra: (t) => {
+    const darbe = 2.2;
+    const sars = t > darbe && t < darbe + 0.25 ? (1 - (t - darbe) / 0.25) * 18 : 0;
+    const yavas = t > 0.9 && t < 2.2;
+    const k = { x: -60 + Math.sin(t * 60) * sars, y: -150 + Math.cos(t * 50) * sars, s: yavas ? lin(t, 0.9, 2.2, 1.12, 1.35) : t < 0.9 ? 1.1 : lin(t, 2.2, 4.6, 1.3, 1.18) };
+    return {
+      kam: k,
+      el: (
+        <G>
+          <Arena t={t} coskun={t > darbe ? 1 : 0.6} ekran={null} />
+          <RingArka altin />
+          <Aktor kim="sampiyonE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'stance', X: 820 }, { t: 0.5, p: 'stance', X: 800 }, { t: 1.6, p: 'hook', X: 740 }, { t: 2.0, p: 'hook', X: 730 }, { t: 2.25, p: 'reel', X: 790 }, { t: 2.8, p: 'hurt', X: 840 }, { t: 3.6, p: 'reel', X: 850 }, { t: 4.6, p: 'hurt', X: 840 }]} />
+          <Aktor kim="mertE" f={1} t={t} floor={RING_Y} hasar={0.85} keys={[{ t: 0, p: 'stance', X: 300 }, { t: 0.9, p: 'stance', X: 320 }, { t: 1.7, p: 'stanceLow', o: { torso: 32, head: 26 }, X: 360 }, { t: 2.05, p: 'stanceLow', o: { torso: 30, head: 24 }, X: 420 }, { t: 2.2, p: 'upper', X: 500 }, { t: 2.55, p: 'stance', X: 480 }, { t: 3.3, p: 'stance', X: 470 }]} />
+          <RingOn altin />
+          <Hud tr={ekranTr(k, 0, 0)} hpA={0.14} hpB={lin(t, 2.2, 2.6, 0.62, 0.34)} raunt="R3" saat={`0:${String(Math.max(0, 31 - Math.floor(t))).padStart(2, '0')}`} />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#0a1a33" opacity={yavas ? 0.22 : 0} />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#fff" opacity={t >= darbe ? flash(t, darbe) * 0.7 : 0} />
+        </G>
+      ),
+    };
+  },
+  j9kombo: (t) => {
+    const vur = [0.3, 0.55, 0.85, 1.4];
+    const sars = vur.reduce((a, v) => a + (t > v && t < v + 0.2 ? (1 - (t - v) / 0.2) * (v === 1.4 ? 26 : 12) : 0), 0);
+    const k = { x: 20 + Math.sin(t * 60) * sars, y: -150 + Math.cos(t * 50) * sars, s: t < 1.4 ? lin(t, 0, 1.4, 1.35, 1.45) : lin(t, 1.4, 4.0, 1.45, 1.2) };
+    return {
+      kam: k,
+      el: (
+        <G>
+          <Arena t={t} coskun={t > 1.4 ? 1 : 0.8} ekran={null} />
+          <RingArka altin />
+          <Aktor kim="sampiyonE" f={-1} t={t} floor={RING_Y} keys={[{ t: 0, p: 'hurt', X: 660 }, { t: 0.32, p: 'hurt', X: 675 }, { t: 0.57, p: 'reel', X: 690 }, { t: 0.87, p: 'hurt', X: 700 }, { t: 1.42, p: 'reel', X: 720 }, { t: 1.65, p: 'knockedOut', X: 760 }]} />
+          <Aktor kim="mertE" f={1} t={t} floor={RING_Y} hasar={0.85} keys={[{ t: 0, p: 'stance', X: 480 }, { t: 0.3, p: 'jab', X: 500 }, { t: 0.45, p: 'stance' }, { t: 0.55, p: 'cross', X: 515 }, { t: 0.7, p: 'stance' }, { t: 0.85, p: 'hook', X: 530 }, { t: 1.05, p: 'stance' }, { t: 1.4, p: 'headKick', X: 540 }, { t: 1.8, p: 'stance', X: 520 }, { t: 2.4, p: 'yumrukSik', X: 500 }]} />
+          <RingOn altin />
+          <Alev t={t} at={1.6} x={-10} />
+          <Alev t={t} at={1.6} x={1090} />
+          <Hud tr={ekranTr(k, 0, 0)} hpA={0.14} hpB={lin(t, 0.3, 1.5, 0.34, 0.03)} raunt="R3" saat="0:24" />
+          <Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#fff" opacity={Math.max(...vur.map((v) => flash(t, v + 0.02))) * (t > 1.3 ? 0.8 : 0.4)} />
+        </G>
+      ),
+    };
+  },
+  j9sayim: (t) => {
+    const k = { x: lin(t, 0, 4.6, -40, -60), y: -120, s: lin(t, 0, 4.6, 1.12, 1.25) };
+    return {
+      kam: k,
+      el: (
+        <G>
+          <Arena t={t} coskun={t < 2.6 ? 1 : 0.5} ekran={null} />
+          <RingArka altin />
+          <Aktor kim="mertE" f={1} t={t} floor={RING_Y} hasar={0.85} keys={[{ t: 0, p: 'stance', o: { y: Math.abs(Math.sin(t * 5)) * -4 }, X: 290 }, { t: 2.6, p: 'stance', o: { head: 8 }, X: 290 }]} />
+          <Aktor kim="sampiyonE" f={-1} t={t} floor={RING_Y} hasar={0.7} keys={[{ t: 0, p: 'knockedOut', X: 800 }, { t: 1.9, p: 'knockedOut', X: 800 }, { t: 2.3, p: 'sitUp', X: 800 }, { t: 2.9, p: 'hurt', X: 820 }, { t: 3.4, p: 'stance', o: { head: 6 + kon(t, [[3.3, 4.07]]) }, X: 820 }]} />
+          <RingOn altin />
+        </G>
+      ),
+    };
+  },
+  j9kose: (t) => ({
+    kam: t < 4.9 ? { x: lin(t, 0, 4.9, 380, 300), y: 60, s: 1.55 } : { x: -60, y: -40, s: lin(t, 4.9, 7.2, 1.7, 1.85) },
+    el: (
+      <G>
+        <Arena t={t} coskun={0.7} ekran={null} />
+        <RingArka altin />
+        <Aktor kim="mertE" f={-1} t={t} floor={RING_Y} hasar={0.85} keys={[{ t: 0, p: 'dur', o: { torso: 10 + Math.sin(t * 3) * 3, head: 14 }, X: 560 }, { t: 4.9, p: 'dur', o: { torso: 6, head: 4 + kon(t, [[5.4, 6.8]]) }, X: 560 }]} />
+        <RingOn altin />
+        <Aktor kim="hoca" f={1} t={t} floor={1700} keys={[{ t: 0, p: 'cagir', o: { aL1: 120, aL2: 30, head: -8 + kon(t, [[0.2, 1.86]]) }, X: 40 }, { t: 2.0, p: 'elBel', o: { head: -4 } }]} />
+        <Aktor kim="can" f={1} t={t} floor={1700} keys={[{ t: 0, p: 'dur', o: { head: -10 }, X: 230 }, { t: 2.0, p: 'isaret', o: { aL1: 30, head: -10 + kon(t, [[2.1, 5.25]]) } }, { t: 5.3, p: 'dur', o: { head: -12 } }]} />
+      </G>
+    ),
+  }),
+  j9karar: (t) => {
+    const v = SAHNELER.j9kose(7.0);
+    return { kam: v.kam, el: <G>{v.el}<Rect x={-400} y={-400} width={W + 800} height={H + 800} fill="#000" opacity={lin(t, 0, 0.5, 0.1, 0.42)} /></G> };
+  },
 };
 
 type Bolum = { baslikSahne: string; baslik: string; kararSahne: string; kararAn: number; sonAn: number; kart: [string, string][]; sonraki: number; ek?: string; soru?: [string, string] };
 const BOLUMLER: Bolum[] = [
   { baslikSahne: 'b2eldiven', baslik: 'BÖLÜM 2 · İLK DAYAK', kararSahne: 'b2karar', kararAn: 3.7, sonAn: 10.35, sonraki: 3, kart: [['GİZLİCE GİT', 'Annene yalan söyle, antrenmana kaç'], ['GERÇEĞİ ANLAT', 'Onu ikna etmeye çalış']] },
+  { baslikSahne: 'j9havlu', baslik: 'BÖLÜM 9 · GÜVEN', kararSahne: 'j9karar', kararAn: 0.3, sonAn: 5.6, sonraki: 10, ek: 'KENDİ KEMERİNİ YOL\'DA KAZAN · ÜCRETSİZ', soru: ['4. RAUNT', 'MERT NE YAPMALI?'], kart: [['BİTİRMEYE GİTSİN', 'Şampiyon sarsık'], ['SABIRLI OLSUN', 'Kontrayla vursun']] },
   { baslikSahne: 'i8kabul', baslik: 'BÖLÜM 8 · KEMER MAÇI', kararSahne: 'i8karar', kararAn: 0.3, sonAn: 5.0, sonraki: 9, ek: 'KENDİ KEMERİNİ YOL\'DA KAZAN · ÜCRETSİZ', soru: ['SENCE CAN', 'NE YAPMALI?'], kart: [['HAVLUYU ATSIN', 'Mert’i korusun'], ['MERT’E GÜVENSİN', 'Son söz Mert’in'] ] },
   { baslikSahne: 'h7ev', baslik: 'BÖLÜM 7 · ERTELEME', kararSahne: 'h7karar', kararAn: 0.3, sonAn: 5.75, sonraki: 8, ek: 'KENDİ HİKÂYENİ YOL\'DA YAZ · ÜCRETSİZ', soru: ['SENCE MERT', 'NE YAPMALI?'], kart: [['KABUL ETSİN', 'Şampiyonla dövüşsün'], ['REDDETSİN', 'Can için geri adım'] ] },
   { baslikSahne: 'g6soz', baslik: 'BÖLÜM 6 · KAMP', kararSahne: 'g6karar', kararAn: 0.3, sonAn: 5.95, sonraki: 7, ek: 'KENDİ KAMPINI YOL\'DA KUR · ÜCRETSİZ', soru: ['SENCE CAN', 'NE YAPMALI?'], kart: [['DÖVÜŞSÜN', 'Kırık elle kafese çık'], ['ERTELESİN', 'Kemer bekleyebilir']] },
@@ -1870,7 +1965,7 @@ const BOLUMLER: Bolum[] = [
   { baslikSahne: 'vitrin', baslik: 'BÖLÜM 1 · İLK GÜN', kararSahne: 'karar', kararAn: 4.3, sonAn: 9.75, sonraki: 2, kart: [['RİNGE ÇIK', 'Korkmadığını hemen göster'], ['BEKLE, ÖNCE ÖĞREN', 'Sabret, zamanı gelince çık']] },
 ];
 
-const ALT_Y: Record<string, number> = { b2dovus: 230, i8dovus: 1660, i8havlu: 1660, h7acilis: 1640, f5ko: 1660, f5zafer: 1660, f5sampiyon: 1640, e4baski: 1660, e4kose: 1660, e4final: 1660, d4acilis: 1660, d4kalk: 1640, d4dovus: 1640, d4dikkat: 1660, d4golge: 1500, d4golge2: 1500, d4anne: 1560, c4dokuz: 1660, c4kalk: 1640, c4dovus: 1640, c4zafer: 1640, c4karar: 1500, c3soguk: 1640, c3final: 1640 };
+const ALT_Y: Record<string, number> = { b2dovus: 230, j9havlu: 1660, j9kontra: 1660, j9kombo: 1660, j9sayim: 1660, j9kose: 1660, i8dovus: 1660, i8havlu: 1660, h7acilis: 1640, f5ko: 1660, f5zafer: 1660, f5sampiyon: 1640, e4baski: 1660, e4kose: 1660, e4final: 1660, d4acilis: 1660, d4kalk: 1640, d4dovus: 1640, d4dikkat: 1660, d4golge: 1500, d4golge2: 1500, d4anne: 1560, c4dokuz: 1660, c4kalk: 1640, c4dovus: 1640, c4zafer: 1640, c4karar: 1500, c3soguk: 1640, c3final: 1640 };
 // Fragman yazıları: [başlangıç, bitiş, metin, y, boyut, renk]
 const FR: Record<string, [number, number, string, number, number?, string?][]> = {
   fr1: [[0.05, 1.5, 'HER EFSANE...', 1480, 104], [1.55, 3.0, 'BİR YERDEN BAŞLAR.', 1480, 104]],
@@ -1878,6 +1973,7 @@ const FR: Record<string, [number, number, string, number, number?, string?][]> =
   fr3: [[0.0, 0.0, '', 0]],
   b3soguk: [[1.75, 3.4, '3 HAFTA ÖNCE', 990, 120]],
   i8dovus: [[2.45, 3.0, '3. RAUNT', 960, 150, '#ffffff']],
+  j9sayim: [[0.1, 0.65, '7', 430, 240, '#ffffff'], [0.72, 1.3, '8', 430, 240, '#ffffff'], [1.85, 2.5, '9', 430, 300, '#ffd166']],
   h7mert: [[2.65, 4.2, 'YENİ RAKİP: MERT', 430, 120, '#e63946']],
   g6acilis: [[0, 2.1, 'MAÇA 3 GÜN KALA', 330, 110, '#ffffff'], [2.2, 3.6, '6 HAFTA ÖNCE', 990, 130, '#ffffff']],
   g6hazir: [[0.9, 2.6, 'HAZIRSIN', 420, 190, '#f2c14e']],
@@ -1903,6 +1999,11 @@ const ALT: Record<string, Alt[]> = {
   i8kamp: [[0.2, 3.0, '', 'Bir hafta boyunca Can, onu kendi yöntemleriyle hazırladı.']],
   i8giris: [[0.6, 1.85, '', 'Ve kemer maçı başladı.']],
   i8dovus: [[5.2, 5.7, 'sampiyon', 'Bitti,'], [5.91, 6.3, 'sampiyon', 'Bitti, çocuk.'], [6.35, 7.3, 'can', 'Kalk Mert! Kalk!']],
+  j9havlu: [[0.2, 0.85, 'can', 'Atmıyorum!'], [1.0, 4.42, 'can', 'Kontrayı bekle Mert! Sol kroşesini bekle!']],
+  j9kontra: [[1.6, 2.25, 'can', 'Şimdi!']],
+  j9kombo: [[1.7, 3.9, '', 'Ve şampiyon... yerde!']],
+  j9sayim: [[0.0, 3.0, '', 'Yedi... sekiz... dokuz... ve kalkıyor.'], [3.3, 4.1, 'sampiyon', 'Daha bitmedi.']],
+  j9kose: [[0.2, 1.86, 'hoca', 'Bitir onu Mert! Şimdi bitir!'], [2.1, 3.65, 'can', 'Hayır. Sabret.'], [4.1, 5.25, 'can', 'O hâlâ tehlikeli.'], [5.4, 6.8, 'mert', 'Sen ne dersen... o.']],
   i8havlu: [[0.2, 1.4, 'hoca', 'Havluyu at Can!'], [1.87, 2.65, 'hoca', 'Onu bitirecek!'], [3.0, 3.5, 'mert', 'Atma...']],
   h7acilis: [[0.5, 1.0, 'sampiyon', 'Kaçtı.'], [1.34, 2.05, 'sampiyon', 'Çünkü korktu.']],
   h7ev: [[0.4, 1.9, 'can', 'Herkes korktuğumu sanıyor...'], [2.3, 3.45, 'anne', 'Onları dinleme oğlum.']],
