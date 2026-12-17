@@ -13519,4 +13519,6 @@ export const RU: Record<string, string> = {
   "Her ay bir tane seçebilirsin. Seçtiğin kozmetik kalıcı olarak senin olur.": "Можно выбрать один в месяц. Выбранное остаётся навсегда.",
   "{0} benim olsun": "Забираю «{0}»",
   "Bir kozmetik seç": "Выбери предмет",
+  "İlk ay {0}, sonra {1}/ay": "Первый месяц {0}, затем {1}/мес.",
+  "İLK AY %50": "−50% НА ПЕРВЫЙ МЕСЯЦ",
 };

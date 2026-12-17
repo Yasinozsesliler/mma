@@ -11,7 +11,7 @@ import { pushScene } from '../audio/engine';
 import { L } from '../i18n';
 import { AD_IDS } from './ids';
 import { grant, isAdFree, isPremium, owns, ownsForever } from './premium';
-import { ALL_SKUS, CLUB_PLANS, CLUB_SUB, CLUB_LOYAL_OFFER, CLUB_TRIAL_OFFER, isTicketSku, PREMIUM_SKU, TICKET_SKUS, ULTIMATE_SKU, type ClubPlanId } from './skus';
+import { ALL_SKUS, CLUB_PLANS, CLUB_SUB, CLUB_LOYAL_OFFER, CLUB_INTRO_OFFER, CLUB_TRIAL_OFFER, isTicketSku, PREMIUM_SKU, TICKET_SKUS, ULTIMATE_SKU, type ClubPlanId } from './skus';
 import { clubPlan, setClubFromStore, setClubPlans, type ClubPlan } from './club';
 import { grantTickets } from '../arenaTickets';
 import { activeSale, isDiscounted, pct, SALE_REF, type Sale } from './sale';
@@ -597,7 +597,7 @@ export function buyClub(plan: ClubPlanId, trial = true): Promise<BuyResult> {
   if (!subBuyFn || !p) return Promise.resolve('hata');
   settle('iptal');
   // Şampiyon / Tam Paket'i satın almış oyuncu: ilk ay indirimi (deneme yerine)
-  const token = (clubLoyal() && p.loyalToken) || (trial && p.trialToken) || p.token;
+  const token = (clubLoyal() && p.loyalToken) || p.introToken || (trial && p.trialToken) || p.token;
   // Deneme ya da ilk ay indirimi: tam fiyat gelir olarak yazılmaz
   lastClubTrial = token !== p.token;
   track('club_buy_start', { plan, deneme: token === p.trialToken ? 1 : 0 });
@@ -672,6 +672,7 @@ function clubPlansOf(sub: unknown): Partial<Record<ClubPlanId, ClubPlan>> {
     if (!last) continue;
     const trial = mine.find((o) => o.id === CLUB_TRIAL_OFFER || phases(o).some((x) => x.priceAmountMicros === '0'));
     const loyal = mine.find((o) => o.id === CLUB_LOYAL_OFFER);
+    const intro = mine.find((o) => o.id === CLUB_INTRO_OFFER);
     const free = trial ? phases(trial).find((x) => x.priceAmountMicros === '0') : undefined;
     const days = free ? isoDays(free.billingPeriod) : 0;
     out[id] = {
@@ -682,6 +683,7 @@ function clubPlansOf(sub: unknown): Partial<Record<ClubPlanId, ClubPlan>> {
       token: base.offerTokenAndroid!,
       ...(trial && days ? { trialToken: trial.offerTokenAndroid!, trialDays: days } : {}),
       ...(loyal && phases(loyal)[0] ? { loyalToken: loyal.offerTokenAndroid!, loyalPrice: phases(loyal)[0].formattedPrice } : {}),
+      ...(intro && phases(intro)[0] ? { introToken: intro.offerTokenAndroid!, introPrice: phases(intro)[0].formattedPrice } : {}),
     };
   }
   return out;

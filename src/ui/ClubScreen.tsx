@@ -157,7 +157,9 @@ export function ClubCard({
   }
   const m = plans.aylik;
   if (!m && !plans.yillik) return null;
-  const sub = m?.trialDays
+  const sub = m?.introPrice
+    ? L("İlk ay {0}, sonra {1}/ay", [m.introPrice, m.price])
+    : m?.trialDays
     ? L("{0} gün ücretsiz dene, sonra {1}/ay", [m.trialDays, m.price])
     : m
       ? L("{0}/ay · istediğin zaman iptal", [m.price])
@@ -308,13 +310,15 @@ function ClubBody({ kaynak }: { kaynak: string }) {
   // Paket sahibi: aylık planda ilk ay indirimi (deneme yerine)
   const loyal = clubLoyal() && !!plans.aylik?.loyalToken;
   const [sel, setSel] = useState<ClubPlanId>(
-    loyal || plans.aylik?.trialDays
+    loyal || plans.aylik?.introPrice || plans.aylik?.trialDays
       ? "aylik"
       : plans.yillik
         ? "yillik"
         : "aylik",
   );
   const isLoyal = (p?: ClubPlan) => loyal && !!p?.loyalToken;
+  /** İlk ay indirimli fiyat: paket sahibine sadakat teklifi, diğerlerine ilk ay %50 */
+  const first = (p?: ClubPlan) => (isLoyal(p) ? p!.loyalPrice : p?.introPrice);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [joined, setJoined] = useState(false);
@@ -438,6 +442,8 @@ function ClubBody({ kaynak }: { kaynak: string }) {
                 ? L("%{0} TASARRUF", [save])
                 : isLoyal(p)
                   ? L("PAKET SAHİPLERİNE ÖZEL")
+                  : p.introPrice
+                  ? L("İLK AY %50")
                   : p.trialDays
                     ? L("{0} GÜN ÜCRETSİZ", [p.trialDays])
                     : "";
@@ -462,9 +468,9 @@ function ClubBody({ kaynak }: { kaynak: string }) {
                       {L("Ayda yalnızca {0}", [yPerMonth])}
                     </Text>
                   ) : null}
-                  {isLoyal(p) ? (
+                  {first(p) ? (
                     <Text style={st.planD}>
-                      {L("İlk ay yalnızca {0}", [p.loyalPrice!])}
+                      {L("İlk ay yalnızca {0}", [first(p)!])}
                     </Text>
                   ) : p.trialDays ? (
                     <Text style={st.planD}>
@@ -502,8 +508,8 @@ function ClubBody({ kaynak }: { kaynak: string }) {
             <Text style={st.ctaT}>
               {busy
                 ? "…"
-                : isLoyal(cur)
-                  ? L("İLK AY {0}", [cur!.loyalPrice!])
+                : first(cur)
+                  ? L("İLK AY {0}", [first(cur)!])
                   : cur?.trialDays
                     ? L("{0} GÜN ÜCRETSİZ BAŞLA", [cur.trialDays])
                     : L("KULÜBE KATIL")}
@@ -511,9 +517,9 @@ function ClubBody({ kaynak }: { kaynak: string }) {
           </LinearGradient>
         </Pressable>
         <Text style={st.legal}>
-          {isLoyal(cur)
+          {first(cur)
             ? L("İlk ay {0}, sonra her ay {1} ücretlendirilir.", [
-                cur!.loyalPrice!,
+                first(cur)!,
                 cur!.price,
               ])
             : cur?.trialDays

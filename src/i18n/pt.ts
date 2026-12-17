@@ -13468,4 +13468,6 @@ export const PT: Record<string, string> = {
   "Her ay bir tane seçebilirsin. Seçtiğin kozmetik kalıcı olarak senin olur.": "Você pode escolher um por mês. O escolhido é seu para sempre.",
   "{0} benim olsun": "Quero {0}",
   "Bir kozmetik seç": "Escolha um cosmético",
+  "İlk ay {0}, sonra {1}/ay": "Primeiro mês {0}, depois {1}/mês",
+  "İLK AY %50": "50% NO PRIMEIRO MÊS",
 };

@@ -13610,4 +13610,6 @@ export const JA: Record<string, string> = {
   "Her ay bir tane seçebilirsin. Seçtiğin kozmetik kalıcı olarak senin olur.": "毎月1つ選べます。選んだコスメはずっとあなたのもの。",
   "{0} benim olsun": "{0}をもらう",
   "Bir kozmetik seç": "コスメを選ぶ",
+  "İlk ay {0}, sonra {1}/ay": "初月{0}、その後{1}/月",
+  "İLK AY %50": "初月50%オフ",
 };

@@ -13610,4 +13610,6 @@ export const AR: Record<string, string> = {
   "Her ay bir tane seçebilirsin. Seçtiğin kozmetik kalıcı olarak senin olur.": "يمكنك اختيار واحد كل شهر. يصبح ملكك دائمًا.",
   "{0} benim olsun": "أريد {0}",
   "Bir kozmetik seç": "اختر عنصرًا",
+  "İlk ay {0}, sonra {1}/ay": "الشهر الأول {0}، ثم {1}/شهر",
+  "İLK AY %50": "خصم 50% للشهر الأول",
 };

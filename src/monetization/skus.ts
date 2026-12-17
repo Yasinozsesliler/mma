@@ -100,3 +100,5 @@ export type ClubPlanId = (typeof CLUB_PLANS)[number];
 export const CLUB_TRIAL_OFFER = 'deneme-3-gun';
 /** Paket sahiplerine (Şampiyon / Tam Paket) özel: aylık planda ilk ay %75 indirim (geliştirici belirler) */
 export const CLUB_LOYAL_OFFER = 'sadik-ilk-ay';
+/** Herkese açık ilk ay indirimi (yeni aboneler, aylık plan %50) */
+export const CLUB_INTRO_OFFER = 'ilk-ay-yarim';

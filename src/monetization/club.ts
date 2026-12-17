@@ -115,6 +115,9 @@ export type ClubPlan = {
   /** Paket sahiplerine ilk ay indirimi (fiyatı) */
   loyalToken?: string;
   loyalPrice?: string;
+  /** Yeni abonelere ilk ay indirimi (herkese açık teklif) */
+  introToken?: string;
+  introPrice?: string;
 };
 let plans: Partial<Record<ClubPlanId, ClubPlan>> = {};
 let plansKey = "";
@@ -192,8 +195,8 @@ export function takeChest(): { n: number; id: string } | null {
 
 // ---- Aylık hediye kozmetik ----
 /** Üyeler her takvim ayında ücretli kozmetiklerden birini hediye seçer (kalıcıdır, üyelik bitse de kalır).
- *  Deneme süresinde verilmez: ilk katılımdan 3 gün sonra açılır. */
-export const CLUB_GIFT_AFTER = 3 * DAY;
+ *  Ücretsiz deneme kaldırıldı (ilk ay indirimli ücretli): üye olur olmaz açılır. */
+export const CLUB_GIFT_AFTER = 0;
 const monthKey = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
