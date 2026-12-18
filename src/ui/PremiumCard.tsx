@@ -1,4 +1,5 @@
 // Ana menüde Tam Sürüm (Şampiyon Paketi, tek seferlik satın alma) ve maç sonundaki nazik teklif. Yalnızca mağaza sürümünde görünür.
+import { PayNote } from './BuyHelp';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -76,6 +77,7 @@ export function PremiumCard() {
 }
 
 const st = StyleSheet.create({
+  once: { color: C.dim, fontFamily: F.semi, fontSize: 11.5, textAlign: 'center', marginTop: 4 },
   box: { borderWidth: 1, borderColor: C.goldDeep, borderRadius: 14, padding: 14, gap: 8, marginTop: 12, marginBottom: 4 },
   owned: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#1a1405' },
   ownedText: { color: C.gold, fontFamily: F.semi, fontSize: 13 },
@@ -253,6 +255,8 @@ export function BuyPremium() {
           } else if (r === 'hata') setMsg(buyErrorText());
         }}
       />
+      {price ? <Text style={st.once}>{L("Tek seferlik alım · abonelik yok · sonsuza dek senin")}</Text> : null}
+      <PayNote />
       {msg ? <Text style={st.msg}>{msg}</Text> : null}
     </>
   );

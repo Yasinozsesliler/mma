@@ -1,6 +1,7 @@
 // Canlı dövüş ekranı: bir raunt gerçek zamanlı oynanır (motor: engine/liveFight.ts). Rakip ⚠️ ile saldırı hazırlar;
 // küçülen halka vuruş anını gösterir. KAÇ ile sıyrıl ve kontra penceresinde vur, DİREKT/TEKME ile hazırlığı kes,
 // GARD ile hasarı azalt. Raunt bitince sonuç dövüşe işlenir.
+import { oppKit } from './oppKit';
 import { ringSport } from '../engine/sportRules';
 import { ArenaTheme } from './arenaTheme';
 import { sportKit, youthBuild, youthLook, youthScale } from './sportLook';
@@ -792,7 +793,7 @@ export function LiveFight({ fs, pLook, oLook, onEnd, ozel, band }: { fs: FightSt
       <G key={a}>
         <Ellipse cx={X} cy={FLOOR + 3} rx={18 * sc} ry={3.5} fill="#000" opacity={0.3} />
         <G transform={`translate(${X} ${Y}) scale(${face * sc} ${sc}) rotate(${ps.rot})`}>
-          <Figure p={{ ...ps, rot: 0 }} look={youthLook((a === 'p' ? pLook : oLook) ?? DEFAULT_LOOK, fs.mods.genc)} kit={sportKit(a === 'p' ? kit : BLUE, fs.mods.kural)} build={youthBuild(fs.mods.genc)} hasar={100 - (a === 'p' ? frame.pHp : frame.oHp)} />
+          <Figure p={{ ...ps, rot: 0 }} look={youthLook((a === 'p' ? pLook : oLook) ?? DEFAULT_LOOK, fs.mods.genc)} kit={sportKit(a === 'p' ? kit : (oppKit() ?? BLUE), fs.mods.kural)} build={youthBuild(fs.mods.genc)} hasar={100 - (a === 'p' ? frame.pHp : frame.oHp)} />
         </G>
       </G>
     );

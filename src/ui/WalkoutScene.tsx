@@ -1,5 +1,6 @@
 // Dövüş gecesi açılışı: arena, dönen spotlar, foto flaşları; dövüşçü rampadan kafese yürür, yayın bandı (lower third)
 // ismini verir; sonunda iki köşe karşı karşıya (VS). Büyük maçlarda tam anons, diğerlerinde kısa sürüm. Dokununca geçilir.
+import { oppKit } from './oppKit';
 import { isFarewellFight } from '../engine/farewell';
 import { fanLevel, SONGS, UNLOCKS, walkoutCrowd } from '../engine/fanClub';
 import { isAway } from '../engine/worldMap';
@@ -417,7 +418,7 @@ export function WalkoutScene({ s, onDone: finish }: { s: GameState; onDone: () =
   const oLook = lookFor(s.pending.dovus!.opp);
   const pLook = s.fighter.gorunum ?? DEFAULT_LOOK;
   const look = card.side === 'p' ? pLook : oLook;
-  const kit = card.side === 'p' ? pKit : BLUE_KIT;
+  const kit = card.side === 'p' ? pKit : (oppKit() ?? BLUE_KIT);
   const color = card.belt ? C.gold : card.side === 'p' ? C.red : card.side === 'o' ? C.blue : C.gold;
   // Sahne gücü arttıkça daha çok spot (0: iki spot … 3: yedi spot)
   const spots = [0.25, 0.75, ...(tier >= 1 ? [0.5] : []), ...(tier >= 2 ? [0.08, 0.92] : []), ...(tier >= 3 ? [0.37, 0.63] : [])];
@@ -468,7 +469,7 @@ export function WalkoutScene({ s, onDone: finish }: { s: GameState; onDone: () =
         ) : card.vs || card.yuzyuze ? (
           <Animated.View style={[st.vsRow, { top: Hh * 0.3, opacity: fade }]}>
             <Walker look={pLook} kit={pKit} flip={false} walking={false} size={W * 0.44} />
-            <Walker look={oLook} kit={BLUE_KIT} flip walking={false} size={W * 0.44} />
+            <Walker look={oLook} kit={oppKit() ?? BLUE_KIT} flip walking={false} size={W * 0.44} />
             {card.vs ? <Animated.Text style={[st.vs, { transform: [{ scale: slam.interpolate({ inputRange: [0, 1], outputRange: [2.6, 1] }) }, { skewX: '-10deg' }], opacity: slam }]}>VS</Animated.Text> : null}
           </Animated.View>
         ) : (

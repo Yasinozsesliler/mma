@@ -72,6 +72,31 @@ export function useUnlocked() {
   return (x: Cosmetic) => isUnlocked(x, earned, owned);
 }
 
+/** Arena'ya yazılan kuşanılmış şort ve eldiven (varsayılanlar yazılmaz; rakipler bunları maçta görür). */
+export function equippedKitIds(): { sort?: string; eldiven?: string } {
+  const o = ownedSet();
+  const s = equipped('sort', o).id;
+  const e = equipped('eldiven', o).id;
+  return { ...(s !== DEFAULT_EQUIP.sort ? { sort: s } : {}), ...(e !== DEFAULT_EQUIP.eldiven ? { eldiven: e } : {}) };
+}
+
+/** Başka oyuncunun kayıtlı şort/eldiveninden kafes kıyafeti. Hiçbiri yoksa null (rakip mavi köşede kalır). */
+export function kitFromIds(k: { sort?: string; eldiven?: string } | undefined, base: { shorts: string; trim: string; glove: string }) {
+  if (!k) return null;
+  const s = k.sort ? cosmeticById(k.sort) : undefined;
+  const e = k.eldiven ? cosmeticById(k.eldiven) : undefined;
+  const sOk = s && s.slot === 'sort' ? s : undefined;
+  const eOk = e && e.slot === 'eldiven' ? e : undefined;
+  if (!sOk && !eOk) return null;
+  return {
+    shorts: sOk?.renk[0] ?? base.shorts,
+    trim: sOk?.renk[1] ?? base.trim,
+    glove: eOk?.renk[0] ?? base.glove,
+    ...(eOk?.renk[1] ? { gloveTrim: eOk.renk[1] } : {}),
+    ...(sOk?.desen ? { desen: sOk.desen, desenRenk: sOk.desenRenk } : {}),
+  };
+}
+
 /** Kafesteki dövüşçünün kıyafeti. */
 export function playerKit() {
   const o = ownedSet();

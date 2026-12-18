@@ -1,11 +1,16 @@
 // Online Arena: dövüşçün sunucuda durur, başka oyuncular ona karşı dövüşür; sen de onların dövüşçüleriyle kapışırsın.
 // Puan (Elo) ligini belirler; haftalık sezon puanı sıralamaya yazılır. Her maç bir bilet: günde 5 ücretsiz, reklamla
 // +3, istersen bilet paketi. Biletler güç vermez; yalnızca daha çok maç.
+import { InviteCard } from './InviteCard';
+import { askReview } from '../review';
+import { kitFromIds } from '../cosmetics';
+import { setOppKit } from './oppKit';
+import type { Kit } from './rig';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../analytics';
 import { useSoundScene } from '../audio';
-import { arenaFighterKey, arenaSupported, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
+import { arenaFighterKey, arenaSupported, claimInviteRewards, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
 import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTickets } from '../arenaTickets';
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
@@ -26,6 +31,9 @@ import { FightScreen } from './FightScreen';
 import { PlanPicker } from './PlanPicker';
 import { ArenaResult, recordArenaResult, type ArenaStats } from './ArenaResult';
 import { C, F } from './theme';
+
+/** Rakibin kozmetiği yoksa ya da eksikse kalan kısım mavi köşe rengi */
+const OPP_BASE = { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' };
 
 type Sonuc = 'G' | 'M' | 'B';
 /** Başlayıp bitmeyen maç: uygulama ortada kapatılırsa bir sonraki girişte mağlubiyet sayılır (kaybederken çıkmak işe yaramasın). */
@@ -63,6 +71,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const [now] = useState(() => Date.now());
   const [rovanslar, setRovanslar] = useState<string[]>([]);
 
+  // Arena'dan çıkınca rakip kıyafeti diğer maçlara taşınmasın
+  useEffect(() => () => setOppKit(null), []);
   useEffect(() => {
     track('arena_open');
   }, []);
@@ -103,6 +113,10 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     setMe(cur);
     setSavunmalar(r.savunmalar);
     setBusy(false);
+    // Davet ettiği arkadaşlar Arena'da oynadıysa biletleri
+    void claimInviteRewards().then((n) => {
+      if (n > 0) setMsg(L("Davet ettiğin arkadaşların Arena'da oynadı: +{0} bilet!", [n]));
+    });
   };
 
   const search = async () => {
@@ -136,7 +150,10 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       };
       const rec = rakip ? recordArenaResult(rakip.uid, sonuc) : { h2h: [0, 0, 0] as [number, number, number], seri: 0 };
       setOzet({ st, eski: me?.puan ?? 0, rankOnce: rank, h2h: rec.h2h, seri: rec.seri });
+      // Mutlu an: Arena'da 3 galibiyet serisi → mağaza puanı (pencere kendi sınırlarıyla en çok 3 kez, 45 günde bir)
+      if (rec.seri >= 3) void askReview();
       endDreamFight();
+      setOppKit(null);
       noteArenaFight();
       gRef.current = null;
       setGame(null);
@@ -198,6 +215,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     if (mode !== 'deneme') setPref(OPEN, JSON.stringify(rakip));
     prepareArenaInterstitial();
     track('arena_fight_start', { plan });
+    setOppKit(kitFromIds(rakip.kit, OPP_BASE) as Kit | null);
     const s = studioGame(ben, rakip.f, heavierClass(ben.siklet, rakip.f.siklet), plan);
     gRef.current = s;
     setSon(null);
@@ -299,6 +317,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       ) : (
         <>
           <Tickets />
+          <InviteCard onMsg={setMsg} />
           <Feature me={me} onDone={(vit) => setMe({ ...me, vit })} />
           {msg ? <Text style={st.msg}>{msg}</Text> : null}
 

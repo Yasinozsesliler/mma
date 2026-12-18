@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import Svg, { Ellipse, G } from 'react-native-svg';
 import { track } from '../analytics';
 import { leagueOf, LEAGUES, weekPoints, type ArenaPlayer } from '../arena';
-import { playerKit, useCosmetics } from '../cosmetics';
+import { kitFromIds, playerKit, useCosmetics } from '../cosmetics';
 import type { DreamFighter } from '../engine/dreamFight';
 import { bestCounter, tacticEdge } from '../engine/fight';
 import { TACTICS } from '../engine/narration';
@@ -14,7 +14,7 @@ import { L, LOC } from '../i18n';
 import { MONETIZATION, openOffer, PURCHASES, useClub, usePremium } from '../monetization';
 import { getPref, setPref } from '../prefs';
 import { AdOffer } from './AdOffer';
-import { leagueName } from './ArenaParts';
+import { leagueName, OppGear } from './ArenaParts';
 import { ClubMark } from './ClubScreen';
 import { Button, CageBg, Icon, Screen, SLANT, upName, type IconName } from './components';
 import { flagOf } from './NewCareer';
@@ -46,7 +46,7 @@ export type ArenaStats = {
 };
 
 const REF_LOOK: Appearance = { ten: 1, sac: 'kazik', sacRenk: 7, goz: 0, sakal: 'yok', yara: false, dovme: false };
-const BLUE: Kit = { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' };
+const BLUE_CORNER: Kit = { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' };
 const REF_KIT: Kit = { shorts: '#15161a', trim: '#fff', glove: '#000', ref: true };
 
 // ---- Aranızdaki geçmiş ve seri (cihazda) ----
@@ -86,9 +86,10 @@ function Fig({ x, pose, look, kit, flip, op = 1 }: { x: number; pose: PoseName; 
 const fname = (f: DreamFighter) => upName(`${f.ad} ${f.soyad}`, f.uyruk);
 
 /** 1. Sonuç sahnesi */
-function Hero({ ben, rakip, sonuc, yontem, raunt }: { ben: DreamFighter; rakip: DreamFighter; sonuc: Sonuc; yontem: string; raunt: number }) {
+function Hero({ ben, rakip, sonuc, yontem, raunt, oKit }: { ben: DreamFighter; rakip: DreamFighter; sonuc: Sonuc; yontem: string; raunt: number; oKit: Kit }) {
   useCosmetics();
   const pKit = playerKit() as Kit;
+  const BLUE = oKit;
   const win = sonuc === 'G';
   const draw = sonuc === 'B';
   const tone = win ? C.gold : draw ? C.dim : C.red;
@@ -292,6 +293,7 @@ function Opponent({ r, h2h, sonuc, onRematch }: { r: ArenaPlayer; h2h: [number, 
           </Text>
         </View>
       </View>
+      <OppGear kit={r.kit} />
       <View style={os.h2h}>
         <Text style={os.h2hLabel}>{L("ARANIZDAKİ GEÇMİŞ")}</Text>
         <Text style={os.h2hVal}>
@@ -448,7 +450,7 @@ export function ArenaResult({
         </View>
       }
     >
-      <Hero ben={ben} rakip={rakip.f} sonuc={sonuc} yontem={yontem} raunt={raunt} />
+      <Hero ben={ben} rakip={rakip.f} sonuc={sonuc} yontem={yontem} raunt={raunt} oKit={(kitFromIds(rakip.kit, BLUE_CORNER) as Kit | null) ?? BLUE_CORNER} />
       {msg ? <Text style={ps.msg}>{msg}</Text> : null}
       {deneme ? null : <Progress eski={eskiPuan} delta={delta} rankOnce={rankOnce} rankSonra={rankSonra} seri={seri} />}
       {st ? <FightStats st={st} ben={ben} rakip={rakip.f} /> : null}

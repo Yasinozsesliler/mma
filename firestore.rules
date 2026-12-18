@@ -12,7 +12,7 @@ service cloud.firestore {
     }
     function okName(v) { return v is string && v.size() <= 24; }
     function okPlayer(d) {
-      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit', 'k'])
+      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit', 'k', 'kit'])
         && okName(d.ad) && okName(d.soyad) && okName(d.lakap)
         && okStats(d.stats)
         && d.puan is int && d.puan >= 0 && d.puan <= 4000
@@ -20,6 +20,9 @@ service cloud.firestore {
         && d.g is int && d.m is int && d.rnd is number && d.hafta is string && d.hafta.size() <= 10
         && (!('vit' in d) || (d.vit is int && d.vit <= request.time.toMillis() + 90000000))
         && (!('k' in d) || d.k is bool)
+        && (!('kit' in d) || (d.kit is map && d.kit.keys().hasOnly(['sort', 'eldiven'])
+            && (!('sort' in d.kit) || (d.kit.sort is string && d.kit.sort.size() <= 40))
+            && (!('eldiven' in d.kit) || (d.kit.eldiven is string && d.kit.eldiven.size() <= 40))))
         && d.upd == request.time;
     }
 
@@ -35,6 +38,20 @@ service cloud.firestore {
         && request.time > resource.data.upd + duration.value(15, 's')
         && (request.resource.data.hafta != resource.data.hafta ? request.resource.data.hp <= 6 : request.resource.data.hp <= resource.data.hp + 6);
       allow delete: if signed() && request.auth.uid == uid;
+    }
+
+    // Arkadaşını davet et: 6 haneli kod → sahibi. Kod bir kez açılır, değiştirilemez.
+    match /davet/{kod} {
+      allow read: if signed();
+      allow create: if signed() && kod.size() == 6 && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+    // Kodu kullanan oyuncu kendi belgesini bir kez açar (o: davet eden). Davet eden ödülünü alınca siler.
+    match /davet_kullan/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || resource.data.o == request.auth.uid);
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['o', 't'])
+        && request.resource.data.o is string && request.resource.data.o != uid && request.resource.data.t is int;
+      allow delete: if signed() && resource.data.o == request.auth.uid;
     }
 
     match /arena_results/{id} {

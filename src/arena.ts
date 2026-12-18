@@ -3,11 +3,13 @@
 // kendi cihazında sonuç kayıtlarından düşülür; böylece kimse başkasının kaydına yazamaz ve sunucu kodu gerekmez.
 // Bağlantı Firebase'in REST arayüzüyle (fetch) kurulur: yerel modül gerekmez, eski derlemeleri ve Android/iOS
 // derleme araçlarını etkilemez. Kimlik: Firebase Anonim Giriş (hesap yok); jeton cihazda saklanır.
+import { equippedKitIds } from './cosmetics';
 import { clubActive } from './monetization/club';
 import { track } from './analytics';
 import type { DreamFighter } from './engine/dreamFight';
 import { ghostCode, parseGhost } from './ghostCode';
 import { getPref, setPref } from './prefs';
+import { grantTickets } from './arenaTickets';
 import { cleanName, eloDelta, isoWeek, leagueOf, START_PUAN, weekPoints } from './arenaCore';
 import { isBot, sparringBots } from './arenaBots';
 
@@ -149,6 +151,17 @@ const setW = (col: string, id: string, data: Record<string, unknown>, opts: { cr
   ...(col === PLAYERS ? { updateTransforms: [{ fieldPath: 'upd', setToServerValue: 'REQUEST_TIME' }] } : {}),
   ...(opts.create ? { currentDocument: { exists: false } } : {}),
 });
+/** Oyuncu kaydını yazar. Sunucu kuralı kozmetik alanını (kit) henüz tanımıyorsa kit olmadan bir kez daha dener. */
+async function writePlayer(uid: string, doc: Record<string, unknown>, opts: { create?: boolean } = {}) {
+  try {
+    await commit([setW(PLAYERS, uid, doc, opts)]);
+  } catch (e) {
+    if (!('kit' in doc) || !(e instanceof ArenaError) || e.code !== 'PERMISSION_DENIED') throw e;
+    const rest = { ...doc };
+    delete rest.kit;
+    await commit([setW(PLAYERS, uid, rest, opts)]);
+  }
+}
 async function getDoc(col: string, id: string): Promise<Record<string, unknown> | null> {
   try {
     const d = (await req(`${API}/${col}/${id}`, { headers: await auth() })) as FsDoc;
@@ -184,7 +197,7 @@ const randomId = () => Array.from({ length: 20 }, () => 'abcdefghijklmnopqrstuvw
 
 // ---------- Kayıtlar ----------
 
-export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; /** Öne çıkarma bitişi (ms) */ vit?: number; /** YOL Kulüp üyesi (Onaylı Dövüşçü işareti) */ k?: boolean };
+export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; /** Öne çıkarma bitişi (ms) */ vit?: number; /** YOL Kulüp üyesi (Onaylı Dövüşçü işareti) */ k?: boolean; /** Kuşandığı şort ve eldiven (kozmetik kimlikleri) */ kit?: { sort?: string; eldiven?: string } };
 type Doc = Record<string, unknown>;
 
 /** Sunucudaki kayıt → doğrulanmış dövüşçü (Hayalet kodunun süzgecinden geçer; bozuk kayıt oyunu bozamaz). */
@@ -198,7 +211,10 @@ function toPlayer(uid: string, d: Doc): ArenaPlayer | null {
     f.soyad = cleanName(f.soyad);
     f.lakap = cleanName(f.lakap);
     const n = (v: unknown) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0);
-    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp), vit: typeof d.vit === 'number' ? d.vit : undefined, k: d.k === true };
+    const kr = d.kit && typeof d.kit === 'object' ? (d.kit as Record<string, unknown>) : null;
+    const id = (v: unknown) => (typeof v === 'string' && v.length <= 40 ? v : undefined);
+    const kit = kr ? { sort: id(kr.sort), eldiven: id(kr.eldiven) } : undefined;
+    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp), vit: typeof d.vit === 'number' ? d.vit : undefined, k: d.k === true, ...(kit && (kit.sort || kit.eldiven) ? { kit } : {}) };
   } catch {
     return null;
   }
@@ -220,6 +236,8 @@ function snapshot(f: DreamFighter): Doc {
     stats: Object.fromEntries(Object.entries(f.stats).map(([k, v]) => [k, Math.max(0, Math.min(100, Math.round(v)))])),
     rekor: { g: f.rekor.g, m: f.rekor.m, b: f.rekor.b },
   };
+  const kit = equippedKitIds();
+  if (kit.sort || kit.eldiven) o.kit = kit;
   return o;
 }
 
@@ -259,7 +277,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
     const hafta = isoWeek();
     if (!old) {
       const doc = { ...snapshot(f), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1, ...(clubActive() ? { k: true } : {}) };
-      await commit([setW(PLAYERS, uid, doc, { create: true })]);
+      await writePlayer(uid, doc, { create: true });
       saveLocal({ key: f.key, bekleyen: 0, bekleyenM: 0, son: Date.now() });
       track('arena_join');
       const me = toPlayer(uid, doc);
@@ -297,7 +315,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
       v: 1,
     };
     await gap();
-    await commit([setW(PLAYERS, uid, next)]);
+    await writePlayer(uid, next);
     l = { ...l, key: f.key, bekleyen: delta - apply, bekleyenM: 0, son: Date.now() };
     saveLocal(l);
     // İşlenen sonuç kayıtları silinir (bir daha sayılmasın; veritabanı da şişmesin)
@@ -427,5 +445,118 @@ export async function featureMe(me: ArenaPlayer): Promise<number | null> {
   } catch (e) {
     track('arena_err', { yer: 'vitrin', kod: errCode(e) });
     return null;
+  }
+}
+
+// ---------- Arkadaşını davet et ----------
+// Her oyuncunun 6 haneli davet kodu `davet/{kod}` belgesindedir (yalnız sahibi açar, değiştirilemez). Kodu kullanan yeni oyuncu
+// `davet_kullan/{kendi uid}` belgesini bir kez açar ve hemen bilet alır. Davet eden, arkadaşı Arena'da 3 maç oynayınca
+// (sahte hesapla bilet toplanmasın) kendi cihazında bileti alır ve belgeyi siler.
+const INV = 'davet';
+const INV_USE = 'davet_kullan';
+const INV_PREF = 'yol_davet';
+/** Davet eden ve davet edilen başına bilet */
+export const INVITE_TICKETS = 10;
+/** Davet edenin ödül alacağı en çok arkadaş */
+export const INVITE_MAX = 20;
+/** Arkadaşın davet edene ödül kazandırması için oynaması gereken Arena maçı */
+export const INVITE_MIN_FIGHTS = 3;
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+type InvLocal = { kod?: string; kullandi?: boolean; odul?: number };
+function invLocal(): InvLocal {
+  try {
+    return (JSON.parse(getPref(INV_PREF) || '{}') as InvLocal) ?? {};
+  } catch {
+    return {};
+  }
+}
+const saveInv = (v: InvLocal) => setPref(INV_PREF, JSON.stringify(v));
+export const inviteUsed = () => !!invLocal().kullandi;
+
+/** Oyuncunun davet kodu (yoksa açılır). */
+export async function myInviteCode(): Promise<string | null> {
+  const l = invLocal();
+  if (l.kod) return l.kod;
+  const uid = await arenaUid();
+  if (!uid) return null;
+  for (let i = 0; i < 4; i++) {
+    const kod = Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+    try {
+      await commit([{ update: { name: `${ROOT}/${INV}/${kod}`, fields: encFields({ uid }) }, currentDocument: { exists: false } }]);
+      saveInv({ ...invLocal(), kod });
+      track('invite_code');
+      return kod;
+    } catch (e) {
+      if (!(e instanceof ArenaError)) return null;
+    }
+  }
+  return null;
+}
+
+/** Arkadaşının kodunu kullan: 'ok' (bilet verildi), 'yok' (kod bulunamadı), 'kendi', 'kullandin', 'hata'. */
+export async function redeemInvite(raw: string): Promise<'ok' | 'yok' | 'kendi' | 'kullandin' | 'hata'> {
+  const kod = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (invLocal().kullandi) return 'kullandin';
+  if (kod.length !== 6) return 'yok';
+  const uid = await arenaUid();
+  if (!uid) return 'hata';
+  try {
+    const d = await getDoc(INV, kod);
+    if (!d || typeof d.uid !== 'string') return 'yok';
+    if (d.uid === uid) return 'kendi';
+    if (await getDoc(INV_USE, uid)) {
+      saveInv({ ...invLocal(), kullandi: true });
+      return 'kullandin';
+    }
+    await commit([{ update: { name: `${ROOT}/${INV_USE}/${uid}`, fields: encFields({ o: d.uid, t: Date.now() }) }, currentDocument: { exists: false } }]);
+    saveInv({ ...invLocal(), kullandi: true });
+    grantTickets(INVITE_TICKETS, `davet-al-${uid}`);
+    track('invite_redeem');
+    return 'ok';
+  } catch {
+    return 'hata';
+  }
+}
+
+/** Davet edilen arkadaşlardan Arena'da yeterince oynayanlar için bilet (Arena'ya girişte çağrılır). Verilen bilet sayısı. */
+export async function claimInviteRewards(): Promise<number> {
+  const uid = await arenaUid();
+  if (!uid) return 0;
+  try {
+    const l = invLocal();
+    let odul = l.odul ?? 0;
+    if (odul >= INVITE_MAX) return 0;
+    const rs = await query(INV_USE, [['o', 'EQUAL', uid]], undefined, 30);
+    let n = 0;
+    const done: string[] = [];
+    for (const d of rs) {
+      if (odul >= INVITE_MAX) break;
+      const p = await getDoc(PLAYERS, d.id).catch(() => null);
+      const fights = p ? (Number(p.g) || 0) + (Number(p.m) || 0) : 0;
+      if (fights < INVITE_MIN_FIGHTS) continue;
+      if (grantTickets(INVITE_TICKETS, `davet-ver-${d.id}`)) {
+        n += INVITE_TICKETS;
+        odul++;
+      }
+      done.push(d.id);
+    }
+    if (done.length) await commit(done.map((id) => ({ delete: `${ROOT}/${INV_USE}/${id}` }))).catch(() => undefined);
+    saveInv({ ...invLocal(), odul });
+    if (n) track('invite_reward', { n });
+    return n;
+  } catch {
+    return 0;
+  }
+}
+
+/** Davet ettiğin ve kodunu kullanan (ödülü henüz gelmemiş) arkadaş sayısı. */
+export async function pendingInvites(): Promise<number> {
+  const uid = await arenaUid();
+  if (!uid) return 0;
+  try {
+    return (await query(INV_USE, [['o', 'EQUAL', uid]], undefined, 30)).length;
+  } catch {
+    return 0;
   }
 }

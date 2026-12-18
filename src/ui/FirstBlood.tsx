@@ -8,8 +8,9 @@ import { sfx } from '../audio';
 import { money } from '../engine/career';
 import type { GameState } from '../engine/types';
 import { L } from '../i18n';
-import { buy, buyErrorText, currentDeal, FIRSTBLOOD_CASH, firstBloodEnds, firstBloodGrantDue, firstBloodSeen, fmtLeft, markFirstBloodGranted, markFirstBloodSeen, maybeStartFirstBlood, priceOf, PURCHASES, startWelcomeAfterPurchase, useFirstBloodState, useNow, useOwned, usePrice } from '../monetization';
+import { buy, buyErrorText, currentDeal, FIRSTBLOOD_CASH, FIRSTBLOOD_LAST, FIRSTBLOOD_TICKETS, firstBloodRetry, firstBloodEnds, firstBloodGrantDue, firstBloodSeen, fmtLeft, markFirstBloodGranted, markFirstBloodSeen, maybeStartFirstBlood, priceOf, PURCHASES, startWelcomeAfterPurchase, useFirstBloodState, useNow, useOwned, usePrice } from '../monetization';
 import { FIRSTBLOOD_SKU, DEAL_SKU } from '../monetization/skus';
+import { grantTickets } from '../arenaTickets';
 import { Icon, type IconName } from './components';
 import type { Act } from './GameScreens';
 import { DEFAULT_LOOK } from './FighterAvatar';
@@ -21,6 +22,7 @@ import { C, F, R } from './theme';
 const ITEMS = (kart: boolean): [IconName, string][] => [
   ['cash-multiple', L("{0} oyun parası: ilk evini ya da arabanı hemen al", [money(FIRSTBLOOD_CASH)])],
   ['tshirt-crew', L("Yalnız bu pakette: İlk Kan şortu ve eldiveni")],
+  ['ticket-confirmation', L("{0} Online Arena bileti", [FIRSTBLOOD_TICKETS])],
   // Kart ancak ilk galibiyetten sonra vardır (yenilgiyle açılan pencerede bu satır gösterilmez)
   ...(kart ? [['cards', L("İlk Zafer kartın parlak (hologram) olur")] as [IconName, string]] : []),
   ['crown', L("3 gün Premium tadımı: alışverişte %10 indirim ve 👑 ürünler")],
@@ -39,6 +41,7 @@ function claim(act: Act) {
   if (!firstBloodGrantDue()) return;
   markFirstBloodGranted();
   act(grantFirstBlood);
+  grantTickets(FIRSTBLOOD_TICKETS, 'ilk-kan-bilet');
   sfx('cash');
 }
 
@@ -90,7 +93,7 @@ export function FirstBloodCard({ s, act, compact, onBought, win = true }: { s: G
   return (
     <LinearGradient colors={['#3a0509', '#0c0607']} style={[fb.card, compact && { padding: 12 }]}>
       <View style={fb.top}>
-        <Text style={fb.kicker}>{L("🩸 YALNIZCA BİR KEZ")}</Text>
+        <Text style={fb.kicker}>{firstBloodRetry() >= FIRSTBLOOD_LAST ? L("🩸 SON ŞANS · BİR DAHA GELMEYECEK") : firstBloodRetry() > 0 ? L("🩸 İKİNCİ ŞANS · 48 SAAT") : L("🩸 YALNIZCA BİR KEZ")}</Text>
         <View style={fb.timer}>
           <Icon name="timer-sand" size={13} color="#fff" />
           <Text style={fb.timerT}>{fmtLeft(ends - now)}</Text>
@@ -99,7 +102,7 @@ export function FirstBloodCard({ s, act, compact, onBought, win = true }: { s: G
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ flex: 1 }}>
           <Text style={fb.title}>{L("İLK KAN PAKETİ")}</Text>
-          <Text style={fb.lead}>{compact ? L("Para, İlk Kan takımı, parlak kart ve 3 gün Premium tadımı.") : win ? L("İlk galibiyetini aldın. Kariyerine hızlı bir başlangıç:") : L("Kafese ilk adımını attın. Bir sonraki maça güçlü dön:")}</Text>
+          <Text style={fb.lead}>{compact ? L("Para, İlk Kan takımı, Arena biletleri, parlak kart ve 3 gün Premium tadımı.") : firstBloodRetry() > 0 ? L("Kaçırdığın başlangıç paketi kısa süreliğine geri döndü:") : win ? L("İlk galibiyetini aldın. Kariyerine hızlı bir başlangıç:") : L("Kafese ilk adımını attın. Bir sonraki maça güçlü dön:")}</Text>
         </View>
         <KitFigure s={s} size={compact ? 64 : 96} />
       </View>

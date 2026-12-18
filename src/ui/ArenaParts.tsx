@@ -1,4 +1,5 @@
 // Online Arena'nın premium görsel parçaları: lig amblemi, lobi başlığı, bilet şeridi, rakip kartı, VS afişi, kürsülü sıralama.
+import { cosmeticById } from '../engine/cosmetics';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -161,6 +162,7 @@ export function OpponentCard({ r, me, onPress }: { r: ArenaPlayer; me: ArenaPlay
           {r.f.lakap ? `“${r.f.lakap}” · ` : ''}
           {r.f.rekor.g}-{r.f.rekor.m}-{r.f.rekor.b}
         </Text>
+        {r.kit ? <OppGear kit={r.kit} /> : null}
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
           <LeagueChip puan={r.puan} />
           <View style={[st.tag, { borderColor: zor.c + '77' }]}>
@@ -365,4 +367,34 @@ const st = StyleSheet.create({
   lbName: { color: C.text, fontFamily: F.display, fontSize: 13.5 },
   lbLig: { fontFamily: F.semi, fontSize: 10.5 },
   lbHp: { color: C.gold, fontFamily: F.display, fontSize: 17 },
+});
+
+/** Rakibin kuşandığı şort ve eldiven (kozmetik satışına göz kırpan küçük satır). */
+export function OppGear({ kit }: { kit?: { sort?: string; eldiven?: string } }) {
+  const sort = kit?.sort ? cosmeticById(kit.sort) : undefined;
+  const eld = kit?.eldiven ? cosmeticById(kit.eldiven) : undefined;
+  if (!sort && !eld) return null;
+  return (
+    <View style={gs.gear}>
+      {eld ? (
+        <View style={gs.gearItem}>
+          <View style={[gs.swatch, { backgroundColor: eld.renk[0], borderColor: eld.renk[1] ?? eld.renk[0] }]} />
+          <Text style={gs.gearT} numberOfLines={1}>{L("Eldiven: {0}", [eld.ad])}</Text>
+        </View>
+      ) : null}
+      {sort ? (
+        <View style={gs.gearItem}>
+          <View style={[gs.swatch, { backgroundColor: sort.renk[0], borderColor: sort.renk[1] ?? sort.renk[0] }]} />
+          <Text style={gs.gearT} numberOfLines={1}>{L("Şort: {0}", [sort.ad])}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const gs = StyleSheet.create({
+  gear: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  gearItem: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#ffffff0a', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, maxWidth: '100%' },
+  swatch: { width: 14, height: 14, borderRadius: 4, borderWidth: 2 },
+  gearT: { color: C.text, fontFamily: F.semi, fontSize: 12, flexShrink: 1 },
 });

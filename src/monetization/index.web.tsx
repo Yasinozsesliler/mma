@@ -14,7 +14,7 @@ export { dismissUpsell, useUpsellDue } from './upsell';
 export { HOUR_GOAL, hourActive, startHour, takeHourEndOffer, useHour } from './hour';
 export { closeShop, currentDeal, dealSeen, fmtLeft, markDealSeen, maybeStartBeltDeal, maybeStartBeltLossDeal, maybeStartLastChance, noteDealDismissed, maybeStartBirthdayDeal, maybeStartTrialDeal, maybeStartWelcome, startWelcomeAfterPurchase, openShop, useDeal, useNow, useShop, useShopHost, type Deal, type DealKind } from './deals';
 export { grantMoment, markMomentGranted, markMomentSeen, maybeStartMoment, momentDef, momentOpen, momentsDue, MOMENT_H, MOMENTS, useMomentState } from './momentPacks';
-export { FIRSTBLOOD_CASH, firstBloodEnds, firstBloodGrantDue, firstBloodSeen, markFirstBloodGranted, markFirstBloodSeen, markTasteEndSeen, maybeStartFirstBlood, tasteEnds, tasteJustEnded, useFirstBloodState } from './firstBlood';
+export { FIRSTBLOOD_CASH, FIRSTBLOOD_LAST, FIRSTBLOOD_TICKETS, firstBloodRetry, firstBloodEnds, firstBloodGrantDue, firstBloodSeen, markFirstBloodGranted, markFirstBloodSeen, markTasteEndSeen, maybeStartFirstBlood, tasteEnds, tasteJustEnded, useFirstBloodState } from './firstBlood';
 export { closeExit, exitEnds, maybeShowExit, noteOfferDismissed, useExitOpen } from './exitOffer';
 export { closeNudge, closeOffer, milestoneOffer, noteInterstitialShown, openOffer, rewardedCount, useNudge, useOffer, type OfferReason } from './offers';
 
@@ -57,6 +57,7 @@ export function buyClub(_plan: import('./skus').ClubPlanId, _trial = true): Prom
 export const buyErrorText = () => '';
 /** Play'e ulaşılamadı penceresi yalnızca Android'de. */
 export const useBuyHelp = (): { sku: string; code: string } | null => null;
+export const openPayHelp = () => undefined;
 export const closeBuyHelp = () => {};
 export const retryBuyHelp = async (): Promise<'ok' | 'iptal' | 'hata'> => 'iptal';
 export async function restorePurchases(): Promise<boolean> {

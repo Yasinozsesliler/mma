@@ -2,6 +2,7 @@
 // Reklamsız tek başına satılmaz (eski alıcıların hakkı premium.ts'de geçerli kalır).
 // Bütün teklifler buraya açılır. "Ayrı ayrı alsan" toplamı ve indirim oranı mağazanın gerçek fiyatlarından hesaplanır;
 // fiyatlar gelmediyse bu satırlar hiç görünmez (uydurma rakam yok).
+import { PayNote } from './BuyHelp';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -122,6 +123,7 @@ export function BigBuy({ label, sub, onPress, busy, tone = 'gold' }: { label: st
         <Text style={[s.bigBuyT, { color: tone === 'gold' ? '#1f1605' : '#fff' }]}>{label.toLocaleUpperCase(LOC)}</Text>
         {sub ? <Text style={[s.bigBuyS, { color: tone === 'gold' ? '#3a2a08' : '#ffd9dc' }]}>{sub}</Text> : null}
       </LinearGradient>
+      <PayNote />
     </Pressable>
   );
 }
@@ -177,7 +179,7 @@ export function DealCard({ deal, compact, onBought }: { deal: Deal; compact?: bo
         {was ? <Text style={s.was}>{was}</Text> : sep ? <Text style={s.was}>{sep.text}</Text> : null}
         <Text style={s.now}>{price}</Text>
       </View>
-      <BigBuy label={L("Fırsatı yakala")} sub={L("Tek seferlik alım · abonelik yok")} tone="red" busy={busy} onPress={() => go(sku)} />
+      <BigBuy label={L("Fırsatı yakala · {0}", [price])} sub={L("Tek seferlik alım · abonelik yok")} tone="red" busy={busy} onPress={() => go(sku)} />
       {msg ? <Text style={s.msg}>{msg}</Text> : null}
     </LinearGradient>
   );

@@ -13,6 +13,10 @@ const H = 3600 * 1000;
 export const FIRSTBLOOD_H = 48;
 export const TASTE_H = 72;
 export const FIRSTBLOOD_CASH = 25000;
+/** Pakete eklenen Arena bileti */
+export const FIRSTBLOOD_TICKETS = 10;
+/** Kaçırılan teklif, önceki pencere açıldıktan bu kadar gün sonra bir sonraki maçta yeniden açılır (gerçek, 48 saatlik pencere). */
+const REOPEN_AFTER_D = [4, 10];
 
 type St = {
   /** Teklif penceresinin açıldığı an */
@@ -25,6 +29,8 @@ type St = {
   tadim?: number;
   /** Tadım bittikten sonraki "Premium'u kalıcı yap" hatırlatması gösterildi */
   bittiGoruldu?: boolean;
+  /** Kaçırılan teklifin kaç kez yeniden açıldığı (en çok REOPEN_AFTER_D.length) */
+  tekrar?: number;
 };
 
 function load(): St {
@@ -61,11 +67,25 @@ export function firstBloodEnds(now = Date.now()): number | null {
 
 /** İlk galibiyette pencereyi bir kez açar. ready: ürün mağazada bulundu (yoksa pencere boşa yanmaz). */
 export function maybeStartFirstBlood(ready: boolean, busy: boolean) {
-  if (!ready || busy || st.bas || owns(FIRSTBLOOD_SKU) || owns(PREMIUM_SKU)) return;
-  commit({ ...st, bas: Date.now() });
-  track('firstblood_start');
+  if (!ready || busy || owns(FIRSTBLOOD_SKU) || owns(PREMIUM_SKU)) return;
+  const now = Date.now();
+  if (!st.bas) {
+    commit({ ...st, bas: now });
+    track('firstblood_start');
+    onStart?.();
+    return;
+  }
+  // Kaçırıldıysa: birkaç gün sonra "son şans" olarak yeniden (pencere bittikten sonra, en çok iki kez)
+  const n = st.tekrar ?? 0;
+  if (n >= REOPEN_AFTER_D.length || now < st.bas + FIRSTBLOOD_H * H) return;
+  if (now - st.bas < REOPEN_AFTER_D[n] * 24 * H) return;
+  commit({ ...st, bas: now, tekrar: n + 1, goruldu: false });
+  track('firstblood_reopen', { n: n + 1 });
   onStart?.();
 }
+/** Kaçırılan teklifin kaçıncı yeniden açılışı (0: ilk pencere). Son açılışta "bir daha gelmeyecek" doğrudur. */
+export const firstBloodRetry = () => st.tekrar ?? 0;
+export const FIRSTBLOOD_LAST = REOPEN_AFTER_D.length;
 
 export const firstBloodSeen = () => !!st.goruldu;
 export const markFirstBloodSeen = () => commit({ ...st, goruldu: true });

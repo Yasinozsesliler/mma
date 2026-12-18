@@ -1,4 +1,5 @@
 // Kafes sahnesi: eklemli dövüşçüler ve hakem, maç akışındaki her olayı koreografiyle canlandırır.
+import { oppKit } from './oppKit';
 import { ringSport } from '../engine/sportRules';
 import { ArenaTheme } from './arenaTheme';
 import { sportKit, youthBuild, youthLook, youthScale } from './sportLook';
@@ -677,7 +678,7 @@ export function CageView({
     const X = baseX(a) + f * k * ps.x;
     const Y = floorY - HIP_H * k + k * ps.y;
     const look = a === 'p' ? pLook ?? DEFAULT_LOOK : a === 'o' ? oLook : rLook ?? REF_LOOK;
-    const kit0 = a === 'p' ? pKit : a === 'o' ? { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' } : { shorts: rShirt ?? '#15161a', trim: '#fff', glove: '#000', ref: true };
+    const kit0 = a === 'p' ? pKit : a === 'o' ? (oppKit() ?? { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' }) : { shorts: rShirt ?? '#15161a', trim: '#fff', glove: '#000', ref: true };
     // Grappling ve güreşte eldivensiz; gençlik turnuvasında dövüşçüler küçük ve ince (hakem değil)
     const kit = a === 'r' ? kit0 : sportKit(kit0, fs.mods?.kural);
     const ysc = a === 'r' ? 1 : youthScale(fs.mods?.genc);
