@@ -1,0 +1,63 @@
+{
+ "productId": "paket_gece",
+ "referenceName": "Paket Gece Yarisi",
+ "type": "NON_CONSUMABLE",
+ "usd": "1.49",
+ "tr": "59.99",
+ "reviewNote": "Cosmetic bundle for the player's fighter (shorts, gloves, profile frame, belt and a walkout music or entrance effect). Find it in Main menu > Locker (Dolap) > STORE section at the bottom. Cosmetic only, no gameplay effect. One-time purchase, restorable.",
+ "screenshot": "store/iap/paketler.png",
+ "yerel": {
+  "tr": [
+   "Gece Yarısı Paketi",
+   "Şort, eldiven, çerçeve, kemer, şimşek efekti"
+  ],
+  "en-US": [
+   "Midnight Pack",
+   "Shorts, gloves, frame, belt, lightning effect"
+  ],
+  "en-GB": [
+   "Midnight Pack",
+   "Shorts, gloves, frame, belt, lightning effect"
+  ],
+  "de-DE": [
+   "Mitternacht-Paket",
+   "Shorts, Handschuhe, Rahmen, Gürtel, Blitz"
+  ],
+  "es-ES": [
+   "Pack Medianoche",
+   "Pantalón, guantes, marco, cinturón y rayo"
+  ],
+  "es-MX": [
+   "Pack Medianoche",
+   "Pantalón, guantes, marco, cinturón y rayo"
+  ],
+  "fr-FR": [
+   "Pack Minuit",
+   "Short, gants, cadre, ceinture et éclair"
+  ],
+  "it": [
+   "Pacchetto Mezzanotte",
+   "Pantaloncini, guantoni, cornice, cintura"
+  ],
+  "pt-BR": [
+   "Pacote Meia-Noite",
+   "Calção, luvas, moldura, cinturão e raio"
+  ],
+  "ru": [
+   "Набор «Полночь»",
+   "Шорты, перчатки, рамка, пояс и молния"
+  ],
+  "pl": [
+   "Pakiet Północ",
+   "Spodenki, rękawice, ramka, pas i piorun"
+  ],
+  "id": [
+   "Paket Tengah Malam",
+   "Celana, sarung tangan, bingkai, sabuk, petir"
+  ],
+  "ar-SA": [
+   "حزمة منتصف الليل",
+   "شورت وقفازات وإطار وحزام وتأثير البرق"
+  ]
+ }
+}

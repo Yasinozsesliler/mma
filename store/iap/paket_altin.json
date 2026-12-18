@@ -1,0 +1,63 @@
+{
+ "productId": "paket_altin",
+ "referenceName": "Paket Altin",
+ "type": "NON_CONSUMABLE",
+ "usd": "0.99",
+ "tr": "39.99",
+ "reviewNote": "Cosmetic bundle for the player's fighter (shorts, gloves, profile frame, belt and a walkout music or entrance effect). Find it in Main menu > Locker (Dolap) > STORE section at the bottom. Cosmetic only, no gameplay effect. One-time purchase, restorable.",
+ "screenshot": "store/iap/paketler.png",
+ "yerel": {
+  "tr": [
+   "Altın Seri Paketi",
+   "Şort, eldiven, çerçeve, kemer, giriş müziği"
+  ],
+  "en-US": [
+   "Gold Series Pack",
+   "Shorts, gloves, frame, belt, walkout music"
+  ],
+  "en-GB": [
+   "Gold Series Pack",
+   "Shorts, gloves, frame, belt, walkout music"
+  ],
+  "de-DE": [
+   "Goldserie-Paket",
+   "Shorts, Handschuhe, Rahmen, Gürtel, Musik"
+  ],
+  "es-ES": [
+   "Pack Serie Oro",
+   "Pantalón, guantes, marco, cinturón y música"
+  ],
+  "es-MX": [
+   "Pack Serie Oro",
+   "Pantalón, guantes, marco, cinturón y música"
+  ],
+  "fr-FR": [
+   "Pack Série Or",
+   "Short, gants, cadre, ceinture et musique"
+  ],
+  "it": [
+   "Pacchetto Serie Oro",
+   "Pantaloncini, guantoni, cornice, musica"
+  ],
+  "pt-BR": [
+   "Pacote Série Ouro",
+   "Calção, luvas, moldura, cinturão e música"
+  ],
+  "ru": [
+   "Набор «Золотая серия»",
+   "Шорты, перчатки, рамка, пояс и музыка"
+  ],
+  "pl": [
+   "Pakiet Złota Seria",
+   "Spodenki, rękawice, ramka, pas i muzyka"
+  ],
+  "id": [
+   "Paket Seri Emas",
+   "Celana, sarung tangan, bingkai, sabuk, musik"
+  ],
+  "ar-SA": [
+   "حزمة السلسلة الذهبية",
+   "شورت وقفازات وإطار وحزام وموسيقى دخول"
+  ]
+ }
+}

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import {
   Linking,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -157,8 +158,10 @@ export function ClubCard({
   }
   const m = plans.aylik;
   if (!m && !plans.yillik) return null;
-  const sub = m?.introPrice
-    ? L("İlk ay {0}, sonra {1}/ay", [m.introPrice, m.price])
+  // İlk ay indirimi yalnızca paket sahiplerine
+  const ilk = clubLoyal() ? (m?.loyalPrice ?? m?.introPrice) : undefined;
+  const sub = ilk
+    ? L("İlk ay {0}, sonra {1}/ay", [ilk, m!.price])
     : m?.trialDays
     ? L("{0} gün ücretsiz dene, sonra {1}/ay", [m.trialDays, m.price])
     : m
@@ -308,17 +311,17 @@ function ClubBody({ kaynak }: { kaynak: string }) {
   const member = useClub();
   const plans = useClubPlans();
   // Paket sahibi: aylık planda ilk ay indirimi (deneme yerine)
-  const loyal = clubLoyal() && !!plans.aylik?.loyalToken;
+  const loyal = clubLoyal() && !!(plans.aylik?.loyalToken || plans.aylik?.introToken);
   const [sel, setSel] = useState<ClubPlanId>(
-    loyal || plans.aylik?.introPrice || plans.aylik?.trialDays
+    loyal || plans.aylik?.trialDays
       ? "aylik"
       : plans.yillik
         ? "yillik"
         : "aylik",
   );
-  const isLoyal = (p?: ClubPlan) => loyal && !!p?.loyalToken;
-  /** İlk ay indirimli fiyat: paket sahibine sadakat teklifi, diğerlerine ilk ay %50 */
-  const first = (p?: ClubPlan) => (isLoyal(p) ? p!.loyalPrice : p?.introPrice);
+  const isLoyal = (p?: ClubPlan) => loyal && !!(p?.loyalToken || p?.introToken);
+  /** İlk ay indirimli fiyat: yalnızca paket sahiplerine (diğer oyunculara tam fiyat) */
+  const first = (p?: ClubPlan) => (isLoyal(p) ? (p!.loyalPrice ?? p!.introPrice) : undefined);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [joined, setJoined] = useState(false);
@@ -394,7 +397,9 @@ function ClubBody({ kaynak }: { kaynak: string }) {
             onPress={() => {
               track("club_manage");
               void Linking.openURL(
-                `https://play.google.com/store/account/subscriptions?sku=yol_kulup&package=${PKG}`,
+                Platform.OS === "ios"
+                  ? "https://apps.apple.com/account/subscriptions"
+                  : `https://play.google.com/store/account/subscriptions?sku=yol_kulup&package=${PKG}`,
               ).catch(() => undefined);
             }}
             style={st.linkBtn}
@@ -442,8 +447,6 @@ function ClubBody({ kaynak }: { kaynak: string }) {
                 ? L("%{0} TASARRUF", [save])
                 : isLoyal(p)
                   ? L("PAKET SAHİPLERİNE ÖZEL")
-                  : p.introPrice
-                  ? L("İLK AY %50")
                   : p.trialDays
                     ? L("{0} GÜN ÜCRETSİZ", [p.trialDays])
                     : "";
@@ -530,9 +533,13 @@ function ClubBody({ kaynak }: { kaynak: string }) {
               : cur
                 ? L("{0} her dönem başında ücretlendirilir.", [cur.price])
                 : ""}{" "}
-          {L(
-            "Abonelik iptal edilmedikçe otomatik yenilenir; Google Play > Abonelikler'den istediğin zaman iptal edebilirsin.",
-          )}
+          {Platform.OS === "ios"
+            ? L(
+                "Ödeme Apple Kimliği hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmedikçe otomatik yenilenir; Ayarlar > Apple Kimliği > Abonelikler'den istediğin zaman iptal edebilirsin.",
+              )
+            : L(
+                "Abonelik iptal edilmedikçe otomatik yenilenir; Google Play > Abonelikler'den istediğin zaman iptal edebilirsin.",
+              )}
         </Text>
         <View style={st.links}>
           <Pressable
@@ -553,6 +560,18 @@ function ClubBody({ kaynak }: { kaynak: string }) {
             }
           >
             <Text style={st.link}>{L("Gizlilik")}</Text>
+          </Pressable>
+          <Text style={st.link}>·</Text>
+          <Pressable
+            onPress={() =>
+              void Linking.openURL(
+                Platform.OS === "ios"
+                  ? "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+                  : "https://play.google.com/about/play-terms/",
+              ).catch(() => undefined)
+            }
+          >
+            <Text style={st.link}>{L("Kullanım Koşulları")}</Text>
           </Pressable>
         </View>
       </View>

@@ -15,6 +15,8 @@ const APP = eas.ascAppId;
 const KEY = readFileSync(eas.ascApiKeyPath, 'utf8');
 const FILES = process.argv.slice(2);
 const SUBMIT = process.env.SUBMIT === '1';
+/** FIYAT=1: ürünün fiyatı zaten ayarlıysa da dosyadaki fiyatla değiştirilir */
+const FIYAT = process.env.FIYAT === '1';
 
 const b64u = (b) => Buffer.from(b).toString('base64url');
 function token() {
@@ -81,31 +83,40 @@ async function one(P) {
     }
   }
   
-  // 3) Fiyat (ABD tabanı; diğer ülkeler otomatik)
+  // 3) Fiyat (ABD tabanı; diğer ülkeler otomatik). P.tr verilirse Türkiye'ye elle TL fiyatı (ör. "39.99").
   let hasPrice = false;
   try {
     const ps = await api('GET', `/v2/inAppPurchases/${ID}/iapPriceSchedule?include=manualPrices&limit[manualPrices]=5`);
     hasPrice = (ps.data?.relationships?.manualPrices?.data ?? []).length > 0;
   } catch {}
-  if (hasPrice) console.log('Fiyat zaten ayarlı');
+  if (hasPrice && !FIYAT) console.log('Fiyat zaten ayarlı');
   else {
-    let point = null;
-    let next = `/v2/inAppPurchases/${ID}/pricePoints?filter[territory]=USA&limit=200`;
-    while (next && !point) {
-      const r = await api('GET', next);
-      point = r.data.find((p) => p.attributes.customerPrice === P.usd);
-      next = r.links?.next ? r.links.next.replace('https://api.appstoreconnect.apple.com', '') : null;
-    }
+    const findPoint = async (terr, price) => {
+      let next = `/v2/inAppPurchases/${ID}/pricePoints?filter[territory]=${terr}&limit=200`;
+      while (next) {
+        const r = await api('GET', next);
+        const pt = r.data.find((p) => Number(p.attributes.customerPrice) === Number(price));
+        if (pt) return pt;
+        next = r.links?.next ? r.links.next.replace('https://api.appstoreconnect.apple.com', '') : null;
+      }
+      return null;
+    };
+    const point = await findPoint('USA', P.usd);
     if (!point) throw new Error(`ABD'de ${P.usd} $ fiyat noktası bulunamadı`);
-    const tmp = '${price1}';
+    const prices = [{ type: 'inAppPurchasePrices', id: '${price1}', attributes: { startDate: null }, relationships: { inAppPurchasePricePoint: rel('inAppPurchasePricePoints', point.id) } }];
+    if (P.tr) {
+      const trp = await findPoint('TUR', P.tr);
+      if (trp) prices.push({ type: 'inAppPurchasePrices', id: '${price2}', attributes: { startDate: null }, relationships: { inAppPurchasePricePoint: rel('inAppPurchasePricePoints', trp.id) } });
+      else console.log(`  ! Türkiye'de ${P.tr} TL fiyat noktası yok, Apple'ın kur karşılığı kalır`);
+    }
     await api('POST', '/v1/inAppPurchasePriceSchedules', {
       data: {
         type: 'inAppPurchasePriceSchedules',
-        relationships: { inAppPurchase: IAP, baseTerritory: rel('territories', 'USA'), manualPrices: { data: [{ type: 'inAppPurchasePrices', id: tmp }] } },
+        relationships: { inAppPurchase: IAP, baseTerritory: rel('territories', 'USA'), manualPrices: { data: prices.map((x) => ({ type: x.type, id: x.id })) } },
       },
-      included: [{ type: 'inAppPurchasePrices', id: tmp, attributes: { startDate: null }, relationships: { inAppPurchasePricePoint: rel('inAppPurchasePricePoints', point.id) } }],
+      included: prices,
     });
-    console.log(`✓ Fiyat: ${P.usd} $ (ABD tabanı, diğer ülkeler otomatik)`);
+    console.log(`✓ Fiyat: ${P.usd} $ (ABD tabanı)${prices.length > 1 ? ` + Türkiye ${P.tr} TL` : ''}, diğer ülkeler otomatik`);
   }
   
   // 4) Bütün ülkelerde satış
@@ -161,7 +172,7 @@ async function one(P) {
   
   const st = (await api('GET', `/v2/inAppPurchases/${ID}`)).data.attributes.state;
   console.log(`Durum: ${st}`);
-  if (SUBMIT && st === 'READY_TO_SUBMIT') {
+  if (SUBMIT && (st === 'READY_TO_SUBMIT' || st === 'DEVELOPER_REJECTED')) {
     await api('POST', '/v1/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions', relationships: { inAppPurchaseV2: IAP } } });
     console.log('✅ İncelemeye gönderildi');
   } else console.log(`✅ ${P.productId} hazır (bir sonraki sürümle incelemeye girer)`);

@@ -13579,4 +13579,7 @@ export const RU: Record<string, string> = {
   "💳 Kart yok mu? Hat faturana ya da hediye koduyla öde ›": "💳 Нет карты? Оплати со счёта телефона или подарочным кодом ›",
   "🩸 SON ŞANS · BİR DAHA GELMEYECEK": "🩸 ПОСЛЕДНИЙ ШАНС · БОЛЬШЕ НЕ ВЕРНЁТСЯ",
   "🩸 İKİNCİ ŞANS · 48 SAAT": "🩸 ВТОРОЙ ШАНС · 48 ЧАСОВ",
+  "Ödeme Apple Kimliği hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmedikçe otomatik yenilenir; Ayarlar > Apple Kimliği > Abonelikler'den istediğin zaman iptal edebilirsin.": "Оплата списывается с учётной записи Apple ID. Подписка продлевается автоматически, если не отменить её минимум за 24 часа до конца периода; отменить можно в Настройки > Apple ID > Подписки.",
+  "Kullanım Koşulları": "Условия использования",
+  "🛒 Bu eşyalar Dolap › Mağaza'da": "🛒 Это есть в Шкафчике › Магазин",
 };

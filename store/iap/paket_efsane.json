@@ -1,0 +1,63 @@
+{
+ "productId": "paket_efsane",
+ "referenceName": "Efsane Koleksiyonu",
+ "type": "NON_CONSUMABLE",
+ "usd": "2.49",
+ "tr": "99.99",
+ "reviewNote": "Contains all 6 cosmetic packs of the Locker store (Dragon, Ice King, Midnight, Gold Series, Street Fighter, Sultan). Find it in Main menu > Locker (Dolap) > STORE section. Cosmetic only, no gameplay effect. One-time purchase, restorable.",
+ "screenshot": "store/iap/paketler.png",
+ "yerel": {
+  "tr": [
+   "Efsane Koleksiyonu",
+   "6 kozmetik paketin hepsi tek alımda"
+  ],
+  "en-US": [
+   "Legend Collection",
+   "All 6 cosmetic packs in one purchase"
+  ],
+  "en-GB": [
+   "Legend Collection",
+   "All 6 cosmetic packs in one purchase"
+  ],
+  "de-DE": [
+   "Legenden-Kollektion",
+   "Alle 6 Kosmetikpakete in einem Kauf"
+  ],
+  "es-ES": [
+   "Colección Leyenda",
+   "Los 6 packs cosméticos en una compra"
+  ],
+  "es-MX": [
+   "Colección Leyenda",
+   "Los 6 packs cosméticos en una compra"
+  ],
+  "fr-FR": [
+   "Collection Légende",
+   "Les 6 packs cosmétiques en un achat"
+  ],
+  "it": [
+   "Collezione Leggenda",
+   "Tutti i 6 pacchetti estetici insieme"
+  ],
+  "pt-BR": [
+   "Coleção Lenda",
+   "Os 6 pacotes cosméticos em uma compra"
+  ],
+  "ru": [
+   "Коллекция «Легенда»",
+   "Все 6 косметических наборов сразу"
+  ],
+  "pl": [
+   "Kolekcja Legenda",
+   "Wszystkie 6 pakietów w jednym zakupie"
+  ],
+  "id": [
+   "Koleksi Legenda",
+   "Semua 6 paket kosmetik sekali beli"
+  ],
+  "ar-SA": [
+   "مجموعة الأسطورة",
+   "كل الحزم التجميلية الست بشراء واحد"
+  ]
+ }
+}

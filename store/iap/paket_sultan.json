@@ -1,0 +1,63 @@
+{
+ "productId": "paket_sultan",
+ "referenceName": "Paket Sultan",
+ "type": "NON_CONSUMABLE",
+ "usd": "0.99",
+ "tr": "39.99",
+ "reviewNote": "Cosmetic bundle for the player's fighter (shorts, gloves, profile frame, belt and a walkout music or entrance effect). Find it in Main menu > Locker (Dolap) > STORE section at the bottom. Cosmetic only, no gameplay effect. One-time purchase, restorable.",
+ "screenshot": "store/iap/paketler.png",
+ "yerel": {
+  "tr": [
+   "Sultan Paketi",
+   "Şort, eldiven, çerçeve, kemer, giriş müziği"
+  ],
+  "en-US": [
+   "Sultan Pack",
+   "Shorts, gloves, frame, belt, walkout music"
+  ],
+  "en-GB": [
+   "Sultan Pack",
+   "Shorts, gloves, frame, belt, walkout music"
+  ],
+  "de-DE": [
+   "Sultan-Paket",
+   "Shorts, Handschuhe, Rahmen, Gürtel, Musik"
+  ],
+  "es-ES": [
+   "Pack Sultán",
+   "Pantalón, guantes, marco, cinturón y música"
+  ],
+  "es-MX": [
+   "Pack Sultán",
+   "Pantalón, guantes, marco, cinturón y música"
+  ],
+  "fr-FR": [
+   "Pack Sultan",
+   "Short, gants, cadre, ceinture et musique"
+  ],
+  "it": [
+   "Pacchetto Sultano",
+   "Pantaloncini, guantoni, cornice, musica"
+  ],
+  "pt-BR": [
+   "Pacote Sultão",
+   "Calção, luvas, moldura, cinturão e música"
+  ],
+  "ru": [
+   "Набор «Султан»",
+   "Шорты, перчатки, рамка, пояс и музыка"
+  ],
+  "pl": [
+   "Pakiet Sułtan",
+   "Spodenki, rękawice, ramka, pas i muzyka"
+  ],
+  "id": [
+   "Paket Sultan",
+   "Celana, sarung tangan, bingkai, sabuk, musik"
+  ],
+  "ar-SA": [
+   "حزمة السلطان",
+   "شورت وقفازات وإطار وحزام وموسيقى دخول"
+  ]
+ }
+}

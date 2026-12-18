@@ -13670,4 +13670,7 @@ export const AR: Record<string, string> = {
   "💳 Kart yok mu? Hat faturana ya da hediye koduyla öde ›": "💳 لا بطاقة؟ ادفع عبر فاتورة الهاتف أو رمز هدية ›",
   "🩸 SON ŞANS · BİR DAHA GELMEYECEK": "🩸 الفرصة الأخيرة · لن تعود",
   "🩸 İKİNCİ ŞANS · 48 SAAT": "🩸 فرصة ثانية · 48 ساعة",
+  "Ödeme Apple Kimliği hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmedikçe otomatik yenilenir; Ayarlar > Apple Kimliği > Abonelikler'den istediğin zaman iptal edebilirsin.": "يُخصم الدفع من حساب Apple ID. يتجدد الاشتراك تلقائيًا ما لم يُلغَ قبل 24 ساعة على الأقل من نهاية الفترة؛ ألغِه متى شئت من الإعدادات > Apple ID > الاشتراكات.",
+  "Kullanım Koşulları": "شروط الاستخدام",
+  "🛒 Bu eşyalar Dolap › Mağaza'da": "🛒 متوفرة في الخزانة › المتجر",
 };

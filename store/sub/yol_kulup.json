@@ -1,0 +1,73 @@
+{
+ "group": "YOL Kulup",
+ "groupName": {
+  "tr": "YOL Kulüp",
+  "en-US": "YOL Club",
+  "en-GB": "YOL Club",
+  "de-DE": "YOL Club",
+  "es-ES": "YOL Club",
+  "es-MX": "YOL Club",
+  "fr-FR": "YOL Club",
+  "it": "YOL Club",
+  "pt-BR": "YOL Club",
+  "ru": "YOL Клуб",
+  "pl": "YOL Klub",
+  "id": "YOL Club",
+  "ar-SA": "نادي YOL"
+ },
+ "screenshot": "store/sub/kulup.png",
+ "reviewNote": "YOL Club auto-renewable subscription. While active: all paid content of the Full Pack (all game modes, legends, cosmetics), no interstitial ads, +5 Online Arena tickets per day, a weekly chest of 10 tickets, one premium cosmetic gift per month (kept forever) and a Verified Fighter badge. Open it from Main menu > Online Arena > YOL Club card, or the crown/Club card in the shop sheet. Terms of Use (Apple standard EULA) and Privacy links are on the paywall.",
+ "plans": [
+  {
+   "productId": "yol_kulup_yillik",
+   "ref": "YOL Kulup Yillik",
+   "period": "ONE_YEAR",
+   "level": 1,
+   "usd": "29.99",
+   "yerel": {
+    "tr": [
+     "YOL Kulüp · Yıllık",
+     "Tam Paket, reklamsız, günlük Arena bileti"
+    ],
+    "en": [
+     "YOL Club · Yearly",
+     "Full Pack, no ads, daily Arena tickets"
+    ]
+   }
+  },
+  {
+   "productId": "yol_kulup_aylik",
+   "ref": "YOL Kulup Aylik",
+   "period": "ONE_MONTH",
+   "level": 2,
+   "usd": "3.99",
+   "yerel": {
+    "tr": [
+     "YOL Kulüp · Aylık",
+     "Tam Paket, reklamsız, günlük Arena bileti"
+    ],
+    "en": [
+     "YOL Club · Monthly",
+     "Full Pack, no ads, daily Arena tickets"
+    ]
+   }
+  },
+  {
+   "productId": "yol_kulup_haftalik",
+   "ref": "YOL Kulup Haftalik",
+   "period": "ONE_WEEK",
+   "level": 3,
+   "usd": "1.49",
+   "yerel": {
+    "tr": [
+     "YOL Kulüp · Haftalık",
+     "Tam Paket, reklamsız, günlük Arena bileti"
+    ],
+    "en": [
+     "YOL Club · Weekly",
+     "Full Pack, no ads, daily Arena tickets"
+    ]
+   }
+  }
+ ]
+}

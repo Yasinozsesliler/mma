@@ -316,6 +316,25 @@ for (let i = 0; ; i++) {
     await sleep(60_000);
   }
 }
+// Abonelikler (ilk abonelik sürümle birlikte incelenir): gönderilmeye hazır olanlar sürüm gönderilmeden önce eklenir
+try {
+  const groups = (await api('GET', `/v1/apps/${APP}/subscriptionGroups?limit=50`)).data;
+  for (const g of groups) {
+    for (const x of (await api('GET', `/v1/subscriptionGroups/${g.id}/subscriptions?limit=50`)).data) {
+      const st = x.attributes.state;
+      if (!['READY_TO_SUBMIT', 'DEVELOPER_REJECTED'].includes(st)) { console.log(`  · abonelik ${x.attributes.productId}: ${st}`); continue; }
+      if (DRY) { console.log(`[DRY] abonelik ${x.attributes.productId} eklenecekti`); continue; }
+      try {
+        await api('POST', '/v1/subscriptionSubmissions', { type: 'subscriptionSubmissions', relationships: { subscription: { data: { type: 'subscriptions', id: x.id } } } });
+        console.log(`  ✓ abonelik ${x.attributes.productId} incelemeye eklendi`);
+      } catch (e) {
+        console.log(`  ! abonelik ${x.attributes.productId}: ${String(e.message).slice(0, 300)}`);
+      }
+    }
+  }
+} catch (e) {
+  console.log('Abonelik gönderimi atlandı: ' + String(e.message).slice(0, 300));
+}
 for (let i = 0; ; i++) {
   try {
     await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } });
@@ -336,7 +355,7 @@ try {
   for (const f of files) {
     const pid = JSON.parse(readFileSync(`store/iap/${f}`, 'utf8')).productId;
     const iap = (await api('GET', `/v1/apps/${APP}/inAppPurchasesV2?filter[productId]=${pid}&limit=5`)).data[0];
-    if (!iap || iap.attributes.state !== 'READY_TO_SUBMIT') {
+    if (!iap || !['READY_TO_SUBMIT', 'DEVELOPER_REJECTED'].includes(iap.attributes.state)) {
       console.log(`  · ${pid}: ${iap?.attributes.state ?? 'yok'}`);
       continue;
     }

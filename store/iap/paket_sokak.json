@@ -1,0 +1,63 @@
+{
+ "productId": "paket_sokak",
+ "referenceName": "Paket Sokak",
+ "type": "NON_CONSUMABLE",
+ "usd": "0.99",
+ "tr": "39.99",
+ "reviewNote": "Cosmetic bundle for the player's fighter (shorts, gloves, profile frame, belt and a walkout music or entrance effect). Find it in Main menu > Locker (Dolap) > STORE section at the bottom. Cosmetic only, no gameplay effect. One-time purchase, restorable.",
+ "screenshot": "store/iap/paketler.png",
+ "yerel": {
+  "tr": [
+   "Sokak Dövüşçüsü Paketi",
+   "Şort, eldiven, çerçeve, kemer, giriş müziği"
+  ],
+  "en-US": [
+   "Street Fighter Pack",
+   "Shorts, gloves, frame, belt, walkout music"
+  ],
+  "en-GB": [
+   "Street Fighter Pack",
+   "Shorts, gloves, frame, belt, walkout music"
+  ],
+  "de-DE": [
+   "Straßenkämpfer-Paket",
+   "Shorts, Handschuhe, Rahmen, Gürtel, Musik"
+  ],
+  "es-ES": [
+   "Pack Callejero",
+   "Pantalón, guantes, marco, cinturón y música"
+  ],
+  "es-MX": [
+   "Pack Callejero",
+   "Pantalón, guantes, marco, cinturón y música"
+  ],
+  "fr-FR": [
+   "Pack Combattant de rue",
+   "Short, gants, cadre, ceinture et musique"
+  ],
+  "it": [
+   "Pacchetto Strada",
+   "Pantaloncini, guantoni, cornice, musica"
+  ],
+  "pt-BR": [
+   "Pacote Lutador de Rua",
+   "Calção, luvas, moldura, cinturão e música"
+  ],
+  "ru": [
+   "Набор «Уличный боец»",
+   "Шорты, перчатки, рамка, пояс и музыка"
+  ],
+  "pl": [
+   "Pakiet Uliczny",
+   "Spodenki, rękawice, ramka, pas i muzyka"
+  ],
+  "id": [
+   "Paket Petarung Jalanan",
+   "Celana, sarung tangan, bingkai, sabuk, musik"
+  ],
+  "ar-SA": [
+   "حزمة مقاتل الشارع",
+   "شورت وقفازات وإطار وحزام وموسيقى دخول"
+  ]
+ }
+}

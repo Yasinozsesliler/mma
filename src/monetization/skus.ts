@@ -93,12 +93,19 @@ export const ALL_SKUS: string[] = [PREMIUM_SKU, ADFREE_SKU, ...COSMETIC_SKUS, BU
 export const TICKET_SKUS: Record<string, number> = { arena_bilet_10: 10, arena_bilet_30: 30, arena_bilet_80: 80 };
 export const isTicketSku = (sku: string) => sku in TICKET_SKUS;
 
-/** YOL Kulüp aboneliği (Google Play): tek abonelik, üç temel plan. Aylık planda 3 gün ücretsiz deneme teklifi. */
+/** YOL Kulüp aboneliği (Google Play): tek abonelik, üç temel plan (iOS: CLUB_IOS). */
 export const CLUB_SUB = 'yol_kulup';
 export const CLUB_PLANS = ['yillik', 'aylik', 'haftalik'] as const;
 export type ClubPlanId = (typeof CLUB_PLANS)[number];
 export const CLUB_TRIAL_OFFER = 'deneme-3-gun';
-/** Paket sahiplerine (Şampiyon / Tam Paket) özel: aylık planda ilk ay %75 indirim (geliştirici belirler) */
+/** Paket sahiplerine (Şampiyon / Tam Paket) özel: aylık planda ilk ay %50 indirim (geliştirici belirler; yalnızca paket sahipleri) */
 export const CLUB_LOYAL_OFFER = 'sadik-ilk-ay';
-/** Herkese açık ilk ay indirimi (yeni aboneler, aylık plan %50) */
+/** Eski herkese açık ilk ay indirimi (Play'de devre dışı: indirim yalnızca paket sahiplerine) */
 export const CLUB_INTRO_OFFER = 'ilk-ay-yarim';
+/** App Store'da Kulüp: aynı abonelik grubunda ("YOL Kulüp") her plan ayrı ürün. Tanıtım teklifi yok (ilk ay indirimi yalnızca paket sahiplerine; iOS'ta promosyon teklifi gerekir). */
+export const CLUB_IOS: Record<ClubPlanId, string> = { haftalik: 'yol_kulup_haftalik', aylik: 'yol_kulup_aylik', yillik: 'yol_kulup_yillik' };
+export const CLUB_IOS_SKUS = Object.values(CLUB_IOS);
+/** Kulüp aboneliğinin ürünü mü (Android tek ürün, iOS plan başına ürün) */
+export const isClubSku = (sku: string) => sku === CLUB_SUB || CLUB_IOS_SKUS.includes(sku);
+/** iOS ürününden plan kimliği */
+export const clubPlanOfIos = (sku: string): ClubPlanId | '' => (Object.keys(CLUB_IOS) as ClubPlanId[]).find((k) => CLUB_IOS[k] === sku) ?? '';

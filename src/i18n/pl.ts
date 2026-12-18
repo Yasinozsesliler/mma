@@ -13511,4 +13511,7 @@ export const PL: Record<string, string> = {
   "💳 Kart yok mu? Hat faturana ya da hediye koduyla öde ›": "💳 Brak karty? Zapłać rachunkiem za telefon lub kodem podarunkowym ›",
   "🩸 SON ŞANS · BİR DAHA GELMEYECEK": "🩸 OSTATNIA SZANSA · NIE WRÓCI",
   "🩸 İKİNCİ ŞANS · 48 SAAT": "🩸 DRUGA SZANSA · 48 GODZIN",
+  "Ödeme Apple Kimliği hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmedikçe otomatik yenilenir; Ayarlar > Apple Kimliği > Abonelikler'den istediğin zaman iptal edebilirsin.": "Płatność pobierana jest z konta Apple ID. Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem okresu; anuluj w Ustawienia > Apple ID > Subskrypcje.",
+  "Kullanım Koşulları": "Warunki korzystania",
+  "🛒 Bu eşyalar Dolap › Mağaza'da": "🛒 Znajdziesz je w Szafce › Sklep",
 };

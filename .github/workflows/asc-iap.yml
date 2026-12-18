@@ -13,6 +13,10 @@ on:
         description: 'İnceleme görselini yeniden yükle'
         type: boolean
         default: false
+      fiyat:
+        description: 'Fiyatı dosyadakiyle değiştir (zaten ayarlıysa da)'
+        type: boolean
+        default: false
       gonder:
         description: 'Hemen incelemeye gönder'
         type: boolean
@@ -46,6 +50,7 @@ jobs:
         env:
           SUBMIT: ${{ inputs.gonder && '1' || '0' }}
           YENI_GORSEL: ${{ inputs.yeni_gorsel && '1' || '0' }}
+          FIYAT: ${{ inputs.fiyat && '1' || '0' }}
         run: node scripts/asc-iap.mjs ${{ inputs.urun || 'store/iap/*.json' }} 2>&1 | tee iap.log; exit ${PIPESTATUS[0]}
 
       - if: always()

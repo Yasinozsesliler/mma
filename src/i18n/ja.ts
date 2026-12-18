@@ -13670,4 +13670,7 @@ export const JA: Record<string, string> = {
   "💳 Kart yok mu? Hat faturana ya da hediye koduyla öde ›": "💳 カードがない?携帯料金やギフトコードで支払う ›",
   "🩸 SON ŞANS · BİR DAHA GELMEYECEK": "🩸 ラストチャンス · 二度と来ない",
   "🩸 İKİNCİ ŞANS · 48 SAAT": "🩸 セカンドチャンス · 48時間",
+  "Ödeme Apple Kimliği hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmedikçe otomatik yenilenir; Ayarlar > Apple Kimliği > Abonelikler'den istediğin zaman iptal edebilirsin.": "お支払いはApple Accountに請求されます。期間終了の24時間前までに解約しない限り自動更新されます。設定 > Apple Account > サブスクリプションからいつでも解約できます。",
+  "Kullanım Koşulları": "利用規約",
+  "🛒 Bu eşyalar Dolap › Mağaza'da": "🛒 ロッカー › ショップで入手",
 };

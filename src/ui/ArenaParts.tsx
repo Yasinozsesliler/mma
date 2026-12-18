@@ -8,6 +8,7 @@ import { isBot } from '../arenaBots';
 import type { DreamFighter } from '../engine/dreamFight';
 import { STAT_KEYS } from '../engine/types';
 import { L, LOC } from '../i18n';
+import { PACK_STORE } from '../monetization';
 import { Icon, SLANT, upName, type IconName } from './components';
 import { FighterAvatar } from './FighterAvatar';
 import { C, F } from './theme';
@@ -388,11 +389,15 @@ export function OppGear({ kit }: { kit?: { sort?: string; eldiven?: string } }) 
           <Text style={gs.gearT} numberOfLines={1}>{L("Şort: {0}", [sort.ad])}</Text>
         </View>
       ) : null}
+      {PACK_STORE && [sort, eld].some((x) => x && (x.kaynak.tur === 'paket' || x.kaynak.tur === 'vitrin')) ? (
+        <Text style={gs.shop}>{L("🛒 Bu eşyalar Dolap › Mağaza'da")}</Text>
+      ) : null}
     </View>
   );
 }
 
 const gs = StyleSheet.create({
+  shop: { width: '100%', color: C.gold, fontFamily: F.semi, fontSize: 11 },
   gear: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   gearItem: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#ffffff0a', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, maxWidth: '100%' },
   swatch: { width: 14, height: 14, borderRadius: 4, borderWidth: 2 },
