@@ -23,7 +23,7 @@ header h1 b{color:var(--red)}
 header small{color:var(--mute);font-size:12px}
 #cam,#mode{background:#1b1e25;color:var(--ink);border:1px solid #2c313b;border-radius:10px;padding:8px 10px;font:600 12.5px Inter,sans-serif;min-height:40px;white-space:nowrap}
 #stage{position:relative}
-html.embed header,html.embed #start ul,html.embed #start .packs,html.embed #modPick,html.embed #stPick{display:none!important}
+html.embed header,html.embed #start ul,html.embed .packs,html.embed #modPick,html.embed #stPick{display:none!important}
 html.embed #start p{margin-bottom:22px}
 html.embed #app{grid-template-rows:minmax(0,1fr)}
 body.cine #stage::before,body.cine #stage::after{content:'';position:absolute;left:0;right:0;height:11%;background:#000;z-index:5;pointer-events:none;animation:cin .35s ease-out}
@@ -934,7 +934,7 @@ function buttonsFor(name) {
 const pad = document.getElementById('pad');
 let padSet = '', padKey = '', curBtns = [];
 const TIP_BASIT = 'Yumruk J (seri bas) · Sert K · Kroşe L · Gard H · Kaç Boşluk · Mesafe otomatik';
-const TIP_MMA = 'Yumruk J · Sert K · Tekme Ö · İndir G · Gard H · Kaç Boşluk';
+const TIP_MMA = window.CFG ? 'YUMRUK seri bas · SERT sarsar · İNDİR ile bacaklara dal' : 'Yumruk J · Sert K · Tekme Ö · İndir G · Gard H · Kaç Boşluk';
 const TIPS_BASIT = {top: 'Üsttesin · VUR: yumruk ve dirsek · KONTROL: bastır, kalkmasını durdur · Rakip yorulunca SUBMISSION', bot: 'Alttasın · KALK\'a hızlı hızlı bas · SAVUN yumrukları keser'};
 const TIPS = {stand: 'İleri/Geri A D · Jab J · Direkt K · Kroşe L · Aparkat U · Tekme Ö · Gard H (basılı) · İndir G · Kaç Boşluk', top: 'Üsttesin · Yumruk J · Dirsek K · Armbar G', bot: 'Alttasın · KURTUL Boşluk (seri bas) · SAVUN H', none: ''};
 let PRO = false;
@@ -1120,7 +1120,7 @@ function setPos(p, msg, col) {
   say(msg || POS[p].n, col || '#ffd166'); groundUi(); setPad(g.top === A ? 'top' : 'bot');
 }
 /** Submission açılır mı: alttaki yorgun (kondisyon < %55), sarsılmış ya da canı yarının altında; Yer istatistiği eşiği indirir */
-function subReady() { if (!G) return false; const b = G.bot; if (b.sta < 55 + (sv(G.top, 'yer') - 1)*30 || b.rocked > 0 || b.hp < 50) G.rdUntil = G.t + 4; return G.t < (G.rdUntil || 0); }   // açılınca 4 sn açık kalır
+function subReady() { if (!G) return false; const b = G.bot; if (G.t > 2.5 && (b.sta < 45 + (sv(G.top, 'yer') - 1)*20 || b.rocked > 0 || b.hp < 50)) G.rdUntil = G.t + 4; return G.t < (G.rdUntil || 0); }   // açılınca 4 sn açık kalır
 function groundUi() { if (!G) return; posLbl.textContent = (G.top === A ? 'SEN ÜSTTE' : 'SEN ALTTA') + ' · Güreş ' + A.st.gures + ' – ' + B.st.gures; }
 // ---------- YER MÜCADELESİ: yere inince ayrı bir ekran açılır, 3 tur kart düellosu ----------
 // VUR > KALK, KİLİT > VUR, KALK > KİLİT. Rakip turun başında kartını seçer ve bir "işaret" verir (IQ'n yüksekse işaret daha doğru).
@@ -2546,7 +2546,7 @@ document.getElementById('startBtn').addEventListener('click', async () => {
   document.getElementById('start').hidden = true; reset();
 });
 document.getElementById('again').addEventListener('click', () => { if (window.CFG) { try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({type: 'kapat'})); } catch {} return; } reset(); });
-if (window.CFG) { const up = (t) => t.toLocaleUpperCase('tr'); const bs = document.querySelectorAll('.hud .sd .in b'); if (bs[0]) bs[0].textContent = up(NM.a); if (bs[1]) bs[1].textContent = up(NM.b); document.querySelectorAll('#dfA .nm, #dfB .nm').forEach((e, i) => { e.textContent = up(i ? NM.b : NM.a); }); try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({type: 'hazir'})); } catch {} }
+if (window.CFG) { const up = (t) => { const w = t.trim().split(/\s+/); return (t.length > 9 && w.length > 1 ? w[w.length - 1] : t).toLocaleUpperCase('tr'); }; const bs = document.querySelectorAll('.hud .sd .in b'); if (bs[0]) bs[0].textContent = up(NM.a); if (bs[1]) bs[1].textContent = up(NM.b); document.querySelectorAll('#dfA .nm, #dfB .nm').forEach((e, i) => { e.textContent = up(i ? NM.b : NM.a); }); try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({type: 'hazir'})); } catch {} }
 
 // ---------- Döngü ----------
 function size() {
