@@ -17,6 +17,7 @@ import { adPrivacyRequired, showAdPrivacyOptions } from '../monetization';
 import { disableNotifications, enableNotifications, NOTIFY, useNotifyState } from '../notify';
 import { setLowPerf, useLowPerf } from '../perfPref';
 import { setLook, useLook } from '../lookPref';
+import { set3D, supports3D, use3D } from '../fight3d/pref';
 import { setQte, useQte } from '../qtePref';
 import { FeedbackRow, ImportCard } from './CareerTransfer';
 import { Icon, SLANT, type IconName } from './components';
@@ -78,6 +79,7 @@ export function SettingsSheet({ onClose, canImport, onImport }: { onClose: () =>
   const canli = useLive();
   const qte = useQte();
   const hafif = useLowPerf();
+  const d3 = use3D();
   const gorunum = useLook();
   const bildirim = useNotifyState();
   const off = useOfflineStatus();
@@ -123,7 +125,8 @@ export function SettingsSheet({ onClose, canImport, onImport }: { onClose: () =>
             </View>
 
             <Group title={L("GÖRÜNÜM")}>
-              <Row icon="palette" color={C.gold} title={L("Yeni görünüm")} sub={gorunum === 'yeni' ? L("Kartlı yeni ana menü · kapatınca klasik görünüme döner") : L("Klasik görünüm açık · yeni görünüme geçmek için dokun")} on={gorunum === 'yeni'} onPress={() => setLook(gorunum === 'yeni' ? 'klasik' : 'yeni')} last />
+              <Row icon="palette" color={C.gold} title={L("Yeni görünüm")} sub={gorunum === 'yeni' ? L("Kartlı yeni ana menü · kapatınca klasik görünüme döner") : L("Klasik görünüm açık · yeni görünüme geçmek için dokun")} on={gorunum === 'yeni'} onPress={() => setLook(gorunum === 'yeni' ? 'klasik' : 'yeni')} last={!supports3D()} />
+              {supports3D() ? <Row icon="cube-outline" color="#4cc9f0" title={L("3D dövüş (MMA)")} sub={d3 ? L("MMA maçları 3D kafeste oynanır · kapatınca 2D") : L("MMA maçlarını 3D kafeste oyna · dokun, aç")} on={d3} onPress={() => set3D(!d3)} last /> : null}
             </Group>
 
             <Group title={L("SES VE TİTREŞİM")}>

@@ -1634,3 +1634,32 @@ function cornerAdvice(fs: FightState, diff: number): string {
 export function methodLabel(m: Method) {
   return { KO: 'KO', TKO: 'TKO', SUB: L("Submission"), UD: L("Oybirliği"), SD: L("Ayrık karar"), MD: L("Çoğunluk kararı"), DRAW: L("Beraberlik") }[m];
 }
+
+/** 3D MMA maçının sonucu (web3d sahnesi): maç durumu bitmiş olarak işlenir, dövüş sonrası akışı aynı kalır.
+ *  3D raundu 60 sn; süre 5 dakikalık rauntlara ölçeklenir. Karar: kalan sağlık farkı azsa bölünmüş karar. */
+export function finish3D(prev: FightState, r: { kazanan: 'p' | 'o'; yontem: 'KO' | 'TKO' | 'SUB' | 'KARAR'; raunt: number; sure: number; finishAd?: string; pHp: number; oHp: number }): FightState {
+  const fs = clone(prev);
+  fs.raunt = Math.max(1, Math.min(fs.maxRaunt, r.raunt || 1));
+  fs.pHasar = clamp(100 - (r.pHp ?? 100), 0, 100);
+  fs.oHasar = clamp(100 - (r.oHp ?? 100), 0, 100);
+  const yon: Method = r.yontem === 'KARAR' ? (Math.abs((r.pHp ?? 0) - (r.oHp ?? 0)) < 12 ? 'SD' : 'UD') : r.yontem;
+  const w = r.kazanan === 'p';
+  const aciklama =
+    yon === 'SUB'
+      ? w
+        ? L("🔒 {0} ile {1} tıklattı! Submission galibiyeti.", [r.finishAd || L("Kilit"), fs.oAd])
+        : L("🔒 {0} ile yakalandın, tıklatmak zorunda kaldın.", [r.finishAd || L("Kilit")])
+      : yon === 'KO' || yon === 'TKO'
+        ? w
+          ? L("💥 {0} yere yığıldı! {1} galibiyeti.", [fs.oAd, yon])
+          : L("💥 {0} seni yakaladı. {1} ile kaybettin.", [fs.oAd, yon])
+        : w
+          ? L("📋 Hakemler seni kazanan ilan etti.")
+          : L("📋 Hakemler {0} dedi.", [fs.oAd]);
+  if (yon === 'UD' || yon === 'SD') fs.raunt = fs.maxRaunt;
+  fs.log.push(L("🎮 Maç 3D kafeste oynandı."));
+  finish(fs, r.kazanan, yon, aciklama, 0);
+  const s = clamp(Math.round((r.sure || 30) * 5), 8, 299);
+  if (fs.sonuc) fs.sonuc.sure = yon === 'UD' || yon === 'SD' ? '5:00' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return fs;
+}

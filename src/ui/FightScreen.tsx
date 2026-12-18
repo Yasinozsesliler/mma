@@ -12,7 +12,11 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { finishFight } from '../engine/career';
 import { currentOrg, fullName } from '../engine/character';
 import { ORGS, WEIGHT_CLASSES } from '../engine/data';
-import { applyLiveRound, canCornerBoost, chooseTactic, cornerBoost, cornerBreath, cornerCut, nextRound, resolveCritical, resolveDecision, startLiveRound, YAKIN_RAUNT } from '../engine/fight';
+import { applyLiveRound, canCornerBoost, chooseTactic, cornerBoost, cornerBreath, cornerCut, finish3D, nextRound, resolveCritical, resolveDecision, startLiveRound, YAKIN_RAUNT } from '../engine/fight';
+import { Fight3D } from '../fight3d/Fight3D';
+import { fighter3D, stats3D } from '../fight3d/look3d';
+import { is3D } from '../fight3d/pref';
+import { playerKit } from '../cosmetics';
 import { setLive, useLive } from '../livePref';
 import { LiveFight, SPECIAL_NAMES, type Special } from './LiveFight';
 import { SPECIAL_FOR } from '../engine/liveFight';
@@ -380,6 +384,8 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
   // Lig maçında kariyerin kafes yürüyüşü ve dövüş gecesi kulisi yok (organizasyon bilgisi MMA'ya ait)
   const [intro, setIntro] = useState(fresh && !fs.mods.kural);
   const [kulis, setKulis] = useState(fresh && !!s.pending.gece);
+  // 3D görünüm (ayarlardan): yalnızca MMA maçı, kafes yürüyüşünden sonra 3D sahnede oynanır
+  const [mode3d, setMode3d] = useState(() => fresh && is3D() && !fs.mods.kural && fs.durum !== 'bitti');
   const lig = fs.mods.kural ? SPORTS[fs.mods.kural] : null;
   const org = (lig ? lig.kisa : ORGS[currentOrg(s)].kisa) + (fs.unvanMaci ? L(" · ÜNVAN") : fs.anaMac ? L(" · ANA MAÇ") : '');
   /** Yeni görünüm yayın bandı (canlı dövüş ve taktik izleme aynı) */
@@ -461,6 +467,22 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
       )}
       {intro && kulis ? <FightNightIntro s={s} onDone={() => setKulis(false)} onPredict={(p) => act((x) => x.pending.gece && (x.pending.gece.tahmin = p))} /> : null}
       {intro && !kulis ? <WalkoutScene s={s} onDone={() => setIntro(false)} /> : null}
+      {mode3d && !intro ? (
+        <Fight3D
+          cfg={{
+            mod: 'mma',
+            raunt: fs.maxRaunt,
+            org: org.toLocaleUpperCase(LOC),
+            a: { ad: fullName(s.fighter), st: stats3D(fs.pStats), o: fighter3D(s.fighter.gorunum ?? lookFor({ id: 'oyuncu', uyruk: s.fighter.uyruk }), playerKit()) },
+            b: { ad: fs.oAd, st: stats3D(fs.opp.stats), o: fighter3D(lookFor(fs.opp), { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' }) },
+          }}
+          onResult={(r) => {
+            setMode3d(false);
+            setFs((f) => finish3D(f, r));
+          }}
+          onClose={() => setMode3d(false)}
+        />
+      ) : null}
       {fresh ? <CoachTip s={s} act={act} id="dovus" /> : null}
       {!fresh && view.salon != null ? <CrowdMeter v={view.salon} /> : null}
       {!fresh ? <Momentum fs={view} shown={shown} logLen={fs.log.length} /> : null}
