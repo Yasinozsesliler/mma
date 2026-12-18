@@ -30,12 +30,12 @@ jobs:
           if [ -z "$IOS_CREDENTIALS_B64" ]; then echo "IOS_CREDENTIALS_B64 gizli anahtarı eksik"; exit 1; fi
           echo "$IOS_CREDENTIALS_B64" | base64 --decode | tar xzf -
       - name: Aboneliği oluştur
-        run: node scripts/asc-sub.mjs ${{ inputs.dosya || 'store/sub/yol_kulup.json' }} 2>&1 | tee sub.log; exit ${PIPESTATUS[0]}
+        run: node scripts/asc-durum.mjs 2>&1 | tee sub.log; exit ${PIPESTATUS[0]}
       - if: always()
         run: rm -rf credentials credentials.json
       - if: always()
         run: |
           echo '### Abonelik günlüğü' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          grep -v '^  ! \(fiyat\|teklif\)' sub.log | tail -n 80 >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          cat sub.log | tail -n 120 >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
