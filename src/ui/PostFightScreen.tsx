@@ -13,6 +13,7 @@ import { adShootAmount, canWinBonus, careerFights, claimAdShoot, claimWinBonus, 
 import { AdOffer } from './AdOffer';
 import { PostFightPitch } from './PremiumCard';
 import { NightResults } from './FightNight';
+import { Fold } from './Fold';
 import { CoachTip } from './CoachTip';
 import { winCard } from '../share/build';
 import { ShareButton } from '../share/ShareButton';
@@ -165,6 +166,8 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
   const tarih = ps.satirlar.filter((l) => l.startsWith('🏛️'));
   const rows = [...rest.filter((l) => l.includes('$')), ...rest.filter((l) => !l.includes('$'))].map(toRow);
   const shown = hepsi ? rows : rows.slice(0, SHOW);
+  // Ek reklam fırsatları tek açılır bölümde (ekran kısa kalsın)
+  const extraN = [canNeuroCheck(s), canRequestRematch(s), canRerunBout(s), ps.roportajSonucu && !ps.reklamCekimi].filter(Boolean).length + doublesOf(s).length;
 
   return (
     <Screen
@@ -230,25 +233,7 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
         </LinearGradient>
       ) : null}
 
-      {o?.anlar?.length ? (
-        <View style={pf.moments}>
-          <Text style={pf.momentsTitle}>{L("MAÇIN EN İYİ ANLARI")}</Text>
-          {o.anlar.map((m, i) => (
-            <PopIn key={i} delay={500 + i * 280}>
-              <View style={[pf.moment, { borderLeftColor: m.biz ? t.ana : '#5a5f6a' }]}>
-                <Text style={pf.momentIcon}>{m.ikon}</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={pf.momentRound}>{L("RAUNT {0}", [m.r])}</Text>
-                  <Text style={pf.momentText}>{m.metin}</Text>
-                </View>
-              </View>
-            </PopIn>
-          ))}
-        </View>
-      ) : null}
 
-      {/* Maç sonrası analiz raporu: metrikler, sonuç ve hasar haritası */}
-      {s.pending.dovus?.sonuc ? <PostFightAnalytics s={s} fs={s.pending.dovus} /> : null}
 
       {/* Keseni ikiye katla: her maçtan sonra bir kez (ödüllü reklam; Şampiyon Paketi'nde anında) */}
       {canWinBonus(s) ? (
@@ -256,33 +241,47 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
       ) : null}
       {ps.galibiyetPrimi ? <Text style={pf.shootDone}>{L("💰 Kese ikiye katlandı: +{0}", [money(ps.galibiyetPrimi)])}</Text> : null}
 
-      {/* Nörolog kontrolü: nakavtla yenildiysen beyin hasarı -4 */}
-      {canNeuroCheck(s) ? (
-        <AdOffer yer="norolog" icon="brain" title={L("Nörolog kontrolü")} desc={L("Ağır bir nakavt yedin. Reklam izle, erken tedaviyle beyin hasarı -4.")} onReward={() => act(neuroCheck)} />
+      {extraN ? (
+        <Fold title={L("EK FIRSATLAR")} icon="gift-outline" badge={String(extraN)}>
+        {/* Nörolog kontrolü: nakavtla yenildiysen beyin hasarı -4 */}
+        {canNeuroCheck(s) ? (
+          <AdOffer yer="norolog" icon="brain" title={L("Nörolog kontrolü")} desc={L("Ağır bir nakavt yedin. Reklam izle, erken tedaviyle beyin hasarı -4.")} onReward={() => act(neuroCheck)} />
+        ) : null}
+        {/* Rövanş hakkı: bitirilerek yenildiysen aynı rakiple hemen rövanş */}
+        {canRequestRematch(s) ? (
+          <AdOffer yer="rovans" icon="sword-cross" title={L("Rövanş iste")} desc={L("Reklam izle, {0} bir sonraki teklif listende ilk sırada olsun. İntikam zamanı.", [s.pending.rakip ? `${s.pending.rakip.ad} ${s.pending.rakip.soyad}` : ''])} onReward={() => act((x) => void x.haberler.unshift(requestRematch(x)))} />
+        ) : s.ek?.rovansRakip && s.ek.rovansMac === s.gecmis.length ? (
+          <Text style={pf.shootDone}>{L("🔁 Rövanş istendi: bir sonraki teklif listende.")}</Text>
+        ) : null}
+
+        {/* Sponsor görevi, tahmin ve lig primi: reklamla bir kez daha */}
+        {doublesOf(s).map((k) =>
+          k.alindi ? (
+            <Text key={k.tip} style={pf.shootDone}>{L("💰 {0} ikiye katlandı: +{1}", [DOUBLE_NAME[k.tip](), money(k.miktar)])}</Text>
+          ) : (
+            <AdOffer key={k.tip} yer={`katla_${k.tip}`} icon="cash-multiple" title={L("{0} ×2", [DOUBLE_NAME[k.tip]()])} desc={L("Kısa bir reklam izle, aynı ödülü bir kez daha al: +{0}", [money(k.miktar)])} onReward={() => act((x) => void claimDouble(x, k.tip))} />
+          ),
+        )}
+
+        {/* Salonlar Ligi: kaybedilen turda takım arkadaşının dövüşü yeniden */}
+        {canRerunBout(s) ? (
+          <AdOffer yer="lig_tekrar" icon="refresh" title={L("Takım dövüşünü yeniden oynat")} desc={L("Salonlar Ligi turunu kazanamadınız. Reklam izle, takım arkadaşının kaybettiği bir dövüş yeniden oynansın.")} onReward={() => act((x) => void rerunBout(x))} />
+        ) : s.salonLig?.son?.not && s.salonLig.son.sezon === s.salonLig.sezon ? (
+          <Text style={pf.shootDone}>{s.salonLig.son.not}</Text>
+        ) : null}
+
+        {ps.roportajSonucu && !ps.reklamCekimi ? (
+          <AdOffer
+            icon="movie-open"
+            title={L("Sponsor reklam çekimi")}
+            desc={L("Bir markanın reklamında oyna: +{0}", [money(adShootAmount(s))])}
+            onReward={() => act((x) => void claimAdShoot(x))}
+          />
+        ) : null}
+        {ps.reklamCekimi ? <Text style={pf.shootDone}>{L("🎬 Reklam çekimi: +{0}", [money(ps.reklamCekimi)])}</Text> : null}
+        </Fold>
       ) : null}
 
-      {/* Rövanş hakkı: bitirilerek yenildiysen aynı rakiple hemen rövanş */}
-      {canRequestRematch(s) ? (
-        <AdOffer yer="rovans" icon="sword-cross" title={L("Rövanş iste")} desc={L("Reklam izle, {0} bir sonraki teklif listende ilk sırada olsun. İntikam zamanı.", [s.pending.rakip ? `${s.pending.rakip.ad} ${s.pending.rakip.soyad}` : ''])} onReward={() => act((x) => void x.haberler.unshift(requestRematch(x)))} />
-      ) : s.ek?.rovansRakip && s.ek.rovansMac === s.gecmis.length ? (
-        <Text style={pf.shootDone}>{L("🔁 Rövanş istendi: bir sonraki teklif listende.")}</Text>
-      ) : null}
-
-      {/* Sponsor görevi, tahmin ve lig primi: reklamla bir kez daha */}
-      {doublesOf(s).map((k) =>
-        k.alindi ? (
-          <Text key={k.tip} style={pf.shootDone}>{L("💰 {0} ikiye katlandı: +{1}", [DOUBLE_NAME[k.tip](), money(k.miktar)])}</Text>
-        ) : (
-          <AdOffer key={k.tip} yer={`katla_${k.tip}`} icon="cash-multiple" title={L("{0} ×2", [DOUBLE_NAME[k.tip]()])} desc={L("Kısa bir reklam izle, aynı ödülü bir kez daha al: +{0}", [money(k.miktar)])} onReward={() => act((x) => void claimDouble(x, k.tip))} />
-        ),
-      )}
-
-      {/* Salonlar Ligi: kaybedilen turda takım arkadaşının dövüşü yeniden */}
-      {canRerunBout(s) ? (
-        <AdOffer yer="lig_tekrar" icon="refresh" title={L("Takım dövüşünü yeniden oynat")} desc={L("Salonlar Ligi turunu kazanamadınız. Reklam izle, takım arkadaşının kaybettiği bir dövüş yeniden oynansın.")} onReward={() => act((x) => void rerunBout(x))} />
-      ) : s.salonLig?.son?.not && s.salonLig.son.sezon === s.salonLig.sezon ? (
-        <Text style={pf.shootDone}>{s.salonLig.son.not}</Text>
-      ) : null}
 
       {/* Kutlama: galibiyetten sonra bir kez; viral olabilir */}
       {canCelebrate(s) ? (
@@ -341,6 +340,50 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
         </LinearGradient>
       )}
 
+      <Fold title={L("MAÇ RAPORU VE ANALİZ")} icon="chart-box-outline">
+        {o?.anlar?.length ? (
+          <View style={pf.moments}>
+            <Text style={pf.momentsTitle}>{L("MAÇIN EN İYİ ANLARI")}</Text>
+            {o.anlar.map((m, i) => (
+              <PopIn key={i} delay={500 + i * 280}>
+                <View style={[pf.moment, { borderLeftColor: m.biz ? t.ana : '#5a5f6a' }]}>
+                  <Text style={pf.momentIcon}>{m.ikon}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={pf.momentRound}>{L("RAUNT {0}", [m.r])}</Text>
+                    <Text style={pf.momentText}>{m.metin}</Text>
+                  </View>
+                </View>
+              </PopIn>
+            ))}
+          </View>
+        ) : null}
+        {/* Maç sonrası analiz raporu: metrikler, sonuç ve hasar haritası */}
+        {s.pending.dovus?.sonuc ? <PostFightAnalytics s={s} fs={s.pending.dovus} /> : null}
+        {rows.length ? (
+          <>
+            <Section>{L("GECENİN ÖZETİ")}</Section>
+            <View style={pf.panel}>
+              {shown.map((r, i) => (
+                <View key={i} style={[pf.reportRow, i > 0 && pf.divider]}>
+                  <View style={pf.emoBox}>
+                    <Text style={pf.emo}>{r.e}</Text>
+                  </View>
+                  <Text style={pf.reportText}>{r.txt}</Text>
+                  {r.am ? <Text style={[pf.moneyVal, r.neg && { color: '#ff4d5e' }]}>{r.am}</Text> : null}
+                </View>
+              ))}
+              {rows.length > SHOW ? (
+                <Pressable onPress={() => setHepsi((v) => !v)} style={[pf.more, pf.divider]}>
+                  <Text style={pf.moreText}>{hepsi ? L("Daha az göster") : L("Tümünü göster (+{0})", [rows.length - SHOW])}</Text>
+                  <Icon name={hepsi ? 'chevron-up' : 'chevron-down'} size={16} color={C.dim} />
+                </Pressable>
+              ) : null}
+            </View>
+          </>
+        ) : null}
+        {ps.roportajSonucu ? <NightResults s={s} act={act} /> : null}
+      </Fold>
+
       {tarih.map((l) => (
         <LinearGradient key={l} colors={['#4a3508', '#1a1508']} style={pf.tarih}>
           <Text style={pf.tarihText}>{l}</Text>
@@ -364,40 +407,6 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
         )
       ) : null}
 
-      {ps.roportajSonucu && !ps.reklamCekimi ? (
-        <AdOffer
-          icon="movie-open"
-          title={L("Sponsor reklam çekimi")}
-          desc={L("Bir markanın reklamında oyna: +{0}", [money(adShootAmount(s))])}
-          onReward={() => act((x) => void claimAdShoot(x))}
-        />
-      ) : null}
-      {ps.reklamCekimi ? <Text style={pf.shootDone}>{L("🎬 Reklam çekimi: +{0}", [money(ps.reklamCekimi)])}</Text> : null}
-
-      {ps.roportajSonucu ? <NightResults s={s} act={act} /> : null}
-
-      {rows.length ? (
-        <>
-          <Section>{L("GECENİN ÖZETİ")}</Section>
-          <View style={pf.panel}>
-            {shown.map((r, i) => (
-              <View key={i} style={[pf.reportRow, i > 0 && pf.divider]}>
-                <View style={pf.emoBox}>
-                  <Text style={pf.emo}>{r.e}</Text>
-                </View>
-                <Text style={pf.reportText}>{r.txt}</Text>
-                {r.am ? <Text style={[pf.moneyVal, r.neg && { color: '#ff4d5e' }]}>{r.am}</Text> : null}
-              </View>
-            ))}
-            {rows.length > SHOW ? (
-              <Pressable onPress={() => setHepsi((v) => !v)} style={[pf.more, pf.divider]}>
-                <Text style={pf.moreText}>{hepsi ? L("Daha az göster") : L("Tümünü göster (+{0})", [rows.length - SHOW])}</Text>
-                <Icon name={hepsi ? 'chevron-up' : 'chevron-down'} size={16} color={C.dim} />
-              </Pressable>
-            ) : null}
-          </View>
-        </>
-      ) : null}
     </Screen>
   );
 }

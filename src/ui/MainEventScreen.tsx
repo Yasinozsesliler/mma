@@ -1,7 +1,7 @@
 // Maç girişi: kamp tamamlandı. Son durum kontrolü, oyun planı onayı, hocanın son sözü ve bahis oranları; KAFESE GİR.
 import { PlayerFigure } from './SceneFighter';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ORGS } from '../engine/data';
 import { currentOrg } from '../engine/character';
@@ -45,6 +45,7 @@ export function MainEventScreen({ s, onEnter, act }: { s: GameState; onEnter: ()
   const hype = fanHype(s);
   const hfx = hypeEffects(s);
   const ref = fightReferee(s);
+  const [detay, setDetay] = useState(false);
   const kg = (n: number) => `${n.toLocaleString(LOC, { maximumFractionDigits: 1 })} kg`;
 
   return (
@@ -60,11 +61,13 @@ export function MainEventScreen({ s, onEnter, act }: { s: GameState; onEnter: ()
 
       <Panel title={L("SON DURUM KONTROLÜ")}>
         <Box title={L("DÖVÜŞÇÜNÜN SON DURUMU")}>
-          <View style={{ alignItems: 'center' }}>
-            <LinearGradient colors={['#2a2219', '#0d0b09']} style={me.portrait}>
-              <PlayerFigure s={s} h={190} pose="stance" />
-            </LinearGradient>
-          </View>
+          {detay ? (
+            <View style={{ alignItems: 'center' }}>
+              <LinearGradient colors={['#2a2219', '#0d0b09']} style={me.portrait}>
+                <PlayerFigure s={s} h={190} pose="stance" />
+              </LinearGradient>
+            </View>
+          ) : null}
           <Text style={me.line}>
             {L("SON KİLO:")} <Text style={{ color: w.tamam ? C.green : '#ff5a5a' }}>{`${kg(w.kilo)} · ${w.tamam ? L("KİLODA") : L("KİLOYU KAÇIRDI")}`}</Text>
             <Check ok={w.tamam} />
@@ -83,6 +86,12 @@ export function MainEventScreen({ s, onEnter, act }: { s: GameState; onEnter: ()
           </Text>
         </Box>
 
+        <Pressable onPress={() => setDetay((v) => !v)} style={({ pressed }) => [me.detBtn, pressed && { opacity: 0.8 }]}>
+          <Icon name={detay ? 'chevron-up' : 'chevron-down'} size={18} color={GOLD} />
+          <Text style={me.detT}>{detay ? L("Detayları gizle") : L("Detaylar: tartı, face-off, hakem, plan radarı")}</Text>
+        </Pressable>
+
+        {detay ? (
         <Box title={L("TARTI VE FACE-OFF")}>
           <View style={me.wRow}>
             <View style={me.wCell}>
@@ -120,8 +129,9 @@ export function MainEventScreen({ s, onEnter, act }: { s: GameState; onEnter: ()
             <Text style={me.fxSmall}>{L("Hype maça henüz etki edecek seviyede değil (70+ gerekir).")}</Text>
           )}
         </Box>
+        ) : null}
 
-        {ref ? (
+        {ref && detay ? (
           <Box title={L("MAÇIN HAKEMİ")}>
             <View style={me.fxRow}>
               <Icon name={REF_INFO[ref.stil].ikon as never} size={22} color={GOLD} />
@@ -136,9 +146,11 @@ export function MainEventScreen({ s, onEnter, act }: { s: GameState; onEnter: ()
 
         <Box title={L("OYUN PLANI ONAYI")}>
           <Text style={me.plan}>{LAYER_INFO[st.ana].agirlik()}</Text>
-          <View style={{ alignItems: 'center' }}>
-            <Radar s={s} size={250} />
-          </View>
+          {detay ? (
+            <View style={{ alignItems: 'center' }}>
+              <Radar s={s} size={250} />
+            </View>
+          ) : null}
           <Pressable onPress={onEnter} style={({ pressed }) => [pressed && { transform: [{ scale: 0.98 }] }]}>
             <LinearGradient colors={['#f6d27a', '#c9952e', '#8a5f15']} style={me.enter}>
               <Text style={me.enterT}>{L("KAFESE GİR")}</Text>
@@ -151,6 +163,7 @@ export function MainEventScreen({ s, onEnter, act }: { s: GameState; onEnter: ()
         </Box>
 
         <Box title={L("HOCA VE ORANLAR")}>
+          {detay ? (
           <View style={me.scene}>
             <CoverImage source={require('../../assets/art/arena_t3.jpg')} iw={900} ih={300} />
             <LinearGradient colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.7)']} style={StyleSheet.absoluteFill} />
@@ -164,6 +177,7 @@ export function MainEventScreen({ s, onEnter, act }: { s: GameState; onEnter: ()
               </View>
             </View>
           </View>
+          ) : null}
           <Text style={me.odds}>
             {L("ORANLAR:")} {L("SEN")} <Text style={{ color: p >= 0.5 ? C.green : '#f0a030' }}>({moneyline(p + 0.02)})</Text> / {L("RAKİP")} <Text style={{ color: p < 0.5 ? C.green : '#f0a030' }}>({moneyline(1 - p - 0.04)})</Text>
           </Text>
@@ -179,6 +193,8 @@ export function MainEventScreen({ s, onEnter, act }: { s: GameState; onEnter: ()
 }
 
 const me = StyleSheet.create({
+  detBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderWidth: 1, borderColor: '#3a2e1a', borderRadius: 10, marginVertical: 4 },
+  detT: { color: GOLD, fontFamily: F.semi, fontSize: 13 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 },
   topL: { color: CREAM, fontFamily: F.display, fontSize: 18, letterSpacing: 0.5 },
   topR: { color: GOLD, fontFamily: F.display, fontSize: 18, fontStyle: 'italic' },

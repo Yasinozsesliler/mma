@@ -386,6 +386,7 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
   const [kulis, setKulis] = useState(fresh && !!s.pending.gece);
   // 3D görünüm (ayarlardan): yalnızca MMA maçı, kafes yürüyüşünden sonra 3D sahnede oynanır
   const [mode3d, setMode3d] = useState(() => fresh && is3D() && !fs.mods.kural && fs.durum !== 'bitti');
+  const [atmo, setAtmo] = useState(false);
   const lig = fs.mods.kural ? SPORTS[fs.mods.kural] : null;
   const org = (lig ? lig.kisa : ORGS[currentOrg(s)].kisa) + (fs.unvanMaci ? L(" · ÜNVAN") : fs.anaMac ? L(" · ANA MAÇ") : '');
   /** Yeni görünüm yayın bandı (canlı dövüş ve taktik izleme aynı) */
@@ -505,18 +506,26 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
               <Text style={[sb.foRec, { textAlign: 'right' }]}>{oppRecord(fs.opp)}</Text>
             </View>
           </View>
-          <P dim>{lig ? (fs.mods.kural === 'grappling' || fs.mods.kural === 'gures' ? L("Işıklar kararıyor. Mindere çıkıyorsun; hakem ikinizi ortaya çağırıyor, tokalaşıyorsunuz.") : L("Işıklar kararıyor. Halatların arasından ringe giriyorsun; hakem ikinizi ortaya çağırıyor.")) : L("Işıklar kararıyor. Spiker mikrofonu kaldırıyor, salon uğulduyor. Kafes kapısı kapanıyor ve hakem ikinizin arasına giriyor.")}</P>
           {lig ? <P style={{ color: lig.renk, fontFamily: F.semi }}>{lig.kural()}</P> : null}
-          {thaiCircuit(s, fs.mods.kural) && !fs.mods.ligAd ? (
+          <Pressable onPress={() => setAtmo((v) => !v)} style={sb.atmoBtn}>
+            <Text style={sb.atmoT}>{atmo ? L("Salon atmosferini gizle") : L("🎙️ Salon atmosferi")}</Text>
+            <Icon name={atmo ? 'chevron-up' : 'chevron-down'} size={16} color={C.dim} />
+          </Pressable>
+          {atmo ? (
             <>
-              <P>{L("🙏 Wai Kru: ringin dört köşesine eğilip hocana ve atalarına saygını gösteriyorsun. Pi chawa'nın ezgisi yükseliyor.")}</P>
-              <P dim>{L("🎲 Kenardaki bahisçiler el işaretleriyle oran bağırıyor. Her temiz diz ve tekmede salon inliyor.")}</P>
+            <P dim>{lig ? (fs.mods.kural === 'grappling' || fs.mods.kural === 'gures' ? L("Işıklar kararıyor. Mindere çıkıyorsun; hakem ikinizi ortaya çağırıyor, tokalaşıyorsunuz.") : L("Işıklar kararıyor. Halatların arasından ringe giriyorsun; hakem ikinizi ortaya çağırıyor.")) : L("Işıklar kararıyor. Spiker mikrofonu kaldırıyor, salon uğulduyor. Kafes kapısı kapanıyor ve hakem ikinizin arasına giriyor.")}</P>
+            {thaiCircuit(s, fs.mods.kural) && !fs.mods.ligAd ? (
+              <>
+                <P>{L("🙏 Wai Kru: ringin dört köşesine eğilip hocana ve atalarına saygını gösteriyorsun. Pi chawa'nın ezgisi yükseliyor.")}</P>
+                <P dim>{L("🎲 Kenardaki bahisçiler el işaretleriyle oran bağırıyor. Her temiz diz ve tekmede salon inliyor.")}</P>
+              </>
+            ) : null}
+            <P style={{ fontFamily: F.semi }}>{L("“Kurallar belli. Kendinizi koruyun. Dövüşün!”")}</P>
             </>
           ) : null}
-          <P style={{ fontFamily: F.semi }}>{L("“Kurallar belli. Kendinizi koruyun. Dövüşün!”")}</P>
         </Card>
       ) : null}
-      {fresh ? <FightNotes notes={fs.mods.notlar} /> : null}
+      {fresh ? <FightNotes notes={fs.mods.notlar} collapsible /> : null}
       {!flowing && fs.durum === 'rauntSonu' ? <FightNotes notes={fs.mods.notlar} collapsible /> : null}
 
       {flowing ? <Flowing speed={speed} setSpeed={setSpeed} onSkip={() => setShown(fs.log.length)} /> : null}
@@ -620,6 +629,8 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
 }
 
 const sb = StyleSheet.create({
+  atmoBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 },
+  atmoT: { color: C.dim, fontFamily: F.semi, fontSize: 13 },
   crowd: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingHorizontal: 2 },
   crowdK: { color: C.dim, fontFamily: F.bold, fontSize: 10, letterSpacing: 1 },
   crowdBg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#1c1f25', overflow: 'hidden' },
