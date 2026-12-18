@@ -289,6 +289,24 @@ if (YENILE && VID !== 'dry') {
   }
 }
 
+// Otomatik yenilenen abonelik (YOL Kulüp) için açıklamada Kullanım Koşulları bağlantısı (Apple standart EULA) bulunmalı
+{
+  const EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+  const vls = VID === 'dry' ? [] : ((await api('GET', `/v1/appStoreVersions/${VID}/appStoreVersionLocalizations?limit=50`)).data ?? []);
+  for (const l of vls) {
+    const d = l.attributes?.description ?? '';
+    if (!d || d.includes('stdeula')) continue;
+    const ek = `\n\nTerms of Use (EULA): ${EULA}\nPrivacy: ${SITE}/gizlilik.html`;
+    if (d.length + ek.length > 4000) { console.log(` ! ${l.attributes.locale}: açıklama dolu, EULA eklenemedi`); continue; }
+    try {
+      await api('PATCH', `/v1/appStoreVersionLocalizations/${l.id}`, { type: 'appStoreVersionLocalizations', id: l.id, attributes: { description: d + ek } });
+      console.log(` ✓ ${l.attributes.locale}: açıklamaya Kullanım Koşulları eklendi`);
+    } catch (e) {
+      console.log(` ! ${l.attributes.locale}: ${String(e.message).slice(0, 200)}`);
+    }
+  }
+}
+
 // 4) İncelemeye gönder
 const subs =(await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW,UNRESOLVED_ISSUES&limit=5`)).data;
 let sub = subs[0];
