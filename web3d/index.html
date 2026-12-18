@@ -1120,6 +1120,20 @@ function setPos(p, msg, col) {
   say(msg || POS[p].n, col || '#ffd166'); groundUi(); setPad(g.top === A ? 'top' : 'bot');
 }
 /** Submission açılır mı: alttaki yorgun (kondisyon < %55), sarsılmış ya da canı yarının altında; Yer istatistiği eşiği indirir */
+// MMA: her submission aynı olmasın. Kol kilidi (mount), kimura (yan kontrol), arka boğaz (sırt), kafa-kol boğazı (yarım guard).
+// Yer istatistiği yüksek olan daha zor kilitleri (arka boğaz) daha sık bulur; son kullanılan tekrar gelmez (maçlar arası da).
+const SUB_POS = [3, 2, 1];   // arka boğaz (4) kol sarma pozu düzelene kadar kapalı
+function pickSub(f) {
+  const forced = Number(new URLSearchParams(location.search).get('sub'));
+  if (SUB_POS.includes(forced)) return forced;
+  let last = -1; try { last = Number(localStorage.getItem('yol3d_sonsub') ?? -1); } catch {}
+  const w = {3: 1, 2: 1, 1: 0.9};
+  const opts = SUB_POS.filter((x) => x !== last);
+  let r = Math.random()*opts.reduce((t, x) => t + w[x], 0), pick = opts[0];
+  for (const x of opts) { r -= w[x]; if (r <= 0) { pick = x; break; } }
+  try { localStorage.setItem('yol3d_sonsub', String(pick)); } catch {}
+  return pick;
+}
 function subReady() { if (!G) return false; const b = G.bot; if (G.t > 2.5 && (b.sta < 45 + (sv(G.top, 'yer') - 1)*20 || b.rocked > 0 || b.hp < 50)) G.rdUntil = G.t + 4; return G.t < (G.rdUntil || 0); }   // açılınca 4 sn açık kalır
 function groundUi() { if (!G) return; posLbl.textContent = (G.top === A ? 'SEN ÜSTTE' : 'SEN ALTTA') + ' · Güreş ' + A.st.gures + ' – ' + B.st.gures; }
 // ---------- YER MÜCADELESİ: yere inince ayrı bir ekran açılır, 3 tur kart düellosu ----------
@@ -1363,7 +1377,7 @@ function groundAct(f, a) {
     if (a === 'sub' && MMA() && !(g.subBy && g.sub > 0) && !subReady()) { if (f === A) say('ÖNCE YOR!', '#9aa0a8'); return; }
     if (a === 'sub' && MMA() && !(g.subBy && g.sub > 0)) cineStart();
     if ((a === 'gnp' || a === 'elbow') && g['gnp' + s] <= 0 && !(g.subBy && g.sub > 0)) { if (!spend(f, a)) return; g.pn = (g.pn || 0) + 1; g['gnp' + s] = a === 'elbow' ? 0.55 : 0.42; g['kind' + s] = a; g['strike' + s] = 0; }
-    if (a === 'sub' && !(g.subBy && g.sub > 0)) { if (!spend(f, a)) return; g.pos = 3; camEvent('sub', 2); }
+    if (a === 'sub' && !(g.subBy && g.sub > 0)) { if (!spend(f, a)) return; g.pos = MMA() ? pickSub(f) : 3; camEvent('sub', 2); }
     if (a === 'sub') { subPress(f); return; }
     if (a === 'standup') { if (g.subBy && g.sub > 0) { if (f === A) say('ÖNCE KİLİDİ BİTİR', '#9aa0a8'); return; } endGround(f === A ? 'Ayağa kalktın' : 'RAKİP KALKTI'); }
   } else {
@@ -1398,7 +1412,7 @@ function groundStep(dt) {
   if (MMA() && g.top === A && Math.floor(g.t*4) !== g.padT) { g.padT = Math.floor(g.t*4); if (subReady() !== g.subRd) { g.subRd = subReady(); padKey = ''; setPad('top'); if (g.subRd) say('SUBMISSION HAZIR!', '#b77dff'); } }
   else if (g.bot === A && !g.over) g.ndl += dt*(2.6 + g.escP*0.012);   // kalkış mini oyunu: ibre gidip gelir, kalkışa yaklaştıkça hızlanır
   g.escP = Math.max(0, g.escP - (g.bot === A ? 2.5 : 5)*dt*sv(g.top, 'gures'));
-  if (g.pos === 3 && !(g.subBy && g.sub > 0)) { g.pos = 2; g.subBy = null; g.sub = 0; }   // armbar çözüldü → yan kontrole dön
+  if ((MMA() ? g.pos !== 2 : g.pos === 3) && !(g.subBy && g.sub > 0)) { g.pos = 2; g.subBy = null; g.sub = 0; }   // kilit çözüldü → yan kontrole dön
   if (g.t > 20 && !g.over && !g.tr && !(g.subBy && g.sub > 0)) { endGround('HAKEM AYAĞA KALDIRDI'); return; }   // yerde 20 sn: hakem ayağa kaldırır (oyuncu sonsuza dek altta kalmasın)
   const pos = POS[g.pos];
   for (const atk of [A, B]) {
