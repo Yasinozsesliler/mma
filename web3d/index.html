@@ -1011,7 +1011,7 @@ function buttonsFor(name) {
     BTN('punch', 'YUMRUK', 'Seri bas: kombo', '#3ecf7a', 'J'), BTN('power', 'SERT', 'Ağır · sarsar', '#e63946', 'K'), MMA() ? BTN('shoot', 'İNDİR', 'Bacaklara dal', '#b77dff', 'G') : BTN('hook', 'KROŞE', 'Sarsar', '#ff7a59', 'L')];
   if (name === 'stand') return [
     BTN('back', 'GERİ', 'Mesafe aç', '#9aa3b2', 'A'), BTN('dodge', 'KAÇ', 'Sıyrıl', '#3a86ff', 'Boşluk'), BTN('fwd', 'İLERİ', 'Yaklaş', '#9aa3b2', 'D'),
-    BTN('guard', 'GARD', 'Basılı tut', '#c3c8d1', 'H', true), BTN('dodge', 'KAÇ', 'Sıyrıl', '#3a86ff', 'Boşluk'),
+    BTN('guard', 'GARD', 'Basılı tut', '#c3c8d1', 'H', true), MMA() ? BTN('shoot', 'İNDİR', 'Bacaklara dal', '#b77dff', 'G') : BTN('dodge', 'KAÇ', 'Sıyrıl', '#3a86ff', 'Boşluk'),
     BTN('jab', 'JAB', 'Hızlı', '#3ecf7a', 'J'), BTN('cross', 'DİREKT', 'Güçlü', '#e63946', 'K'), BTN('hook', 'KROŞE', 'Sarsar', '#ff7a59', 'L'),
     BTN('upper', 'APARKAT', 'Dibinde', '#ffd166', 'U'), ...(MODES[MODE].tekme ? [BTN('kick', 'TEKME', 'Dipte: diz', '#f08a3c', 'Ö')] : [])];
   if (!G) return [];
@@ -1091,7 +1091,7 @@ function bars() {
 const COST = {knee: 10, jab: 4, cross: 8, hook: 9, upper: 10, kick: 13, shoot: 15, dodge: 5, fwd: 1, back: 1, gnp: 4, elbow: 8, sub: 3, escape: 2, control: 3, block: 1, pass: 8, sweep: 9, trEsc: 6};
 // menzil (iki dövüşçünün merkezleri arası, m)
 const RANGE = {knee: 1.15, jab: 1.5, cross: 1.42, hook: 1.22, upper: 1.12, kick: 1.8, shoot: 1.55};
-const pw = (f) => 0.55 + 0.45*f.sta/100;
+const pw = (f) => MMA() ? 0.25 + 0.75*f.sta/100 : 0.55 + 0.45*f.sta/100;   // MMA'da nefes biterse vuruş iyice zayıflar (tuşa abanmak işe yaramasın)
 const dist = () => B.home - A.home;
 function spend(f, a) {
   const c = (COST[a] || 0)/Math.sqrt(sv(f, 'kondisyon'));
@@ -1145,24 +1145,29 @@ function resolve(f) {
   const dodging = d.act && d.act.name === 'dodge' && d.act.t > 0.04 && d.act.t < d.act.dur*0.85;
   if (head) d.head.getWorldPosition(tmp); else d.torso.getWorldPosition(tmp).setY(tmp.y + 0.25);
   if (dodging && head) { say(f === A ? 'ISKA' : 'KAÇTIN!', f === A ? '#9aa0a8' : '#7fb2ff'); return; }
-  const blocked = d.blocking && d.rocked <= 0;
+  // Tek tuşa yüklenen oyuncuyu rakip okur: aynı vuruşu art arda basarsan gard alma şansı artar (IQ'ya göre)
+  // Tuşa durmadan basan (ara vermeden seri vuran) oyuncuyu rakip okur: seri uzadıkça gard alma şansı artar (IQ'ya göre)
+  if (f === A) { const now = T; A.rep = now - (A.lastAtkT || -9) < 1.1 ? (A.rep || 0) + 1 : 0; A.lastAtkT = now; }
+  const read = f === A && MMA() && d.rocked <= 0 && Math.random() < Math.min(0.7, Math.max(0, A.rep - 1)*0.15*Math.sqrt(sv(d, 'iq')));
+  const blocked = (d.blocking && d.rocked <= 0) || read;
   // kontra: rakip vuruşunu hazırlarken yakalanırsa
   const counter = !blocked && d.act && ACTS[d.act.name] && ACTS[d.act.name].dmg && !d.act.done;
   const combo = Math.min(3, f.combo);
   const crit = !blocked && (counter || Math.random() < 0.12);
-  let dmg = a.dmg*pw(f)*Math.pow(sv(f, 'vurus'), 0.8)/Math.sqrt(sv(d, 'cene'))*(crit ? 1.5 : 1)*(1 + combo*0.12)*(0.85 + Math.random()*0.3);
+  let dmg = (MMA() ? 0.5 : 1)*a.dmg*pw(f)*Math.pow(sv(f, 'vurus'), 0.8)/Math.sqrt(sv(d, 'cene'))*(crit ? 1.5 : 1)*(1 + combo*0.12)*(0.85 + Math.random()*0.3);
   if (blocked) dmg *= head ? 0.15 : 0.5;
   dmg = Math.max(1, Math.round(dmg));
   hitFx(d, dmg, crit, tmp); d.kb = (blocked ? 0.06 : 0.22) + dmg*0.01;
   if (blocked) { d.sta = Math.max(0, d.sta - 3); say('GARD', '#c3c8d1'); if (d === B) { B.ctr = true; B.blockT = Math.min(B.blockT, 0.08); } return; }   // gardda karşılayan rakip hemen kontraya çıkar
   if (!head) d.staMax = Math.max(45, d.staMax - dmg*0.6);
-  if (!head && d.hp > 0 && d.hp < 40 && dmg >= 12 && d.mixer && Math.random() < 0.3) { liverDown(f); return; }
+  if (!head && d.hp > 0 && d.hp < (MMA() ? 30 : 40) && dmg >= (MMA() ? 9 : 12) && d.mixer && Math.random() < 0.3) { liverDown(f); return; }
   if (crit || name === 'kick' || name === 'hook' || name === 'upper' || name === 'knee') hitStop = crit ? 0.1 : 0.06;
   if (counter) { say('KONTRA!', '#ffd166'); d.act = null; }
   else if (combo >= 2) say(combo + 1 + "'LÜ KOMBO", '#ffd166');
   else if (crit) say('SERT!', '#ffd166');
   let big = false;
-  if (head) { d.headRecent += dmg; if (d.rocked > 0 && dmg >= 9 && d.hp < 45) { knockdown(f); return; } if (dmg >= 15 || d.headRecent > 32) { d.rocked = 2.2; big = true; d.headRecent = 0; say(d === A ? 'SARSILDIN!' : 'SARSILDI!', '#ff7a59'); } }
+  const KDH = MMA() ? 32 : 45, RK1 = MMA() ? 11 : 15, RK2 = MMA() ? 26 : 32, KDD = MMA() ? 7 : 9;   // MMA: hasar düşük, eşikler hasara göre ayarlı (maçlar ilk dakikada bitmesin)
+  if (head) { d.headRecent += dmg; if (d.rocked > 0 && dmg >= KDD && d.hp < KDH) { knockdown(f); return; } if (dmg >= RK1 || d.headRecent > RK2) { d.rocked = 2.2; big = true; d.headRecent = 0; say(d === A ? 'SARSILDIN!' : 'SARSILDI!', '#ff7a59'); } }
   if (d.hp <= 0) knockout(f, 'NAKAVT');
   else d.act = {name: 'hit', t: 0, dur: big ? 0.85 : ACTS.hit.dur, body: !head, big};
 }
