@@ -42,6 +42,17 @@ html.embed #app{grid-template-rows:minmax(0,1fr)}
 #mg .side{position:absolute;top:0;bottom:0;width:50%;display:grid;place-items:center;font:700 15px Inter,sans-serif;color:#ffffff80}
 #mg .side.l{left:0;border-right:1px dashed #ffffff30}#mg .side.r{right:0}
 #mg .ok{color:#3ecf7a!important;text-shadow:0 0 30px #3ecf7a}#mg .no{color:#ff4d5e!important;text-shadow:0 0 30px #ff4d5e}
+#mg .cards{position:absolute;inset:8% 10px auto;display:flex;gap:10px;justify-content:center;align-items:stretch}
+#mg .cd{flex:1;max-width:150px;border-radius:14px;overflow:hidden;background:#111418;border:2px solid #ffffff2a;display:grid;grid-template-rows:auto auto auto;box-shadow:0 8px 24px #000a;animation:cdin .28s ease-out both}
+#mg .cd:nth-child(2){animation-delay:.07s}#mg .cd:nth-child(3){animation-delay:.14s}
+@keyframes cdin{from{transform:translateY(30px) scale(.9);opacity:0}}
+#mg .cd img,#mg .cd .ph{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:radial-gradient(#3a86ff55,#0b0e14);font:700 46px/1 Oswald,sans-serif;color:#fff;display:grid;place-items:center}
+#mg .cd b{font:700 15px Oswald,sans-serif;color:#fff;text-align:center;padding:6px 4px 0;letter-spacing:.4px}
+#mg .cd em{font:700 11px Inter,sans-serif;font-style:normal;text-align:center;padding:3px 4px 8px}
+#mg .cd.uygun{border-color:#3ecf7a}#mg .cd.uygun em{color:#3ecf7a}
+#mg .cd.zor{border-color:#f2c14e}#mg .cd.zor em{color:#f2c14e}
+#mg .cd.kapali{filter:grayscale(1);opacity:.45}#mg .cd.kapali em{color:#9aa0a8}
+#mg .cd.on{transform:scale(1.07);border-color:#fff;box-shadow:0 0 30px #ffd166}
 #mg .tapz{position:absolute;inset:0;display:grid;place-items:center;font:700 22px Oswald,sans-serif;color:#fff9;letter-spacing:2px}
 body.cine #stage::before,body.cine #stage::after{content:'';position:absolute;left:0;right:0;height:11%;background:#000;z-index:5;pointer-events:none;animation:cin .35s ease-out}
 body.cine #stage::before{top:0}body.cine #stage::after{bottom:0}
@@ -718,14 +729,14 @@ const T_GUARD = P({dy: -0.5, tx: 0.35, ty: 0, hx: -0.1, lh: [-0.2, 0, 0.38], lk:
 const B_GUARD = PX(BOT, {lh: [-1.45, 0, 0.78], lk: 1.7, rh: [-1.45, 0, -0.78], rk: 1.7, ls: [-1.8, 0.2, 0.2], le: -1.4, rs: [-1.8, -0.2, -0.2], re: -1.4});
 const T_HALF = P({dy: -0.52, tx: 0.85, ty: 0.2, hx: -0.2, lh: [-0.4, 0, 0.5], lk: 1.6, rh: [0.6, 0, -0.2], rk: 0.6, ls: [-1.2, 0.2, 0.5], le: -0.9, rs: [-1.1, -0.2, -0.5], re: -0.9});
 const B_HALF = PX(BOT, {tz: 0.25, lh: [-1.0, 0, 0.15], lk: 1.4, rh: [-0.3, 0, -0.05], rk: 0.6, ls: [-1.4, 0, 0.6], le: -1.3, rs: [-1.6, -0.2, -0.3], re: -1.6});
-const T_SIDE = P({dy: -0.62, tx: 1.35, ty: 0, dz: 0.0, hx: -0.25, lh: [-1.35, 0, 0.45], lk: 2.0, rh: [-0.9, 0, -0.5], rk: 1.9, ls: [-1.3, 0, 0.8], le: -0.6, rs: [-1.3, 0, -0.8], re: -0.6});
+const T_SIDE = P({dy: -0.7, tx: 1.52, ty: 0.15, dz: 0.0, hx: 0.1, lh: [-1.35, 0, 0.45], lk: 2.0, rh: [-0.9, 0, -0.5], rk: 1.9, ls: [-1.3, 0, 0.8], le: -0.6, rs: [-1.3, 0, -0.8], re: -0.6});
 const B_SIDE = PX(BOT, {tz: 0.2, ls: [-1.7, 0.4, 0.3], le: -1.7, rs: [-1.4, -0.4, -0.4], re: -1.4, lh: [-0.6, 0, 0.2], lk: 1.2, rh: [-0.2, 0, -0.1], rk: 0.5});
 const T_MOUNT = TOP, B_MOUNT = PX(BOT, {lh: [-0.5, 0, 0.35], lk: 1.2, rh: [-0.5, 0, -0.35], rk: 1.2, ls: [-1.6, 0.3, 0.3], le: -1.5, rs: [-1.6, -0.3, -0.3], re: -1.5});
 const T_BACK = P({dy: -0.52, tx: 0.15, ty: 0, hx: 0, lh: [-1.25, 0, 0.3], lk: 1.25, rh: [-1.25, 0, -0.3], rk: 1.25, ls: [-1.2, 0.5, 0.5], le: -1.6, rs: [-1.2, -0.5, -0.5], re: -1.6});
 const B_BACK = P({dy: -0.55, tx: -0.05, ty: 0, hx: 0.1, lh: [-1.5, 0, 0.15], lk: 0.25, rh: [-1.5, 0, -0.15], rk: 0.3, ls: [-1.6, 0.2, 0.4], le: -1.5, rs: [-1.6, -0.2, -0.4], re: -1.5});
 // kilitler
 const T_ATRI = PX(T_HALF, {tx: 1.2, dz: 0.35, hx: 0.5, ls: [-1.6, 0.5, 0.4], le: -2.1, rs: [-1.6, -0.5, -0.4], re: -2.1});
-const T_KIM = PX(T_SIDE, {tx: 1.0, ls: [-1.0, 0.4, 0.6], le: -2.0, rs: [-0.9, -0.4, -0.4], re: -2.2});
+const T_KIM = PX(T_SIDE, {tx: 1.5, dy: -0.68, hx: 0.3, ls: [-1.0, 0.4, 0.6], le: -2.0, rs: [-0.9, -0.4, -0.4], re: -2.2});   // göğüs göğüse, kafa kalkık, iki el bilekte
 const T_ARMBAR = P({dy: -0.7, tx: -1.25, ty: 0, hx: 0.5, lh: [-1.6, 0, 0.12], lk: 0.5, rh: [-1.6, 0, -0.12], rk: 0.5, ls: [-1.6, 0, 0.15], le: -0.9, rs: [-1.6, 0, -0.15], re: -0.9});
 const T_RNC = PX(T_BACK, {tx: 0.3, hx: 0.3, ls: [-1.5, 0.9, 0.75], le: -2.05, rs: [-1.5, -0.9, -0.75], re: -2.05});
 const B_HEADARM = PX(B_HALF, {hx: -0.4, ls: [-2.6, 0, 0.1], le: -0.4});
@@ -1120,6 +1131,7 @@ function knockout(w, kind) { if (G && G.duel) duelEnd(); roar(1); bell(3); const
 function tapOut(w, ad) { if (G && G.duel) duelEnd(); roar(1); bell(3); winner = w; finish = 'PES'; finishAd = ad; say('PES ETTİ!', '#ffd166'); timeScale = 0.5; koCam = 0; setPad('none'); }
 let finishAd = '';
 function beginGround(top, bot, pos, kd) {
+  if (MMA() && new URLSearchParams(location.search).get('alt') && top === A) { const t = top; top = bot; bot = t; }
   GS.k = null; GS.prio = 0; shotN = 0;
   REC.length = 0;   // yerde biterse tekrar ayakta kısmı göstermesin (kalkıp düşüyor gibi görünüyordu)
   G = {top, bot, pos, escP: 0, sub: 0, subBy: null, t: 0, aiT: 0.7, tr: null, cd: {A: 0, B: 0}, lastH: {A: -9, B: -9}, zc: 0.5, zw: 0.2, ndl: 0, aiSubT: 0};
@@ -1132,6 +1144,7 @@ function beginGround(top, bot, pos, kd) {
   gnd.hidden = false; denyEl.hidden = trLbl.hidden = subRow.hidden = subTip.hidden = true; groundUi(); setPad(top === A ? 'top' : 'bot');
   G.lastAct = 0;
   if (!MMA()) startDuel();
+  else { G.seq = 1; setPad('none'); padKey = ''; setTimeout(() => G && G.seq && !winner && groundSeq(0), 650); }
 }
 function setPos(p, msg, col) {
   const g = G; g.pos = p; g.sub = 0; g.subBy = null;
@@ -1333,14 +1346,20 @@ function mgOpen(kind, title, sub, o, onEnd) {
 function mgClose() {
   const m = MG; if (!m) return; MG = null; mgEl.hidden = true; mgA.innerHTML = '';
   document.body.classList.remove('cine'); if (!winner && !QTE) timeScale = 1;
-  const q = m.kind === 'guc' ? m.bar/100 : m.hits/m.n;
+  const q = m.kind === 'guc' ? m.bar/100 : m.kind.startsWith('kart') ? 0 : m.hits/m.n;
   m.onEnd(Math.max(0, Math.min(1, q)), m);
-  if (G && !winner) { padKey = ''; setPad(G.top === A ? 'top' : 'bot'); G.lastAct = G.t; }
+  if (G && !winner) { padKey = ''; setPad(G.seq ? 'none' : G.top === A ? 'top' : 'bot'); G.lastAct = G.t; }
 }
 /** Rakibin kafasının ekrandaki yeri (hedefler onun çevresinde yanar) */
 function headOnScreen() {
   const r = mgA.getBoundingClientRect(), v = new THREE.Vector3(); (G ? G.bot : B).head.getWorldPosition(v); v.project(cam);
   return {x: Math.max(50, Math.min(r.width - 50, (v.x + 1)/2*r.width)), y: Math.max(60, Math.min(r.height - 60, (1 - v.y)/2*stage.clientHeight - (r.top - stage.getBoundingClientRect().top)))};
+}
+/** Kart seçimi (submission seçimi): kartlar yüzdeleriyle çıkar, oyuncu birini seçer; süre biterse seçim yok */
+function mgCards(title, sub, cards, onPick) {
+  if (!mgOpen('kart', title, sub, {dur: 6.5, cards}, (q, m) => onPick(m.pick || null))) return false;
+  mgA.innerHTML = '<div class="cards">' + cards.map((c) => `<div class="cd ${c.durum}" data-id="${c.id}">${c.img ? `<img alt="" src="${c.img}">` : `<div class="ph">${c.ikon || '↑'}</div>`}<b>${c.ad}</b><em>${c.not}</em></div>`).join('') + '</div>';
+  return true;
 }
 function mgNext() {
   const m = MG; m.i++; m.t = 0; mgA.querySelectorAll('.tg,.ar').forEach((e) => e.remove());
@@ -1359,6 +1378,10 @@ function mgNext() {
 function mgTap(x) {
   const m = MG; if (!m) return;
   if (actx && actx.state === 'suspended') actx.resume();
+  if (m.kind === 'kart') {
+    const el = document.elementFromPoint(x.cx, x.cy)?.closest('.cd'); if (!el || el.classList.contains('kapali')) return;
+    m.pick = el.dataset.id; el.classList.add('on'); thump(6); setTimeout(() => MG === m && mgClose(), 260); m.kind = 'kart_'; return;
+  }
   if (m.kind === 'guc') { m.bar = Math.min(100, m.bar + m.push); mgBar.style.width = m.bar + '%'; thump(3); if (m.onTap) m.onTap(); if (m.bar >= 100) mgClose(); return; }
   if (!m.cur || m.cur.done) return;
   if (m.kind === 'hedef') {
@@ -1377,6 +1400,7 @@ addEventListener('keydown', (e) => { if (!MG) return; if (MG.kind === 'yon' && (
 function mgStep(raw) {
   const m = MG; if (!m) return;
   m.t += raw; m.tt = (m.tt || 0) + raw;
+  if (m.kind === 'kart' || m.kind === 'kart_') { mgBar.style.width = Math.max(0, 100 - m.tt/m.dur*100) + '%'; if (m.kind === 'kart' && m.tt >= m.dur) mgClose(); return; }
   if (m.kind === 'guc') { m.bar = Math.max(0, m.bar - m.res*100*raw); mgBar.style.width = m.bar + '%'; if (m.tt >= m.dur || m.bar <= 0 && m.tt > 0.6) mgClose(); return; }
   mgBar.style.width = Math.min(100, (m.i + Math.min(1, m.t/m.win))/m.n*100) + '%';
   if (m.i < 0 || (m.cur && !m.cur.done && m.t >= m.win)) mgNext();
@@ -1396,6 +1420,7 @@ function mgFor(a) {
   }
   if (top && a === 'control') {
     if (!spend(me, 'control')) return true;
+    if (!(g.subBy && g.sub > 0)) { g.pos = 2; g.noPair = true; }
     return mgOpen('yon', 'BASTIR!', 'Rakip hangi yana kaçıyorsa o tarafa dokun', {n: 4, win: 0.95*clamp(Math.sqrt(sv(me, 'hiz')), 0.85, 1.2)},
       (q) => { g.escP = Math.max(0, g.escP - 60*q*sv(me, 'gures')); foe.sta = Math.max(0, foe.sta - 22*q*sv(me, 'gures')); g.ctrlPts = (g.ctrlPts || 0) + Math.round(q*3); bars(); say(q >= 0.75 ? 'TAM KONTROL!' : q >= 0.5 ? 'KONTROL' : 'KAYIYOR!', q >= 0.5 ? '#f2c14e' : '#ff7a59'); if (q < 0.5) g.escP = Math.min(99, g.escP + 25); });
   }
@@ -1417,6 +1442,84 @@ function mgFor(a) {
       (q) => { if (q >= 1) endGround('KALKTIN!'); else { g.escP = 0; say('BASTIRDI', '#ff7a59'); } });
   }
   return false;
+}
+/** MMA'da yere inince tuş yok: sırayla mini oyunlar oynanır.
+ *  Üstteysen: KONTROL (yön) → VUR (hedefler) → SIK (submission, güç). Alttaysan: SAVUN (yön) → KÖPRÜ (güç) → rakibin kilidi: ELLERİ KONTROL ET. */
+let CARD = {};
+if (new URLSearchParams(location.search).get('dbg')) window.__dbg = {get G() { return G; }, get A() { return A; }, get B() { return B; }, subGame: (...a) => subGame(...a), groundSeq: (k) => groundSeq(k), mgClose: () => mgClose(), beginGround: (...a) => beginGround(...a), get MG() { return MG; }};
+import('./art/cards.js').then((m) => { CARD = m.default || {}; }).catch(() => {});
+/** Submission uygunluğu (0..1): kilitçinin Yer'i, rakibin Yer'i, rakibin yorgunluğu, sarsılması ve canı */
+function subChance(me, foe, kind) {
+  const base = {armbar: 0.28, kimura: 0.34, ucgen: 0.26, rnc: 0.22}[kind] || 0.3;
+  const w = kind === 'kimura' ? 'gures' : 'yer';
+  return clamp(base + 0.35*(sv(me, 'yer') - 1) + 0.15*(sv(me, w) - 1) - 0.3*(sv(foe, 'yer') - 1) + 0.45*(1 - foe.sta/100) + (foe.rocked > 0 ? 0.15 : 0) + (foe.hp < 50 ? 0.12 : 0), 0.02, 0.95);
+}
+const SUBK = {armbar: {pos: 3, ad: 'Kol kilidi', img: 'armbar'}, kimura: {pos: 2, ad: 'Kimura', img: 'kimura'}, ucgen: {pos: 0, ad: 'Üçgen', img: 'ucgen'}, rnc: {pos: 4, ad: 'Arka boğaz', img: 'rnc'}};
+function subCard(me, foe, k) {
+  const c = subChance(me, foe, k), pct = Math.round(c*100);
+  const durum = c >= 0.55 ? 'uygun' : c >= 0.3 ? 'zor' : 'kapali';
+  return {id: k, ad: SUBK[k].ad.toLocaleUpperCase('tr'), img: CARD[SUBK[k].img], durum, not: durum === 'kapali' ? 'Rakip taze · önce yor' : (durum === 'uygun' ? 'UYGUN · %' : 'ZOR · %') + pct, c};
+}
+/** Seçilen kilit: kilit pozisyonu + SIK (hızlı dokunma) mini oyunu; uygunluk direnci belirler */
+function subGame(me, foe, k, c, onFail) {
+  const g = G; g.pos = SUBK[k].pos; g.subBy = me; g.sub = 30; camEvent('sub', 3);
+  const ad = SUBK[k].ad; say(ad.toLocaleUpperCase('tr') + '!', me === A ? '#ffd166' : '#ff4d5e');
+  const res = clamp(0.5 - 0.36*c, 0.15, 0.48);
+  mgOpen('guc', 'SIK!', ad + ' · hızlı hızlı dokun, bitir!', {dur: 3.8, bar: 30, res, push: 7.5*clamp(sv(me, 'yer'), 0.8, 1.4), onTap: () => { g.chokeA = 0.6; g.sub = Math.max(g.sub, MG ? MG.bar : g.sub); }},
+    (q) => { if (q >= 1) { g.seq = 0; tapOut(me, ad); return; } g.sub = 0; g.subBy = null; g.pos = 2; me.sta = Math.max(0, me.sta - 15); say('KİLİT ÇÖZÜLDÜ', '#9aa0a8'); onFail(); });
+}
+/** MMA'da yere inince tuş yok: sırayla mini oyunlar.
+ *  Üstteysen: KONTROL (yön, yan kontrol) → kartlar (vur, kol kilidi, kimura); vurduktan sonra yine kartlar → SIK (hızlı dokunma).
+ *  Alttaysan: SAVUN (yön) → kartlar (üçgen, köprü) → SIK ya da KÖPRÜ → olmazsa rakibin kilidi: ELLERİ KONTROL ET. */
+function groundSeq(step) {
+  const g = G; if (!g || winner || !running) return;
+  g.noPair = true;   // MMA mini oyun akışında yan kontrol: göğüs göğüse (resimdeki gibi), eşli kayıt değil
+  const next = (k) => setTimeout(() => G === g && !winner && groundSeq(k), 650);
+  const done = (msg) => { g.seq = 0; endGround(msg); };
+  const me = A, foe = B, hz = clamp(Math.sqrt(sv(me, 'hiz')), 0.85, 1.2);
+  if (g.top === me) {
+    if (step === 0) { g.pos = 2; g.subBy = null; g.sub = 0; }
+    if (step === 0) return mgOpen('yon', 'KONTROL!', 'Rakip kaçmaya çalışıyor: o tarafa dokun', {n: 3, win: 0.95*hz},
+      (q) => { foe.sta = Math.max(0, foe.sta - 25*q*sv(me, 'gures')); bars(); if (q < 0.34) { done('RAKİP KALKTI'); return; } say(q >= 0.99 ? 'TAM KONTROL!' : 'KONTROL', '#f2c14e'); next(2); });
+    if (step === 1) return mgOpen('hedef', 'VUR!', 'Yanan hedeflere hızla dokun', {n: 5, win: 0.85*hz,
+      onHit: () => { g.gnpA = 0; g.strikeA = 0; g.pn = (g.pn || 0) + 1; groundStrike(me, g.pn % 3 === 0 ? 'elbow' : 'gnp', 0.8); }},
+      (q) => { if (winner) return; if (q >= 0.9 && foe.hp < 25 && Math.random() < 0.5*sv(me, 'vurus')/sv(foe, 'cene')) { foe.hp = 0; bars(); knockout(me, 'TKO'); return; } foe.sta = Math.max(0, foe.sta - 12*q); say(q >= 0.85 ? 'MÜKEMMEL!' : q >= 0.4 ? 'İYİ VURDUN' : 'KAÇIRDIN', q >= 0.4 ? '#ffd166' : '#9aa0a8'); g.pos = 2; next(2); });
+    if (step === 2) {
+      g.loops = (g.loops || 0) + 1;
+      const cards = [subCard(me, foe, 'armbar'), subCard(me, foe, 'kimura'), subCard(me, foe, 'rnc')];
+      if (g.loops < 4) cards.unshift({id: 'vur', ad: 'VUR', ikon: '👊', durum: 'uygun', not: 'Yumruk & dirsek · yor'});
+      return mgCards('BİTİRİŞ SEÇ', 'Rakibi bitirecek hamleyi seç', cards, (id) => {
+        const c = cards.find((x) => x.id === id);
+        if (!c) { done('HAKEM AYAĞA KALDIRDI'); return; }
+        if (id === 'vur') { next(1); return; }
+        subGame(me, foe, id, c.c, () => (g.loops < 4 ? next(0) : done('AYAĞA KALKTILAR')));
+      });
+    }
+  } else {
+    if (step === 0) return mgOpen('yon', 'SAVUN!', 'Yumruk hangi yandan geliyorsa o tarafa dokun', {n: 3, win: 0.95*hz},
+      (q) => { const miss = Math.round((1 - q)*3); g.savQ = q; for (let i = 0; i < miss; i++) setTimeout(() => G === g && !winner && groundStrike(foe, i === 2 ? 'elbow' : 'gnp', 1), i*260); say(q >= 0.99 ? 'HEPSİNİ KESTİN!' : q >= 0.5 ? 'GARD' : 'YİYORSUN!', q >= 0.5 ? '#7fb2ff' : '#ff4d5e'); setTimeout(() => G === g && !winner && groundSeq(3), 650 + miss*260); });
+    if (step === 3) {
+      // gardı tuttukça rakip açık verir: üçgen kartı daha uygun olur
+      const tri = subCard(me, foe, 'ucgen'); tri.c = clamp(tri.c + 0.2*((g.savQ || 0) - 0.5), 0.02, 0.95);
+      tri.durum = tri.c >= 0.55 ? 'uygun' : tri.c >= 0.3 ? 'zor' : 'kapali'; tri.not = tri.durum === 'kapali' ? 'Önce gardı tut' : (tri.durum === 'uygun' ? 'UYGUN · %' : 'ZOR · %') + Math.round(tri.c*100);
+      const cards = [tri, {id: 'kopru', ad: 'KÖPRÜ', ikon: '⤴', durum: 'uygun', not: 'Patla ve ayağa kalk'}];
+      return mgCards('HAMLE SEÇ', 'Alttasın: kilit at ya da kalk', cards, (id) => {
+        if (id === 'ucgen') subGame(me, foe, 'ucgen', tri.c, () => next(2)); else groundSeq(1);
+      });
+    }
+    if (step === 1) {
+      const res = clamp(0.22 + 0.16*sv(foe, 'gures') + 0.08*(foe.sta/100) - 0.06*(sv(me, 'hiz') - 1), 0.16, 0.5);
+      return mgOpen('guc', 'KÖPRÜ!', 'Patlayıcı köprü: hızla dokun ve kalk', {dur: 3.2, bar: 25, res, push: 7*clamp(sv(me, 'gures'), 0.8, 1.4), onTap: () => { g.escA = 0.35; g.escP = MG ? MG.bar : g.escP; }},
+        (q) => { if (q >= 1) { done('KALKTIN!'); return; } g.escP = 0; say('BASTIRDI', '#ff7a59'); next(2); });
+    }
+    if (step === 2) {
+      const k = Math.random() < 0.5 ? 'armbar' : 'kimura';
+      g.pos = SUBK[k].pos; g.subBy = foe; g.sub = 30; camEvent('sub', 3);
+      const ad = SUBK[k].ad; say('RAKİP: ' + ad.toLocaleUpperCase('tr'), '#ff4d5e');
+      return mgOpen('yon', 'ELLERİ KONTROL ET!', ad + ' · kolun hangi yana zorlanıyorsa o tarafa dokun', {n: 4, win: 0.9*hz},
+        (q) => { const need = clamp(0.5 + 0.12*(sv(foe, 'yer') - sv(me, 'yer')), 0.35, 0.75); if (q >= need) { g.sub = 0; g.subBy = null; done('KİLİTTEN ÇIKTIN!'); } else { g.seq = 0; tapOut(foe, ad); } });
+    }
+  }
 }
 /** Rakip kilit atınca: ELLERİ KONTROL ET (yön) — tutarsan kurtulursun */
 function mgDefend() {
@@ -1504,7 +1607,7 @@ function groundAct(f, a) {
     if (a !== 'sub') g.lastAct = g.t;
     if (a === 'control' && MMA() && !(g.subBy && g.sub > 0)) {
       if (g['control' + s] > 0 || !spend(f, 'control')) return;
-      g['control' + s] = 0.7; g.escP = Math.max(0, g.escP - 32*sv(f, 'gures'));
+      g['control' + s] = 0.7; if (g.top === f) { g.pos = 2; g.noPair = true; } g.escP = Math.max(0, g.escP - 32*sv(f, 'gures'));
       f.foe.sta = Math.max(0, f.foe.sta - 6*sv(f, 'gures')); f.sta = Math.min(f.staMax, f.sta + 2);
       g.ctrlPts = (g.ctrlPts || 0) + 1; if (f === A) { say('KONTROL', '#f2c14e'); thump(4); }
       bars(); setPad(g.top === A ? 'top' : 'bot'); return;
@@ -1542,7 +1645,7 @@ function groundStep(dt) {
   const g = G; g.t += dt;
   for (const s of ['A', 'B']) { for (const k of ['gnp', 'block', 'choke', 'esc', 'control', 'passA_', 'sweepA_']) g[k + s] = Math.max(0, g[k + s] - dt); g.cd[s] = Math.max(0, g.cd[s] - dt); }
   if (g.duel) { duelStep(dt); return; }
-  if (MG) { g.lastAct = g.t; return; }
+  if (MG || g.seq) { g.lastAct = g.t; return; }
   if (MMA() && g.subBy === B && g.sub > 0 && g.bot === A) { mgDefend(); if (MG) return; }
   if (g.subBy) { g.sub = Math.max(0, g.sub - 3*dt); g.ndl += dt*(3.0 + g.sub*0.025); if (g.sub <= 0) { g.subBy = null; cineEnd(); } }
   if (MMA() && !g.over && !g.subBy && g.t - (g.lastAct || 0) > 6) { endGround('HAKEM AYAĞA KALDIRDI'); return; }
@@ -2197,27 +2300,62 @@ function layBody(f, H, U, F) {
 }
 function armbarContacts(f, T) {
   const top = (G ? G.top : winner) === f;
+  const prog = G ? clamp((G.sub || 0)/100, 0, 1) : 1;   // kilit sıkıldıkça geriye yaslanır
   if (top) {
-    // juji gatame: kalça rakibin koltuk altına yapışık, rakibe dik sırtüstü yatar, kalça hafif yukarıda (dirseğin altında)
-    const b0 = frameOf(f.foe), sh = b0.p('RightArm'), away = b0.side.clone().negate(); away.y = 0; away.normalize();
-    const H = sh.clone().addScaledVector(away, 0.13).addScaledVector(b0.up, -0.03); H.y = 0.16;
-    const U = away.clone().add(new THREE.Vector3(0, 0.18, 0)).normalize();
-    const F = new THREE.Vector3(0, 1, 0).addScaledVector(U, -U.y).normalize();
+    // S-mount armbar: kalça rakibin göğsüne oturur, gövde dik (sıkıldıkça geriye), rakibin kolunu iki eliyle dikey tutar
+    const b0 = frameOf(f.foe), away = b0.side.clone().negate(); away.y = 0; away.normalize();
+    const chest = b0.p('Spine1');
+    const H = chest.clone().addScaledVector(away, 0.06).addScaledVector(b0.up, -0.06); H.y = chest.y + 0.16;
+    const lean = 0.08 + 0.42*prog;
+    const U = new THREE.Vector3(0, 1, 0).addScaledVector(away, -lean).normalize();
+    const F = away.clone().addScaledVector(U, -away.dot(U)).normalize();
     layBody(f, H, U, F);
   }
   const me = frameOf(f), op = frameOf(f.foe);
   const tf = top ? me : op, bf = top ? op : me;
-  // kilit noktası: üsttekinin göğsünün hemen üstü (bilek buraya çekilir)
-  const P = tf.p('Spine2').addScaledVector(tf.fwd, 0.13).addScaledVector(tf.up, 0.02);
+  // bilek noktası: alttakinin omzunun dik üstü (kol gergin, dikey), üsttekinin göğsünün önü
+  const sh = bf.p('RightArm'), wr = sh.clone(); wr.y = sh.y + 0.5 - 0.08*prog; wr.lerp(tf.p('Spine2').addScaledVector(tf.fwd, 0.16), 0.35);
   for (const k in T) delete T[k];
   if (top) {
-    T.L = P.clone().addScaledVector(tf.side, 0.05); T.R = P.clone().addScaledVector(tf.side, -0.05);
-    const across = bf.side; // alttakinin soluna doğru
-    T.LL = floorAt(bf.p('Head').addScaledVector(across, 0.3).addScaledVector(bf.up, 0.12), 0.08); // baldır yüzün üstünden
-    T.RL = floorAt(bf.p('Spine1').addScaledVector(across, 0.36).addScaledVector(bf.up, -0.05), 0.08); // göğüs üstünden
+    T.L = wr.clone().addScaledVector(tf.side, 0.045).addScaledVector(tf.up, -0.05); T.R = wr.clone().addScaledVector(tf.side, -0.045).addScaledVector(tf.up, -0.1);
+    const across = bf.side;
+    T.LL = floorAt(bf.p('Head').addScaledVector(across, 0.28).addScaledVector(bf.up, 0.14), 0.08);   // bacak yüzün üstünden
+    T.RL = floorAt(bf.p('Spine').addScaledVector(across.clone().negate(), 0.34).addScaledVector(bf.up, -0.12), 0.06);   // diz kaburganın yanında yerde
   } else {
-    T.R = P.clone().addScaledVector(tf.up, 0.06).addScaledVector(tf.fwd, 0.04); // gergin kol, bacakların arasından göğse
-    T.L = bf.p('RightArm').addScaledVector(bf.fwd, 0.12); // diğer eliyle kolunu kurtarmaya çalışır
+    T.R = wr.clone();   // tutulan kol: dikey ve gergin
+    T.L = bf.p('Spine2').addScaledVector(bf.fwd, 0.16).addScaledVector(bf.side, -0.06);   // diğer eli göğsünde, kolunu kurtarmaya çalışır
+  }
+  return T;
+}
+// ---- triangle (üçgen boğaz): alttaki bacaklarını üsttekinin boynuna dolar, kafasını aşağı çeker; üstteki dizlerinin üstünde, kafası gömülü ----
+const rncOn = () => !!(G && G.pos === 4 && G.subBy === G.top && G.sub > 0 && !winner) || !!(winner && finish === 'PES' && finishAd === 'Arka boğaz');
+function rncContacts(f, T) {
+  const top = (G ? G.top : winner) === f;
+  const me = frameOf(f), op = frameOf(f.foe);
+  const at = (fr, n, sd, fw, u) => fr.p(n).addScaledVector(fr.side, sd || 0).addScaledVector(fr.fwd, fw || 0).addScaledVector(fr.up, u || 0);
+  for (const k in T) delete T[k];
+  if (top) {
+    // arkadan oturur, kancalar rakibin kasıklarında; bir kol boynun önünden, el karşı omuzda; diğer el ensede
+    T.L = at(op, 'Neck', -0.1, 0.1, -0.03); T.R = at(op, 'Head', 0.04, -0.12, -0.02);
+    T.LL = floorAt(at(op, 'LeftUpLeg', 0.08, 0.16, -0.06), 0.08); T.RL = floorAt(at(op, 'RightUpLeg', -0.08, 0.16, -0.06), 0.08);
+  } else {
+    T.L = at(me, 'Neck', 0.05, 0.13, -0.04); T.R = at(me, 'Neck', -0.07, 0.14, -0.02);   // boğan kolu çekiştirir
+  }
+  return T;
+}
+const triOn = () => !!(G && G.pos === 0 && G.subBy === G.bot && G.sub > 0 && !winner) || !!(winner && finish === 'PES' && finishAd === 'Üçgen');
+function triContacts(f, T) {
+  const bot = (G ? G.bot : winner) === f;
+  const me = frameOf(f), op = frameOf(f.foe);
+  for (const k in T) delete T[k];
+  if (bot) {
+    const nk = op.p('Neck'), hd = op.p('Head');
+    T.LL = nk.clone().addScaledVector(op.up, 0.1).addScaledVector(op.side, 0.2).addScaledVector(op.fwd, -0.08);   // baldır ensenin üstünden
+    T.RL = nk.clone().addScaledVector(op.up, 0.06).addScaledVector(op.side, -0.16).addScaledVector(op.fwd, -0.14);   // diğer ayak dizin arkasına kilit
+    T.L = hd.clone().addScaledVector(op.up, 0.08).addScaledVector(op.side, 0.05); T.R = hd.clone().addScaledVector(op.up, 0.06).addScaledVector(op.side, -0.05);   // kafayı aşağı çeker
+  } else {
+    T.R = op.p('Spine2').addScaledVector(op.fwd, 0.14).addScaledVector(op.side, -0.08);   // kapana kısılan kol göğsün üstünde
+    T.L = floorAt(op.p('Hips').addScaledVector(op.side, 0.3), 0.06);   // diğer eli yere dayalı
   }
   return T;
 }
@@ -2303,7 +2441,7 @@ function groundContacts(f) {
   if (top) {
     if (pos === 0) { T.L = at(op, 'Spine2', -0.1, 0.1); T.R = at(op, 'Spine2', 0.1, 0.1); T.LL = footFloor('Left'); T.RL = footFloor('Right'); }
     if (pos === 1) { T.L = at(op, 'Head', 0.12, -0.02); T.R = at(op, 'Hips', -0.14, 0.06); T.LL = footFloor('Left'); T.RL = footFloor('Right'); }
-    if (pos === 2) { T.L = floorAt(at(op, 'Head', 0.16, 0, 0.05), 0.05); T.R = at(op, 'Hips', 0.12, 0.08); T.LL = footFloor('Left'); T.RL = footFloor('Right'); }
+    if (pos === 2) { T.L = floorAt(at(op, 'Head', 0.1, -0.05, 0.06), 0.04); T.R = at(op, 'Head', -0.08, 0.1, 0.02); T.LL = footFloor('Left'); T.RL = footFloor('Right'); }   // crossface: bir kol başın altından, diğer el yüzde; göğüs göğüse
     if (pos === 3 && !g.tr && !(g.subBy === f && g.sub > 0)) {
       // gerçek mount: kalça rakibin karnına oturur, dizler kaburgaların yanında yerde, kaval kemikleri geriye uzanır
       const belly = at(op, 'Spine', 0, 0.02, -0.04), H = f.bones.Hips.getWorldPosition(new THREE.Vector3());
@@ -2319,15 +2457,15 @@ function groundContacts(f) {
   } else {
     if (pos === 0) { T.LL = at(op, 'Hips', 0.06, -0.17, 0.05); T.RL = at(op, 'Hips', -0.06, -0.17, 0.05); T.L = at(op, 'Neck', 0.07, 0.04); T.R = at(op, 'Neck', -0.07, 0.04); }
     if (pos === 1) { T.RL = at(op, 'LeftLeg', -0.04, 0.0); T.L = at(op, 'Neck', 0, 0.07); T.R = at(op, 'Spine1', 0.12, 0.05); }
-    if (pos === 2) { T.L = at(me, 'Head', 0.09, 0.13, -0.03); T.R = at(me, 'Head', -0.09, 0.13, -0.03); }   // altta: eller kendi yüzünün önünde (gard); rakibe uzanınca kollar onun kollarının içinden geçiyordu
+    if (pos === 2) { T.L = at(op, 'Spine2', 0.04, 0.16, 0.02); T.R = at(me, 'Head', -0.09, 0.13, -0.03); }   // altta: bir eli rakibin omzunu iter (çerçeve), diğeri yüzünü korur   // altta: eller kendi yüzünün önünde (gard); rakibe uzanınca kollar onun kollarının içinden geçiyordu
     if (pos === 3) { T.L = at(op, 'Hips', 0.14, 0.04); T.R = at(op, 'Hips', -0.14, 0.04); T.LL = floorAt(at(me, 'Hips', 0.2, 0, -0.42), 0.07); T.RL = floorAt(at(me, 'Hips', -0.2, 0, -0.42), 0.07); } // dizler yukarıda, ayaklar yerde: köprü kurmaya hazır
     if (pos === 4) { T.L = at(me, 'Neck', 0.05, 0.12); T.R = at(me, 'Neck', -0.05, 0.12); }
     if (g['block' + s] > 0 || (g.subBy === f && g.sub > 0)) { delete T.L; delete T.R; }
     if (g['sweepA_' + s] > 0 || g['esc' + s] > 0) { delete T.LL; delete T.RL; }
   }
   if (g.tr) { const mv = g.tr.by === f, u = g.tr.u; if (mv || u > 0.15) for (const k in T) delete T[k]; }
-  const AB = armbarOn();
-  if (AB) armbarContacts(f, T);
+  const AB = armbarOn() || triOn() || rncOn();
+  if (armbarOn()) armbarContacts(f, T); else if (triOn()) triContacts(f, T); else if (rncOn()) rncContacts(f, T);
   // rakibin gövdesi (kalça→boyun kapsülü) ve kafası: hedefleri yüzeye it, dirsekleri dışarı bük
   const cA = op.hip, cB = op.p('Neck'), hd = op.p('Head').addScaledVector(op.up, 0.08);
   const closest = (v) => { const ab = cB.clone().sub(cA); const t = Math.max(0, Math.min(1, v.clone().sub(cA).dot(ab)/ab.lengthSq())); return cA.clone().addScaledVector(ab, t); };
@@ -2576,7 +2714,7 @@ function gpairArms(f) {
   }
 }
 function gpairOn() {
-  const g = G; if (!g || g.tr || g.pos !== 2 || !CLIP.cprTop || !CLIP.cprBot || (g.subBy && g.sub > 0 && g.subBy !== g.top) || (winner && finish !== 'PES' && !g.over)) return false;
+  const g = G; if (!g || g.tr || g.pos !== 2 || g.noPair || !CLIP.cprTop || !CLIP.cprBot || (g.subBy && g.sub > 0 && g.subBy !== g.top) || (winner && finish !== 'PES' && !g.over)) return false;
   const kim = g.subBy === g.top && g.sub > 0;
   void kim; // vuruş/savunma/kalkış sırasında da eşli kayıtta kalınır (proc'a geçiş zıplatıyordu); kollar IK ile oynar
   return true;
@@ -2800,6 +2938,7 @@ function playReplay(raw) {
   }
 }
 function showEnd() {
+  if (MG) { MG = null; mgEl.hidden = true; mgA.innerHTML = ''; document.body.classList.remove('cine'); }
   endShown = true; running = false; pop.classList.remove('on'); popT = 0; setPad('none');
   const won = winner === A;
   const T = {NAKAVT: won ? 'NAKAVT!' : 'YERDESİN', TKO: won ? 'TKO!' : 'HAKEM DURDURDU', PES: won ? 'PES ETTİ!' : 'PES ETTİN', KARAR: 'KARAR'};
