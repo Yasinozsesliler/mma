@@ -1,18 +1,9 @@
 {"islem":"karakter","roller":[
- {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
-  {"ad":"j9c1","metin":"Atmıyorum!"},
-  {"ad":"j9c2","metin":"Kontrayı bekle Mert! Sol kroşesini bekle!"},
-  {"ad":"j9c3","metin":"Şimdi!"},
-  {"ad":"j9c4","metin":"Hayır. Sabret. O hâlâ tehlikeli."}]},
- {"rol":"mert","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
-  {"ad":"j9m1","metin":"Sen ne dersen... o."}]},
- {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
-  {"ad":"j9h1","metin":"Bitir onu Mert! Şimdi bitir!"}]},
- {"rol":"sampiyon","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
-  {"ad":"j9s1","metin":"Daha bitmedi."}]},
- {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
-  {"ad":"j9n1","metin":"Ve şampiyon... yerde!"},
-  {"ad":"j9n2","metin":"Yedi... sekiz... dokuz... ve kalkıyor."},
-  {"ad":"j9n3","metin":"Dördüncü raunt. Mert ne yapmalı? Bir: bitirmeye gitsin. İki: sabırlı olsun."},
-  {"ad":"j9n4","metin":"Yorumlara yaz. Onuncu bölüm, sizin kararınızla başlayacak."}]}
-]}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
+  {"ad":"bp1","metin":"Kirası ödenmemiş bir depo mezata çıktı... içine sadece fenerle bakabiliyorsun."},
+  {"ad":"bp2","metin":"Bir guguklu saat gördüm... ama rakipler de gördü."},
+  {"ad":"bp3","metin":"Üç bin altmış lira... Depo benim!"},
+  {"ad":"bp4","metin":"Kepenk açıldı..."},
+  {"ad":"bp5","metin":"Üç bin verdim... içinden dokuz bin liralık mal çıktı!"},
+  {"ad":"bp6","metin":"Sen olsan kaça kadar artırırdın?"},
+  {"ad":"bp7","metin":"Bit Pazarı. App Store ve Google Play'de ücretsiz."}]}]}
