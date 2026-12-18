@@ -658,6 +658,18 @@ function faceTex(o, mode) {
   });
 }
 
+/** Afro: düz küre yerine kıvırcık, inişli çıkışlı yüzey (ışıkta düz siyah leke gibi görünmesin) */
+let CURLY = null;
+function curlyBall() {
+  if (CURLY) return CURLY;
+  const g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    const n = Math.sin(v.x*23 + v.y*7)*Math.sin(v.y*19 + v.z*11)*Math.sin(v.z*21 + v.x*5);
+    v.multiplyScalar(1 + 0.05*n + 0.025*Math.sin(v.x*41)*Math.sin(v.z*43)); p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); CURLY = g; return g;
+}
 function makeFighter(o) {
   const skin = toon(o.skin);
   const shorts = toon(0xffffff, {map: shortsTex(o)});
@@ -2209,6 +2221,7 @@ function rigFighter(f) {
   f.dHip = bones.Hips.getWorldPosition(new THREE.Vector3()).sub(f.hips.getWorldPosition(new THREE.Vector3())).applyQuaternion(pHq.clone().invert());
   f.root.rotation.y = ry0; f.root.position.copy(px0);
   Object.assign(f, {model: m, mesh, bones, bind, hipsBindPos, mixer: new THREE.AnimationMixer(m), actions: {}, playing: null, mode: 'clip', xf: 1, snap: null});
+  if (o.boyK && Math.abs(o.boyK - 1) > 0.005) f.root.scale.setScalar(clamp(o.boyK, 0.9, 1.1));   // siklet ve boya göre gövde ölçeği
   for (const k in CLIP) if (CLIP[k].isAnimationClip || CLIP[k].tracks) f.actions[k] = f.mixer.clipAction(CLIP[k]);
   play(f, 'idle', {loop: true, fade: 0});
 }
@@ -2696,7 +2709,7 @@ function buildHair(f, headBone) {
     const cm = put(cur, c.x, c.y - sz.y*0.12, c.z - sz.z*0.02, hx*1.06, sz.y*0.95, sz.z*0.6); cm.material = hm.clone(); cm.material.side = THREE.DoubleSide;
     for (const sd of [-1, 1]) put(new THREE.CapsuleGeometry(0.02, 0.14, 4, 8), c.x + sd*hx*0.92, P.headBase - 0.05, c.z + 0.01, 1, 1, 0.8, 0, sd*0.08);
   }
-  if (o.style === 'afro') put(new THREE.SphereGeometry(1, 22, 16), c.x, c.y + sz.y*0.24, c.z - 0.008, hx*1.6, sz.y*0.82, sz.z*0.82);
+  if (o.style === 'afro') put(curlyBall(), c.x, c.y + sz.y*0.24, c.z - 0.008, hx*1.6, sz.y*0.82, sz.z*0.82);
   if (o.style === 'orgu') for (let k = -2; k <= 2; k++) { const r = put(new THREE.CapsuleGeometry(0.008, sz.z*0.75, 3, 6), c.x + k*hx*0.36, top - 0.008 - Math.abs(k)*0.012, c.z, 1, 1, 1, Math.PI/2, k*0.12); r.rotation.order = 'ZXY'; }
   if (o.style === 'yanayrik') put(new THREE.SphereGeometry(1, 16, 10), c.x + hx*0.35, top - 0.012, bb.max.z - 0.04, hx*0.75, 0.03, 0.06, 0.25, -0.35);
   if (extra.children.length) { extra.applyMatrix4(inv); headBone.add(extra); f.hairExtra = extra; }

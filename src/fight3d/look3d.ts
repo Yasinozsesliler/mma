@@ -20,12 +20,27 @@ const SAC: Record<Appearance['sac'], string> = {
   yanayrik: 'yanayrik',
 };
 const DESEN = new Set(['alev', 'kaplan', 'simsek', 'yildiz', 'damla']);
+/** 3D ışığında 2D tonları soluk (açık tenler bembeyaz) görünüyordu: aynı sıra, ışığa göre ayarlanmış tonlar */
+const SKIN_3D = ['#e8b996', '#dba27c', '#c98b62', '#b5774e', '#985d37', '#7c4829', '#5e341c', '#412314'];
+/** Siklete göre gövde ölçeği; oyuncunun boyu (cm) varsa ona göre ince ayar */
+const SIKLET_K: Record<string, number> = { sinek: 0.93, horoz: 0.95, tuy: 0.96, hafif: 0.98, welter: 1, orta: 1.02, yariagir: 1.04, agir: 1.06 };
+export function bodyScale3D(siklet?: string, boy?: number) {
+  const k = SIKLET_K[siklet ?? ''] ?? 1;
+  const b = boy ? (boy - 178) / 178 * 0.6 : 0;
+  return Math.round(Math.max(0.9, Math.min(1.1, k + b)) * 1000) / 1000;
+}
+/** Çok koyu saç 3D'de düz siyah bir leke gibi görünüyordu: biraz açılır */
+const liftHair = (c: string) => {
+  const n = hex(c), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return r + g + b < 120 ? 0x2a2019 : n;
+};
 
-export function fighter3D(look: Appearance, kit: Kit) {
+export function fighter3D(look: Appearance, kit: Kit, boyK = 1) {
   const tat = look.desen || look.dovmeler?.includes('gogus') ? 'gogus' : look.dovmeler?.includes('kol') ? 'kol' : look.dovme ? 'tribal' : 'yok';
   return {
-    skin: hex(SKIN_TONES[look.ten] ?? SKIN_TONES[2]),
-    hair: hex(HAIR_COLORS[look.sacRenk] ?? HAIR_COLORS[0]),
+    skin: hex(SKIN_3D[look.ten] ?? SKIN_TONES[look.ten] ?? SKIN_3D[2]),
+    hair: liftHair(HAIR_COLORS[look.sacRenk] ?? HAIR_COLORS[0]),
+    boyK,
     iris: EYE_COLORS[look.goz] ?? EYE_COLORS[0],
     style: SAC[look.sac] ?? 'kisa',
     beard: look.kadin || look.sakal === 'yok' ? undefined : look.sakal,

@@ -14,7 +14,7 @@ import { currentOrg, fullName } from '../engine/character';
 import { ORGS, WEIGHT_CLASSES } from '../engine/data';
 import { applyLiveRound, canCornerBoost, chooseTactic, cornerBoost, cornerBreath, cornerCut, finish3D, nextRound, resolveCritical, resolveDecision, startLiveRound, YAKIN_RAUNT } from '../engine/fight';
 import { Fight3D } from '../fight3d/Fight3D';
-import { fighter3D, stats3D } from '../fight3d/look3d';
+import { fighter3D, stats3D, bodyScale3D } from '../fight3d/look3d';
 import { is3D, kalite3D } from '../fight3d/pref';
 import { playerKit } from '../cosmetics';
 import { setLive, useLive } from '../livePref';
@@ -474,8 +474,8 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
             raunt: fs.maxRaunt,
             kalite: kalite3D(),
             org: org.toLocaleUpperCase(LOC),
-            a: { ad: fullName(s.fighter), st: stats3D(fs.pStats), o: fighter3D(s.fighter.gorunum ?? lookFor({ id: 'oyuncu', uyruk: s.fighter.uyruk }), playerKit()) },
-            b: { ad: fs.oAd, st: stats3D(fs.opp.stats), o: fighter3D(lookFor(fs.opp), { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' }) },
+            a: { ad: fullName(s.fighter), st: stats3D(fs.pStats), o: fighter3D(s.fighter.gorunum ?? lookFor({ id: 'oyuncu', uyruk: s.fighter.uyruk }), playerKit(), bodyScale3D(s.fighter.siklet, s.fighter.boy)) },
+            b: { ad: fs.oAd, st: stats3D(fs.opp.stats), o: fighter3D(lookFor(fs.opp), { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' }, bodyScale3D(fs.opp.siklet)) },
           }}
           onResult={(r) => {
             setMode3d(false);
