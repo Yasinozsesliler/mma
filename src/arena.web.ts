@@ -23,3 +23,18 @@ export const myInviteCode = async (): Promise<string | null> => null;
 export const redeemInvite = async (_k: string): Promise<'ok' | 'yok' | 'kendi' | 'kullandin' | 'hata'> => 'hata';
 export const claimInviteRewards = async (): Promise<number> => 0;
 export const pendingInvites = async (): Promise<number> => 0;
+
+export type KlipKit = { shorts: string; trim: string; glove: string; gloveTrim?: string; desen?: string; desenRenk?: string };
+export type Klip = { id: string; u: string; ad: string; rk: string; y: 'KO' | 'TKO'; r: number; s: string; l: string; pl: Record<string, unknown>; ol: Record<string, unknown>; pk: KlipKit; ok: KlipKit; ar: number; pb: number; ob: number; c: number; b: number; x: number; t: number; kl?: boolean };
+export type FeedKind = 'yeni' | 'populer' | 'takip' | 'benim';
+export const postKlip = async (_k: Omit<Klip, 'id' | 'u' | 'b' | 'x' | 't'>): Promise<string | 'sik' | null> => null;
+export const klipFeed = async (_k: FeedKind, _n = 30): Promise<Klip[]> => [];
+export const myKlipState = async (_id: string) => ({ begendim: false, tepki: null as number | null });
+export const likeKlip = async (_id: string, _on: boolean) => false;
+export const reactKlip = async (_id: string, _x: number, _ad: string) => false;
+export const klipReactions = async (_id: string): Promise<{ x: number; ad: string; t: number }[]> => [];
+export const following = async (): Promise<string[]> => [];
+export const followUser = async (_h: string, _on: boolean) => false;
+export const followerCount = async (_h: string) => 0;
+export const reportKlip = async (_id: string) => undefined;
+export const deleteKlip = async (_id: string) => false;

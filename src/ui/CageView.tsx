@@ -1,5 +1,7 @@
 // Kafes sahnesi: eklemli dövüşçüler ve hakem, maç akışındaki her olayı koreografiyle canlandırır.
 import { oppKit } from './oppKit';
+import { clipFromFight, openNakavTokShare } from '../nakavtok';
+import { ShareKoButton } from './NakavTokShare';
 import { ringSport } from '../engine/sportRules';
 import { ArenaTheme } from './arenaTheme';
 import { sportKit, youthBuild, youthLook, youthScale } from './sportLook';
@@ -215,6 +217,8 @@ export function CageView({
   arena,
   pBuild = 0,
   oBuild = 0,
+  oKitOverride,
+  noShare,
 }: {
   fs: FightState;
   shown: number;
@@ -237,10 +241,15 @@ export function CageView({
   /** Sıklete göre vücut yapısı (kırmızı ve mavi köşe) */
   pBuild?: number;
   oBuild?: number;
+  /** Mavi köşenin kıyafeti (NakavTok klibi; verilmezse Arena rakibi ya da mavi) */
+  oKitOverride?: Kit;
+  /** Tekrarda "NakavTok'ta paylaş" düğmesi gösterilmez (NakavTok akışının kendisi) */
+  noShare?: boolean;
 }) {
   const [tint] = useState(() => cageTintNow());
   const [art] = useState(() => currentLook() === 'yeni');
   const [pKit] = useState(() => pKitOverride ?? playerKit());
+  const [oKit] = useState(() => oKitOverride ?? oppKit() ?? { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' });
   const [w, setW] = useState(340);
   const k = Math.max(0.95, Math.min(1.3, w / 300));
   const cx = w / 2;
@@ -678,7 +687,7 @@ export function CageView({
     const X = baseX(a) + f * k * ps.x;
     const Y = floorY - HIP_H * k + k * ps.y;
     const look = a === 'p' ? pLook ?? DEFAULT_LOOK : a === 'o' ? oLook : rLook ?? REF_LOOK;
-    const kit0 = a === 'p' ? pKit : a === 'o' ? (oppKit() ?? { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' }) : { shorts: rShirt ?? '#15161a', trim: '#fff', glove: '#000', ref: true };
+    const kit0 = a === 'p' ? pKit : a === 'o' ? oKit : { shorts: rShirt ?? '#15161a', trim: '#fff', glove: '#000', ref: true };
     // Grappling ve güreşte eldivensiz; gençlik turnuvasında dövüşçüler küçük ve ince (hakem değil)
     const kit = a === 'r' ? kit0 : sportKit(kit0, fs.mods?.kural);
     const ysc = a === 'r' ? 1 : youthScale(fs.mods?.genc);
@@ -768,7 +777,15 @@ export function CageView({
         <Modal transparent animationType="fade" onRequestClose={() => setShowReplay(false)}>
           <Pressable style={cv.modal} onPress={() => setShowReplay(false)}>
             <View style={{ width: '100%', maxWidth: 560 }}>
-              <CageView fs={fs} shown={fs.log.length} pLook={pLook} oLook={oLook} arena={arena} pBuild={pBuild} oBuild={oBuild} replayOnly onReplayEnd={() => setShowReplay(false)} />
+              <CageView fs={fs} shown={fs.log.length} pLook={pLook} oLook={oLook} arena={arena} pBuild={pBuild} oBuild={oBuild} pKitOverride={pKit} oKitOverride={oKit} replayOnly onReplayEnd={() => setShowReplay(false)} />
+              {!noShare && fs.sonuc?.kazanan === 'p' ? (
+                <ShareKoButton
+                  onPress={() => {
+                    setShowReplay(false);
+                    openNakavTokShare(clipFromFight({ fs, pLook, oLook, pKit, oKit, arena, pBuild, oBuild }));
+                  }}
+                />
+              ) : null}
               <Text style={cv.skip}>{tL("Geçmek için dokun")}</Text>
             </View>
           </Pressable>

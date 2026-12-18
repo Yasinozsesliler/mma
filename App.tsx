@@ -98,6 +98,7 @@ import { ExitOfferModal, PremiumNudge, PremiumOfferModal } from './src/ui/Premiu
 import { ShopModal } from './src/ui/ShopSheet';
 import { BuyHelpModal } from './src/ui/BuyHelp';
 import { ClubModal } from './src/ui/ClubScreen';
+import { NakavTokModal } from './src/ui/NakavTok';
 import { milestoneOffer } from './src/monetization';
 import { addSeasonXp } from './src/season';
 import { noteGoal } from './src/dailyGoals';
@@ -691,6 +692,7 @@ export default function App() {
       <ShopModal />
       <BuyHelpModal />
       <ClubModal />
+      <NakavTokModal />
       <PremiumNudge />
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         {/* Tarayıcıda telefon genişliğinde ortalanır */}

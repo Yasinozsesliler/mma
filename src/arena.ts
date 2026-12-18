@@ -171,7 +171,7 @@ async function getDoc(col: string, id: string): Promise<Record<string, unknown> 
     throw e;
   }
 }
-type Filter = [string, 'EQUAL' | 'GREATER_THAN_OR_EQUAL' | 'LESS_THAN_OR_EQUAL' | 'GREATER_THAN', unknown];
+type Filter = [string, 'EQUAL' | 'GREATER_THAN_OR_EQUAL' | 'LESS_THAN_OR_EQUAL' | 'GREATER_THAN' | 'IN', unknown];
 function structured(col: string, where: Filter[], order?: [string, 'ASCENDING' | 'DESCENDING'], limit?: number) {
   const fs = where.map(([f, op, value]) => ({ fieldFilter: { field: { fieldPath: f }, op, value: enc(value) } }));
   return {
@@ -558,5 +558,207 @@ export async function pendingInvites(): Promise<number> {
     return (await query(INV_USE, [['o', 'EQUAL', uid]], undefined, 30)).length;
   } catch {
     return 0;
+  }
+}
+
+// ---------- NakavTok: oyuncuların nakavt klipleri ----------
+// Klip video değil, nakavtın oyun verisi (isimler, görünüm, kıyafet, son vuruş satırı): cihazda kafes sahnesiyle yeniden
+// oynatılır. Bu yüzden depolama gerekmez ve kimse oyun dışı içerik (video, müzik, yazı) yükleyemez.
+// Beğeni ve tepki sayaçları yalnızca kişi başı tek beğeni/tepki belgesiyle birlikte artar (firestore.rules).
+const KLIP = 'klip';
+const BEGENI = 'klip_begeni';
+const TEPKI = 'klip_tepki';
+const TAKIP = 'takip';
+const SIKAYET = 'klip_sikayet';
+const KLIP_SON = 'klip_son';
+
+export type KlipKit = { shorts: string; trim: string; glove: string; gloveTrim?: string; desen?: string; desenRenk?: string };
+export type Klip = {
+  id: string;
+  u: string;
+  ad: string;
+  rk: string;
+  y: 'KO' | 'TKO';
+  r: number;
+  s: string;
+  l: string;
+  pl: Record<string, unknown>;
+  ol: Record<string, unknown>;
+  pk: KlipKit;
+  ok: KlipKit;
+  ar: number;
+  pb: number;
+  ob: number;
+  c: number;
+  b: number;
+  x: number;
+  t: number;
+  kl?: boolean;
+};
+const toKlip = (id: string, d: Record<string, unknown>): Klip | null => {
+  if (typeof d.u !== 'string' || typeof d.ad !== 'string') return null;
+  return {
+    id,
+    u: d.u,
+    ad: cleanName(String(d.ad)),
+    rk: cleanName(String(d.rk ?? '')),
+    y: d.y === 'TKO' ? 'TKO' : 'KO',
+    r: Number(d.r) || 1,
+    s: String(d.s ?? ''),
+    l: String(d.l ?? ''),
+    pl: (d.pl as Record<string, unknown>) ?? {},
+    ol: (d.ol as Record<string, unknown>) ?? {},
+    pk: (d.pk as KlipKit) ?? { shorts: '#c1121f', trim: '#fff', glove: '#b8121f' },
+    ok: (d.ok as KlipKit) ?? { shorts: '#1f4fbf', trim: '#fff', glove: '#1740a8' },
+    ar: Number(d.ar) || 0,
+    pb: Number(d.pb) || 0,
+    ob: Number(d.ob) || 0,
+    c: Number(d.c) || 0,
+    b: Math.max(0, Number(d.b) || 0),
+    x: Math.max(0, Number(d.x) || 0),
+    t: Number(d.t) || 0,
+    kl: !!d.kl,
+  };
+};
+const docName = (col: string, id: string) => `${ROOT}/${col}/${id}`;
+const incW = (col: string, id: string, field: string, by: number) => ({
+  transform: { document: docName(col, id), fieldTransforms: [{ fieldPath: field, increment: { integerValue: String(by) } }] },
+});
+
+/** Klibi paylaşır; kimliğini döndürür. Sunucu aynı oyuncudan 2 dakikada bir klip kabul eder. */
+export async function postKlip(k: Omit<Klip, 'id' | 'u' | 'b' | 'x' | 't'>): Promise<string | 'sik' | null> {
+  try {
+    const t = await token();
+    if (!t) return null;
+    const id = randomId();
+    const now = Date.now();
+    await commit([
+      { update: { name: docName(KLIP_SON, t.uid), fields: {} }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] },
+      setW(KLIP, id, { ...k, u: t.uid, b: 0, x: 0, t: now, kl: clubActive() }, { create: true }),
+    ]);
+    track('nakavtok_post', { y: k.y });
+    return id;
+  } catch (e) {
+    track('arena_err', { yer: 'klip', kod: errCode(e) });
+    return e instanceof ArenaError && e.code === 'PERMISSION_DENIED' ? 'sik' : null;
+  }
+}
+
+export type FeedKind = 'yeni' | 'populer' | 'takip' | 'benim';
+export async function klipFeed(kind: FeedKind, n = 30): Promise<Klip[]> {
+  try {
+    let rows: { id: string; data: Record<string, unknown> }[] = [];
+    if (kind === 'yeni') rows = await query(KLIP, [], ['t', 'DESCENDING'], n);
+    else if (kind === 'populer') rows = await query(KLIP, [], ['b', 'DESCENDING'], n);
+    else {
+      const me = await arenaUid();
+      if (!me) return [];
+      if (kind === 'benim') rows = await query(KLIP, [['u', 'EQUAL', me]], undefined, n);
+      else {
+        const ids = (await query(TAKIP, [['u', 'EQUAL', me]], undefined, 30)).map((x) => String(x.data.h)).filter(Boolean);
+        if (!ids.length) return [];
+        rows = await query(KLIP, [['u', 'IN', ids]], undefined, 60);
+      }
+    }
+    const out = rows.map((r) => toKlip(r.id, r.data)).filter((x): x is Klip => !!x);
+    if (kind !== 'populer') out.sort((a, b) => b.t - a.t);
+    return out.slice(0, n);
+  } catch (e) {
+    track('arena_err', { yer: 'akis', kod: errCode(e) });
+    return [];
+  }
+}
+
+/** Bu klibi beğendim mi, hangi tepkiyi verdim */
+export async function myKlipState(id: string): Promise<{ begendim: boolean; tepki: number | null }> {
+  try {
+    const me = await arenaUid();
+    if (!me) return { begendim: false, tepki: null };
+    const [b, x] = await Promise.all([getDoc(BEGENI, `${id}_${me}`), getDoc(TEPKI, `${id}_${me}`)]);
+    return { begendim: !!b, tepki: x ? Number(x.x) : null };
+  } catch {
+    return { begendim: false, tepki: null };
+  }
+}
+
+export async function likeKlip(id: string, on: boolean): Promise<boolean> {
+  try {
+    const me = await arenaUid();
+    if (!me) return false;
+    const lid = `${id}_${me}`;
+    await commit(
+      on
+        ? [setW(BEGENI, lid, { k: id, u: me }, { create: true }), incW(KLIP, id, 'b', 1)]
+        : [{ delete: docName(BEGENI, lid), currentDocument: { exists: true } }, incW(KLIP, id, 'b', -1)],
+    );
+    return true;
+  } catch (e) {
+    track('arena_err', { yer: 'begeni', kod: errCode(e) });
+    return false;
+  }
+}
+
+/** Hazır tepki (kişi başı bir tane, değiştirilemez) */
+export async function reactKlip(id: string, x: number, ad: string): Promise<boolean> {
+  try {
+    const me = await arenaUid();
+    if (!me) return false;
+    await commit([setW(TEPKI, `${id}_${me}`, { k: id, u: me, x, ad: ad.slice(0, 24), t: Date.now() }, { create: true }), incW(KLIP, id, 'x', 1)]);
+    return true;
+  } catch (e) {
+    track('arena_err', { yer: 'tepki', kod: errCode(e) });
+    return false;
+  }
+}
+export async function klipReactions(id: string): Promise<{ x: number; ad: string; t: number }[]> {
+  try {
+    const r = await query(TEPKI, [['k', 'EQUAL', id]], undefined, 40);
+    return r.map((d) => ({ x: Number(d.data.x) || 0, ad: cleanName(String(d.data.ad ?? '')), t: Number(d.data.t) || 0 })).sort((a, b) => b.t - a.t);
+  } catch {
+    return [];
+  }
+}
+
+export async function following(): Promise<string[]> {
+  try {
+    const me = await arenaUid();
+    if (!me) return [];
+    return (await query(TAKIP, [['u', 'EQUAL', me]], undefined, 30)).map((x) => String(x.data.h));
+  } catch {
+    return [];
+  }
+}
+export async function followUser(h: string, on: boolean): Promise<boolean> {
+  try {
+    const me = await arenaUid();
+    if (!me || me === h) return false;
+    const id = `${me}_${h}`;
+    await commit(on ? [setW(TAKIP, id, { u: me, h }, { create: true })] : [{ delete: docName(TAKIP, id) }]);
+    return true;
+  } catch (e) {
+    track('arena_err', { yer: 'takip', kod: errCode(e) });
+    return false;
+  }
+}
+export async function followerCount(h: string): Promise<number> {
+  try {
+    return await count(TAKIP, [['h', 'EQUAL', h]]);
+  } catch {
+    return 0;
+  }
+}
+export async function reportKlip(id: string): Promise<void> {
+  try {
+    const me = await arenaUid();
+    if (!me) return;
+    await commit([setW(SIKAYET, `${id}_${me}`, { k: id, u: me, t: Date.now() })]);
+  } catch {}
+}
+export async function deleteKlip(id: string): Promise<boolean> {
+  try {
+    await commit([{ delete: docName(KLIP, id) }]);
+    return true;
+  } catch {
+    return false;
   }
 }

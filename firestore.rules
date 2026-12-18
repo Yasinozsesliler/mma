@@ -54,6 +54,75 @@ service cloud.firestore {
       allow delete: if signed() && resource.data.o == request.auth.uid;
     }
 
+    // NakavTok: nakavt klipleri (oyun verisi; video ya da serbest yazı yok).
+    function okKit(k) {
+      return k is map && k.keys().hasOnly(['shorts', 'trim', 'glove', 'gloveTrim', 'desen', 'desenRenk'])
+        && k.shorts is string && k.shorts.size() <= 12 && k.trim is string && k.trim.size() <= 12 && k.glove is string && k.glove.size() <= 12;
+    }
+    function okLook(l) { return l is map && l.size() <= 20; }
+    function okKlip(d) {
+      return d.keys().hasOnly(['u', 'ad', 'rk', 'y', 'r', 's', 'l', 'pl', 'ol', 'pk', 'ok', 'ar', 'pb', 'ob', 'c', 'b', 'x', 't', 'kl'])
+        && d.u == request.auth.uid && okName(d.ad) && okName(d.rk) && d.y in ['KO', 'TKO']
+        && d.r is int && d.r >= 1 && d.r <= 12 && d.s is string && d.s.size() <= 6 && d.l is string && d.l.size() <= 160
+        && okLook(d.pl) && okLook(d.ol) && okKit(d.pk) && okKit(d.ok)
+        && d.ar is int && d.ar >= 0 && d.ar <= 3 && d.pb is number && d.ob is number
+        && d.c is int && d.c >= 0 && d.c <= 20 && d.b == 0 && d.x == 0
+        && d.t is int && d.t > request.time.toMillis() - 600000 && d.t < request.time.toMillis() + 600000
+        && (!('kl' in d) || d.kl is bool);
+    }
+    // Paylaşım sıklığı: oyuncu başına son paylaşım zamanı (2 dakikada bir klip)
+    match /klip_son/{uid} {
+      allow read: if signed() && request.auth.uid == uid;
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
+      allow update: if signed() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time
+        && request.time > resource.data.t + duration.value(2, 'm');
+    }
+    match /klip/{id} {
+      allow read: if signed();
+      allow create: if signed() && okKlip(request.resource.data)
+        && getAfter(/databases/$(database)/documents/klip_son/$(request.auth.uid)).data.t == request.time;
+      // Sayaçlar yalnızca kişinin tek beğeni / tepki belgesiyle birlikte birer birer değişir
+      allow update: if signed() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b'])
+          && ((request.resource.data.b == resource.data.b + 1
+                && !exists(/databases/$(database)/documents/klip_begeni/$(id + '_' + request.auth.uid))
+                && existsAfter(/databases/$(database)/documents/klip_begeni/$(id + '_' + request.auth.uid)))
+            || (request.resource.data.b == resource.data.b - 1
+                && exists(/databases/$(database)/documents/klip_begeni/$(id + '_' + request.auth.uid))
+                && !existsAfter(/databases/$(database)/documents/klip_begeni/$(id + '_' + request.auth.uid)))))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['x'])
+          && request.resource.data.x == resource.data.x + 1
+          && !exists(/databases/$(database)/documents/klip_tepki/$(id + '_' + request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/klip_tepki/$(id + '_' + request.auth.uid))));
+      allow delete: if signed() && resource.data.u == request.auth.uid;
+    }
+    match /klip_begeni/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.keys().hasOnly(['k', 'u']) && request.resource.data.u == request.auth.uid
+        && request.resource.data.k is string && id == request.resource.data.k + '_' + request.auth.uid;
+      allow delete: if signed() && resource.data.u == request.auth.uid;
+    }
+    // Hazır tepki: kişi başı bir tane (x: tepki sırası, ad: dövüşçü adı)
+    match /klip_tepki/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.keys().hasOnly(['k', 'u', 'x', 'ad', 't']) && request.resource.data.u == request.auth.uid
+        && request.resource.data.k is string && id == request.resource.data.k + '_' + request.auth.uid
+        && request.resource.data.x is int && request.resource.data.x >= 0 && request.resource.data.x <= 10
+        && okName(request.resource.data.ad) && request.resource.data.t is int;
+    }
+    // Takip: belge kimliği takipEden_takipEdilen
+    match /takip/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.keys().hasOnly(['u', 'h']) && request.resource.data.u == request.auth.uid
+        && request.resource.data.h is string && request.resource.data.h != request.auth.uid && id == request.auth.uid + '_' + request.resource.data.h;
+      allow delete: if signed() && resource.data.u == request.auth.uid;
+    }
+    // Şikâyet: yalnızca yazılır (konsoldan incelenir)
+    match /klip_sikayet/{id} {
+      allow create: if signed() && request.resource.data.keys().hasOnly(['k', 'u', 't']) && request.resource.data.u == request.auth.uid
+        && id == request.resource.data.k + '_' + request.auth.uid;
+    }
+
     match /arena_results/{id} {
       // a: saldıran, d: savunan. Sonucu yalnızca saldıran yazar; okuma yalnızca iki taraf.
       allow create: if signed() && request.resource.data.a == request.auth.uid && request.resource.data.d is string
