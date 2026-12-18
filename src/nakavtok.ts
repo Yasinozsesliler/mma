@@ -33,6 +33,8 @@ export const REACTIONS: { e: string; t: () => string }[] = [
 ];
 
 /** Günde ilk paylaşıma Arena bileti */
+/** NakavTok açık mı: sunucu kuralları yayınlanınca true yapılır (o zamana kadar menüde ve tekrar ekranında görünmez) */
+export const NAKAVTOK_ON = false;
 export const SHARE_TICKETS = 2;
 export const YOLTV = 'yoltv';
 

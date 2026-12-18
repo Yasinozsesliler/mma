@@ -1,7 +1,6 @@
 <tr-TR>
 YOL 1.3.24
 • 3D dövüş (MMA): istersen maçlarını 3D kafeste oyna; yerde kart seçerek bitir (kol kilidi, kimura, arka boğaz, üçgen)
-• NakavTok: nakavt kliplerini paylaş, tepki ver, dövüşçüleri takip et
 • Arena: haftalık ödül yolu, lig kozmetikleri ve tek dokunuşla Hemen dövüş
 • Dolap'a yeni şort ve eldiven paketleri
 • Daha kısa maç öncesi ve maç sonu ekranları
@@ -10,7 +9,6 @@ YOL 1.3.24
 <en-US>
 YOL 1.3.24
 • 3D fights (MMA): play your fights in a 3D cage if you like; finish on the ground by picking a card (armbar, kimura, rear-naked choke, triangle)
-• NakavTok: share knockout clips, react and follow fighters
 • Arena: weekly reward track, league cosmetics and one-tap Fight Now
 • New shorts and glove packs in the Locker
 • Shorter pre-fight and post-fight screens
@@ -19,7 +17,6 @@ YOL 1.3.24
 <es-ES>
 YOL 1.3.24
 • Peleas 3D (MMA): juega tus peleas en una jaula 3D si quieres; remata en el suelo eligiendo una carta (palanca, kimura, mataleón, triángulo)
-• NakavTok: comparte clips de KO, reacciona y sigue a luchadores
 • Arena: premios semanales, cosméticos de liga y Pelear ya con un toque
 • Nuevos paquetes de pantalones y guantes en el Vestuario
 • Pantallas previas y posteriores a la pelea más cortas
@@ -28,7 +25,6 @@ YOL 1.3.24
 <pt-BR>
 YOL 1.3.24
 • Lutas 3D (MMA): jogue suas lutas numa jaula 3D se quiser; finalize no chão escolhendo uma carta (chave de braço, kimura, mata-leão, triângulo)
-• NakavTok: compartilhe clipes de nocaute, reaja e siga lutadores
 • Arena: trilha de prêmios semanal, cosméticos de liga e Lutar agora com um toque
 • Novos pacotes de calções e luvas no Armário
 • Telas pré e pós-luta mais curtas
@@ -37,7 +33,6 @@ YOL 1.3.24
 <ru-RU>
 YOL 1.3.24
 • 3D-бои (MMA): по желанию проводи бои в 3D-клетке; добивай в партере, выбирая карту (рычаг локтя, кимура, удушение сзади, треугольник)
-• NakavTok: делись нокаутами, реагируй и подписывайся на бойцов
 • Арена: недельные награды, косметика лиг и «В бой» в одно касание
 • Новые наборы шорт и перчаток в Шкафчике
 • Более короткие экраны до и после боя
@@ -46,7 +41,6 @@ YOL 1.3.24
 <pl-PL>
 YOL 1.3.24
 • Walki 3D (MMA): jeśli chcesz, walcz w klatce 3D; kończ w parterze, wybierając kartę (dźwignia, kimura, duszenie zza pleców, trójkąt)
-• NakavTok: udostępniaj nokauty, reaguj i obserwuj zawodników
 • Arena: tygodniowe nagrody, kosmetyki ligowe i „Walcz teraz” jednym dotknięciem
 • Nowe zestawy spodenek i rękawic w Szafce
 • Krótsze ekrany przed walką i po niej
@@ -55,7 +49,6 @@ YOL 1.3.24
 <de-DE>
 YOL 1.3.24
 • 3D-Kämpfe (MMA): Kämpfe auf Wunsch im 3D-Käfig; am Boden per Karte beenden (Armbar, Kimura, Rear-Naked Choke, Triangle)
-• NakavTok: K.o.-Clips teilen, reagieren und Kämpfern folgen
 • Arena: wöchentliche Belohnungen, Liga-Kosmetik und Sofort kämpfen mit einem Tipp
 • Neue Shorts- und Handschuh-Pakete im Spind
 • Kürzere Bildschirme vor und nach dem Kampf
@@ -64,7 +57,6 @@ YOL 1.3.24
 <fr-FR>
 YOL 1.3.24
 • Combats 3D (MMA) : joue tes combats dans une cage 3D si tu veux ; finis au sol en choisissant une carte (clé de bras, kimura, étranglement arrière, triangle)
-• NakavTok : partage tes KO, réagis et suis des combattants
 • Arène : récompenses hebdo, cosmétiques de ligue et Combattre en un geste
 • Nouveaux packs de shorts et de gants dans le Vestiaire
 • Écrans d'avant et d'après-combat plus courts
@@ -73,7 +65,6 @@ YOL 1.3.24
 <it-IT>
 YOL 1.3.24
 • Combattimenti 3D (MMA): se vuoi, gioca i match in una gabbia 3D; chiudi a terra scegliendo una carta (leva al braccio, kimura, strangolamento da dietro, triangolo)
-• NakavTok: condividi i KO, reagisci e segui i lottatori
 • Arena: premi settimanali, cosmetici di lega e Combatti ora con un tocco
 • Nuovi pacchetti di pantaloncini e guantoni nell'Armadietto
 • Schermate pre e post match più brevi
@@ -82,7 +73,6 @@ YOL 1.3.24
 <id>
 YOL 1.3.24
 • Pertarungan 3D (MMA): mainkan laga di kandang 3D jika mau; selesaikan di bawah dengan memilih kartu (kuncian lengan, kimura, cekikan belakang, segitiga)
-• NakavTok: bagikan klip KO, beri reaksi, dan ikuti petarung
 • Arena: hadiah mingguan, kosmetik liga, dan Bertarung sekarang sekali ketuk
 • Paket celana dan sarung tangan baru di Loker
 • Layar sebelum dan sesudah laga lebih singkat
@@ -91,7 +81,6 @@ YOL 1.3.24
 <ar>
 YOL 1.3.24
 • نزالات 3D (MMA): العب نزالاتك في قفص ثلاثي الأبعاد إن شئت؛ وأنهِ على الأرض باختيار بطاقة (مفتاح الذراع، كيمورا، الخنق الخلفي، المثلث)
-• NakavTok: شارك مقاطع الضربات القاضية وتفاعل وتابع المقاتلين
 • الساحة: جوائز أسبوعية ومظاهر للدوريات وزر نازل الآن بلمسة
 • حزم سراويل وقفازات جديدة في الخزانة
 • شاشات أقصر قبل النزال وبعده
@@ -100,9 +89,9 @@ YOL 1.3.24
 <ja-JP>
 YOL 1.3.24
 • 3Dファイト（MMA）：希望すれば3Dケージで対戦。寝技ではカードを選んで極める（腕ひしぎ、キムラ、裸絞め、三角絞め）
-• NakavTok：KOクリップをシェア、リアクション、ファイターをフォロー
 • アリーナ：週間報酬、リーグ限定コスメ、ワンタップで「すぐ対戦」
 • ロッカーに新しいトランクス＆グローブパック
 • 試合前後の画面を短く
 • 不具合の修正と改善
 </ja-JP>
+

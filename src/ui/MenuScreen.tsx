@@ -25,7 +25,7 @@ import { STAGE_LABELS } from '../engine/career';
 import { WEIGHT_CLASSES } from '../engine/data';
 import { slotsFor, type Slot } from '../storage';
 import { ClubCard } from './ClubScreen';
-import { openNakavTok } from '../nakavtok';
+import { NAKAVTOK_ON, openNakavTok } from '../nakavtok';
 import { PremiumCard, SlotsFullOffer } from './PremiumCard';
 import { SettingsSheet } from './SettingsSheet';
 import { COACH_STORE, MGR_STORE, REF_STORE, LEGENDS_STORE, maybeStartWelcome, milestoneOffer, openOffer, PURCHASES, usePremium, usePrice } from '../monetization';
@@ -377,7 +377,7 @@ export function MenuScreen({
   const yeni = look === 'yeni';
   const doneCount = chIds.filter((i) => doneCh.includes(i)).length;
   const modes: ModeCard[] = [
-    { key: 'nakavtok', icon: 'play-box-multiple', color: C.gold, title: 'NakavTok', sub: L("Oyuncuların nakavt klipleri"), badge: L("YENİ"), onPress: () => openNakavTok('yeni', 'menu') },
+    ...(NAKAVTOK_ON ? [{ key: 'nakavtok', icon: 'play-box-multiple' as const, color: C.gold, title: 'NakavTok', sub: L("Oyuncuların nakavt klipleri"), badge: L("YENİ"), onPress: () => openNakavTok('yeni', 'menu') }] : []),
     { key: 'arena', icon: 'stadium', color: C.red, title: L("Online Arena"), sub: L("Gerçek oyunculara karşı lig"), onPress: onArena },
     ...(MGR_STORE ? [{ key: 'menajer', icon: 'briefcase' as const, color: C.green, title: L("Menajer Modu"), sub: L("Dövüşçü yönet, pazarlık yap"), onPress: onManager }] : []),
     { key: 'meydan', icon: 'sword-cross', color: C.red, title: L("Meydan Okumalar"), sub: L("{0}/{1} tamamlandı", [doneCount, chIds.length]), onPress: () => setSheet('meydan') },

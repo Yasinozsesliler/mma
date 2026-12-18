@@ -1,6 +1,6 @@
 // Kafes sahnesi: eklemli dövüşçüler ve hakem, maç akışındaki her olayı koreografiyle canlandırır.
 import { oppKit } from './oppKit';
-import { clipFromFight, openNakavTokShare } from '../nakavtok';
+import { clipFromFight, NAKAVTOK_ON, openNakavTokShare } from '../nakavtok';
 import { ShareKoButton } from './NakavTokShare';
 import { ringSport } from '../engine/sportRules';
 import { ArenaTheme } from './arenaTheme';
@@ -778,7 +778,7 @@ export function CageView({
           <Pressable style={cv.modal} onPress={() => setShowReplay(false)}>
             <View style={{ width: '100%', maxWidth: 560 }}>
               <CageView fs={fs} shown={fs.log.length} pLook={pLook} oLook={oLook} arena={arena} pBuild={pBuild} oBuild={oBuild} pKitOverride={pKit} oKitOverride={oKit} replayOnly onReplayEnd={() => setShowReplay(false)} />
-              {!noShare && fs.sonuc?.kazanan === 'p' ? (
+              {NAKAVTOK_ON && !noShare && fs.sonuc?.kazanan === 'p' ? (
                 <ShareKoButton
                   onPress={() => {
                     setShowReplay(false);
