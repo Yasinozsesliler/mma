@@ -42,7 +42,7 @@ async function api(method, path, body) {
     }
   }
   const txt = await r.text();
-  if (!r.ok) throw new Error(`${method} ${path} → ${r.status}: ${txt.slice(0, 1200)}`);
+  if (!r.ok) throw new Error(`${method} ${path} → ${r.status}: ${txt.slice(0, 3000)}`);
   return txt ? JSON.parse(txt) : {};
 }
 async function all(path) {
@@ -55,7 +55,7 @@ const rs = await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&limit=5`);
 for (const x of rs.data) console.log('reviewSubmission', x.id, x.attributes.state, x.attributes.submittedDate);
 const g = await api('GET', `/v1/apps/${APP}/subscriptionGroups?include=subscriptions&limit=10`);
 for (const s of g.included ?? []) console.log('abonelik', s.attributes.productId, s.attributes.state);
-const iaps = await api('GET', `/v2/apps/${APP}/inAppPurchasesV2?limit=50`);
+const iaps = await api('GET', `/v1/apps/${APP}/inAppPurchasesV2?limit=50`);
 for (const p of iaps.data) console.log('iap', p.attributes.productId, p.attributes.state);
 // Bir aboneliği göndermeyi dene ve hatanın tamamını yaz (yalnızca durum anlamak için)
 const sub = (g.included ?? []).find((s) => s.attributes.productId === 'yol_kulup_aylik');

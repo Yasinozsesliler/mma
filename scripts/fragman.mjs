@@ -73,9 +73,9 @@ const VIDEOS = {
 };
 let SCENES = VIDEOS[VIDEO];
 const END_SEC = 3.8;
-const END_TXT = MODE === 'yayinda' ? ["GOOGLE PLAY'DE ŞİMDİ OYNA", 'ÜCRETSİZ'] : ['ÇOK YAKINDA', "GOOGLE PLAY'DE · ÜCRETSİZ"];
+const END_TXT = MODE === 'yayinda' ? [process.env.END_STORE ?? "GOOGLE PLAY'DE ŞİMDİ OYNA", 'ÜCRETSİZ'] : ['ÇOK YAKINDA', "GOOGLE PLAY'DE · ÜCRETSİZ"];
 
-const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 const VW = 540;
 const VH = 960;
@@ -97,15 +97,40 @@ await page.evaluateOnNewDocument((taktik) => {
 }, VIDEO === 'taktik');
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Kayıt sırasında sanal zaman: sayfanın saati kare kare (1/30 sn) ilerletilir ve her kare çekilir.
+// Makine yavaş olsa da video takılmasız 30 fps olur (Chrome ekran akışı başsız modda kare vermiyordu).
+let VT = null;
+const vstep = () => new Promise((res) => {
+  const to = setTimeout(() => res(false), 8000);
+  VT.cdp.once('Emulation.virtualTimeBudgetExpired', () => { clearTimeout(to); res(true); });
+  VT.cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: 1000 / 30 }).catch(() => res(false));
+});
+const vframe = async () => {
+  await vstep();
+  const r = await VT.cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
+  writeFileSync(`${VT.dir}/${String(VT.i++).padStart(5, '0')}.jpg`, Buffer.from(r.data, 'base64'));
+};
+const sleep = async (ms) => {
+  if (!VT) return realSleep(ms);
+  const n = Math.max(1, Math.round(ms/(1000/30)));
+  for (let k = 0; k < n; k++) await vframe();
+};
 const up = (s) => s.toLocaleUpperCase('tr');
+// Düğmeye fare ile basılır (ElementHandle.click sanal zaman durunca beklemede kalıyordu)
+const clickIdx = async (i) => {
+  const box = await page.evaluate((i) => { const el = document.querySelectorAll('[tabindex="0"]')[i]; if (!el) return null; let r = el.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) { el.scrollIntoView({ block: 'center' }); r = el.getBoundingClientRect(); } return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, i);
+  if (!box) return;
+  if (VT) { await page.mouse.click(box.x, box.y); return; }
+  await (await page.$$('[tabindex="0"]'))[i].click();   // gerçek zamanda Puppeteer tıklaması (kaydırma ve görünürlük beklemesi ile)
+};
 const buttons = () => page.$$eval('[tabindex="0"]', (els) => els.map((e) => e.innerText.trim()));
 const body = () => page.$eval('body', (b) => b.innerText);
 async function click(k) {
   const b = await buttons();
   const i = b.findIndex((x) => up(x).includes(up(k)));
   if (i < 0) return false;
-  await (await page.$$('[tabindex="0"]'))[i].click();
+  await clickIdx(i);
   await sleep(220);
   return true;
 }
@@ -159,48 +184,23 @@ const pressLive = async (label) => {
 const segs = {};
 const rec = async (name, fn) => {
   const cdp = await page.createCDPSession();
-  const frames = [];
-  cdp.on('Page.screencastFrame', (f) => {
-    frames.push({ data: f.data, t: f.metadata.timestamp });
-    cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => undefined);
-  });
-  // Görünmez sürekli animasyon: tarayıcı her karede çizer, ekran akışı kare kaçırmaz
-  await page.evaluate(() => {
-    const d = document.createElement('div');
-    d.id = 'kayit-nabiz';
-    d.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:99999;animation:kayitNabiz 0.5s linear infinite';
-    const st = document.createElement('style');
-    st.id = 'kayit-nabiz-css';
-    st.textContent = '@keyframes kayitNabiz{from{transform:translateX(0)}to{transform:translateX(1px)}}';
-    document.head.appendChild(st);
-    document.body.appendChild(d);
-  });
-  const t0 = Date.now();
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: VW * 2, maxHeight: VH * 2, everyNthFrame: 1 });
-  const marks = (await fn(() => (Date.now() - t0) / 1000)) ?? {};
-  const tEnd = Date.now() / 1000;
-  await cdp.send('Page.stopScreencast').catch(() => undefined);
-  await page.evaluate(() => ['kayit-nabiz', 'kayit-nabiz-css'].forEach((id) => document.getElementById(id)?.remove())).catch(() => undefined);
-  await cdp.detach().catch(() => undefined);
-  if (!frames.length) throw new Error(`${name}: kare gelmedi`);
-  // Video zamanı ilk karede başlar: işaretleri ona göre kaydır
-  const shift = frames[0].t - t0 / 1000;
-  for (const k of Object.keys(marks)) if (marks[k] != null) marks[k] = Math.max(0, marks[k] - shift);
   const dir = `${tmp}/${name}-kare`;
   mkdirSync(dir, { recursive: true });
-  let list = '';
-  frames.forEach((f, i) => {
-    const file = `${dir}/${String(i).padStart(5, '0')}.jpg`;
-    writeFileSync(file, Buffer.from(f.data, 'base64'));
-    const d = (i + 1 < frames.length ? frames[i + 1].t : tEnd) - f.t;
-    list += `file '${file.replace(/'/g, "'\\''")}'\nduration ${Math.max(0.001, d).toFixed(4)}\n`;
-  });
-  list += `file '${`${dir}/${String(frames.length - 1).padStart(5, '0')}.jpg`.replace(/'/g, "'\\''")}'\n`;
-  writeFileSync(`${dir}/liste.txt`, list);
-  execFileSync(FF, ['-y', '-f', 'concat', '-safe', '0', '-i', `${dir}/liste.txt`, '-vf', `fps=30,scale=${VW * 2}:${VH * 2}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', `${tmp}/${name}.mp4`], { stdio: 'ignore' });
+  await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'pause' });
+  VT = { cdp, dir, i: 0 };
+  const t0 = Date.now();
+  let marks = {};
+  try { marks = (await fn(() => VT.i/30)) ?? {}; } finally {
+    // sanal zamanı serbest bırak: sayfa yeniden gerçek zamanlı akar
+    await cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance' }).catch(() => undefined);
+  }
+  const n = VT.i; VT = null;
+  await cdp.detach().catch(() => undefined);
+  if (!n) throw new Error(`${name}: kare gelmedi`);
+  execFileSync(FF, ['-y', '-framerate', '30', '-i', `${dir}/%05d.jpg`, '-vf', `scale=${VW * 2}:${VH * 2}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-r', '30', `${tmp}/${name}.mp4`], { stdio: 'ignore' });
   rmSync(dir, { recursive: true, force: true });
   segs[name] = { marks };
-  console.log('🎬', name, ((Date.now() - t0) / 1000).toFixed(1), 'sn', frames.length, 'kare', JSON.stringify(marks));
+  console.log('🎬', name, ((Date.now() - t0) / 1000).toFixed(1), 'sn gerçek', (n/30).toFixed(1), 'sn video', JSON.stringify(marks));
 };
 
 // ---------- Ortak adımlar ----------
@@ -242,7 +242,7 @@ const firstChoice = async () => {
   const b = await buttons();
   const i = b.findIndex((x) => x.split('\n').length >= 2 && !/ANA MENÜ|HAFTANIN SEANSI|DOLAP|GÜNÜN/.test(up(x)));
   if (i < 0) return false;
-  await (await page.$$('[tabindex="0"]'))[i].click();
+  await clickIdx(i);
   await sleep(300);
   return true;
 };
@@ -335,7 +335,7 @@ if (VIDEO === 'ana') {
       const b = await buttons();
       let j = b.findIndex((x) => /^1\n/.test(x));
       if (j < 0) j = b.findIndex((x) => x.split('\n').length >= 3);
-      if (j >= 0) await (await page.$$('[tabindex="0"]'))[j].click();
+      if (j >= 0) await clickIdx(j);
       await sleep(350);
     }
   }
@@ -498,7 +498,7 @@ if (VIDEO === 'ana') {
     for (let k = 0; k < 2; k++) {
       const b = await buttons();
       const j = b.findIndex((x) => up(x).includes('EŞLEŞMELER'));
-      if (j >= 0) await (await page.$$('[tabindex="0"]'))[j + 3]?.click();
+      if (j >= 0) await clickIdx(j + 3);
       await sleep(1100);
     }
   });
@@ -606,7 +606,7 @@ const startOf = (name, d) => {
 const TB = { y: 110, h: 330 };
 const POP_AT = 0.28;
 const POP = `if(lt(t,${POP_AT}),0.5,if(lt(t,${POP_AT + 0.13}),0.5+0.65*(t-${POP_AT})/0.13,if(lt(t,${POP_AT + 0.24}),1.15-0.15*(t-${POP_AT + 0.13})/0.11,1)))`;
-const enc = ['-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18'];
+const enc = ['-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18'];
 const parts = [];
 for (const [name, tur, , , d, clip, st] of SCENES) {
   const out = `${tmp}/scene-${name}.mp4`;
@@ -718,6 +718,6 @@ const af = audio
 const mix = `${audio.map((_, i) => `[a${i}]`).join('')}amix=inputs=${audio.length}:duration=longest:normalize=0,afade=t=out:st=${(total - 1).toFixed(2)}:d=1,alimiter=limit=0.95[aout]`;
 const out = `${root}/store/video/fragman-${VIDEO}-${MODE}.mp4`;
 writeFileSync(`${tmp}/filtre.txt`, `${vprep}${vchain};${af};${mix}`);
-const r = spawnSync(FF, [...args, '-filter_complex_script', `${tmp}/filtre.txt`, '-map', '[vout]', '-map', '[aout]', '-t', total.toFixed(2), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '19', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], { encoding: 'utf8' });
+const r = spawnSync(FF, [...args, '-filter_complex_script', `${tmp}/filtre.txt`, '-map', '[vout]', '-map', '[aout]', '-t', total.toFixed(2), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'veryfast', '-crf', '19', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], { encoding: 'utf8' });
 if (r.status !== 0) throw new Error('ffmpeg: ' + (r.stderr ?? '').split(String.fromCharCode(10)).slice(-8).join(' | '));
 console.log('✅', out, `${total.toFixed(1)} sn`);
