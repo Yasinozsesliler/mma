@@ -1,0 +1,62 @@
+{
+ "productId": "arena_bilet_10",
+ "referenceName": "Arena Bilet 10",
+ "type": "CONSUMABLE",
+ "usd": "0.99",
+ "reviewNote": "Consumable pack of 10 Online Arena tickets. One ticket is spent per Online Arena match (asynchronous fights against other players' fighters). Players also get 5 free tickets every day. Find it in Main menu > Online Arena > Tickets. Tickets never expire.",
+ "screenshot": "store/iap/arena_bilet.png",
+ "yerel": {
+  "tr": [
+   "10 Arena Bileti",
+   "Online Arena maçları için, süresi dolmaz"
+  ],
+  "en-US": [
+   "10 Arena Tickets",
+   "For Online Arena fights, never expire"
+  ],
+  "en-GB": [
+   "10 Arena Tickets",
+   "For Online Arena fights, never expire"
+  ],
+  "de-DE": [
+   "10 Arena-Tickets",
+   "Für Online-Arena-Kämpfe, verfallen nie"
+  ],
+  "es-ES": [
+   "10 boletos de Arena",
+   "Para peleas de la Arena online, no caducan"
+  ],
+  "es-MX": [
+   "10 boletos de Arena",
+   "Para peleas de la Arena online, no caducan"
+  ],
+  "fr-FR": [
+   "10 tickets d'Arène",
+   "Pour les combats d'Arène en ligne, sans expiration"
+  ],
+  "it": [
+   "10 biglietti Arena",
+   "Per gli incontri dell'Arena online, non scadono"
+  ],
+  "pt-BR": [
+   "10 ingressos da Arena",
+   "Para lutas da Arena online, não expiram"
+  ],
+  "ru": [
+   "10 билетов Арены",
+   "Для боёв онлайн-арены, без срока действия"
+  ],
+  "pl": [
+   "10 biletów Areny",
+   "Do walk na Arenie online, nie wygasają"
+  ],
+  "id": [
+   "10 tiket Arena",
+   "Untuk laga Arena online, tidak kedaluwarsa"
+  ],
+  "ar-SA": [
+   "10 تذاكر للساحة",
+   "لنزالات الساحة أونلاين، لا تنتهي صلاحيتها"
+  ]
+ }
+}
