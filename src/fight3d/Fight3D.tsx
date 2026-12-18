@@ -10,7 +10,7 @@ import { Icon } from '../ui/components';
 import { C, F } from '../ui/theme';
 
 export type Result3D = { kazanan: 'p' | 'o'; yontem: 'KO' | 'TKO' | 'SUB' | 'KARAR'; raunt: number; sure: number; finishAd: string; pHp: number; oHp: number };
-export type Cfg3D = { mod: 'mma'; raunt: number; org: string; a: { ad: string; st: Record<string, number>; o: Record<string, unknown> }; b: { ad: string; st: Record<string, number>; o: Record<string, unknown> } };
+export type Cfg3D = { mod: 'mma'; raunt: number; kalite?: string; org: string; a: { ad: string; st: Record<string, number>; o: Record<string, unknown> }; b: { ad: string; st: Record<string, number>; o: Record<string, unknown> } };
 
 export function Fight3D({ cfg, onResult, onClose }: { cfg: Cfg3D; onResult: (r: Result3D) => void; onClose: () => void }) {
   const ins = useSafeAreaInsets();

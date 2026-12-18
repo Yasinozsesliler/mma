@@ -275,10 +275,21 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 {
 const cv = document.getElementById('c');
 const stage = document.getElementById('stage');
-const R = new THREE.WebGLRenderer({canvas: cv, antialias: true});
-R.setPixelRatio(Math.min(devicePixelRatio, 2));
-R.shadowMap.enabled = true;
-R.shadowMap.type = THREE.PCFSoftShadowMap;
+// ---------- Grafik kalitesi: oto (ilk maçta FPS ölçülür, sonuç saklanır) / dusuk / orta / yuksek ----------
+const QSET = {
+  dusuk: {pr: 1, aa: false, sh: 0, rows: 4, line: false, fps: 30, crowd: 4, phys: false},
+  orta: {pr: 1.5, aa: true, sh: 1024, rows: 7, line: true, fps: 60, crowd: 2, phys: true},
+  yuksek: {pr: 2, aa: true, sh: 2048, rows: 10, line: true, fps: 60, crowd: 1, phys: true}
+};
+const QK = new URLSearchParams(location.search).get('q') || (window.CFG && window.CFG.kalite) || 'oto';
+let QA = null; try { QA = localStorage.getItem('yol3d_qa'); } catch {}
+const weakDev = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) < 4;
+let QN = QSET[QK] ? QK : QSET[QA] ? QA : (weakDev && !/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'dusuk' : 'orta');
+const Q = Object.assign({}, QSET[QN]);
+const R = new THREE.WebGLRenderer({canvas: cv, antialias: Q.aa, powerPreference: Q.fps < 60 ? 'low-power' : 'default'});
+R.setPixelRatio(Math.min(devicePixelRatio, Q.pr));
+R.shadowMap.enabled = Q.sh > 0;
+R.shadowMap.type = Q.sh >= 2048 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping;
 R.toneMappingExposure = 1.1;
 const FX = new OutlineEffect(R, {defaultThickness: 0.0045, defaultColor: [0.03, 0.03, 0.04], defaultAlpha: 1});
@@ -291,13 +302,13 @@ const cam = new THREE.PerspectiveCamera(44, 1, 0.1, 80);
 // dövüşçüler için yumuşak ortam yansıması (ter parlaması, ten geçişleri)
 const ENV = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture;
 // ten: fiziksel malzeme (yumuşak gölge geçişi + hafif ter parlaması); şort aynı dokuda, daha mat görünmesi için kumaş parlaklığı düşük
-const skinMat = (map) => new THREE.MeshPhysicalMaterial({map, roughness: 0.5, metalness: 0, clearcoat: 0.18, clearcoatRoughness: 0.45, sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffd2b0), envMap: ENV, envMapIntensity: 0.45});
+const skinMat = (map) => !Q.phys ? new THREE.MeshStandardMaterial({map, roughness: 0.55, metalness: 0, envMap: ENV, envMapIntensity: 0.45}) : new THREE.MeshPhysicalMaterial({map, roughness: 0.5, metalness: 0, clearcoat: 0.18, clearcoatRoughness: 0.45, sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffd2b0), envMap: ENV, envMapIntensity: 0.45});
 
 // ---------- Işıklar ----------
 scene.add(new THREE.HemisphereLight(0x9fb3c8, 0x0b0b0e, 0.6));
 const spot = new THREE.SpotLight(0xfff3e0, 9, 0, 0.62, 0.55, 0);
-spot.position.set(0, 9, 0.5); spot.castShadow = true;
-spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.025; spot.shadow.radius = 3;
+spot.position.set(0, 9, 0.5); spot.castShadow = Q.sh > 0;
+spot.shadow.mapSize.set(Q.sh || 512, Q.sh || 512); spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.025; spot.shadow.radius = 3;
 scene.add(spot, spot.target);
 const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(2, 4, 5); scene.add(key);
 const rimR = new THREE.PointLight(0x3a86ff, 2.0, 0, 0); rimR.position.set(4, 3, -2); scene.add(rimR);
@@ -415,7 +426,7 @@ const SKINS = [0xe2b18e, 0xc68e68, 0x9c6a48, 0x7a4f35, 0xf0c7a3, 0x5c3a26];
 const HAIRS = [0x1a1410, 0x2e1f14, 0x111111, 0x6b4a2b, 0xb59a6e];
 const PANTS = [0x23262e, 0x1b2a44, 0x3a3d45, 0x2c2c2c, 0x45362a, 0x1d1d22];
 const people = [];
-for (let row = 0; row < 10; row++) {
+for (let row = 0; row < Q.rows; row++) {   // düşük kalitede ön sıralar
   const r = 6.55 + row*0.6, n = Math.floor(2*Math.PI*r/0.5);
   for (let k = 0; k < n; k++) {
     if (Math.random() < 0.08) continue;
@@ -1123,6 +1134,12 @@ function resolve(f) {
 function knockdown(w) {
   const l = w.foe; hitStop = 0.14; shake = 0.15;
   if (l.hp <= 0) { knockout(w, 'NAKAVT'); return; }
+  // MMA: sayım yok. Düşen dövüşçünün üstüne gidilir, oyun direkt yerde devam eder (rakip sersem)
+  if (MMA()) {
+    l.rocked = Math.max(l.rocked || 0, 3); l.act = null; w.act = null; A.blocking = B.blocking = false;
+    roar(1); say(l === A ? 'YERE DÜŞTÜN!' : 'YERE DÜŞTÜ!', '#ff7a59');
+    beginGround(w, l, 2, true); return;
+  }
   // vuruş sporları: yere düşen rakibe hakem 10'a kadar sayar; Çene ve kalan can kalkma şansını belirler. 3. düşüş = TKO
   l.kd = (l.kd || 0) + 1;
   if (l.kd >= 3) { knockout(w, 'TKO'); return; }
@@ -2879,7 +2896,24 @@ new ResizeObserver(size).observe(stage); size();
 setPad('stand');
 const clock = new THREE.Clock();
 let T = 0, endShown = false;
+let qLast = 0, qN = 0, qT = 0, qDone = QK !== 'oto' || !!QA, frameN = 0;
+/** Otomatik kalite: maçın ilk ~4 saniyesinde ortalama FPS < 40 ise düşük ayara iner ve bir sonraki maç için saklanır */
+function qMeasure(dtReal) {
+  if (qDone || !running || QN === 'dusuk') return;
+  qT += dtReal; qN++;
+  if (qT < 1) { if (qT + dtReal >= 1) { qT = 1e-9; qN = 0; } return; }   // ilk saniye ısınma (yükleme, derleme)
+  if (qT >= 3) {
+    qDone = true; const fps = qN/qT;
+    if (fps < 40) { QN = 'dusuk'; Object.assign(Q, QSET.dusuk, {aa: Q.aa}); R.setPixelRatio(1); spot.castShadow = false; size(); }
+    try { localStorage.setItem('yol3d_qa', QN); } catch {}
+  }
+}
+const fsCover = () => !!document.getElementById('fsStamp') || (!mgEl.hidden && mgEl.classList.contains('fs') && MG && (MG.tt || 0) > 0.45);
 R.setAnimationLoop(() => {
+  const nowMs = performance.now();
+  if (Q.fps < 60 && nowMs - qLast < 1000/Q.fps - 4) return;   // düşükte 30 FPS sınırı
+  const realDt = qLast ? (nowMs - qLast)/1000 : 0.016; qLast = nowMs; frameN++;
+  qMeasure(Math.min(0.2, realDt));
   const raw = Math.min(0.05, clock.getDelta());
   qteStep(raw); kdStep(raw); mgStep(raw);
   let dt = raw*timeScale;
@@ -2906,7 +2940,8 @@ R.setAnimationLoop(() => {
   }
   for (const s of sparks) if (s.life > 0) { s.life -= dt; s.v.y -= 6*dt; s.position.addScaledVector(s.v, dt); s.material.opacity = Math.max(0, s.life/0.45); if (s.life <= 0) s.visible = false; }
   flash.intensity *= Math.pow(0.001, raw);
-  placeCrowd(T, !!winner || !!G);
+  const covered = fsCover();
+  if (!covered && frameN % Q.crowd === 0) placeCrowd(T, !!winner || !!G);
   ledTex.offset.x += raw*0.04;
   phones.visible = Math.sin(T*7) > -0.2; phones.material.color.setScalar(0.7 + Math.random()*0.3);
   if (popT > 0) { popT -= raw; if (popT <= 0) pop.classList.remove('on'); }
@@ -2938,7 +2973,8 @@ R.setAnimationLoop(() => {
   cam.position.copy(camPos);
   if (shake > 0) { cam.position.x += (Math.random() - 0.5)*shake; cam.position.y += (Math.random() - 0.5)*shake; shake *= Math.pow(0.002, raw); }
   cam.lookAt(camLook);
-  FX.render(scene, cam);
+  if (covered) return;   // tam ekran kart sahneyi kapatıyor: çizmeye gerek yok
+  if (Q.line) FX.render(scene, cam); else R.render(scene, cam);
 });
 // ---- yavaş çekim tekrar: son 2.6 sn kemik kaydı ----
 const REC = []; let RP = null, RPdone = false;

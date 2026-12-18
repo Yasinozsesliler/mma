@@ -25,3 +25,17 @@ export const use3D = () => useSyncExternalStore(subscribe, is3D, is3D);
 /** Bir kerelik "3D geldi" duyurusu gösterildi mi */
 export const announceSeen = () => getPref(SEEN) === '1';
 export const markAnnounced = () => setPref(SEEN, '1');
+
+/** 3D grafik kalitesi: oto (telefona göre ölçülür), dusuk, orta, yuksek */
+export type Kalite3D = 'oto' | 'dusuk' | 'orta' | 'yuksek';
+const QKEY = 'yol_3d_kalite';
+const QS: Kalite3D[] = ['oto', 'dusuk', 'orta', 'yuksek'];
+let q: Kalite3D = (QS as string[]).includes(getPref(QKEY) ?? '') ? (getPref(QKEY) as Kalite3D) : 'oto';
+export const kalite3D = () => q;
+export function nextKalite3D() {
+  q = QS[(QS.indexOf(q) + 1) % QS.length];
+  setPref(QKEY, q);
+  track('kalite_3d', { k: q });
+  subs.forEach((f) => f());
+}
+export const useKalite3D = () => useSyncExternalStore(subscribe, kalite3D, kalite3D);
