@@ -104,7 +104,13 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'sort_orumcek', slot: 'sort', ad: L("Örümcek Ağı"), renk: ['#111111', '#00a859'], desen: 'yildiz', desenRenk: '#ffd400', nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Andre Silvano']), (c) => c.ozel.includes('sort_orumcek')) },
   { id: 'sort_imparator', slot: 'sort', ad: L("Son İmparator"), renk: ['#f4f8ff', '#c1121f'], desen: 'simsek', desenRenk: '#9ad1ff', nadir: 'efsane', kaynak: basari(L("Efsane Yolu: {0} hikâyesini tamamla", ['Fyodor Yemelyanov']), (c) => c.ozel.includes('sort_imparator')) },
   // Anadolu Efsaneleri (bölgesel paket)
+  // Online Arena ödülleri (arenaRewards.ts verir; satılmaz, yalnızca Arena'da kazanılır)
+  { id: 'sort_arena_gumus', slot: 'sort', ad: L("Arena Gümüş"), renk: ['#c9ced6', '#15161a'], desen: 'simsek', desenRenk: '#15161a', nadir: 'epik', kaynak: basari(L("Online Arena: Gümüş lige yüksel"), (c) => c.ozel.includes('sort_arena_gumus')) },
+  { id: 'sort_arena_altin', slot: 'sort', ad: L("Arena Altın"), renk: ['#15161a', '#f2c14e'], desen: 'yildiz', desenRenk: '#f2c14e', nadir: 'efsane', kaynak: basari(L("Online Arena: Altın lige yüksel"), (c) => c.ozel.includes('sort_arena_altin')) },
   { id: 'sort_kirmizibeyaz', slot: 'sort', ad: L("Kırmızı-Beyaz"), renk: ['#e30a17', '#ffffff'], nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
+  { id: 'eld_arena', slot: 'eldiven', ad: L("Arena Savaşçısı"), renk: ['#e63946', '#f2c14e'], nadir: 'epik', kaynak: basari(L("Online Arena: bir haftada 45 sezon puanı topla"), (c) => c.ozel.includes('eld_arena')) },
+  { id: 'eld_arena_elmas', slot: 'eldiven', ad: L("Elmas Yumruk"), renk: ['#5ad1e8', '#0b1d2a'], nadir: 'efsane', kaynak: basari(L("Online Arena: Elmas lige yüksel"), (c) => c.ozel.includes('eld_arena_elmas')) },
+  { id: 'cer_arena', slot: 'cerceve', ad: L("Arena"), renk: ['#e63946'], nadir: 'nadir', kaynak: basari(L("Online Arena: bir haftada 30 sezon puanı topla"), (c) => c.ozel.includes('cer_arena')) },
   { id: 'eld_ayyildiz', slot: 'eldiven', ad: L("Ay Yıldız"), renk: ['#e30a17'], nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
   { id: 'gir_davulzurna', slot: 'giris', ad: L("Davul & Zurna"), renk: [], giris: 'davulzurna', nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
   { id: 'cer_anadolu', slot: 'cerceve', ad: L("Anadolu"), renk: ['#e30a17'], nadir: 'efsane', bolge: 'anadolu', kaynak: { tur: 'anadolu' } },
@@ -213,6 +219,8 @@ COSMETICS.push(
   { id: 'cer_kabus', slot: 'cerceve', ad: L("Kabus"), renk: ['#ff1f3d'], nadir: 'efsane', kaynak: kabus(L("Kabus zorluğunda bir kemer kazan"), false) },
   { id: 'kfs_kabus', slot: 'kafes', ad: L("Kabus Kafesi"), renk: ['#ff1f3d', '#2a0008'], nadir: 'efsane', kaynak: kabus(L("Kabus zorluğunda UCC kemerini kazan"), true) },
   { id: 'krt_kabus', slot: 'kart', ad: L("Kabus Kartı"), renk: ['#0a0a0c', '#b0001e', '#ff1f3d'], nadir: 'efsane', kaynak: kabus(L("Kabus zorluğunda UCC kemerini kazan"), true) },
+  { id: 'unv_arena', slot: 'unvan', ad: L("Arena Gladyatörü"), renk: ['#e63946'], nadir: 'nadir', kaynak: basari(L("Online Arena: bir haftada 15 sezon puanı topla"), (c) => c.ozel.includes('unv_arena')) },
+  { id: 'unv_arena_efsane', slot: 'unvan', ad: L("Arena Efsanesi"), renk: ['#ff1f3d'], nadir: 'efsane', kaynak: basari(L("Online Arena: Efsane lige yüksel"), (c) => c.ozel.includes('unv_arena_efsane')) },
   { id: 'unv_kabus', slot: 'unvan', ad: L("Kabusun Efendisi"), renk: ['#ff1f3d'], nadir: 'efsane', kaynak: kabus(L("Kabus zorluğunda UCC kemerini kazan"), true) },
   { id: 'ef_kabus', slot: 'efekt', ad: L("Kabus Dumanı"), renk: [], fx: 'duman', nadir: 'efsane', kaynak: kabus(L("Kabus zorluğunda UCC kemerini kazan"), true) },
 );

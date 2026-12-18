@@ -2,6 +2,8 @@
 // Puan (Elo) ligini belirler; haftalık sezon puanı sıralamaya yazılır. Her maç bir bilet: günde 5 ücretsiz, reklamla
 // +3, istersen bilet paketi. Biletler güç vermez; yalnızca daha çok maç.
 import { InviteCard } from './InviteCard';
+import { claimArenaRewards, type Reward } from '../arenaRewards';
+import { ArenaRewardsCard } from './ArenaRewardsCard';
 import { askReview } from '../review';
 import { kitFromIds } from '../cosmetics';
 import { setOppKit } from './oppKit';
@@ -15,7 +17,7 @@ import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTi
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
 import { endDreamFight, heavierClass, studioGame, type DreamFighter } from '../engine/dreamFight';
-import type { GameState, PlanKey } from '../engine/types';
+import type { GameState, PlanKey, Stats } from '../engine/types';
 import { L } from '../i18n';
 import { buy, buyErrorText, maybeArenaInterstitial, maybeOfferClub, MONETIZATION, useClub, CLUB_DAILY_TICKETS, noteArenaFight, prepareArenaInterstitial, PURCHASES, usePrice } from '../monetization';
 import { TICKET_SKUS } from '../monetization/skus';
@@ -70,6 +72,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const t = useTickets();
   const [now] = useState(() => Date.now());
   const [rovanslar, setRovanslar] = useState<string[]>([]);
+  const [odul, setOdul] = useState<Reward[]>([]);
 
   // Arena'dan çıkınca rakip kıyafeti diğer maçlara taşınmasın
   useEffect(() => () => setOppKit(null), []);
@@ -78,6 +81,11 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   }, []);
   useEffect(() => {
     if (me) void weeklyRank(me).then(setRank);
+    // Haftalık basamak ve lig ödülleri (bilet + Arena'ya özel kozmetik)
+    if (me) {
+      const r = claimArenaRewards(me);
+      if (r.length) void Promise.resolve().then(() => setOdul((o) => [...o, ...r]));
+    }
   }, [me]);
 
   if (!arenaSupported())
@@ -113,6 +121,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     setMe(cur);
     setSavunmalar(r.savunmalar);
     setBusy(false);
+    if (cur.g + cur.m === 0) void quick(cur);
     // Davet ettiği arkadaşlar Arena'da oynadıysa biletleri
     void claimInviteRewards().then((n) => {
       if (n > 0) setMsg(L("Davet ettiğin arkadaşların Arena'da oynadı: +{0} bilet!", [n]));
@@ -128,6 +137,22 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     if (!list.length) return setMsg(L("Şu an rakip bulunamadı. Biraz sonra tekrar dene."));
     setRakipler(list);
     track('arena_search', { n: list.length });
+  };
+
+  /** Hemen dövüş: rakip listesini beklemeden puanı en yakın rakiple plan ekranına geç */
+  const quick = async (cur: ArenaPlayer | null = me) => {
+    if (!cur) return;
+    if (t.total <= 0) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
+    setBusy(true);
+    setMsg('');
+    const list = await findOpponents(cur);
+    setBusy(false);
+    if (!list.length) return setMsg(L("Şu an rakip bulunamadı. Biraz sonra tekrar dene."));
+    setRakipler(list);
+    const best = [...list].sort((a, b) => Math.abs(a.puan - cur.puan) - Math.abs(b.puan - cur.puan))[0];
+    setMode('mac');
+    setRakip(best);
+    track('arena_quick', { ilk: cur.g + cur.m === 0 ? 1 : 0 });
   };
 
   const act = (fn: (s: GameState) => void) => {
@@ -216,7 +241,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     prepareArenaInterstitial();
     track('arena_fight_start', { plan });
     setOppKit(kitFromIds(rakip.kit, OPP_BASE) as Kit | null);
-    const s = studioGame(ben, rakip.f, heavierClass(ben.siklet, rakip.f.siklet), plan);
+    const s = studioGame(ben, rakip.f, heavierClass(ben.siklet, rakip.f.siklet), plan, arenaOppMods(me?.puan ?? rakip.puan, rakip.puan));
     gRef.current = s;
     setSon(null);
     setGame(s);
@@ -316,7 +341,9 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
         <Leaderboard me={me} rank={rank} onTry={(p) => void openSpecial('deneme', p)} />
       ) : (
         <>
-          <Tickets />
+          {odul.length ? <RewardBanner list={odul} onClose={() => setOdul([])} /> : null}
+          {t.total > 0 ? <Tickets /> : null}
+          <ArenaRewardsCard me={me} />
           <InviteCard onMsg={setMsg} />
           <Feature me={me} onDone={(vit) => setMe({ ...me, vit })} />
           {msg ? <Text style={st.msg}>{msg}</Text> : null}
@@ -364,11 +391,13 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
               ))}
               <Button label={L("Başka rakipler")} icon="refresh" tone="ghost" disabled={busy} onPress={() => void search()} />
             </>
-          ) : (
-            <View style={{ marginTop: 14 }}>
-              <Button label={busy ? L("Aranıyor…") : L("Rakip bul")} icon="sword-cross" tone="red" disabled={busy} onPress={() => void search()} />
+          ) : t.total > 0 ? (
+            <View style={{ marginTop: 14, gap: 8 }}>
+              <Button label={busy ? L("Aranıyor…") : L("⚡ Hemen dövüş")} icon="lightning-bolt" tone="red" disabled={busy} onPress={() => void quick()} />
+              <Button label={L("Rakipleri gör")} icon="account-search" tone="ghost" disabled={busy} onPress={() => void search()} />
             </View>
-          )}
+          ) : null}
+          {t.total <= 0 ? <Tickets wall /> : null}
           <Text style={st.note}>{L("Kazandığın maç puan getirir; yenilirsen puan kaybedersin. Sen yokken dövüşçüne saldıranlar da puanını etkiler.")}</Text>
         </>
       )}
@@ -376,12 +405,38 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   );
 }
 
-function Tickets() {
+/** Savunan dövüşçü bilgisayarla oynar; ona küçük bir ev sahibi avantajı ve puanı yüksekse biraz daha güç verilir
+ * (saldıranların kazanma oranı ~%89'du; hedef %60-70). */
+function arenaOppMods(myPuan: number, oppPuan: number): Partial<Stats> {
+  const b = Math.round(Math.max(-2, Math.min(7, 4 + (oppPuan - myPuan) / 30)));
+  return { vurus: b, gures: b, yer: b, kondisyon: b, cene: b, hiz: b, iq: b } as Partial<Stats>;
+}
+
+function RewardBanner({ list, onClose }: { list: Reward[]; onClose: () => void }) {
+  const bilet = list.reduce((a, r) => a + r.bilet, 0);
+  return (
+    <Pressable onPress={onClose} style={st.odul}>
+      <Text style={st.odulT}>{L("🎁 ARENA ÖDÜLÜ")}</Text>
+      {list.filter((r) => r.ad).map((r, i) => (
+        <Text key={i} style={st.odulL}>{L("{0} açıldı · Dolap'ta kuşanabilirsin", [r.ad])}</Text>
+      ))}
+      {bilet ? <Text style={st.odulL}>{L("+{0} bilet", [bilet])}</Text> : null}
+    </Pressable>
+  );
+}
+
+function Tickets({ wall }: { wall?: boolean }) {
   const t = useTickets();
   const club = useClub();
   const [msg, setMsg] = useState('');
   return (
-    <View style={st.tk}>
+    <View style={[st.tk, wall && st.tkWall]}>
+      {wall ? (
+        <>
+          <Text style={st.wallT}>{L("Bugünkü maçların bitti")}</Text>
+          <Text style={st.wallS}>{t.ads > 0 ? L("Durma! Reklam izleyerek {0} maç daha yapabilirsin.", [t.ads]) : L("Yarın {0} ücretsiz bilet yenilenir. Beklemek istemezsen bilet paketi ya da Kulüp.", [FREE_PER_DAY + (club ? CLUB_DAILY_TICKETS : 0)])}</Text>
+        </>
+      ) : null}
       <View style={st.tkRow}>
         <View style={st.tkIcon}>
           <Icon name="ticket-confirmation" size={22} color="#1f1605" />
@@ -406,7 +461,7 @@ function Tickets() {
         <AdOffer
           icon="ticket"
           yer="arena_bilet"
-          title={L("+1 bilet")}
+          title={wall ? L("+1 maç · reklam izle") : L("+1 bilet")}
           desc={L("Bugün {0}/{1} hakkın kaldı", [t.ads, AD_PER_DAY])}
           onReward={() => {
             if (addAdTicket()) track('arena_ticket_ad');
@@ -535,6 +590,12 @@ const st = StyleSheet.create({
   tabText: { color: C.dim, fontFamily: F.bold, fontSize: 12.5 },
   feed: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 14, paddingHorizontal: 12 },
   tk: { backgroundColor: '#100d06', borderWidth: 1, borderColor: C.goldDeep + '88', borderRadius: 16, padding: 14 },
+  tkWall: { marginTop: 14, borderWidth: 2, borderColor: C.gold, backgroundColor: '#1a1407' },
+  wallT: { color: C.gold, fontFamily: F.display, fontSize: 22, marginBottom: 2 },
+  wallS: { color: C.text, fontFamily: F.semi, fontSize: 13, marginBottom: 10 },
+  odul: { marginTop: 10, borderRadius: 14, padding: 12, borderWidth: 2, borderColor: C.gold, backgroundColor: '#211a08', gap: 3 },
+  odulT: { color: C.gold, fontFamily: F.display, fontSize: 16, letterSpacing: 1 },
+  odulL: { color: C.text, fontFamily: F.semi, fontSize: 13 },
   tkRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tkIcon: { width: 42, height: 42, borderRadius: 12, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
   tkBig: { color: C.gold, fontFamily: F.display, fontSize: 26 },

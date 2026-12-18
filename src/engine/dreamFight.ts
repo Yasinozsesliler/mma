@@ -134,9 +134,9 @@ export function dreamGame(spec: DreamSpec, plan: PlanKey, deneme: number): GameS
 }
 
 /** Hayalî Maç Stüdyosu: istenen iki dövüşçü, istenen sıklet (tohum yok; her maç farklı akar). */
-export const studioGame = (ben: DreamFighter, rakip: DreamFighter, siklet: WeightClass, plan: PlanKey) => fighterGame(ben, rakip, siklet, plan);
+export const studioGame = (ben: DreamFighter, rakip: DreamFighter, siklet: WeightClass, plan: PlanKey, oppMods?: Partial<Stats>) => fighterGame(ben, rakip, siklet, plan, oppMods);
 
-function fighterGame(me: DreamFighter, rk: DreamFighter, siklet: WeightClass, plan: PlanKey): GameState {
+function fighterGame(me: DreamFighter, rk: DreamFighter, siklet: WeightClass, plan: PlanKey, oppMods?: Partial<Stats>): GameState {
   const s = createGame(
     { ad: me.ad, soyad: me.soyad, lakap: me.lakap, uyruk: me.uyruk, memleket: me.memleket, yas: 29, siklet, gecmis: me.gecmis, hikaye: '', gorunum: me.gorunum, boy: me.boy, kadin: me.kadin },
     { ...me.stats },
@@ -151,7 +151,7 @@ function fighterGame(me: DreamFighter, rk: DreamFighter, siklet: WeightClass, pl
     pAd: me.lakap || me.soyad,
     koseAdi: L("Köşen"),
     opp,
-    mods: { stats: {}, plan, planUyum: PLANS[plan].hedef.includes(weakest(opp)), oppStats: {} },
+    mods: { stats: {}, plan, planUyum: PLANS[plan].hedef.includes(weakest(opp)), oppStats: oppMods ?? {} },
     maxRaunt: 5,
     unvanMaci: true,
     anaMac: true,
