@@ -39,3 +39,6 @@ export function nextKalite3D() {
   subs.forEach((f) => f());
 }
 export const useKalite3D = () => useSyncExternalStore(subscribe, kalite3D, kalite3D);
+
+/** Android'de 3D bazı cihazlarda zorlayabilir: açarken gösterilen uyarı metni */
+export const ANDROID_3D_WARN = "Android'de 3D, cihazın gücüne göre kasma, donma, takılma ve ısınmaya yol açabilir. Sorun olursa 3D grafik kalitesini Düşük yap ya da 3D'yi kapatıp 2D'ye dön.";

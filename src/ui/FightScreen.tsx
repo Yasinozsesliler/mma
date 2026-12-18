@@ -475,7 +475,7 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
             kalite: kalite3D(),
             org: org.toLocaleUpperCase(LOC),
             a: { ad: fullName(s.fighter), st: stats3D(fs.pStats), o: fighter3D(s.fighter.gorunum ?? lookFor({ id: 'oyuncu', uyruk: s.fighter.uyruk }), playerKit(), bodyScale3D(s.fighter.siklet, s.fighter.boy)) },
-            b: { ad: fs.oAd, st: stats3D(fs.opp.stats), o: fighter3D(lookFor(fs.opp), { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' }, bodyScale3D(fs.opp.siklet)) },
+            b: { ad: fs.oAd, st: stats3D(fs.opp.stats), o: fighter3D(lookFor(fs.opp), { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' }, bodyScale3D(s.fighter.siklet)) },
           }}
           onResult={(r) => {
             setMode3d(false);

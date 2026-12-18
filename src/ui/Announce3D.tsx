@@ -1,9 +1,9 @@
 // Bir kerelik duyuru: "Yeni: 3D dövüş". 2D varsayılan kalır; oyuncu buradan ya da Ayarlar'dan 3D'yi açar.
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../analytics';
-import { announceSeen, markAnnounced, set3D, supports3D } from '../fight3d/pref';
+import { ANDROID_3D_WARN, announceSeen, markAnnounced, set3D, supports3D } from '../fight3d/pref';
 import { L } from '../i18n';
 import { Icon, SLANT } from './components';
 import { C, F } from './theme';
@@ -35,6 +35,7 @@ export function Announce3D() {
           <Text style={[st.kick, SLANT]}>{L("YENİ")}</Text>
           <Text style={[st.title, SLANT]}>{L("3D DÖVÜŞ")}</Text>
           <Text style={st.body}>{L("MMA maçlarını artık 3D kafeste oynayabilirsin: ayakta vur, bacaklara dal, yerde VUR · KONTROL · SUBMISSION. Kendi dövüşçün, şortun ve eldivenin 3D'de.")}</Text>
+          {Platform.OS === 'android' ? <Text style={[st.note, { color: '#f2c14e' }]}>{'⚠️ ' + L(ANDROID_3D_WARN)}</Text> : null}
           <Text style={st.note}>{L("İstersen 2D'de devam et; Ayarlar'dan istediğin zaman değiştirebilirsin.")}</Text>
           <Pressable onPress={() => done(true)} style={({ pressed }) => [st.go, pressed && { opacity: 0.85 }]}>
             <Text style={st.goT}>{L("3D'Yİ AÇ")}</Text>

@@ -13622,4 +13622,5 @@ export const PT: Record<string, string> = {
   "Online Arena: bir haftada 15 sezon puanı topla": "Arena online: faça 15 pontos de temporada em uma semana",
   "Arena Efsanesi": "Lenda da Arena",
   "Online Arena: Efsane lige yüksel": "Arena online: chegue à liga Lenda",
+  "Android'de 3D, cihazın gücüne göre kasma, donma, takılma ve ısınmaya yol açabilir. Sorun olursa 3D grafik kalitesini Düşük yap ya da 3D'yi kapatıp 2D'ye dön.": "No Android, o 3D pode causar lentidão, travamentos, engasgos e aquecimento conforme o aparelho. Se acontecer, ponha a qualidade gráfica 3D em Baixa ou desative o 3D e volte ao 2D.",
 };

@@ -13764,4 +13764,5 @@ export const JA: Record<string, string> = {
   "Online Arena: bir haftada 15 sezon puanı topla": "オンラインアリーナ：1週間でシーズンポイント15獲得",
   "Arena Efsanesi": "アリーナの伝説",
   "Online Arena: Efsane lige yüksel": "オンラインアリーナ：レジェンドリーグに昇格",
+  "Android'de 3D, cihazın gücüne göre kasma, donma, takılma ve ısınmaya yol açabilir. Sorun olursa 3D grafik kalitesini Düşük yap ya da 3D'yi kapatıp 2D'ye dön.": "Androidでは端末の性能により、3Dでカクつき・フリーズ・引っかかり・発熱が起きる場合があります。その場合は3D画質を「低」にするか、3Dをオフにして2Dに戻してください。",
 };

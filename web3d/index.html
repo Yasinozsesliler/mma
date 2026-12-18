@@ -1345,7 +1345,7 @@ function endGround(msg) {
   say(msg, '#7fb2ff');
   const g0ax = G.ax || 0, bot0 = G.bot;
   G = null; gnd.hidden = true; setPad('stand');
-  const ax = Math.max(-1.6, Math.min(1.6, g0ax));
+  const ax = Math.max(-0.8, Math.min(0.8, g0ax*0.5));   // kalkınca ortaya doğru toparlanırlar
   for (const f of [A, B]) { f.act = null; f.kb = 0.35; f.home = ax + f.side*GAP; }
   if (bot0 && bot0.mixer) bot0.getup = 1.7;
 }
@@ -2823,9 +2823,11 @@ function gcStep(dt) {
 }
 
 // ---------- Kamera ----------
+/** Kamera iki dövüşçünün ortasını izler (yerden kalkınca kenarda kalsalar da ikisi de kadrajda olsun) */
+const camMid = () => { if (!A.root || !B.root) return new THREE.Vector3(); const m = A.root.position.clone().lerp(B.root.position, 0.5); m.y = 0; const r = m.length(); if (r > 1.4) m.multiplyScalar(1.4/r); return m; };
 const CAMS = [
-  {n: 'Yayın', pos: () => new THREE.Vector3(Math.sin(yaw)*3.1, 1.7, Math.cos(yaw)*3.1), look: () => new THREE.Vector3(0, 1.0, 0)},
-  {n: 'Omuz', pos: () => new THREE.Vector3(-2.7, 2.15, 1.25), look: () => new THREE.Vector3(0.7, 1.05, 0)},
+  {n: 'Yayın', pos: () => camMid().add(new THREE.Vector3(Math.sin(yaw)*3.1, 1.7, Math.cos(yaw)*3.1)), look: () => camMid().setY(1.0)},
+  {n: 'Omuz', pos: () => camMid().add(new THREE.Vector3(-2.7, 2.15, 1.25)), look: () => camMid().add(new THREE.Vector3(0.7, 1.05, 0))},
   {n: 'Tepe', pos: () => new THREE.Vector3(Math.sin(yaw)*2.2, 6.2, Math.cos(yaw)*2.2 + 0.01), look: () => new THREE.Vector3(0, 0.6, 0)}
 ];
 let camI = 0, yaw = 0.15, dragX = null;
@@ -2893,14 +2895,17 @@ function reset() {
   KD = null; rnd = 1; document.querySelector('.md .rd').textContent = 'R1'; for (const f of [A, B]) f.kd = 0; timeScale = 1; roundT = MODES[MODE].sure; winner = null; finish = ''; aiT = 1.2; running = true; endShown = false;
   document.getElementById('end').hidden = true; setPad('stand'); RP = null; REC.length = 0; bell(1);
 }
-document.getElementById('startBtn').addEventListener('click', async () => {
+const startBtn = document.getElementById('startBtn');
+if (window.CFG) { startBtn.disabled = true; startBtn.textContent = 'HAZIRLANIYOR…'; glbP.then(() => { startBtn.disabled = false; startBtn.textContent = 'DÖVÜŞ'; }); }
+startBtn.addEventListener('click', async () => {
+  if (startBtn.dataset.on) return; startBtn.dataset.on = '1';
   await glbP;
   try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { actx = null; }
   initAudio();
   document.getElementById('start').hidden = true; reset();
 });
 document.getElementById('again').addEventListener('click', () => { if (window.CFG) { try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({type: 'kapat'})); } catch {} return; } reset(); });
-if (window.CFG) { const up = (t) => { const w = t.trim().split(/\s+/); return (t.length > 9 && w.length > 1 ? w[w.length - 1] : t).toLocaleUpperCase('tr'); }; const bs = document.querySelectorAll('.hud .sd .in b'); if (bs[0]) bs[0].textContent = up(NM.a); if (bs[1]) bs[1].textContent = up(NM.b); document.querySelectorAll('#dfA .nm, #dfB .nm').forEach((e, i) => { e.textContent = up(i ? NM.b : NM.a); }); try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({type: 'hazir'})); } catch {} }
+if (window.CFG) { const up = (t) => { const w = t.trim().split(/\s+/); return (t.length > 9 && w.length > 1 ? w[w.length - 1] : t).toLocaleUpperCase('tr'); }; const bs = document.querySelectorAll('.hud .sd .in b'); if (bs[0]) bs[0].textContent = up(NM.a); if (bs[1]) bs[1].textContent = up(NM.b); document.querySelectorAll('#dfA .nm, #dfB .nm').forEach((e, i) => { e.textContent = up(i ? NM.b : NM.a); }); glbP.then(() => { try { R.compile(scene, cam); } catch {} requestAnimationFrame(() => requestAnimationFrame(() => { try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({type: 'hazir'})); } catch {} })); }); }
 
 // ---------- Döngü ----------
 function size() {

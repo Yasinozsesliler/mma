@@ -13764,4 +13764,5 @@ export const AR: Record<string, string> = {
   "Online Arena: bir haftada 15 sezon puanı topla": "الساحة الإلكترونية: اجمع 15 نقطة موسم في أسبوع",
   "Arena Efsanesi": "أسطورة الساحة",
   "Online Arena: Efsane lige yüksel": "الساحة الإلكترونية: اصعد إلى دوري الأساطير",
+  "Android'de 3D, cihazın gücüne göre kasma, donma, takılma ve ısınmaya yol açabilir. Sorun olursa 3D grafik kalitesini Düşük yap ya da 3D'yi kapatıp 2D'ye dön.": "على أندرويد، قد يسبب وضع 3D بطئًا أو تجمّدًا أو تقطّعًا وارتفاعًا في الحرارة حسب جهازك. إن حدث ذلك، اجعل جودة رسومات 3D منخفضة أو أوقف 3D وعُد إلى 2D.",
 };

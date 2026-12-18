@@ -13673,4 +13673,5 @@ export const RU: Record<string, string> = {
   "Online Arena: bir haftada 15 sezon puanı topla": "Онлайн-арена: набери 15 очков сезона за неделю",
   "Arena Efsanesi": "Легенда Арены",
   "Online Arena: Efsane lige yüksel": "Онлайн-арена: поднимись в Легендарную лигу",
+  "Android'de 3D, cihazın gücüne göre kasma, donma, takılma ve ısınmaya yol açabilir. Sorun olursa 3D grafik kalitesini Düşük yap ya da 3D'yi kapatıp 2D'ye dön.": "На Android 3D в зависимости от устройства может вызывать лаги, зависания, подтормаживания и нагрев. В этом случае выбери низкое качество 3D-графики или выключи 3D и вернись в 2D.",
 };
