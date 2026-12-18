@@ -13765,4 +13765,10 @@ export const JA: Record<string, string> = {
   "Arena Efsanesi": "アリーナの伝説",
   "Online Arena: Efsane lige yüksel": "オンラインアリーナ：レジェンドリーグに昇格",
   "Android'de 3D, cihazın gücüne göre kasma, donma, takılma ve ısınmaya yol açabilir. Sorun olursa 3D grafik kalitesini Düşük yap ya da 3D'yi kapatıp 2D'ye dön.": "Androidでは端末の性能により、3Dでカクつき・フリーズ・引っかかり・発熱が起きる場合があります。その場合は3D画質を「低」にするか、3Dをオフにして2Dに戻してください。",
+  "EK FIRSATLAR": "追加特典",
+  "MAÇ RAPORU VE ANALİZ": "試合レポートと分析",
+  "🎙️ Salon atmosferi": "🎙️ 会場の雰囲気",
+  "Salon atmosferini gizle": "雰囲気を隠す",
+  "Detayları gizle": "詳細を隠す",
+  "Detaylar: tartı, face-off, hakem, plan radarı": "詳細: 計量、フェイスオフ、レフェリー、プランレーダー",
 };

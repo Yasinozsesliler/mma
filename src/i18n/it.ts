@@ -13347,4 +13347,10 @@ export const IT: Record<string, string> = {
   "Arena Efsanesi": "Leggenda dell'Arena",
   "Online Arena: Efsane lige yüksel": "Arena online: sali nella lega Leggenda",
   "Android'de 3D, cihazın gücüne göre kasma, donma, takılma ve ısınmaya yol açabilir. Sorun olursa 3D grafik kalitesini Düşük yap ya da 3D'yi kapatıp 2D'ye dön.": "Su Android il 3D può causare lag, blocchi, scatti e surriscaldamento a seconda del dispositivo. In tal caso imposta la qualità grafica 3D su Bassa o disattiva il 3D e torna al 2D.",
+  "EK FIRSATLAR": "OFFERTE EXTRA",
+  "MAÇ RAPORU VE ANALİZ": "REPORT E ANALISI",
+  "🎙️ Salon atmosferi": "🎙️ Atmosfera dell'arena",
+  "Salon atmosferini gizle": "Nascondi atmosfera",
+  "Detayları gizle": "Nascondi dettagli",
+  "Detaylar: tartı, face-off, hakem, plan radarı": "Dettagli: peso, faccia a faccia, arbitro, radar del piano",
 };

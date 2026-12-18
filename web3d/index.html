@@ -58,7 +58,7 @@ html.embed #app{grid-template-rows:minmax(0,1fr)}
 #fsStamp.out{opacity:0}
 #fsStamp.bg b{display:none}#fsStamp.bg .fsc{filter:brightness(.55)}
 #fsStamp .fsc{position:absolute;inset:0;background:#000 center/cover no-repeat}
-#fsStamp b{position:relative;font:700 54px/1 Oswald,sans-serif;color:#ffd166;transform:rotate(-8deg);padding:8px 18px;border:5px solid #ffd166;border-radius:10px;background:#000a;text-shadow:0 0 24px #000;animation:stamp .3s cubic-bezier(.3,1.6,.5,1) both}
+#fsStamp b{position:relative;max-width:86vw;text-align:center;font:700 min(54px,10vw)/1.05 Oswald,sans-serif;color:#ffd166;transform:rotate(-8deg);padding:8px 18px;border:5px solid #ffd166;border-radius:10px;background:#000a;text-shadow:0 0 24px #000;animation:stamp .3s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes stamp{from{transform:rotate(-8deg) scale(2.4);opacity:0}}
 #mg .fsc{position:absolute;inset:0;z-index:-1;background:#000 center 40%/cover no-repeat;animation:fsin .38s cubic-bezier(.2,.9,.3,1.1) both}
 #mg .fsc::after{content:'';position:absolute;inset:0;background:linear-gradient(#000c,#0000 30%,#0000 55%,#000d)}
@@ -274,6 +274,27 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import I3D from './i18n3d.js';
+// ---------- Dil: oyun dili YOL_CFG.dil ile gelir (tr dışı ise metinler sözlükten) ----------
+const DIL = (window.CFG && window.CFG.dil) || new URLSearchParams(location.search).get('dil') || 'tr';
+const TT = DIL !== 'tr' && I3D[DIL] ? Object.assign({}, I3D[DIL]) : null;
+if (TT) for (const k of Object.keys(TT)) { const u = k.toLocaleUpperCase('tr'); if (!(u in TT)) TT[u] = TT[k].toLocaleUpperCase(DIL); }
+/** Ekran metni çevirisi: tam eşleşme, ' · ' parçaları, 'RAKİP: X', 'RAUNT n', 'n'LÜ KOMBO', sondaki ! ve sayılar */
+function tr(x) {
+  if (!TT || x == null) return x;
+  x = String(x); if (TT[x]) return TT[x];
+  if (x.includes(' · ')) return x.split(' · ').map(tr).join(' · ');
+  let m;
+  if ((m = x.match(/^RAKİP: (.+)$/))) return TT['RAKİP:'] + ' ' + tr(m[1]);
+  if ((m = x.match(/^RAUNT (\d+)$/))) return TT['RAUNT'] + ' ' + m[1];
+  if ((m = x.match(/^%(\d+)$/))) return m[1] + '%';
+  if ((m = x.match(/^(\d+)'(?:LÜ|LI|LU|Lİ) KOMBO$/))) return TT['{0} KOMBO'].replace('{0}', m[1]);
+  if ((m = x.match(/^(.+)!$/)) && TT[m[1]]) return TT[m[1]] + '!';
+  if ((m = x.match(/^(.*?)\s*([\d%–\- ]+)$/)) && m[1] && TT[m[1]]) return TT[m[1]] + ' ' + m[2];
+  return x;
+}
+/** Şablonlu metin: tf('{0} oturdu, {1} tıklattı.', ad, isim) */
+const tf = (k, ...a) => a.reduce((s, v, i) => s.split('{' + i + '}').join(v), (TT && TT[k]) || k);
 {
 const cv = document.getElementById('c');
 const stage = document.getElementById('stage');
@@ -954,7 +975,7 @@ function thump(power) {
 }
 const pop = document.getElementById('pop');
 let popT = 0;
-function say(t, c) { pop.textContent = t; pop.style.color = c || '#fff'; pop.classList.add('on'); popT = 0.8; }
+function say(t, c) { pop.textContent = tr(t); pop.style.color = c || '#fff'; pop.classList.add('on'); popT = 0.8; }
 // ---- Anlık mini oyun: rakip bacağa dalınca zaman yavaşlar, beyaz halka küçülür; yeşil çembere oturduğunda basarsan SPRAWL ----
 let QTE = null;
 const qteEl = document.getElementById('qte'), qteR = document.getElementById('qteR'), qteT = document.getElementById('qteT');
@@ -983,7 +1004,7 @@ function qteEnd() { if (!QTE) return; QTE = null; qteEl.hidden = true; if (!winn
 addEventListener('pointerdown', (e) => { if (QTE && !QTE.done && running) { e.preventDefault(); e.stopPropagation(); qtePress(); } }, {capture: true});
 
 // ---------- Düğmeler (oyundaki renkler, UFC düzeni) ----------
-const BTN = (a, t, sub, c, key, hold) => ({a, t, sub, c, key, hold});
+const BTN = (a, t, sub, c, key, hold) => ({a, t: tr(t), sub: tr(sub), c, key, hold});
 function buttonsFor(name) {
   if (name === 'stand' && !PRO) return [
     BTN('guard', 'GARD', 'Basılı tut', '#c3c8d1', 'H', true), BTN('dodge', 'KAÇ', 'Sıyrıl', '#3a86ff', 'Boşluk'), MODES[MODE].tekme ? BTN('kick', 'TEKME', 'Dipte: diz', '#f08a3c', 'Ö') : BTN('upper', 'APARKAT', 'Dibinde', '#ffd166', 'U'),
@@ -1036,7 +1057,7 @@ function setPad(name) {
   const key = name + (G ? ':' + G.pos : '');
   if (padKey === key) return; padKey = key; padSet = name;
   curBtns = buttonsFor(name);
-  document.getElementById('tip').textContent = name === 'stand' && !PRO ? (MMA() ? TIP_MMA : TIP_BASIT) : !PRO && TIPS_BASIT[name] ? TIPS_BASIT[name] : TIPS[name];
+  document.getElementById('tip').textContent = name === 'stand' && !PRO ? (MMA() ? tr(TIP_MMA) : TIP_BASIT) : !PRO && TIPS_BASIT[name] ? TIPS_BASIT[name] : TIPS[name];
   if (name !== 'top' && name !== 'bot') document.getElementById('tip').style.visibility = '';
   pad.classList.toggle('five', name === 'stand' && PRO);
   pad.innerHTML = curBtns.map((b) => `<button data-a="${b.a}" style="--c:${b.c}" type="button"${b.sub === '—' ? ' class="off"' : ''}>${b.t}<small>${b.sub}</small></button>`).join('');
@@ -1214,7 +1235,7 @@ function pickSub(f) {
   return pick;
 }
 function subReady() { if (!G) return false; if (new URLSearchParams(location.search).get('subhazir') && G.t > 1) return true; const b = G.bot; if (G.t > 2.5 && (b.sta < 45 + (sv(G.top, 'yer') - 1)*20 || b.rocked > 0 || b.hp < 50)) G.rdUntil = G.t + 4; return G.t < (G.rdUntil || 0); }   // açılınca 4 sn açık kalır
-function groundUi() { if (!G) return; posLbl.textContent = (G.top === A ? 'SEN ÜSTTE' : 'SEN ALTTA') + ' · Güreş ' + A.st.gures + ' – ' + B.st.gures; }
+function groundUi() { if (!G) return; posLbl.textContent = tr(G.top === A ? 'SEN ÜSTTE' : 'SEN ALTTA') + ' · ' + tr('Güreş') + ' ' + A.st.gures + ' – ' + B.st.gures; }
 // ---------- YER MÜCADELESİ: yere inince ayrı bir ekran açılır, 3 tur kart düellosu ----------
 // VUR > KALK, KİLİT > VUR, KALK > KİLİT. Rakip turun başında kartını seçer ve bir "işaret" verir (IQ'n yüksekse işaret daha doğru).
 // Art arda kazanılan turlar seri yapar: hasar katlanır. Kazanan kartın etkisi istatistik zarı tutarsa işler.
@@ -1383,9 +1404,10 @@ let MG = null;
 const mgEl = document.getElementById('mg'), mgA = document.getElementById('mgA'), mgBar = document.getElementById('mgBar');
 function mgOpen(kind, title, sub, o, onEnd) {
   if (MG) return false;
+  title = tr(title); sub = tr(sub);
   MG = Object.assign({kind, t: 0, i: -1, hits: 0, n: o.n || 4, cur: null, onEnd, bar: o.bar ?? 0, res: o.res ?? 0.3}, o);
   document.getElementById('mgT').textContent = title; document.getElementById('mgS').textContent = sub;
-  mgA.innerHTML = kind === 'yon' ? '<div class="side l">◀</div><div class="side r">▶</div>' : kind === 'guc' ? `<div class="tug"><i></i></div><div class="tugp">${Math.round(MG.bar)}%</div><div class="mashb"><b>${title}</b><small>HIZLA DOKUN</small></div>` : '';
+  mgA.innerHTML = kind === 'yon' ? '<div class="side l">◀</div><div class="side r">▶</div>' : kind === 'guc' ? `<div class="tug"><i></i></div><div class="tugp">${Math.round(MG.bar)}%</div><div class="mashb"><b>${title}</b><small>${tr('HIZLA DOKUN')}</small></div>` : '';
   // seçilen kart tam ekran: 3D sahne yerine kartın resmi (klasik oynanıştaki gibi)
   mgEl.querySelector('.fsc')?.remove(); mgEl.classList.toggle('fs', !!o.img);
   if (o.img) { const d = document.createElement('div'); d.className = 'fsc'; d.style.backgroundImage = `url(${o.img})`; mgEl.prepend(d); }
@@ -1398,13 +1420,13 @@ function mgOpen(kind, title, sub, o, onEnd) {
 function fsStamp(img, txt) {
   if (!img) return;
   const d = document.createElement('div'); d.id = 'fsStamp';
-  d.innerHTML = `<div class="fsc" style="background-image:url(${img})"></div><b>${txt}</b>`;
+  d.innerHTML = `<div class="fsc" style="background-image:url(${img})"></div><b>${tr(txt)}</b>`;
   document.getElementById('app').appendChild(d);   // maç sonu ekranı gelene kadar kalır
 }
 function mgTug(m) {
   const i = mgA.querySelector('.tug i'), t = mgA.querySelector('.tugp'); if (!i) return;
   i.style.width = m.bar + '%'; i.style.background = m.bar > 70 ? '#f2c14e' : m.bar > 35 ? '#ff7a3c' : '#e63946';
-  t.textContent = m.bar >= 100 ? 'TAMAM!' : Math.round(m.bar) + '%';
+  t.textContent = m.bar >= 100 ? tr('TAMAM!') : Math.round(m.bar) + '%';
 }
 function mgClose() {
   const m = MG; if (!m) return; MG = null; mgEl.hidden = true; mgA.innerHTML = ''; mgEl.querySelector('.fsc')?.remove(); mgEl.classList.remove('fs');
@@ -1420,6 +1442,7 @@ function headOnScreen() {
 }
 /** Kart seçimi (submission seçimi): kartlar yüzdeleriyle çıkar, oyuncu birini seçer; süre biterse seçim yok */
 function mgCards(title, sub, cards, onPick) {
+  cards = cards.map((c) => Object.assign({}, c, {ad: tr(c.ad), not: tr(c.not)}));
   if (!mgOpen('kart', title, sub, {dur: 6.5, cards}, (q, m) => onPick(m.pick || null))) return false;
   mgA.innerHTML = '<div class="cards">' + cards.map((c) => `<div class="cd ${c.durum}" data-id="${c.id}">${c.img ? `<img alt="" src="${c.img}">` : `<div class="ph">${c.ikon || '↑'}</div>`}<b>${c.ad}</b><em>${c.not}</em></div>`).join('') + '</div>';
   return true;
@@ -2896,7 +2919,10 @@ function reset() {
   document.getElementById('end').hidden = true; setPad('stand'); RP = null; REC.length = 0; bell(1);
 }
 const startBtn = document.getElementById('startBtn');
-if (window.CFG) { startBtn.disabled = true; startBtn.textContent = 'HAZIRLANIYOR…'; glbP.then(() => { startBtn.disabled = false; startBtn.textContent = 'DÖVÜŞ'; }); }
+if (window.CFG) {
+  const st = document.getElementById('start'); st.querySelector('h2').textContent = tr('KAFESE GİR'); st.querySelector('p').textContent = tr('Sahneyi parmağınla sürükleyerek döndürebilirsin.');
+  startBtn.disabled = true; startBtn.textContent = tr('HAZIRLANIYOR…'); glbP.then(() => { startBtn.disabled = false; startBtn.textContent = tr('DÖVÜŞ'); });
+}
 startBtn.addEventListener('click', async () => {
   if (startBtn.dataset.on) return; startBtn.dataset.on = '1';
   await glbP;
@@ -3034,19 +3060,21 @@ function showEnd() {
   endShown = true; running = false; pop.classList.remove('on'); popT = 0; setPad('none');
   const won = winner === A;
   const T = {NAKAVT: won ? 'NAKAVT!' : 'YERDESİN', TKO: won ? 'TKO!' : 'HAKEM DURDURDU', PES: won ? 'PES ETTİ!' : 'PES ETTİN', KARAR: 'KARAR'};
+  const fa = tr(finishAd || '');
   const D = {
-    NAKAVT: won ? NM.b + ' yere serildi. Kemer yolunda bir adım daha.' : NM.b + ' bu sefer kazandı. KAÇ düğmesini doğru anda kullan.',
-    TKO: won ? 'Yerde yumruklarla bitirdin, hakem araya girdi.' : 'Yerde çok darbe aldın. SAVUN ile korun, KURTUL\'a hızlı hızlı bas.',
-    PES: won ? finishAd + ' oturdu, ' + NM.b + ' tıklattı.' : finishAd + (PRO ? ' kilidinden çıkamadın. İbre sarı alandayken KURTUL’a bas.' : ' kilidinden çıkamadın. Kilit gelince tuşlara hızlı bas.'),
-    KARAR: (won ? 'Hakemler seni kazanan ilan etti. ' : 'Hakemler rakibini seçti. ') + 'Sağlık: ' + A.hp + ' – ' + B.hp
+    NAKAVT: won ? tf('{0} yere serildi. Kemer yolunda bir adım daha.', NM.b) : tf('{0} bu sefer kazandı. KAÇ düğmesini doğru anda kullan.', NM.b),
+    TKO: won ? tf('Yerde yumruklarla bitirdin, hakem araya girdi.') : tf('Yerde çok darbe aldın. Kartlarda SAVUN ve KÖPRÜ ile kurtul.'),
+    PES: won ? tf('{0} oturdu, {1} tıklattı.', fa, NM.b) : tf("{0} kilidinden çıkamadın. Kilit gelince ELLERİ KONTROL ET'te doğru yöne dokun.", fa),
+    KARAR: tf(won ? 'Hakemler seni kazanan ilan etti.' : 'Hakemler rakibini seçti.') + ' ' + tf('Sağlık') + ': ' + A.hp + ' – ' + B.hp
   };
+
   if (window.CFG) {
     const yontem = {NAKAVT: 'KO', TKO: 'TKO', PES: 'SUB', KARAR: 'KARAR'}[finish] || 'KARAR';
     const msg = JSON.stringify({type: 'sonuc', kazanan: won ? 'p' : 'o', yontem, raunt: rnd, sure: Math.max(0, Math.round(MODES[MODE].sure - roundT)), finishAd: finishAd || '', pHp: A.hp, oHp: B.hp});
     try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(msg); } catch {}
-    document.getElementById('again').textContent = 'DEVAM';
+    document.getElementById('again').textContent = tr('DEVAM');
   }
-  document.getElementById('endT').textContent = T[finish];
+  document.getElementById('endT').textContent = tr(T[finish]);
   document.getElementById('endP').textContent = D[finish];
   setTimeout(() => { document.getElementById('end').hidden = false; }, 200);
 }

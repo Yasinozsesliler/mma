@@ -1,4 +1,4 @@
-import { L, LOC } from '../i18n';
+import { L, LOC, LANG } from '../i18n';
 import { recOf, SPORTS, sportName, thaiCircuit } from '../engine/sportLeague';
 import { SPORT_TACTICS, type Sport } from '../engine/sportRules';
 import { WalkoutScene } from './WalkoutScene';
@@ -474,6 +474,7 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
             mod: 'mma',
             raunt: fs.maxRaunt,
             kalite: kalite3D(),
+            dil: LANG,
             org: org.toLocaleUpperCase(LOC),
             a: { ad: fullName(s.fighter), st: stats3D(fs.pStats), o: fighter3D(s.fighter.gorunum ?? lookFor({ id: 'oyuncu', uyruk: s.fighter.uyruk }), playerKit(), bodyScale3D(s.fighter.siklet, s.fighter.boy)) },
             b: { ad: fs.oAd, st: stats3D(fs.opp.stats), o: fighter3D(lookFor(fs.opp), { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' }, bodyScale3D(s.fighter.siklet)) },
