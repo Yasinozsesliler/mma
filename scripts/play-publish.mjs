@@ -80,7 +80,7 @@ if (ISLER.includes('aab')) {
   const nf = process.env.PLAY_NOTLAR;
   if (nf && existsSync(nf)) for (const m of readFileSync(nf, 'utf8').matchAll(/<([\w-]+)>\n?([\s\S]*?)\n?<\/\1>/g)) notes.push({ language: m[1], text: m[2].trim().slice(0, 500) });
   const app = JSON.parse(readFileSync('app.json', 'utf8')).expo;
-  await api('PUT', `${E}/tracks/${KANAL}`, { json: { track: KANAL, releases: [{ name: `${app.version} (${b.versionCode})`, versionCodes: [String(b.versionCode)], status: 'draft', releaseNotes: notes }] } });
+  await api('PUT', `${E}/tracks/${KANAL}`, { json: { track: KANAL, releases: [{ name: `${app.version} (${b.versionCode})`, versionCodes: [String(b.versionCode)], status: process.env.PLAY_DURUM === 'completed' ? 'completed' : 'draft', releaseNotes: notes }] } });
   console.log(` ✓ ${KANAL} kanalında taslak sürüm: ${app.version} (${b.versionCode}), ${notes.length} dilde not`);
 }
 

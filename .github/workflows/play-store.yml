@@ -51,7 +51,7 @@ jobs:
             const f = fs.existsSync("store/play-yukle.json") ? JSON.parse(fs.readFileSync("store/play-yukle.json", "utf8")) : {};
             const i = ${{ toJSON(github.event.inputs) }} || {};
             const v = (k, d) => (i[k] !== undefined && i[k] !== "" ? i[k] : f[k] !== undefined ? f[k] : d);
-            const out = { isler: v("isler", "metin,gorsel"), kanal: v("kanal", "production"), aab_run_id: v("aab_run_id", ""), notlar: v("notlar", ""), deneme: String(v("deneme", false)) === "true" ? "1" : "0" };
+            const out = { durum: v("durum", "draft"), isler: v("isler", "metin,gorsel"), kanal: v("kanal", "production"), aab_run_id: v("aab_run_id", ""), notlar: v("notlar", ""), deneme: String(v("deneme", false)) === "true" ? "1" : "0" };
             for (const [k, x] of Object.entries(out)) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${x}\n`);
             console.log(out);
           '
@@ -76,6 +76,7 @@ jobs:
           PLAY_KANAL: ${{ steps.ay.outputs.kanal }}
           PLAY_NOTLAR: ${{ steps.ay.outputs.notlar && format('store/{0}', steps.ay.outputs.notlar) || '' }}
           PLAY_DENEME: ${{ steps.ay.outputs.deneme }}
+          PLAY_DURUM: ${{ steps.ay.outputs.durum }}
           PLAY_AAB: aab/YOL-android.aab
         run: |
           if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then echo "PLAY_SERVICE_ACCOUNT_JSON gizli anahtarı eksik"; exit 1; fi
