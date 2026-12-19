@@ -33,6 +33,7 @@ import { FightScreen } from './FightScreen';
 import { PlanPicker } from './PlanPicker';
 import { ArenaResult, recordArenaResult, type ArenaStats } from './ArenaResult';
 import { ArenaModes, FighterProfile, TourneyBracket } from './ArenaOnline';
+import { HofList } from './RetireHub';
 import { applyTourney, enterTourney, loadTourney, type Tourney, type TourneyEvent } from '../arenaTourney';
 import { C, F } from './theme';
 
@@ -76,6 +77,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const [profil, setProfil] = useState<ArenaPlayer | null>(null);
   const [tourney, setTourney] = useState<Tourney | null>(() => loadTourney());
   const [agac, setAgac] = useState(false);
+  const [hofOpen, setHofOpen] = useState(false);
   const [tEv, setTEv] = useState<TourneyEvent | null>(null);
   const gRef = useRef<GameState | null>(null);
   const t = useTickets();
@@ -503,7 +505,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
           ) : null}
           {t.total <= 0 ? <Tickets wall /> : null}
           <Section>{L("Online modlar")}</Section>
-          <ArenaModes me={me} tourney={tourney} onTourney={() => void openTourney()} onFriend={friendFight} onProfile={setProfil} />
+          <ArenaModes me={me} tourney={tourney} onTourney={() => void openTourney()} onFriend={friendFight} onProfile={setProfil} onHof={() => setHofOpen(true)} />
+          <HofList visible={hofOpen} onClose={() => setHofOpen(false)} />
           <Text style={st.note}>{L("Kazandığın maç puan getirir; yenilirsen puan kaybedersin. Sen yokken dövüşçüne saldıranlar da puanını etkiler.")}</Text>
         </>
       )}

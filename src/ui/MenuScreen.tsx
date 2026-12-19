@@ -42,6 +42,7 @@ import type { Appearance, Background, GameState } from '../engine/types';
 import { Button, Card, Icon, Logo, Pill, Screen, Section, SLANT, upName, type IconName } from './components';
 import { useOfflineStatus } from './offline';
 import { NewMenuTop, type ModeCard } from './NewMenu';
+import { comebackOffer } from '../engine/comeback';
 import { ArenaStrip } from './ArenaCall';
 import { useLook } from '../lookPref';
 import { C, F, R } from './theme';
@@ -166,13 +167,16 @@ function SlotCard({ n, save, active, onNew, onContinue, onDelete, onDynasty }: {
         <View style={ms.slotActions}>
           {retired ? (
             <>
-              <Pressable onPress={onDynasty} style={[ms.mainBtn, { backgroundColor: C.gold }]}>
-                <Icon name="account-child" size={16} color="#000" />
-                <Text style={[ms.mainText, { color: '#000' }]}>{L("YENİ NESİL")}</Text>
+              <Pressable onPress={onContinue} style={[ms.mainBtn, { backgroundColor: C.gold }]}>
+                <Icon name={comebackOffer(save) ? 'phone-ring' : 'trophy-variant'} size={16} color="#000" />
+                <Text style={[ms.mainText, { color: '#000' }]}>{comebackOffer(save) ? L("TELEFON ÇALIYOR") : L("EFSANE MERKEZİ")}</Text>
               </Pressable>
-              <Pressable onPress={onNew} style={[ms.mainBtn, { backgroundColor: C.red }]}>
-                <Icon name="plus" size={16} color="#fff" />
-                <Text style={ms.mainText}>{L("YENİ KARİYER")}</Text>
+              <Pressable onPress={onDynasty} style={[ms.mainBtn, { backgroundColor: '#2a2d34' }]}>
+                <Icon name="account-child" size={16} color={C.gold} />
+                <Text style={[ms.mainText, { color: C.gold }]}>{L("YENİ NESİL")}</Text>
+              </Pressable>
+              <Pressable onPress={onNew} style={ms.delBtn} hitSlop={6} accessibilityLabel={L("YENİ KARİYER")}>
+                <Icon name="plus" size={20} color={C.text} />
               </Pressable>
             </>
           ) : (

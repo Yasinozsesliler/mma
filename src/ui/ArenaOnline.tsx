@@ -115,7 +115,7 @@ function Stat({ k, v, c }: { k: string; v: string; c?: string }) {
 }
 
 /** Lobi'deki "Online modlar" bölümü. */
-export function ArenaModes({ me, tourney, onTourney, onFriend, onProfile }: { me: ArenaPlayer; tourney: Tourney | null; onTourney: () => void; onFriend: (p: ArenaPlayer) => void; onProfile: (p: ArenaPlayer) => void }) {
+export function ArenaModes({ me, tourney, onTourney, onFriend, onProfile, onHof }: { me: ArenaPlayer; tourney: Tourney | null; onTourney: () => void; onFriend: (p: ArenaPlayer) => void; onProfile: (p: ArenaPlayer) => void; onHof?: () => void }) {
   const [open, setOpen] = useState<'' | 'dost' | 'takim' | 'ulke'>('');
   const tog = (k: typeof open) => setOpen((o) => (o === k ? '' : k));
   const t = tourney;
@@ -135,6 +135,7 @@ export function ArenaModes({ me, tourney, onTourney, onFriend, onProfile }: { me
       {open === 'takim' ? <TeamPanel me={me} onProfile={onProfile} /> : null}
       <ModeRow icon="earth" c="#e9a1ff" title={L("Ülke Ligi")} sub={me.ulke ? L("{0} {1} için puan topluyorsun", [flagIso(me.ulke), regionName(me.ulke)]) : L("Ülkeler haftalık puanla yarışır")} cta={open === 'ulke' ? L("Kapat") : L("Tablo")} onPress={() => tog('ulke')} />
       {open === 'ulke' ? <GroupTable load={countryTable} mine={me.ulke} label={(r) => `${flagIso(r.id)} ${regionName(r.id)}`} /> : null}
+      {onHof ? <ModeRow icon="trophy-variant" c={C.gold} title={L("Onur Listesi")} sub={L("Biten kariyerlerin dünya sıralaması")} cta={L("Aç")} onPress={onHof} /> : null}
     </View>
   );
 }

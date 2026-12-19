@@ -12,11 +12,12 @@ import { Oswald_700Bold } from '@expo-google-fonts/oswald/700Bold';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createGame } from './src/engine/character';
 import type { GameState } from './src/engine/types';
-import { deleteGame, getActiveSlot, loadAllSlots, restoreBackup, saveGame, setActiveSlot, type Slot } from './src/storage';
+import { applyPrestige } from './src/careerHall';
+import { deleteGame, getActiveSlot, slotsFor, loadAllSlots, restoreBackup, saveGame, setActiveSlot, type Slot } from './src/storage';
 import { ErrorBoundary } from './src/ui/ErrorBoundary';
 import { installErrorLog } from './src/errorLog';
 import { installImmersive } from './src/immersive';
@@ -100,7 +101,7 @@ import { BuyHelpModal } from './src/ui/BuyHelp';
 import { ClubModal } from './src/ui/ClubScreen';
 import { NakavTokModal } from './src/ui/NakavTok';
 import { Announce3D } from './src/ui/Announce3D';
-import { milestoneOffer } from './src/monetization';
+import { isPremium, milestoneOffer } from './src/monetization';
 import { addSeasonXp } from './src/season';
 import { noteGoal } from './src/dailyGoals';
 import { applyHeritage, heritageOf, type Heritage } from './src/engine/dynasty';
@@ -537,11 +538,12 @@ export default function App() {
           // Gençlik Yolu: kariyer 12 yaşında, dövüş geçmişinin sporunda başlar (Hanedan devrinde de seçilebilir)
           if (input.genclik) startYouth(s);
           if (heritage) applyHeritage(s, heritage);
+          const pr = applyPrestige(s);
           setHeritage(null);
           socialWelcome(s);
           ensureGoals(s);
           ensureEvent(s);
-          track('career_start', { zorluk: s.zorluk, meydan: input.meydan, hanedan: !!heritage, yuva: createSlot, genclik: !!input.genclik });
+          track('career_start', { zorluk: s.zorluk, meydan: input.meydan, hanedan: !!heritage, yuva: createSlot, genclik: !!input.genclik, prestij: pr });
           setSlot(createSlot);
           setGame(s);
           // Yuvanın eski kaydı ve yedeği silinir; yeni kariyer temiz başlar.
@@ -673,6 +675,27 @@ export default function App() {
             onComeback={() => act(acceptComeback)}
             onDoc={() => act((x) => ((x.pending.sonrakiFaz = 'emeklilik'), (x.phase = 'belgesel')))}
             onLeague={() => act((x) => ((x.pending.sonrakiFaz = 'emeklilik'), (x.phase = 'lig')))}
+            onCoach={(deneme) => {
+              // Emekli dövüşçü kendi salonunu açar: boş yuva varsa oraya, yoksa bu yuvaya (kariyer puanı Onur Listesi'nde kalır)
+              const f = game.fighter;
+              const bos = slotsFor(isPremium()).find((x) => !saves[x - 1]);
+              const go = (x: Slot) => {
+                const c = createCoachGame({ ad: f.ad, soyad: f.soyad, lakap: f.lakap ?? '', uyruk: f.uyruk, kadin: f.kadin, gorunum: f.gorunum }, deneme);
+                c.populerlik = Math.max(c.populerlik, Math.min(60, Math.round(game.populerlik / 2)));
+                track('coach_start', { yuva: x, deneme, kaynak: 'emeklilik' });
+                setSlot(x);
+                clearCheckpoints(x);
+                setGame(c);
+                void deleteGame(x).then(() => saveGame(c, x));
+                putSave(x, c);
+                setView('game');
+              };
+              if (bos) return go(bos);
+              Alert.alert(L("Boş yuva yok"), L("Salonun bu yuvaya kurulacak ve emekli kariyerin buradan silinecek. Kariyer puanın Onur Listesi'nde kalır."), [
+                { text: L("Vazgeç"), style: 'cancel' },
+                { text: L("Salonu aç"), style: 'destructive', onPress: () => go(slotRef.current) },
+              ]);
+            }}
             onDynasty={() => {
               setHeritage(heritageOf(game));
               setCreateSlot(slotRef.current);

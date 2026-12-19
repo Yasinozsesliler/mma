@@ -944,3 +944,65 @@ export async function tournamentField(me: ArenaPlayer): Promise<ArenaPlayer[]> {
   if (list.length < 7) for (const b of sparringBots(me, 7 - list.length)) list.push(b);
   return list.slice(0, 7);
 }
+
+// ---------- Online Onur Listesi: biten kariyerler kariyer puanıyla dünya sıralamasına girer ----------
+const ONUR = 'onur';
+export type HofRow = {
+  id: string;
+  u: string;
+  ad: string;
+  lk: string;
+  ulke: string;
+  p: number;
+  g: number;
+  m: number;
+  b: number;
+  kemer: number;
+  yas: number;
+  /** Prestij yıldızı (0-5) */
+  pr: number;
+  t: number;
+};
+const toHof = (id: string, d: Record<string, unknown>): HofRow | null =>
+  typeof d.u === 'string' && typeof d.ad === 'string'
+    ? { id, u: d.u, ad: cleanName(d.ad), lk: cleanName(String(d.lk ?? '')), ulke: String(d.ulke ?? ''), p: Number(d.p) || 0, g: Number(d.g) || 0, m: Number(d.m) || 0, b: Number(d.b) || 0, kemer: Number(d.kemer) || 0, yas: Number(d.yas) || 0, pr: Number(d.pr) || 0, t: Number(d.t) || 0 }
+    : null;
+
+/** Kariyeri listeye yazar (aynı kariyer için tekrar yazılırsa günceller). Belge kimliği: uid_kariyerAnahtarı. */
+export async function submitHof(key: string, row: Omit<HofRow, 'id' | 'u' | 't'>): Promise<string | null> {
+  try {
+    const t = await token();
+    if (!t) return null;
+    const id = `${t.uid}_${key}`;
+    const data = { ...row, ad: cleanName(row.ad), lk: cleanName(row.lk), p: Math.max(0, Math.min(20000, Math.round(row.p))), u: t.uid };
+    await commit([{ update: { name: docName(ONUR, id), fields: encFields(data) }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }] }]);
+    track('hof_submit', { p: data.p });
+    return id;
+  } catch (e) {
+    track('arena_err', { yer: 'onur', kod: errCode(e) });
+    return null;
+  }
+}
+export async function hofTop(n = 100): Promise<HofRow[] | null> {
+  try {
+    const rows = await query(ONUR, [], ['p', 'DESCENDING'], n);
+    return rows.map((r) => toHof(r.id, r.data)).filter((x): x is HofRow => !!x);
+  } catch {
+    return null;
+  }
+}
+/** Bu puanın dünya sırası (1'den başlar). */
+export async function hofRank(p: number): Promise<number | null> {
+  try {
+    return (await count(ONUR, [['p', 'GREATER_THAN', p]])) + 1;
+  } catch {
+    return null;
+  }
+}
+export async function hofTotal(): Promise<number | null> {
+  try {
+    return await count(ONUR, []);
+  } catch {
+    return null;
+  }
+}

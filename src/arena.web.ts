@@ -56,3 +56,8 @@ export const leaveTeam = async (_me: ArenaPlayer) => false;
 export const markChampion = async (_me: ArenaPlayer) => false;
 export const weekChampions = async (_n?: number): Promise<ArenaPlayer[]> => [];
 export const tournamentField = async (_me: ArenaPlayer): Promise<ArenaPlayer[]> => [];
+export type HofRow = { id: string; u: string; ad: string; lk: string; ulke: string; p: number; g: number; m: number; b: number; kemer: number; yas: number; pr: number; t: number };
+export const submitHof = async (_key: string, _row: Omit<HofRow, 'id' | 'u' | 't'>): Promise<string | null> => null;
+export const hofTop = async (_n = 100): Promise<HofRow[] | null> => null;
+export const hofRank = async (_p: number): Promise<number | null> => null;
+export const hofTotal = async (): Promise<number | null> => null;

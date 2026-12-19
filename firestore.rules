@@ -51,6 +51,20 @@ service cloud.firestore {
         && request.resource.data.u == request.auth.uid && okName(request.resource.data.ad) && request.resource.data.ad.size() >= 3;
     }
 
+    // Online Onur Listesi: biten kariyerler. Kimlik uid_kariyer; herkes yalnızca kendi kariyerlerini yazar.
+    function okInt(v, lo, hi) { return v is int && v >= lo && v <= hi; }
+    match /onur/{id} {
+      allow read: if signed();
+      allow create, update: if signed() && request.resource.data.u == request.auth.uid
+        && id.matches(request.auth.uid + '_[A-Za-z0-9]{6,16}')
+        && request.resource.data.keys().hasOnly(['u', 'ad', 'lk', 'ulke', 'p', 'g', 'm', 'b', 'kemer', 'yas', 'pr', 't'])
+        && okName(request.resource.data.ad) && okName(request.resource.data.lk)
+        && request.resource.data.ulke is string && request.resource.data.ulke.size() <= 2
+        && okInt(request.resource.data.p, 0, 20000) && okInt(request.resource.data.g, 0, 300) && okInt(request.resource.data.m, 0, 300)
+        && okInt(request.resource.data.b, 0, 300) && okInt(request.resource.data.kemer, 0, 60) && okInt(request.resource.data.yas, 12, 60)
+        && okInt(request.resource.data.pr, 0, 5) && request.resource.data.t == request.time;
+    }
+
     // Arkadaşını davet et: 6 haneli kod → sahibi. Kod bir kez açılır, değiştirilemez.
     match /davet/{kod} {
       allow read: if signed();

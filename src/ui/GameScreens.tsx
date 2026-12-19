@@ -52,6 +52,7 @@ import { chooseEvent, closeEvent } from '../engine/events';
 import { describeOpponent, oppRecord } from '../engine/opponents';
 import type { CampState, GameState, Intensity, Offer, Opponent, PressChoice, StatKey, Stats, WeightCut } from '../engine/types';
 import { STAT_KEYS, STAT_LABELS } from '../engine/types';
+import { HofCard, HofList, NextSteps } from './RetireHub';
 import { Button, Card, Choice, Icon, P, Pill, Screen, Section, Title, upName, type IconName } from './components';
 import { NewsFeed, RestPicker } from './HubParts';
 import { cityPin, visitedCount, visitedKitalar } from '../engine/worldMap';
@@ -129,7 +130,6 @@ import { dmUnread } from '../engine/dm';
 import { canActivity, canFoundClub, members } from '../engine/fanClub';
 import { brainEpilogue } from '../engine/brain';
 import { AFTER_PATHS, afterEpilog, hofSpeech, type AfterPath } from '../engine/afterCareer';
-import { comebackOffer } from '../engine/comeback';
 import { isFarewellFight } from '../engine/farewell';
 import { FarewellCard, FarewellSummary } from './FarewellCard';
 import { declinePodcast } from '../engine/podcast';
@@ -1297,17 +1297,15 @@ function AfterCareerPick({ s }: { s: GameState }) {
   );
 }
 
-export function RetireScreen({ s, onNew, onDynasty, onComeback, onDoc, onLeague }: { s: GameState; onNew: () => void; onDynasty?: () => void; onComeback?: () => void; onDoc?: () => void; onLeague?: () => void }) {
+export function RetireScreen({ s, onNew, onDynasty, onComeback, onDoc, onLeague, onCoach }: { s: GameState; onNew: () => void; onDynasty?: () => void; onComeback?: () => void; onDoc?: () => void; onLeague?: () => void; onCoach?: (deneme: boolean) => void }) {
   const r = s.rekor;
-  const donus = comebackOffer(s);
+  const [hof, setHof] = useState(false);
   const ufcChamp = s.unvanlar.some((u) => u.startsWith('UCC'));
   return (
     <Screen
       footer={
         <View style={{ gap: 8 }}>
-          {onLeague ? <Button label={s.lig ? L("Organizasyonunu yönet: {0}", [s.lig.ad]) : L("Kendi organizasyonunu kur")} icon="office-building" tone="gold" onPress={onLeague} /> : null}
           {onDoc ? <Button label={L("Kariyer belgeselini izle")} icon="movie-open-star" tone="ghost" onPress={onDoc} /> : null}
-          {onDynasty ? <Button label={L("Yeni nesil: çocuğunla devam et")} icon="account-child" tone="gold" onPress={onDynasty} /> : null}
           <ShareButton data={careerCard(s)} label={L("Kariyer kartını paylaş")} />
           <Button label={L("Kariyer yuvalarına dön")} icon="folder-account" tone="ghost" onPress={onNew} />
         </View>
@@ -1320,18 +1318,11 @@ export function RetireScreen({ s, onNew, onDynasty, onComeback, onDoc, onLeague 
           {fullName(s.fighter)} · {s.fighter.yas} {L("yaşında eldivenlerini astı")}
         </Text>
       </LinearGradient>
+      <NextSteps s={s} onComeback={onComeback} onDynasty={onDynasty} onCoach={onCoach} onLeague={onLeague} onHof={() => setHof(true)} />
+      <HofCard s={s} onOpen={() => setHof(true)} />
+      <HofList visible={hof} onClose={() => setHof(false)} s={s} />
       <FarewellSummary s={s} />
       <SaveMyLegendCard s={s} />
-      {donus && onComeback ? (
-        <Card accent={C.orange}>
-          <Text style={gs.kicker}>{L("📞 {0} YIL SONRA… TELEFON ÇALDI", [donus.yil])}</Text>
-          <P>{donus.metin}</P>
-          <P dim>
-            {L("{0} · 2 maçlık kontrat · maç başı {1}. {2} yaşında döneceksin; yıllar hızını ve kondisyonunu törpüledi.", [ORGS[donus.org].kisa, money(donus.ucret), s.fighter.yas + donus.yil])}
-          </P>
-          <Button label={L("Son bir dans")} icon="fire" tone="gold" onPress={onComeback} />
-        </Card>
-      ) : null}
       <StatusPanel s={s} />
       <Card>
         <P>
