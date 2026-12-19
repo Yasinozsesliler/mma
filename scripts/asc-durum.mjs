@@ -57,8 +57,15 @@ const g = await api('GET', `/v1/apps/${APP}/subscriptionGroups?include=subscript
 for (const s of g.included ?? []) console.log('abonelik', s.attributes.productId, s.attributes.state);
 const iaps = await api('GET', `/v1/apps/${APP}/inAppPurchasesV2?limit=50`);
 for (const p of iaps.data) console.log('iap', p.attributes.productId, p.attributes.state);
-// Bir aboneliği göndermeyi dene ve hatanın tamamını yaz (yalnızca durum anlamak için)
-const sub = (g.included ?? []).find((s) => s.attributes.productId === 'yol_kulup_aylik');
-try { await api('POST', '/v1/subscriptionSubmissions', { data: { type: 'subscriptionSubmissions', relationships: { subscription: { data: { type: 'subscriptions', id: sub.id } } } } }); console.log('aylik gönderildi'); } catch (e) { console.log(String(e.message).replace(/\s+/g, ' ')); }
-const pk = iaps.data.find((p) => p.attributes.productId === 'paket_altin');
-try { await api('POST', '/v1/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions', relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: pk.id } } } } }); console.log('paket_altin gönderildi'); } catch (e) { console.log(String(e.message).replace(/\s+/g, ' ')); }
+// Sürüm ayrıntısı: yerelleştirmeler, ekran görüntüsü ve önizleme setleri
+for (const x of v.data.slice(0, 2)) {
+  const ls = await api('GET', `/v1/appStoreVersions/${x.id}/appStoreVersionLocalizations?limit=50`);
+  console.log('sürüm', x.attributes.versionString, 'dil', ls.data.length, ls.data.map((l) => l.attributes.locale).join(','));
+  const tr = ls.data.find((l) => l.attributes.locale === 'tr') ?? ls.data[0];
+  if (!tr) continue;
+  const ss = await api('GET', `/v1/appStoreVersionLocalizations/${tr.id}/appScreenshotSets`);
+  console.log('  ekran setleri', ss.data.map((s) => s.attributes.screenshotDisplayType).join(','));
+  const ps = await api('GET', `/v1/appStoreVersionLocalizations/${tr.id}/appPreviewSets`);
+  console.log('  önizleme setleri', ps.data.map((s) => s.attributes.previewType).join(',') || '(yok)');
+  console.log('  anahtar kelime', tr.attributes.keywords);
+}
