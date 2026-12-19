@@ -4,26 +4,23 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (30/30) ===
 YOL: Gioco di Lotta MMA e Boxe
 
-=== ALT BAŞLIK (Subtitle) (29/30) ===
-Carriera, manager, simulatore
+=== ALT BAŞLIK (Subtitle) (28/30) ===
+Lotta 3D: carriera e manager
 
-=== TANITIM METNİ (Promotional Text) (128/170) ===
-La tua carriera MMA dalla strada alla cintura UCC. Novità: Lega delle palestre, carte difficoltà e un negozio da 1.200 articoli.
+=== TANITIM METNİ (Promotional Text) (161/170) ===
+NOVITÀ: MODALITÀ 3D! Lotta nella gabbia in 3D, a terra scegli la finalizzazione come carta e stringi. Scala l'Arena online contro i lottatori di altri giocatori.
 
 === ANAHTAR KELİMELER (Keywords) (100/100) ===
 combattimento,gabbia,kickboxing,muay thai,campione,knockout,allenatore,cintura,lottatore,picchiaduro
 
-=== AÇIKLAMA (Description) (3906/4000) ===
+=== AÇIKLAMA (Description) (3801/4000) ===
 Un simulatore di carriera MMA dalla strada alla cintura UCC! In YOL prepari il camp, scegli gli avversari, tratti i contratti e ogni scelta plasma la tua carriera. Parti da zero e diventa leggenda.
 
 NOVITÀ
-• Nuova creazione del personaggio, nuovo menu e lottatori più nitidi
+• MODALITÀ 3D: gioca i tuoi incontri nella gabbia in 3D con una telecamera che segue l'azione
+• Lotta a terra in 3D: scegli la finalizzazione come carta, stringi la leva e fallo cedere
+• Arena online: sfida i lottatori di altri giocatori, sali di lega e raccogli premi settimanali
 • Negozio enorme: oltre 1.200 articoli, case, auto, barche ed esperienze
-• Carte difficoltà: Una sola vita e altre 6 carte
-• Lega delle palestre: una lega a squadre con la tua palestra
-• Predici il risultato in conferenza e scegli l'esultanza
-• Nuovi eventi: offerte losche, sfide degli sponsor, salva la palestra
-• Modalità Manager: gestisci lottatori, tratta e vincete la cintura insieme
 • Modalità Promoter: fonda la tua organizzazione e crea la card
 
 COMBATTIMENTI DAL VIVO

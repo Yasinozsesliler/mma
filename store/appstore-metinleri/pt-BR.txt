@@ -5,23 +5,22 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 YOL: Jogo de Luta MMA e Boxe
 
 === ALT BAŞLIK (Subtitle) (30/30) ===
-Lutador: carreira e empresário
+Luta 3D: carreira e empresário
 
-=== TANITIM METNİ (Promotional Text) (122/170) ===
-Sua carreira no MMA, das ruas ao cinturão UCC. Novo: Liga das Academias, cartas de dificuldade e uma loja com 1.200 itens.
+=== TANITIM METNİ (Promotional Text) (156/170) ===
+NOVO: MODO 3D! Lute no octógono em 3D, escolha a finalização como carta no chão e aperte a chave. Suba na Arena online contra lutadores de outros jogadores.
 
 === ANAHTAR KELİMELER (Keywords) (99/100) ===
 jiu jitsu,muay thai,vale tudo,campeão,nocaute,kickboxing,treinador,cinturão,simulador,briga,esporte
 
-=== AÇIKLAMA (Description) (3745/4000) ===
+=== AÇIKLAMA (Description) (3766/4000) ===
 Um simulador de carreira de MMA das ruas ao cinturão do UCC! No YOL você monta seu camp, escolhe rivais, negocia contratos e cada decisão molda sua carreira. Comece do zero e vire uma lenda.
 
 NOVIDADES
-• Nova criação de personagem, novo menu principal e lutadores mais nítidos
+• MODO 3D: jogue suas lutas no octógono em 3D com uma câmera que segue a ação
+• Chão em 3D: escolha sua finalização como carta, aperte a chave de braço e faça o rival bater
+• Arena online: lute contra lutadores de outros jogadores, suba de liga e ganhe prêmios semanais
 • Loja gigante: mais de 1.200 itens, casas, carros, barcos e experiências
-• Cartas de dificuldade: Vida Única e mais 6 cartas
-• Liga das Academias: uma liga por equipes com a sua academia
-• Preveja o resultado na coletiva e escolha sua comemoração
 • Novos eventos: propostas suspeitas, missões de patrocinador, salve a academia
 • Modo Empresário: gerencie lutadores, negocie e conquistem o cinturão juntos
 • Modo Promotor: crie sua organização e monte o card

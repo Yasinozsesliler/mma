@@ -4,24 +4,24 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (29/30) ===
 YOL: Gra MMA, Walki i Kariera
 
-=== ALT BAŞLIK (Subtitle) (27/30) ===
-Symulator boksu i menedżera
+=== ALT BAŞLIK (Subtitle) (30/30) ===
+Symulator boksu 3D i menedżera
 
-=== TANITIM METNİ (Promotional Text) (105/170) ===
-Twoja kariera MMA od ulicy do pasa UCC. Nowość: Liga Klubów, karty trudności i sklep z 1200 przedmiotami.
+=== TANITIM METNİ (Promotional Text) (143/170) ===
+NOWOŚĆ: TRYB 3D! Walcz w klatce w 3D, w parterze wybierz kończenie jako kartę i dociśnij. Awansuj na arenie online z zawodnikami innych graczy.
 
 === ANAHTAR KELİMELER (Keywords) (97/100) ===
 zawodnik,zapasy,kickboxing,muay thai,mistrz,nokaut,jiu jitsu,trener,promotor,klatka,boks,bijatyka
 
-=== AÇIKLAMA (Description) (3592/4000) ===
+=== AÇIKLAMA (Description) (3670/4000) ===
 Symulator kariery MMA z ulicy po pas UCC! W YOL układasz obóz, wybierasz rywali, negocjujesz kontrakty, a każda decyzja kształtuje twoją karierę. Zacznij od zera i zostań legendą.
 
 NOWOŚCI
-• Nowe tworzenie postaci, nowe menu główne i wyraźniejsi zawodnicy
+• TRYB 3D: walcz w klatce w pełnym 3D, kamera podąża za akcją
+• Parter w 3D: wybierz kończenie jako kartę, dociśnij dźwignię i zmuś rywala do odklepania
+• Arena online: walcz z zawodnikami innych graczy, awansuj w ligach, zbieraj tygodniowe nagrody
 • Ogromny sklep: ponad 1200 przedmiotów, domy, auta, łodzie i przeżycia
-• Karty trudności: Jedno życie i 6 innych kart
 • Liga Klubów: sezonowa liga drużynowa z twoim klubem
-• Przepowiedz wynik na konferencji i wybierz świętowanie
 • Nowe wydarzenia: mroczne propozycje, zadania sponsorów, ratuj klub
 • Tryb Menedżera: prowadź zawodników, negocjuj i zdobądźcie pas razem
 • Tryb Promotora: zbuduj własną federację i ułóż kartę walk

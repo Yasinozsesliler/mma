@@ -4,24 +4,24 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (30/30) ===
 YOL: MMA Dövüş & Kariyer Oyunu
 
-=== ALT BAŞLIK (Subtitle) (26/30) ===
-Boks & Kariyer Simülasyonu
+=== ALT BAŞLIK (Subtitle) (29/30) ===
+3D Boks & Kariyer Simülasyonu
 
-=== TANITIM METNİ (Promotional Text) (102/170) ===
-Sokaktan UCC kemerine MMA kariyerin. Yeni: Salonlar Ligi, zorluk kartları ve 1.200 ürünlük dev mağaza.
+=== TANITIM METNİ (Promotional Text) (154/170) ===
+YENİ: 3D MOD! Kafes dövüşünü 3D oyna, yerde bitirişini kart olarak seç ve kilidi sık. Online Arena'da gerçek oyuncuların dövüşçülerine karşı ligde yüksel.
 
 === ANAHTAR KELİMELER (Keywords) (99/100) ===
 kafes,güreş,kickboks,muay thai,jiu jitsu,menajer,patron,kemer,şampiyon,nakavt,antrenör,dövüşçü,oyun
 
-=== AÇIKLAMA (Description) (3567/4000) ===
+=== AÇIKLAMA (Description) (3611/4000) ===
 Sokaktan UCC kemerine uzanan bir MMA kariyer simülasyonu! YOL'da kampını kurar, rakibini seçer, sözleşmeni pazarlık eder ve her kararınla kariyerini şekillendirirsin. Sıfırdan başla, efsane ol.
 
 YENİ
-• Yeni karakter oluşturma ekranları, yeni ana menü ve daha net dövüşçü çizimleri
+• 3D MOD: kafes dövüşünü artık 3D oyna, kamera dövüşü takip etsin
+• 3D yer oyunu: bitirişini kart olarak seç, kol kilidini sık, rakip pes etsin
+• Online Arena: gerçek oyuncuların dövüşçülerine karşı dövüş, ligde yüksel, haftalık ödülleri topla
 • Dev mağaza: 1.200'den fazla ürün, evler, arabalar, tekneler ve deneyimler
-• Zorluk kartları: Tek Can ve 6 kart daha, efsane puanını katla
 • Salonlar Ligi: salonunla sezon boyu takım ligi
-• Basında sonucu önceden söyle, maç sonu kutlamanı seç
 • Yeni olaylar: karanlık teklifler, sponsor görevleri, salonu kurtar, çöl ligi
 • Menajer Modu: dövüşçü yönet, pazarlık yap, kemeri birlikte kazanın
 • Patron Modu: kendi organizasyonunu kur, kartı sen belirle

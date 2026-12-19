@@ -4,24 +4,24 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (29/30) ===
 YOL: MMA Boxing Fighting Game
 
-=== ALT BAŞLIK (Subtitle) (26/30) ===
-Fight Career Sim & Manager
+=== ALT BAŞLIK (Subtitle) (29/30) ===
+3D Fight Career Sim & Manager
 
-=== TANITIM METNİ (Promotional Text) (107/170) ===
-Your MMA career from the streets to the UCC belt. New: Gym League, difficulty cards and a 1,200-item store.
+=== TANITIM METNİ (Promotional Text) (160/170) ===
+NEW: 3D MODE! Fight in the cage in full 3D, pick your finish as a card on the ground and crank the lock. Climb the Online Arena against other players' fighters.
 
 === ANAHTAR KELİMELER (Keywords) (98/100) ===
 cage,wrestling,kickboxing,muay thai,champion,knockout,promoter,oyunları,kavga,sokak,turnuva,yumruk
 
-=== AÇIKLAMA (Description) (3753/4000) ===
+=== AÇIKLAMA (Description) (3774/4000) ===
 An MMA career sim from the streets to the UCC belt! In YOL you build your camp, pick your opponents, negotiate your contracts and shape your career with every choice. Start from nothing and become a legend.
 
 NEW
-• New character creation screens, a new main menu and sharper fighter art
+• 3D MODE: play your cage fights in full 3D with a camera that follows the action
+• 3D ground game: pick your finish as a card, crank the armbar, make them tap
+• Online Arena: fight other players' fighters, climb the leagues, collect weekly rewards
 • Huge store: 1,200+ items, homes, cars, boats and experiences
-• Difficulty cards: One Life and 6 more cards to multiply your legacy score
 • Gym League: a season-long team league with your gym
-• Call your shot at the press conference and pick your post-fight celebration
 • New events: shady offers, sponsor tasks, save the gym, the desert league
 • Manager Mode: run fighters, cut deals, win the belt together
 • Promoter Mode: build your own promotion and book the card

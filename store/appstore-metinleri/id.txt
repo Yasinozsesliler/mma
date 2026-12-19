@@ -4,25 +4,23 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (28/30) ===
 YOL: Game Tarung MMA & Tinju
 
-=== ALT BAŞLIK (Subtitle) (25/30) ===
-Simulasi karier & manajer
+=== ALT BAŞLIK (Subtitle) (28/30) ===
+Simulasi karier 3D & manajer
 
-=== TANITIM METNİ (Promotional Text) (106/170) ===
-Karier MMA-mu dari jalanan ke sabuk UCC. Baru: Liga Sasana, kartu tantangan, dan toko berisi 1.200 barang.
+=== TANITIM METNİ (Promotional Text) (161/170) ===
+BARU: MODE 3D! Bertarung di kandang dalam 3D, pilih finishing sebagai kartu saat di bawah dan kunci. Naik peringkat di Arena Online melawan petarung pemain lain.
 
 === ANAHTAR KELİMELER (Keywords) (95/100) ===
 kandang,gulat,kickboxing,muay thai,juara,knockout,bjj,pelatih,promotor,sabuk,bela diri,petarung
 
-=== AÇIKLAMA (Description) (3939/4000) ===
+=== AÇIKLAMA (Description) (3798/4000) ===
 Simulasi karier MMA dari jalanan ke sabuk UCC! Di YOL kamu menyusun kamp, memilih lawan, menegosiasikan kontrak, dan setiap pilihan membentuk kariermu. Mulai dari nol dan jadilah legenda.
 
 BARU
-• Pembuatan karakter baru, menu utama baru, dan petarung lebih tajam
+• MODE 3D: mainkan laga di kandang dalam 3D dengan kamera yang mengikuti aksi
+• Gulat bawah 3D: pilih finishing sebagai kartu, kunci lengannya, buat lawan menyerah
+• Arena Online: lawan petarung pemain lain, naik liga, kumpulkan hadiah mingguan
 • Toko raksasa: lebih dari 1.200 barang, rumah, mobil, kapal, dan pengalaman
-• Kartu tantangan: Satu Nyawa dan 6 kartu lainnya
-• Liga Sasana: liga tim sepanjang musim bersama sasanamu
-• Umumkan hasil di konferensi pers dan pilih selebrasimu
-• Event baru: tawaran gelap, tugas sponsor, selamatkan sasana
 
 LAGA LIVE
 Mainkan ronde secara real time: jab, cross, tendangan, menghindar, dan garda. Baca serangan lawan, hindari di saat yang tepat, lalu serang balik. Sergap untuk takedown atau tahan dengan sprawl; pukul dari atas, kunci submission, atau lolos dari bawah. Tidak suka game refleks? Pilih rencanamu di mode "Lihat Taktik" dan tonton laganya.
@@ -59,11 +57,9 @@ Main di kesulitan Mudah, Normal, Legenda, atau Mimpi Buruk dan uji dirimu dengan
 
 FITUR
 • Laga real time atau mode taktik
-• Jalan Muda dan 4 liga olahraga tarung
 • Malam pertarungan sinematik dan tayangan ulang KO
 • Bab cerita dan keputusan yang membekas
 • Rival abadi, mode dinasti, dan comeback dari pensiun
-• Poster laga dan kartu karier yang bisa dibagikan
 • Loker: celana, sarung tangan, sabuk, musik walkout, dan efek. Tanpa pay to win
 • Bisa dimainkan offline
 • Türkçe, English, Español, Português, Русский, Polski, Deutsch, Français, Italiano, Bahasa Indonesia, العربية

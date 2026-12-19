@@ -4,25 +4,23 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (29/30) ===
 YOL: Jeu de Combat MMA & Boxe
 
-=== ALT BAŞLIK (Subtitle) (29/30) ===
-Simulateur carrière & manager
+=== ALT BAŞLIK (Subtitle) (30/30) ===
+Combat 3D : carrière & manager
 
-=== TANITIM METNİ (Promotional Text) (129/170) ===
-Ta carrière MMA, de la rue à la ceinture UCC. Nouveau : Ligue des salles, cartes de difficulté et une boutique de 1 200 articles.
+=== TANITIM METNİ (Promotional Text) (165/170) ===
+NOUVEAU : MODE 3D ! Combats en cage en 3D, choisis ta soumission comme une carte au sol et serre. Grimpe dans l'Arène en ligne face aux combattants d'autres joueurs.
 
 === ANAHTAR KELİMELER (Keywords) (99/100) ===
 lutte,cage,kickboxing,muay thai,champion,jiu jitsu,promoteur,entraîneur,ceinture,combattant,bagarre
 
-=== AÇIKLAMA (Description) (3861/4000) ===
+=== AÇIKLAMA (Description) (3813/4000) ===
 Un simulateur de carrière MMA, de la rue à la ceinture UCC ! Dans YOL, tu prépares ton camp, choisis tes adversaires, négocies tes contrats et chaque choix façonne ta carrière. Pars de zéro et deviens une légende.
 
 NOUVEAU
-• Nouvelle création de personnage, nouveau menu et combattants plus nets
+• MODE 3D : joue tes combats en cage en 3D avec une caméra qui suit l'action
+• Sol en 3D : choisis ta soumission comme une carte, serre la clé de bras et fais-le taper
+• Arène en ligne : affronte les combattants d'autres joueurs, grimpe les ligues, gagne des récompenses hebdo
 • Boutique géante : plus de 1 200 articles, maisons, voitures, bateaux et expériences
-• Cartes de difficulté : Une seule vie et 6 autres cartes
-• Ligue des salles : une ligue par équipes avec ta salle
-• Annonce le résultat en conférence et choisis ta célébration
-• Nouveaux événements : offres louches, défis de sponsors, sauver la salle
 • Mode Manager : gère des combattants, négocie et gagnez la ceinture ensemble
 • Mode Promoteur : fonde ta propre organisation et compose la carte
 • 4 ligues de sports de combat : boxe, muay thai, grappling et lutte, en direct sur le ring aussi

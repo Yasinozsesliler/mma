@@ -4,26 +4,23 @@ Gizlilik politikası: https://mma-five-psi.vercel.app/gizlilik.html · Destek: h
 === AD (Name) (24/30) ===
 YOL: Juego de Peleas MMA
 
-=== ALT BAŞLIK (Subtitle) (28/30) ===
-Boxeo, lucha libre y mánager
+=== ALT BAŞLIK (Subtitle) (25/30) ===
+Boxeo 3D, lucha y mánager
 
-=== TANITIM METNİ (Promotional Text) (126/170) ===
-Tu carrera de MMA de la calle al cinturón UCC. Nuevo: Liga de Gimnasios, cartas de dificultad y una tienda de 1.200 artículos.
+=== TANITIM METNİ (Promotional Text) (159/170) ===
+NUEVO: ¡MODO 3D! Pelea en la jaula en 3D, elige tu finalización como carta en el suelo y aprieta. Sube en la Arena online contra luchadores de otros jugadores.
 
 === ANAHTAR KELİMELER (Keywords) (100/100) ===
 fight,martial,arts,sports,strategy,legend,street,boxer,story,pelea,box,luchador,campeón,nocaut,jaula
 
-=== AÇIKLAMA (Description) (3924/4000) ===
+=== AÇIKLAMA (Description) (3786/4000) ===
 ¡Un simulador de carrera MMA de la calle al cinturón de la UCC! En YOL preparas tu campamento, eliges rivales, negocias contratos y cada decisión moldea tu carrera. Empieza desde cero y conviértete en leyenda.
 
 NOVEDADES
-• Nueva creación de personaje, nuevo menú principal y luchadores más nítidos
+• MODO 3D: juega tus peleas en la jaula en 3D con una cámara que sigue la acción
+• Suelo en 3D: elige tu finalización como carta, aprieta la palanca y haz que se rinda
+• Arena online: pelea contra luchadores de otros jugadores, sube de liga y gana premios semanales
 • Tienda enorme: más de 1.200 artículos, casas, coches, barcos y experiencias
-• Cartas de dificultad: Una sola vida y 6 cartas más
-• Liga de Gimnasios: una liga por equipos con tu gimnasio
-• Predice el resultado en la rueda de prensa y elige tu celebración
-• Nuevos eventos: ofertas turbias, retos de patrocinadores, salva el gimnasio
-• Modo Mánager: dirige luchadores, negocia y ganad el cinturón juntos
 • Modo Promotor: crea tu propia promotora y arma la cartelera
 • 4 ligas de deportes de combate: boxeo, muay thai, grappling y lucha, también en vivo en el ring
 
