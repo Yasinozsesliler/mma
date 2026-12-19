@@ -13882,4 +13882,8 @@ export const JA: Record<string, string> = {
   "TELEFON ÇALIYOR": "電話が鳴っている",
   "EFSANE MERKEZİ": "レジェンドハブ",
   "Biten kariyerlerin dünya sıralaması": "完了キャリアの世界ランキング",
+  "3D bu cihazda açılamadı": "この端末では3Dを開始できませんでした",
+  "Maçın 2D'de devam edecek.": "試合は2Dで続行します。",
+  "2D'de devam et": "2Dで続ける",
+  "3D'yi kapat": "3Dをオフにする",
 };

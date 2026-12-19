@@ -13740,4 +13740,8 @@ export const PT: Record<string, string> = {
   "TELEFON ÇALIYOR": "TELEFONE TOCANDO",
   "EFSANE MERKEZİ": "CENTRAL DA LENDA",
   "Biten kariyerlerin dünya sıralaması": "Ranking mundial das carreiras encerradas",
+  "3D bu cihazda açılamadı": "O 3D não pôde iniciar neste aparelho",
+  "Maçın 2D'de devam edecek.": "Sua luta continuará em 2D.",
+  "2D'de devam et": "Continuar em 2D",
+  "3D'yi kapat": "Desativar 3D",
 };

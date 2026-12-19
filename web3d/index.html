@@ -264,6 +264,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <script>
 // Oyun içinde (WebView) çalışırken: window.YOL_CFG = {mod, raunt, a: {ad, st, o}, b: {ad, st, o}}. Tarayıcıda prototip olarak açılır.
 window.CFG = window.YOL_CFG || null;
+// Oyuna "hazır" haberi (bir kez). Yükleme takılsa bile 15 sn sonra gönderilir; açılışta betik hatası olursa oyun 2D'ye döner.
+let rnSent = false;
+const rnPost = (o) => { try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify(o)); } catch {} };
+function rnReady() { if (rnSent) return; rnSent = true; rnPost({type: 'hazir'}); }
+window.addEventListener('error', (e) => { if (!rnSent) rnPost({type: 'hata', m: String((e && e.message) || e).slice(0, 160)}); });
+window.addEventListener('unhandledrejection', (e) => { if (!rnSent) rnPost({type: 'hata', m: String((e && e.reason && e.reason.message) || e.reason).slice(0, 160)}); });
 if (window.CFG) document.documentElement.classList.add('embed');
 </script>
 <script type="module">
@@ -307,7 +313,9 @@ const QSET = {
 const QK = new URLSearchParams(location.search).get('q') || (window.CFG && window.CFG.kalite) || 'oto';
 let QA = null; try { QA = localStorage.getItem('yol3d_qa'); } catch {}
 const weakDev = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) < 4;
-let QN = QSET[QK] ? QK : QSET[QA] ? QA : (weakDev && !/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'dusuk' : 'orta');
+// Android: ilk açılışta düşük (gölge/fiziksel malzeme derlemesi orta seviye telefonlarda donma yapıyordu); yalnız 8 GB+ cihazlar orta
+const isAndroid = /Android/i.test(navigator.userAgent);
+let QN = QSET[QK] ? QK : QSET[QA] ? QA : isAndroid ? ((navigator.deviceMemory || 4) >= 8 && (navigator.hardwareConcurrency || 4) >= 8 ? 'orta' : 'dusuk') : (weakDev && !/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'dusuk' : 'orta');
 const Q = Object.assign({}, QSET[QN]);
 const R = new THREE.WebGLRenderer({canvas: cv, antialias: Q.aa, powerPreference: Q.fps < 60 ? 'low-power' : 'default'});
 R.setPixelRatio(Math.min(devicePixelRatio, Q.pr));
@@ -2936,7 +2944,7 @@ startBtn.addEventListener('click', async () => {
   document.getElementById('start').hidden = true; reset();
 });
 document.getElementById('again').addEventListener('click', () => { if (window.CFG) { try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({type: 'kapat'})); } catch {} return; } reset(); });
-if (window.CFG) { const up = (t) => { const w = t.trim().split(/\s+/); return (t.length > 9 && w.length > 1 ? w[w.length - 1] : t).toLocaleUpperCase('tr'); }; const bs = document.querySelectorAll('.hud .sd .in b'); if (bs[0]) bs[0].textContent = up(NM.a); if (bs[1]) bs[1].textContent = up(NM.b); document.querySelectorAll('#dfA .nm, #dfB .nm').forEach((e, i) => { e.textContent = up(i ? NM.b : NM.a); }); glbP.then(() => { try { R.compile(scene, cam); } catch {} requestAnimationFrame(() => requestAnimationFrame(() => { try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({type: 'hazir'})); } catch {} })); }); }
+if (window.CFG) { const up = (t) => { const w = t.trim().split(/\s+/); return (t.length > 9 && w.length > 1 ? w[w.length - 1] : t).toLocaleUpperCase('tr'); }; const bs = document.querySelectorAll('.hud .sd .in b'); if (bs[0]) bs[0].textContent = up(NM.a); if (bs[1]) bs[1].textContent = up(NM.b); document.querySelectorAll('#dfA .nm, #dfB .nm').forEach((e, i) => { e.textContent = up(i ? NM.b : NM.a); }); glbP.then(() => (R.compileAsync ? R.compileAsync(scene, cam) : R.compile(scene, cam))).catch(() => {}).finally(() => requestAnimationFrame(() => requestAnimationFrame(rnReady))); setTimeout(rnReady, 15000); }
 
 // ---------- Döngü ----------
 function size() {

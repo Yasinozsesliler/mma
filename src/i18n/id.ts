@@ -13465,4 +13465,8 @@ export const ID: Record<string, string> = {
   "TELEFON ÇALIYOR": "TELEPON BERDERING",
   "EFSANE MERKEZİ": "PUSAT LEGENDA",
   "Biten kariyerlerin dünya sıralaması": "Peringkat dunia karier yang selesai",
+  "3D bu cihazda açılamadı": "3D tidak bisa dimulai di perangkat ini",
+  "Maçın 2D'de devam edecek.": "Laga akan berlanjut dalam 2D.",
+  "2D'de devam et": "Lanjut dalam 2D",
+  "3D'yi kapat": "Matikan 3D",
 };

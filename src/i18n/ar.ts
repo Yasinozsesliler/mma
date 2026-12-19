@@ -13882,4 +13882,8 @@ export const AR: Record<string, string> = {
   "TELEFON ÇALIYOR": "الهاتف يرن",
   "EFSANE MERKEZİ": "مركز الأسطورة",
   "Biten kariyerlerin dünya sıralaması": "الترتيب العالمي للمسيرات المنتهية",
+  "3D bu cihazda açılamadı": "تعذّر تشغيل 3D على هذا الجهاز",
+  "Maçın 2D'de devam edecek.": "سيستمر نزالك بوضع 2D.",
+  "2D'de devam et": "تابع بوضع 2D",
+  "3D'yi kapat": "إيقاف 3D",
 };

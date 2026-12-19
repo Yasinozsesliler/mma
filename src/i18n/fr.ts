@@ -13747,4 +13747,8 @@ export const FR: Record<string, string> = {
   "TELEFON ÇALIYOR": "LE TÉLÉPHONE SONNE",
   "EFSANE MERKEZİ": "ESPACE LÉGENDE",
   "Biten kariyerlerin dünya sıralaması": "Classement mondial des carrières terminées",
+  "3D bu cihazda açılamadı": "La 3D n'a pas pu démarrer sur cet appareil",
+  "Maçın 2D'de devam edecek.": "Ton combat continuera en 2D.",
+  "2D'de devam et": "Continuer en 2D",
+  "3D'yi kapat": "Désactiver la 3D",
 };

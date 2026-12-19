@@ -13464,4 +13464,8 @@ export const IT: Record<string, string> = {
   "TELEFON ÇALIYOR": "SQUILLA IL TELEFONO",
   "EFSANE MERKEZİ": "CENTRO LEGGENDA",
   "Biten kariyerlerin dünya sıralaması": "Classifica mondiale delle carriere concluse",
+  "3D bu cihazda açılamadı": "Il 3D non si è avviato su questo dispositivo",
+  "Maçın 2D'de devam edecek.": "L'incontro continuerà in 2D.",
+  "2D'de devam et": "Continua in 2D",
+  "3D'yi kapat": "Disattiva il 3D",
 };
