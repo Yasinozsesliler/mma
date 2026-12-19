@@ -14,6 +14,7 @@ import { AdOffer } from './AdOffer';
 import { PostFightPitch } from './PremiumCard';
 import { NightResults } from './FightNight';
 import { Fold } from './Fold';
+import { ArenaPostFight } from './ArenaCall';
 import { CoachTip } from './CoachTip';
 import { winCard } from '../share/build';
 import { ShareButton } from '../share/ShareButton';
@@ -240,6 +241,8 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
         <AdOffer yer="kese_x2" icon="cash-plus" title={L("Keseni ikiye katla")} desc={L("Kısa bir reklam izle, bu maçın ücreti bir kez daha: +{0}", [money(winBonusAmount(s))])} onReward={() => act((x) => void claimWinBonus(x))} />
       ) : null}
       {ps.galibiyetPrimi ? <Text style={pf.shootDone}>{L("💰 Kese ikiye katlandı: +{0}", [money(ps.galibiyetPrimi)])}</Text> : null}
+
+      <ArenaPostFight s={s} />
 
       {extraN ? (
         <Fold title={L("EK FIRSATLAR")} icon="gift-outline" badge={String(extraN)}>

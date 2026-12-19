@@ -12,6 +12,7 @@ import { getPref, setPref } from './prefs';
 import { grantTickets } from './arenaTickets';
 import { cleanName, eloDelta, isoWeek, leagueOf, START_PUAN, weekPoints } from './arenaCore';
 import { isBot, sparringBots } from './arenaBots';
+import { getLocales } from 'expo-localization';
 
 export * from './arenaCore';
 
@@ -156,9 +157,10 @@ async function writePlayer(uid: string, doc: Record<string, unknown>, opts: { cr
   try {
     await commit([setW(PLAYERS, uid, doc, opts)]);
   } catch (e) {
-    if (!('kit' in doc) || !(e instanceof ArenaError) || e.code !== 'PERMISSION_DENIED') throw e;
+    const NEW = ['kit', 'ulke', 'tk', 'tc'];
+    if (!NEW.some((k) => k in doc) || !(e instanceof ArenaError) || e.code !== 'PERMISSION_DENIED') throw e;
     const rest = { ...doc };
-    delete rest.kit;
+    for (const k of NEW) delete rest[k];
     await commit([setW(PLAYERS, uid, rest, opts)]);
   }
 }
@@ -197,7 +199,7 @@ const randomId = () => Array.from({ length: 20 }, () => 'abcdefghijklmnopqrstuvw
 
 // ---------- Kayıtlar ----------
 
-export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; /** Öne çıkarma bitişi (ms) */ vit?: number; /** YOL Kulüp üyesi (Onaylı Dövüşçü işareti) */ k?: boolean; /** Kuşandığı şort ve eldiven (kozmetik kimlikleri) */ kit?: { sort?: string; eldiven?: string } };
+export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; /** Ülke kodu (ülke ligi) */ ulke?: string; /** Takım kodu (takım ligi) */ tk?: string; /** Turnuva şampiyonluğu haftası */ tc?: string; /** Öne çıkarma bitişi (ms) */ vit?: number; /** YOL Kulüp üyesi (Onaylı Dövüşçü işareti) */ k?: boolean; /** Kuşandığı şort ve eldiven (kozmetik kimlikleri) */ kit?: { sort?: string; eldiven?: string } };
 type Doc = Record<string, unknown>;
 
 /** Sunucudaki kayıt → doğrulanmış dövüşçü (Hayalet kodunun süzgecinden geçer; bozuk kayıt oyunu bozamaz). */
@@ -214,7 +216,8 @@ function toPlayer(uid: string, d: Doc): ArenaPlayer | null {
     const kr = d.kit && typeof d.kit === 'object' ? (d.kit as Record<string, unknown>) : null;
     const id = (v: unknown) => (typeof v === 'string' && v.length <= 40 ? v : undefined);
     const kit = kr ? { sort: id(kr.sort), eldiven: id(kr.eldiven) } : undefined;
-    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp), vit: typeof d.vit === 'number' ? d.vit : undefined, k: d.k === true, ...(kit && (kit.sort || kit.eldiven) ? { kit } : {}) };
+    const sx = (v: unknown, max: number) => (typeof v === 'string' && v.length <= max && v ? v : undefined);
+    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp), ulke: sx(d.ulke, 3), tk: sx(d.tk, 8), tc: sx(d.tc, 10), vit: typeof d.vit === 'number' ? d.vit : undefined, k: d.k === true, ...(kit && (kit.sort || kit.eldiven) ? { kit } : {}) };
   } catch {
     return null;
   }
@@ -276,7 +279,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
     const old = await getDoc(PLAYERS, uid);
     const hafta = isoWeek();
     if (!old) {
-      const doc = { ...snapshot(f), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1, ...(clubActive() ? { k: true } : {}) };
+      const doc = { ...snapshot(f), ...(myCountry() ? { ulke: myCountry() } : {}), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1, ...(clubActive() ? { k: true } : {}) };
       await writePlayer(uid, doc, { create: true });
       saveLocal({ key: f.key, bekleyen: 0, bekleyenM: 0, son: Date.now() });
       track('arena_join');
@@ -312,6 +315,9 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
       rnd: typeof old.rnd === 'number' ? old.rnd : Math.random() + 1e-9,
       ...(typeof old.vit === 'number' ? { vit: old.vit } : {}),
       ...(clubActive() ? { k: true } : {}),
+      ...(myCountry() ? { ulke: myCountry() } : {}),
+      ...(typeof old.tk === 'string' ? { tk: old.tk } : {}),
+      ...(typeof old.tc === 'string' ? { tc: old.tc } : {}),
       v: 1,
     };
     await gap();
@@ -761,4 +767,180 @@ export async function deleteKlip(id: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+
+// ---------- Online modlar: aktif oyuncu, arkadaşla dövüş, ülke ligi, takım ligi, haftalık turnuva ----------
+
+/** Cihazın bölgesi (ülke ligi için, ör. TR). */
+export function myCountry(): string | undefined {
+  try {
+    const r = getLocales()[0]?.regionCode;
+    return r && /^[A-Z]{2}$/.test(r) ? r : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+let activeCache: { t: number; n: number } | null = null;
+/** Bu hafta Arena'da dövüşen oyuncu sayısı (10 dk önbellek). */
+export async function activeThisWeek(): Promise<number | null> {
+  if (activeCache && Date.now() - activeCache.t < 600_000) return activeCache.n;
+  try {
+    const n = await count(PLAYERS, [['hafta', 'EQUAL', isoWeek()]]);
+    activeCache = { t: Date.now(), n };
+    return n;
+  } catch {
+    return activeCache?.n ?? null;
+  }
+}
+
+/** Arkadaşla dövüş: arkadaşının 6 haneli davet koduyla onun Arena dövüşçüsü. */
+export async function playerByCode(raw: string): Promise<ArenaPlayer | 'yok' | 'kendi' | null> {
+  const kod = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (kod.length !== 6) return 'yok';
+  try {
+    const me = await arenaUid();
+    const d = await getDoc(INV, kod);
+    const uid = d && typeof d.uid === 'string' ? d.uid : '';
+    if (!uid) return 'yok';
+    if (uid === me) return 'kendi';
+    return (await getPlayer(uid)) ?? 'yok';
+  } catch {
+    return null;
+  }
+}
+
+/** Bu haftanın aktif oyuncuları (lig tabloları için, en çok 500). */
+async function weekPlayers(): Promise<ArenaPlayer[]> {
+  const docs = await query(PLAYERS, [['hafta', 'EQUAL', isoWeek()]], ['hp', 'DESCENDING'], 500);
+  return docs.map((d) => toPlayer(d.id, d.data)).filter((x): x is ArenaPlayer => !!x);
+}
+
+export type GroupRow = { id: string; ad: string; hp: number; n: number };
+/** Ülke ligi: bu haftaki sezon puanları ülkelere göre toplanır. */
+export async function countryTable(): Promise<GroupRow[]> {
+  try {
+    const m = new Map<string, GroupRow>();
+    for (const p of await weekPlayers()) {
+      if (!p.ulke) continue;
+      const r = m.get(p.ulke) ?? { id: p.ulke, ad: p.ulke, hp: 0, n: 0 };
+      r.hp += p.hp;
+      r.n++;
+      m.set(p.ulke, r);
+    }
+    return [...m.values()].sort((a, b) => b.hp - a.hp);
+  } catch {
+    return [];
+  }
+}
+
+// Takım ligi: takım kodu `arena_takim/{kod}` (ad, kurucu); üyelik oyuncu kaydındaki `tk` alanı. En çok 5 üye.
+const TEAM = 'arena_takim';
+export const TEAM_MAX = 5;
+export type Team = { kod: string; ad: string; u: string };
+export async function getTeam(kod: string): Promise<Team | null> {
+  try {
+    const d = await getDoc(TEAM, kod);
+    return d && typeof d.ad === 'string' ? { kod, ad: cleanName(d.ad.slice(0, 24)), u: String(d.u ?? '') } : null;
+  } catch {
+    return null;
+  }
+}
+export async function teamMembers(kod: string): Promise<ArenaPlayer[]> {
+  try {
+    const docs = await query(PLAYERS, [['tk', 'EQUAL', kod]], undefined, 20);
+    return docs.map((d) => toPlayer(d.id, d.data)).filter((x): x is ArenaPlayer => !!x);
+  } catch {
+    return [];
+  }
+}
+/** Takım tablosu: takımların bu haftaki sezon puanı toplamı. */
+export async function teamTable(): Promise<GroupRow[]> {
+  try {
+    const m = new Map<string, GroupRow>();
+    for (const p of await weekPlayers()) {
+      if (!p.tk) continue;
+      const r = m.get(p.tk) ?? { id: p.tk, ad: p.tk, hp: 0, n: 0 };
+      r.hp += p.hp;
+      r.n++;
+      m.set(p.tk, r);
+    }
+    const rows = [...m.values()].sort((a, b) => b.hp - a.hp).slice(0, 20);
+    await Promise.all(rows.map(async (r) => { const t = await getTeam(r.id); if (t) r.ad = t.ad; }));
+    return rows;
+  } catch {
+    return [];
+  }
+}
+async function setMyField(me: ArenaPlayer, field: 'tk' | 'tc', value: string | null): Promise<boolean> {
+  const uid = await arenaUid();
+  if (!uid || uid !== me.uid) return false;
+  try {
+    await gap();
+    await commit([setW(PLAYERS, uid, value ? { [field]: value } : {}, { mask: [field] })]);
+    wrote();
+    return true;
+  } catch (e) {
+    track('arena_err', { yer: field, kod: errCode(e) });
+    return false;
+  }
+}
+/** Takım kur: 6 haneli kod üretir, takımı açar ve seni üye yapar. */
+export async function createTeam(me: ArenaPlayer, ad: string): Promise<Team | null> {
+  const uid = await arenaUid();
+  if (!uid) return null;
+  const name = cleanName(ad.trim().slice(0, 24));
+  if (name.length < 3) return null;
+  for (let i = 0; i < 4; i++) {
+    const kod = Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+    try {
+      await commit([setW(TEAM, kod, { ad: name, u: uid }, { create: true })]);
+      if (!(await setMyField(me, 'tk', kod))) return null;
+      track('arena_team', { islem: 'kur' });
+      return { kod, ad: name, u: uid };
+    } catch (e) {
+      if (!(e instanceof ArenaError) || e.code === 'PERMISSION_DENIED') return null;
+    }
+  }
+  return null;
+}
+/** Takıma katıl (kodla). */
+export async function joinTeam(me: ArenaPlayer, raw: string): Promise<Team | 'yok' | 'dolu' | null> {
+  const kod = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const t = kod.length === 6 ? await getTeam(kod) : null;
+  if (!t) return 'yok';
+  if ((await teamMembers(kod)).filter((p) => p.uid !== me.uid).length >= TEAM_MAX) return 'dolu';
+  if (!(await setMyField(me, 'tk', kod))) return null;
+  track('arena_team', { islem: 'katil' });
+  return t;
+}
+export const leaveTeam = (me: ArenaPlayer) => setMyField(me, 'tk', null);
+/** Turnuva şampiyonluğunu kaydına yazar (haftanın şampiyonları listesi). */
+export const markChampion = (me: ArenaPlayer) => setMyField(me, 'tc', isoWeek());
+/** Bu haftanın turnuva şampiyonları. */
+export async function weekChampions(n = 10): Promise<ArenaPlayer[]> {
+  try {
+    const docs = await query(PLAYERS, [['tc', 'EQUAL', isoWeek()]], undefined, n);
+    return docs.map((d) => toPlayer(d.id, d.data)).filter((x): x is ArenaPlayer => !!x);
+  } catch {
+    return [];
+  }
+}
+/** Turnuva kurası: puanı yakın 7 rakip (az oyuncu varsa sparring dövüşçüleriyle tamamlanır). */
+export async function tournamentField(me: ArenaPlayer): Promise<ArenaPlayer[]> {
+  const pool = new Map<string, ArenaPlayer>();
+  try {
+    for (const op of ['GREATER_THAN_OR_EQUAL', 'LESS_THAN_OR_EQUAL'] as const) {
+      const docs = await query(PLAYERS, [['puan', op, me.puan]], ['puan', op === 'GREATER_THAN_OR_EQUAL' ? 'ASCENDING' : 'DESCENDING'], 12);
+      for (const d of docs) {
+        if (d.id === me.uid) continue;
+        const p = toPlayer(d.id, d.data);
+        if (p && !!p.f.kadin === !!me.f.kadin) pool.set(p.uid, p);
+      }
+    }
+  } catch {}
+  const list = [...pool.values()].sort(() => Math.random() - 0.5).slice(0, 7);
+  if (list.length < 7) for (const b of sparringBots(me, 7 - list.length)) list.push(b);
+  return list.slice(0, 7);
 }

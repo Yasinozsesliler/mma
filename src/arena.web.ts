@@ -2,7 +2,7 @@
 import type { DreamFighter } from './engine/dreamFight';
 export * from './arenaCore';
 
-export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; vit?: number; k?: boolean; kit?: { sort?: string; eldiven?: string } };
+export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; vit?: number; k?: boolean; kit?: { sort?: string; eldiven?: string }; ulke?: string; tk?: string; tc?: string };
 export type Defense = { id: string; rakip: string; kazandin: boolean; p: number; uid: string };
 export const arenaSupported = () => false;
 export const arenaUid = async (): Promise<string | null> => null;
@@ -38,3 +38,21 @@ export const followUser = async (_h: string, _on: boolean) => false;
 export const followerCount = async (_h: string) => 0;
 export const reportKlip = async (_id: string) => undefined;
 export const deleteKlip = async (_id: string) => false;
+
+// Online modlar (web'de kapalı)
+export const myCountry = (): string | undefined => undefined;
+export const activeThisWeek = async (): Promise<number | null> => null;
+export const playerByCode = async (_raw: string): Promise<ArenaPlayer | 'yok' | 'kendi' | null> => null;
+export type GroupRow = { id: string; ad: string; hp: number; n: number };
+export const countryTable = async (): Promise<GroupRow[]> => [];
+export const TEAM_MAX = 5;
+export type Team = { kod: string; ad: string; u: string };
+export const getTeam = async (_kod: string): Promise<Team | null> => null;
+export const teamMembers = async (_kod: string): Promise<ArenaPlayer[]> => [];
+export const teamTable = async (): Promise<GroupRow[]> => [];
+export const createTeam = async (_me: ArenaPlayer, _ad: string): Promise<Team | null> => null;
+export const joinTeam = async (_me: ArenaPlayer, _raw: string): Promise<Team | 'yok' | 'dolu' | null> => null;
+export const leaveTeam = async (_me: ArenaPlayer) => false;
+export const markChampion = async (_me: ArenaPlayer) => false;
+export const weekChampions = async (_n?: number): Promise<ArenaPlayer[]> => [];
+export const tournamentField = async (_me: ArenaPlayer): Promise<ArenaPlayer[]> => [];

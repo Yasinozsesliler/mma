@@ -42,6 +42,7 @@ import type { Appearance, Background, GameState } from '../engine/types';
 import { Button, Card, Icon, Logo, Pill, Screen, Section, SLANT, upName, type IconName } from './components';
 import { useOfflineStatus } from './offline';
 import { NewMenuTop, type ModeCard } from './NewMenu';
+import { ArenaStrip } from './ArenaCall';
 import { useLook } from '../lookPref';
 import { C, F, R } from './theme';
 
@@ -413,6 +414,7 @@ export function MenuScreen({
           modes={modes}
         />
       ) : null}
+      {yeni ? <ArenaStrip onPress={onArena} /> : null}
       {/* Sahne: spot ışıkları altında logo; ayarlar sağ üstte */}
       {yeni ? null : <View style={ms.hero}>
         <LinearGradient colors={['#4a0d16', '#1a070b', '#0a0b0e']} style={StyleSheet.absoluteFill} />

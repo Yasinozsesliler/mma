@@ -12,7 +12,7 @@ service cloud.firestore {
     }
     function okName(v) { return v is string && v.size() <= 24; }
     function okPlayer(d) {
-      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit', 'k', 'kit'])
+      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit', 'k', 'kit', 'ulke', 'tk', 'tc'])
         && okName(d.ad) && okName(d.soyad) && okName(d.lakap)
         && okStats(d.stats)
         && d.puan is int && d.puan >= 0 && d.puan <= 4000
@@ -23,6 +23,10 @@ service cloud.firestore {
         && (!('kit' in d) || (d.kit is map && d.kit.keys().hasOnly(['sort', 'eldiven'])
             && (!('sort' in d.kit) || (d.kit.sort is string && d.kit.sort.size() <= 40))
             && (!('eldiven' in d.kit) || (d.kit.eldiven is string && d.kit.eldiven.size() <= 40))))
+        // ülke ligi (ISO bölge kodu), takım kodu, turnuva şampiyonluğu haftası
+        && (!('ulke' in d) || (d.ulke is string && d.ulke.size() <= 3))
+        && (!('tk' in d) || (d.tk is string && d.tk.size() <= 8))
+        && (!('tc' in d) || (d.tc is string && d.tc.size() <= 10))
         && d.upd == request.time;
     }
 
@@ -38,6 +42,13 @@ service cloud.firestore {
         && request.time > resource.data.upd + duration.value(15, 's')
         && (request.resource.data.hafta != resource.data.hafta ? request.resource.data.hp <= 6 : request.resource.data.hp <= resource.data.hp + 6);
       allow delete: if signed() && request.auth.uid == uid;
+    }
+
+    // Takım ligi: 6 haneli takım kodu → ad ve kurucu. Bir kez açılır, değiştirilemez; üyelik oyuncu kaydındaki tk alanı.
+    match /arena_takim/{kod} {
+      allow read: if signed();
+      allow create: if signed() && kod.size() == 6 && request.resource.data.keys().hasOnly(['ad', 'u'])
+        && request.resource.data.u == request.auth.uid && okName(request.resource.data.ad) && request.resource.data.ad.size() >= 3;
     }
 
     // Arkadaşını davet et: 6 haneli kod → sahibi. Kod bir kez açılır, değiştirilemez.

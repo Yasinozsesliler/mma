@@ -32,6 +32,8 @@ import { FighterAvatar } from './FighterAvatar';
 import { FightScreen } from './FightScreen';
 import { PlanPicker } from './PlanPicker';
 import { ArenaResult, recordArenaResult, type ArenaStats } from './ArenaResult';
+import { ArenaModes, FighterProfile, TourneyBracket } from './ArenaOnline';
+import { applyTourney, enterTourney, loadTourney, type Tourney, type TourneyEvent } from '../arenaTourney';
 import { C, F } from './theme';
 
 /** Rakibin kozmetiği yoksa ya da eksikse kalan kısım mavi köşe rengi */
@@ -40,6 +42,7 @@ const OPP_BASE = { shorts: '#1f4fbf', trim: '#ffffff', glove: '#1740a8' };
 type Sonuc = 'G' | 'M' | 'B';
 /** Başlayıp bitmeyen maç: uygulama ortada kapatılırsa bir sonraki girişte mağlubiyet sayılır (kaybederken çıkmak işe yaramasın). */
 const OPEN = 'yol_arena_acik';
+const OPEN_T = 'yol_arena_turnuva_acik';
 
 
 function left(ms: number) {
@@ -67,7 +70,13 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const [tab, setTab] = useState<'lobi' | 'sira'>('lobi');
   const [rank, setRank] = useState<number | null>(null);
   /** mac: normal (bilet + puan) · rovans: reklamla biletsiz, puanlı · deneme: reklamla, puan değişmez */
-  const [mode, setMode] = useState<'mac' | 'rovans' | 'deneme'>('mac');
+  const [mode, setMode] = useState<'mac' | 'rovans' | 'deneme' | 'dostluk' | 'turnuva'>('mac');
+  /** Puan ve sıralamayı etkilemeyen maçlar */
+  const puansiz = mode === 'deneme' || mode === 'dostluk' || mode === 'turnuva';
+  const [profil, setProfil] = useState<ArenaPlayer | null>(null);
+  const [tourney, setTourney] = useState<Tourney | null>(() => loadTourney());
+  const [agac, setAgac] = useState(false);
+  const [tEv, setTEv] = useState<TourneyEvent | null>(null);
   const gRef = useRef<GameState | null>(null);
   const t = useTickets();
   const [now] = useState(() => Date.now());
@@ -117,6 +126,12 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
           setMsg(L("Yarım bırakılan maç mağlubiyet sayıldı ({0} puan).", [x.delta]));
         }
       } catch {}
+    }
+    if (getPref(OPEN_T)) {
+      setPref(OPEN_T, '');
+      applyTourney(cur, 'M');
+      setTourney(loadTourney());
+      setMsg(L("Yarım bırakılan turnuva maçı mağlubiyet sayıldı."));
     }
     setMe(cur);
     setSavunmalar(r.savunmalar);
@@ -182,9 +197,15 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       noteArenaFight();
       gRef.current = null;
       setGame(null);
-      setSon({ sonuc, yontem: r.yontem, raunt: r.raunt, delta: mode === 'deneme' ? 0 : null });
-      if (mode === 'deneme') {
-        track('arena_trial_end', { sonuc });
+      setSon({ sonuc, yontem: r.yontem, raunt: r.raunt, delta: puansiz ? 0 : null });
+      if (mode === 'turnuva' && me) {
+        setPref(OPEN_T, '');
+        setTEv(applyTourney(me, sonuc));
+        setTourney(loadTourney());
+        return;
+      }
+      if (puansiz) {
+        track(mode === 'dostluk' ? 'arena_friend_end' : 'arena_trial_end', { sonuc });
         return;
       }
       if (me && rakip)
@@ -207,13 +228,50 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
 
   /** Sonuç ekranından çıkış: sırası geldiyse önce geçiş reklamı. */
   const leaveResult = async (again: boolean) => {
+    const m = mode;
     await maybeArenaInterstitial();
     setSon(null);
     setOzet(null);
+    setTEv(null);
+    if (again && m === 'dostluk') return; // aynı arkadaşa tekrar: plan ekranı
     setRakip(null);
     setRakipler(null);
     setMode('mac');
+    if (m === 'turnuva') return setAgac(true);
     if (again) void search();
+  };
+
+  const openTourney = async () => {
+    if (!me) return;
+    if (!tourney) {
+      setBusy(true);
+      setMsg('');
+      const r = await enterTourney(me);
+      setBusy(false);
+      if (r === 'bilet') {
+        maybeOfferClub('arena_bilet_bitti');
+        return setMsg(L("Turnuvaya girmek için 1 bilet gerekiyor."));
+      }
+      if (!r) return setMsg(L("Turnuva şu an kurulamadı. Biraz sonra tekrar dene."));
+      setTourney(r);
+    }
+    setAgac(true);
+  };
+  const fightTourney = () => {
+    const tt = loadTourney();
+    const i = tt && tt.durum === 'devam' ? (tt.tur === 0 ? 0 : tt.tur === 1 ? tt.q[0] : tt.sf) : null;
+    if (!tt || i == null) return;
+    setAgac(false);
+    setMsg('');
+    setMode('turnuva');
+    setRakip(tt.r[i]);
+  };
+  const friendFight = (p: ArenaPlayer) => {
+    if (me && !!p.f.kadin !== !!me.f.kadin) return setMsg(L("Arkadaşınla dövüşmek için aynı kategoride (erkek/kadın) dövüşçüler gerekiyor."));
+    setMsg('');
+    setMode('dostluk');
+    setRakip(p);
+    track('arena_friend_start');
   };
 
   /** Ödüllü reklamla açılan maçlar: rövanş (biletsiz, puanlı) ve haftanın şampiyonuna deneme (puansız). */
@@ -237,7 +295,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       maybeOfferClub('arena_bilet_bitti');
       return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
     }
-    if (mode !== 'deneme') setPref(OPEN, JSON.stringify(rakip));
+    if (!puansiz) setPref(OPEN, JSON.stringify(rakip));
+    if (mode === 'turnuva') setPref(OPEN_T, '1');
     prepareArenaInterstitial();
     track('arena_fight_start', { plan });
     setOppKit(kitFromIds(rakip.kit, OPP_BASE) as Kit | null);
@@ -263,7 +322,10 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
         yontem={son.yontem}
         raunt={son.raunt}
         delta={son.delta}
-        deneme={mode === 'deneme'}
+        deneme={puansiz}
+        etiket={mode === 'dostluk' ? L("Dostluk maçı · puan değişmedi") : mode === 'turnuva' ? L("Turnuva maçı · Arena puanın değişmez") : undefined}
+        againLabel={mode === 'dostluk' ? L("Tekrar dövüş") : mode === 'turnuva' ? L("Turnuva ağacı") : undefined}
+        extra={mode === 'turnuva' && tEv ? <TourneyBanner ev={tEv} /> : null}
         st={ozet?.st ?? null}
         rankOnce={ozet?.rankOnce ?? null}
         rankSonra={son.delta == null ? null : rank}
@@ -273,11 +335,15 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
         msg={msg}
         onAgain={() => void leaveResult(true)}
         onBack={() => void leaveResult(false)}
-        onRematch={() => {
-          setSon(null);
-          setOzet(null);
-          void openSpecial('rovans', r0);
-        }}
+        onRematch={
+          puansiz
+            ? undefined
+            : () => {
+                setSon(null);
+                setOzet(null);
+                void openSpecial('rovans', r0);
+              }
+        }
       />
     );
   }
@@ -285,9 +351,20 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   // Plan seçimi
   if (rakip && ben)
     return (
-      <Screen footer={<Button label={L("Geri")} icon="arrow-left" tone="ghost" onPress={() => { setRakip(null); setMode('mac'); }} />}>
-        {mode !== 'mac' ? <Text style={st.modeTag}>{mode === 'rovans' ? L("🔁 RÖVANŞ · BİLETSİZ") : L("🧪 DENEME MAÇI · PUAN DEĞİŞMEZ")}</Text> : null}
-        {me ? <VersusBanner ben={ben} me={me} r={rakip} /> : null}
+      <Screen footer={<Button label={L("Geri")} icon="arrow-left" tone="ghost" onPress={() => { const m = mode; setRakip(null); setMode('mac'); if (m === 'turnuva') setAgac(true); }} />}>
+        {mode !== 'mac' ? (
+          <Text style={st.modeTag}>
+            {mode === 'rovans'
+              ? L("🔁 RÖVANŞ · BİLETSİZ")
+              : mode === 'dostluk'
+                ? L("🤝 DOSTLUK MAÇI · BİLETSİZ · PUAN DEĞİŞMEZ")
+                : mode === 'turnuva'
+                  ? [L("🏆 TURNUVA · ÇEYREK FİNAL"), L("🏆 TURNUVA · YARI FİNAL"), L("🏆 TURNUVA · FİNAL")][tourney?.tur ?? 0] ?? ''
+                  : L("🧪 DENEME MAÇI · PUAN DEĞİŞMEZ")}
+          </Text>
+        ) : null}
+        {me ? <Pressable onPress={() => setProfil(rakip)}><VersusBanner ben={ben} me={me} r={rakip} /></Pressable> : null}
+        <FighterProfile p={profil} onClose={() => setProfil(null)} />
         <Section>{L("Güç karşılaştırması")}</Section>
         <Compare me={ben.stats} opp={rakip.f.stats} oppLabel={upName(rakip.f.soyad, rakip.f.uyruk)} />
         {msg ? <Text style={st.msg}>{msg}</Text> : null}
@@ -324,8 +401,34 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       </Screen>
     );
 
+  if (agac && tourney)
+    return (
+      <Screen footer={<Button label={L("Arena'ya dön")} icon="arrow-left" tone="ghost" onPress={() => setAgac(false)} />}>
+        <Title art="tribun" kicker={L("🏆 HAFTALIK TURNUVA")}>{L("Turnuva")}</Title>
+        {msg ? <Text style={st.msg}>{msg}</Text> : null}
+        <TourneyBracket me={me} t={tourney} onFight={fightTourney} onProfile={setProfil} />
+        <FighterProfile p={profil} onClose={() => setProfil(null)} />
+      </Screen>
+    );
+
   return (
     <Screen footer={<Button label={L("Menüye dön")} icon="arrow-left" tone="ghost" onPress={onExit} />}>
+      <FighterProfile
+        p={profil}
+        onClose={() => setProfil(null)}
+        onFight={
+          profil && profil.uid !== me.uid && !!profil.f.kadin === !!me.f.kadin
+            ? (p) => {
+                setProfil(null);
+                if (rakipler?.some((r) => r.uid === p.uid)) {
+                  if (t.total <= 0) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
+                  setMode('mac');
+                  setRakip(p);
+                } else friendFight(p);
+              }
+            : undefined
+        }
+      />
       <ArenaHero me={me} ben={ben} rank={rank} seasonLeft={left(seasonEnds(now) - now)} />
 
       <View style={st.tabs}>
@@ -338,7 +441,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       </View>
 
       {tab === 'sira' ? (
-        <Leaderboard me={me} rank={rank} onTry={(p) => void openSpecial('deneme', p)} />
+        <Leaderboard me={me} rank={rank} onTry={(p) => void openSpecial('deneme', p)} onPick={setProfil} />
       ) : (
         <>
           {odul.length ? <RewardBanner list={odul} onClose={() => setOdul([])} /> : null}
@@ -382,6 +485,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
                   key={r.uid}
                   r={r}
                   me={me}
+                  onInfo={() => setProfil(r)}
                   onPress={() => {
                     if (t.total <= 0) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
                     setMsg('');
@@ -398,6 +502,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
             </View>
           ) : null}
           {t.total <= 0 ? <Tickets wall /> : null}
+          <Section>{L("Online modlar")}</Section>
+          <ArenaModes me={me} tourney={tourney} onTourney={() => void openTourney()} onFriend={friendFight} onProfile={setProfil} />
           <Text style={st.note}>{L("Kazandığın maç puan getirir; yenilirsen puan kaybedersin. Sen yokken dövüşçüne saldıranlar da puanını etkiler.")}</Text>
         </>
       )}
@@ -410,6 +516,23 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
 function arenaOppMods(myPuan: number, oppPuan: number): Partial<Stats> {
   const b = Math.round(Math.max(-2, Math.min(7, 4 + (oppPuan - myPuan) / 30)));
   return { vurus: b, gures: b, yer: b, kondisyon: b, cene: b, hiz: b, iq: b } as Partial<Stats>;
+}
+
+function TourneyBanner({ ev }: { ev: TourneyEvent }) {
+  const tur = [L("Çeyrek final"), L("Yarı final"), L("Final")][ev.tur];
+  const t = ev.sampiyon
+    ? L("🏆 TURNUVA ŞAMPİYONU! +{0} bilet ve “Turnuva Şampiyonu” unvanı", [ev.odul])
+    : ev.kazandin
+      ? L("✅ {0} kazanıldı · sıradaki tura geçtin", [tur])
+      : ev.odul
+        ? L("🥈 Finalist · +{0} bilet", [ev.odul])
+        : L("{0}: elendin. Yeni turnuva pazartesi.", [tur]);
+  return (
+    <View style={st.odul}>
+      <Text style={st.odulT}>{L("🏆 HAFTALIK TURNUVA")}</Text>
+      <Text style={st.odulL}>{t}</Text>
+    </View>
+  );
 }
 
 function RewardBanner({ list, onClose }: { list: Reward[]; onClose: () => void }) {
@@ -508,7 +631,7 @@ function Pack({ sku, n, best, onMsg }: { sku: string; n: number; best?: boolean;
   );
 }
 
-function Leaderboard({ me, rank, onTry }: { me: ArenaPlayer; rank: number | null; onTry: (p: ArenaPlayer) => void }) {
+function Leaderboard({ me, rank, onTry, onPick }: { me: ArenaPlayer; rank: number | null; onTry: (p: ArenaPlayer) => void; onPick: (p: ArenaPlayer) => void }) {
   const [list, setList] = useState<ArenaPlayer[] | null>(null);
   useEffect(() => {
     void weeklyTop(50).then(setList);
@@ -525,7 +648,7 @@ function Leaderboard({ me, rank, onTry }: { me: ArenaPlayer; rank: number | null
           onReward={() => onTry(champ)}
         />
       ) : null}
-      <Podium list={list} me={me} rank={rank} />
+      <Podium list={list} me={me} rank={rank} onPick={onPick} />
     </>
   );
 }

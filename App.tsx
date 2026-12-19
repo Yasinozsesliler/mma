@@ -357,6 +357,7 @@ export default function App() {
       onNotificationOpen((hedef) => {
         if (hedef === 'gunluk') setView('daily');
         else if (hedef === 'hayali') setView('dream');
+        else if (hedef === 'arena') setView('arena');
         else if (gameRef.current && gameRef.current.phase !== 'emeklilik') setView('game');
       }),
     [],

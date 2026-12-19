@@ -6,6 +6,8 @@ import { Platform } from 'react-native';
 import { dayNumber, liveStreak, type DailyStore } from '../engine/daily';
 import { dreamName, dreamSpec } from '../engine/dreamFight';
 import { L } from '../i18n';
+import { arenaFighterKey } from '../arena';
+import { seasonEnds } from '../arenaCore';
 import { getPref, setPref } from '../prefs';
 import { currentDeal, onDealStart } from '../monetization/deals';
 import { firstBloodEnds, onFirstBloodStart } from '../monetization/firstBlood';
@@ -69,7 +71,7 @@ const at = (dayOffset: number, h: number, m: number) => {
   return d;
 };
 
-async function schedule(date: Date, title: string, body: string, hedef: 'gunluk' | 'kariyer' | 'hayali') {
+async function schedule(date: Date, title: string, body: string, hedef: 'gunluk' | 'kariyer' | 'hayali' | 'arena') {
   if (date.getTime() <= Date.now() + 60_000) return;
   await Notifications.scheduleNotificationAsync({
     content: { title, body, data: { hedef } },
@@ -116,6 +118,13 @@ export async function rescheduleNotifications(daily: DailyStore, fighter?: strin
       await schedule(at(7, 18, 30), L("🥊 Rakiplerin boş durmuyor"), L("Bir haftadır yoksun, sıralamada rakiplerin yükseliyor. {0} geri dönmeye hazır.", [fighter]), 'kariyer');
       await schedule(at(14, 18, 30), L("🎁 Geri dönüş hediyen hazır"), L("Kariyerine dön, hoş geldin hediyesi hesabına yatırılsın."), 'kariyer');
     }
+    // Online Arena: girmiş oyuncuya bilet yenilenmesi ve sezon sonu; girmemişe bir kez tanıtım
+    if (arenaFighterKey()) {
+      await schedule(at(1, 20, 0), L("🎟️ Arena biletlerin yenilendi"), L("Bugünkü ücretsiz maçların hazır. Rakiplerin sıralamada yükseliyor."), 'arena');
+      await schedule(new Date(seasonEnds() - 6 * 3600 * 1000), L("🏆 Arena sezonu birkaç saat içinde bitiyor"), L("Son maçlarını yap, haftalık ödül basamaklarını kaçırma."), 'arena');
+    } else if (fighter) {
+      await schedule(at(2, 20, 30), L("🏟️ Online Arena seni bekliyor"), L("{0} gerçek oyuncuların dövüşçülerine karşı çıkmaya hazır.", [fighter]), 'arena');
+    }
     // Hayalî Maçlar: önümüzdeki iki günün eşleşmesi öğlen duyurulur
     for (let i = 1; i <= 2; i++) {
       const d = dreamSpec(gun + i);
@@ -134,10 +143,10 @@ onDealStart(rescheduleLast);
 onFirstBloodStart(rescheduleLast);
 
 /** Bildirime dokunulunca hangi ekran açılsın. */
-export function onNotificationOpen(fn: (hedef: 'gunluk' | 'kariyer' | 'hayali') => void) {
+export function onNotificationOpen(fn: (hedef: 'gunluk' | 'kariyer' | 'hayali' | 'arena') => void) {
   const sub = Notifications.addNotificationResponseReceivedListener((r) => {
     const h = r.notification.request.content.data?.hedef;
-    if (h === 'gunluk' || h === 'kariyer' || h === 'hayali') fn(h);
+    if (h === 'gunluk' || h === 'kariyer' || h === 'hayali' || h === 'arena') fn(h);
   });
   return () => sub.remove();
 }

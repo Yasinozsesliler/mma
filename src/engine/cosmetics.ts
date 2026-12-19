@@ -219,6 +219,7 @@ COSMETICS.push(
   { id: 'cer_kabus', slot: 'cerceve', ad: L("Kabus"), renk: ['#ff1f3d'], nadir: 'efsane', kaynak: kabus(L("Kabus zorluğunda bir kemer kazan"), false) },
   { id: 'kfs_kabus', slot: 'kafes', ad: L("Kabus Kafesi"), renk: ['#ff1f3d', '#2a0008'], nadir: 'efsane', kaynak: kabus(L("Kabus zorluğunda UCC kemerini kazan"), true) },
   { id: 'krt_kabus', slot: 'kart', ad: L("Kabus Kartı"), renk: ['#0a0a0c', '#b0001e', '#ff1f3d'], nadir: 'efsane', kaynak: kabus(L("Kabus zorluğunda UCC kemerini kazan"), true) },
+  { id: 'unv_turnuva', slot: 'unvan', ad: L("Turnuva Şampiyonu"), renk: ['#f2c14e'], nadir: 'efsane', kaynak: basari(L("Online Arena: haftalık turnuvayı kazan"), (c) => c.ozel.includes('unv_turnuva')) },
   { id: 'unv_arena', slot: 'unvan', ad: L("Arena Gladyatörü"), renk: ['#e63946'], nadir: 'nadir', kaynak: basari(L("Online Arena: bir haftada 15 sezon puanı topla"), (c) => c.ozel.includes('unv_arena')) },
   { id: 'unv_arena_efsane', slot: 'unvan', ad: L("Arena Efsanesi"), renk: ['#ff1f3d'], nadir: 'efsane', kaynak: basari(L("Online Arena: Efsane lige yüksel"), (c) => c.ozel.includes('unv_arena_efsane')) },
   { id: 'unv_kabus', slot: 'unvan', ad: L("Kabusun Efendisi"), renk: ['#ff1f3d'], nadir: 'efsane', kaynak: kabus(L("Kabus zorluğunda UCC kemerini kazan"), true) },

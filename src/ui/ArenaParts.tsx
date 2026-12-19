@@ -143,7 +143,7 @@ export function DefenseRow({ rakip, kazandin, p }: { rakip: string; kazandin: bo
 }
 
 /** Rakip kartı: lig renginde çerçeve, güç, zorluk ve kazanç/kayıp. */
-export function OpponentCard({ r, me, onPress }: { r: ArenaPlayer; me: ArenaPlayer; onPress: () => void }) {
+export function OpponentCard({ r, me, onPress, onInfo }: { r: ArenaPlayer; me: ArenaPlayer; onPress: () => void; onInfo?: () => void }) {
   const lig = leagueOf(r.puan);
   const win = eloDelta(me.puan, r.puan, 'G');
   const loss = eloDelta(me.puan, r.puan, 'M');
@@ -153,7 +153,14 @@ export function OpponentCard({ r, me, onPress }: { r: ArenaPlayer; me: ArenaPlay
     <Pressable onPress={onPress} style={({ pressed }) => [st.opp, { borderColor: lig.renk + '66' }, pressed && { transform: [{ scale: 0.985 }], borderColor: C.gold }]}>
       <LinearGradient colors={[lig.renk + '26', '#0c0d10']} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0 }} style={StyleSheet.absoluteFill} />
       <View style={[st.oppEdge, { backgroundColor: lig.renk }]} />
-      <FighterAvatar look={r.f.gorunum} size={62} ring={lig.renk} />
+      <Pressable onPress={onInfo} disabled={!onInfo} hitSlop={6}>
+        <FighterAvatar look={r.f.gorunum} size={62} ring={lig.renk} />
+        {onInfo ? (
+          <View style={st.info}>
+            <Icon name="information-variant" size={13} color="#1f1605" />
+          </View>
+        ) : null}
+      </Pressable>
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={[st.oppName, SLANT]} numberOfLines={1}>
           {upName(fname(r.f), r.f.uyruk)}
@@ -239,7 +246,7 @@ function Stake({ k, v, c }: { k: string; v: string; c: string }) {
 
 const MEDAL = ['#f2c14e', '#c9ced6', '#c07a45'];
 /** Haftalık sıralama: ilk üç kürsüde, gerisi liste; sen listede yoksan altta sabit satır. */
-export function Podium({ list, me, rank }: { list: ArenaPlayer[] | null; me: ArenaPlayer; rank: number | null }) {
+export function Podium({ list, me, rank, onPick }: { list: ArenaPlayer[] | null; me: ArenaPlayer; rank: number | null; onPick?: (p: ArenaPlayer) => void }) {
   if (!list) return <ActivityIndicator color={C.gold} style={{ marginTop: 24 }} />;
   if (!list.length) return <Text style={st.empty}>{L("Bu hafta henüz kimse dövüşmedi. İlk sen ol!")}</Text>;
   const top = [list[1], list[0], list[2]];
@@ -252,7 +259,7 @@ export function Podium({ list, me, rank }: { list: ArenaPlayer[] | null; me: Are
           const place = j === 1 ? 0 : j === 0 ? 1 : 2;
           const h = [118, 92, 76][place];
           return (
-            <View key={p.uid} style={st.podCol}>
+            <Pressable key={p.uid} style={st.podCol} onPress={() => onPick?.(p)}>
               {place === 0 ? <Icon name="crown" size={22} color={MEDAL[0]} /> : null}
               <FighterAvatar look={p.f.gorunum} size={place === 0 ? 70 : 56} ring={MEDAL[place]} />
               <Text style={[st.podName, p.uid === me.uid && { color: C.gold }]} numberOfLines={1}>
@@ -264,13 +271,13 @@ export function Podium({ list, me, rank }: { list: ArenaPlayer[] | null; me: Are
                 <Text style={st.podHp}>{p.hp}</Text>
                 <Text style={st.podHpK}>{L("PUAN")}</Text>
               </LinearGradient>
-            </View>
+            </Pressable>
           );
         })}
       </View>
       <View style={st.lbCard}>
         {list.slice(3).map((p, i) => (
-          <LbRow key={p.uid} no={i + 4} p={p} mine={p.uid === me.uid} />
+          <LbRow key={p.uid} no={i + 4} p={p} mine={p.uid === me.uid} onPick={onPick} />
         ))}
       </View>
       {!inList && me.hp > 0 ? (
@@ -281,10 +288,10 @@ export function Podium({ list, me, rank }: { list: ArenaPlayer[] | null; me: Are
     </View>
   );
 }
-function LbRow({ no, p, mine }: { no: number | null; p: ArenaPlayer; mine: boolean }) {
+function LbRow({ no, p, mine, onPick }: { no: number | null; p: ArenaPlayer; mine: boolean; onPick?: (p: ArenaPlayer) => void }) {
   const lig = leagueOf(p.puan);
   return (
-    <View style={[st.lbRow, mine && st.lbMine]}>
+    <Pressable onPress={() => onPick?.(p)} style={[st.lbRow, mine && st.lbMine]}>
       <Text style={st.lbNo}>{no ?? '—'}</Text>
       <FighterAvatar look={p.f.gorunum} size={34} ring={lig.renk} />
       <View style={{ flex: 1 }}>
@@ -296,7 +303,7 @@ function LbRow({ no, p, mine }: { no: number | null; p: ArenaPlayer; mine: boole
         <Text style={[st.lbLig, { color: lig.renk }]}>{leagueName(lig)}</Text>
       </View>
       <Text style={st.lbHp}>{p.hp}</Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -329,6 +336,7 @@ const st = StyleSheet.create({
   defSub: { color: C.faint, fontFamily: F.body, fontSize: 11 },
   defP: { fontFamily: F.display, fontSize: 18 },
   opp: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 16, padding: 12, paddingLeft: 16, marginBottom: 10, overflow: 'hidden' },
+  info: { position: 'absolute', right: -2, bottom: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center' },
   oppEdge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
   oppName: { color: C.text, fontFamily: F.display, fontSize: 16 },
   oppSub: { color: C.dim, fontFamily: F.medium, fontSize: 11.5 },

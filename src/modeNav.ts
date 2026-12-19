@@ -1,5 +1,5 @@
 // Oyun içinden (ör. kariyer ana ekranındaki kişisel teklif) başka bir moda geçiş isteği. App dinler ve görünümü değiştirir.
-export type ModeView = 'menu' | 'manager' | 'patron';
+export type ModeView = 'menu' | 'manager' | 'patron' | 'arena';
 
 let handler: ((v: ModeView) => void) | null = null;
 

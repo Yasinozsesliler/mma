@@ -11,7 +11,7 @@ export async function enableNotifications(): Promise<boolean> {
 export async function disableNotifications() {}
 export type LegendNote = { bolum: number; baslik: string };
 export async function rescheduleNotifications(_daily: DailyStore, _fighter?: string, _efsane?: LegendNote | null) {}
-export function onNotificationOpen(_fn: (hedef: 'gunluk' | 'kariyer' | 'hayali') => void) {
+export function onNotificationOpen(_fn: (hedef: 'gunluk' | 'kariyer' | 'hayali' | 'arena') => void) {
   return () => {};
 }
 export function rescheduleLast() {}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 // Online Arena maç sonu: kafeste sonuç sahnesi, puan ve lig ilerlemesi, maç istatistikleri, rakip kartı (aranızdaki
 // geçmiş, rövanş), kazanılanlar ve maç analizi (kısa hali herkese, raunt raunt hali Şampiyon Paketi / Kulüp üyelerine).
 import { LinearGradient } from 'expo-linear-gradient';
@@ -275,7 +276,7 @@ function FightStats({ st, ben, rakip }: { st: ArenaStats; ben: DreamFighter; rak
 }
 
 /** 5. Rakip kartı */
-function Opponent({ r, h2h, sonuc, onRematch }: { r: ArenaPlayer; h2h: [number, number, number]; sonuc: Sonuc; onRematch: () => void }) {
+function Opponent({ r, h2h, sonuc, onRematch }: { r: ArenaPlayer; h2h: [number, number, number]; sonuc: Sonuc; onRematch?: () => void }) {
   const lig = leagueOf(r.puan);
   return (
     <View style={os.card}>
@@ -303,7 +304,7 @@ function Opponent({ r, h2h, sonuc, onRematch }: { r: ArenaPlayer; h2h: [number, 
           {h2h[2] ? <Text style={{ color: C.dim }}> - {h2h[2]}</Text> : null}
         </Text>
       </View>
-      {sonuc !== 'G' ? (
+      {sonuc !== 'G' && onRematch ? (
         <AdOffer yer="arena_sonuc_rovans" icon="sword-cross" title={L("Rövanş: biletsiz tekrar dövüş")} desc={L("Reklam izle, aynı rakiple puanlı bir maç daha yap.")} onReward={onRematch} />
       ) : null}
     </View>
@@ -311,9 +312,9 @@ function Opponent({ r, h2h, sonuc, onRematch }: { r: ArenaPlayer; h2h: [number, 
 }
 
 /** 6. Kazanılanlar */
-function Rewards({ sonuc, delta, deneme, kalan }: { sonuc: Sonuc; delta: number | null; deneme: boolean; kalan: number }) {
+function Rewards({ sonuc, delta, deneme, kalan, etiket }: { sonuc: Sonuc; delta: number | null; deneme: boolean; kalan: number; etiket?: string }) {
   const items: { icon: IconName; t: string; c: string }[] = deneme
-    ? [{ icon: 'flask-outline', t: L("Deneme maçı · puan değişmedi"), c: C.dim }]
+    ? [{ icon: 'flask-outline', t: etiket ?? L("Deneme maçı · puan değişmedi"), c: C.dim }]
     : [
         { icon: 'trophy-outline', t: delta == null ? '…' : L("{0}{1} Arena puanı", [delta >= 0 ? '+' : '', delta]), c: (delta ?? 0) >= 0 ? C.green : C.red },
         { icon: 'calendar-star', t: L("+{0} haftalık sezon puanı", [weekPoints(sonuc)]), c: C.gold },
@@ -421,6 +422,9 @@ export function ArenaResult({
   onAgain,
   onBack,
   onRematch,
+  etiket,
+  againLabel,
+  extra,
 }: {
   ben: DreamFighter;
   rakip: ArenaPlayer;
@@ -439,24 +443,29 @@ export function ArenaResult({
   msg: string;
   onAgain: () => void;
   onBack: () => void;
-  onRematch: () => void;
+  onRematch?: () => void;
+  /** Puansız maçlarda (deneme, dostluk, turnuva) "bu maçtan" satırı */
+  etiket?: string;
+  againLabel?: string;
+  extra?: ReactNode;
 }) {
   return (
     <Screen
       footer={
         <View style={{ gap: 8 }}>
-          <Button label={L("Yeni rakip bul")} icon="sword-cross" tone="red" onPress={onAgain} />
+          <Button label={againLabel ?? L("Yeni rakip bul")} icon="sword-cross" tone="red" onPress={onAgain} />
           <Button label={L("Arena'ya dön")} icon="arrow-left" tone="ghost" onPress={onBack} />
         </View>
       }
     >
       <Hero ben={ben} rakip={rakip.f} sonuc={sonuc} yontem={yontem} raunt={raunt} oKit={(kitFromIds(rakip.kit, BLUE_CORNER) as Kit | null) ?? BLUE_CORNER} />
       {msg ? <Text style={ps.msg}>{msg}</Text> : null}
+      {extra}
       {deneme ? null : <Progress eski={eskiPuan} delta={delta} rankOnce={rankOnce} rankSonra={rankSonra} seri={seri} />}
       {st ? <FightStats st={st} ben={ben} rakip={rakip.f} /> : null}
       {st ? <Analysis st={st} ben={ben} rakip={rakip.f} sonuc={sonuc} /> : null}
       <Opponent r={rakip} h2h={h2h} sonuc={sonuc} onRematch={onRematch} />
-      <Rewards sonuc={sonuc} delta={delta} deneme={deneme} kalan={kalan} />
+      <Rewards sonuc={sonuc} delta={delta} deneme={deneme} kalan={kalan} etiket={etiket} />
     </Screen>
   );
 }
