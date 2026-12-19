@@ -18,7 +18,7 @@ const DENEME = process.env.PLAY_DENEME === '1';
 const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PKG}`;
 const UP = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PKG}`;
 // Play dil kodu → görsel klasörü
-const DIR = { 'tr-TR': 'tr', 'en-US': 'en', 'es-ES': 'es', 'pt-BR': 'pt', 'ru-RU': 'ru', 'pl-PL': 'pl', 'it-IT': 'it', id: 'id' };
+const DIR = { 'tr-TR': 'tr', 'en-US': 'en', 'es-ES': 'es', 'pt-BR': 'pt', 'ru-RU': 'ru', 'pl-PL': 'pl', 'it-IT': 'it', id: 'id', ar: 'ar', 'de-DE': 'de', 'fr-FR': 'fr', 'ja-JP': 'ja' };
 
 const b64u = (b) => Buffer.from(b).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 async function token() {
@@ -50,7 +50,9 @@ const EU = `${UP}/edits/${edit.id}`;
 
 if (ISLER.includes('metin') || ISLER.includes('gorsel')) {
   const L = JSON.parse(readFileSync('store/listing.json', 'utf8'));
+  const sadece = (process.env.PLAY_DILLER || '').split(',').filter(Boolean);
   for (const [lang, v] of Object.entries(L)) {
+    if (sadece.length && !sadece.includes(lang)) continue;
     if (ISLER.includes('metin')) {
       await api('PUT', `${E}/listings/${lang}`, { json: { language: lang, title: v.title, shortDescription: v.short, fullDescription: v.full } });
     }

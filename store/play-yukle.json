@@ -1,5 +1,6 @@
 {
  "isler": "gorsel",
  "kanal": "production",
+ "diller": "de-DE,fr-FR,ja-JP",
  "deneme": false
 }
