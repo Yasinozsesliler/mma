@@ -30,7 +30,7 @@ jobs:
           if [ -z "$IOS_CREDENTIALS_B64" ]; then echo "IOS_CREDENTIALS_B64 gizli anahtarı eksik"; exit 1; fi
           echo "$IOS_CREDENTIALS_B64" | base64 --decode | tar xzf -
       - name: Aboneliği oluştur
-        run: MAGAZA_SURUM=1.3.25 node scripts/asc-magaza.mjs 2>&1 | tee sub.log; exit ${PIPESTATUS[0]}
+        run: MAGAZA_SURUM=1.3.25 MAGAZA_ISLER=video node scripts/asc-magaza.mjs 2>&1 | tee sub.log; exit ${PIPESTATUS[0]}
       - if: always()
         run: rm -rf credentials credentials.json
       - if: always()
