@@ -13354,4 +13354,8 @@ export const ID: Record<string, string> = {
   "Salon atmosferini gizle": "Sembunyikan suasana",
   "Detayları gizle": "Sembunyikan detail",
   "Detaylar: tartı, face-off, hakem, plan radarı": "Detail: timbang, face-off, wasit, radar rencana",
+  "3D bu cihazda açılamadı": "3D tidak bisa dimulai di perangkat ini",
+  "Maçın 2D'de devam edecek.": "Laga akan berlanjut dalam 2D.",
+  "2D'de devam et": "Lanjut dalam 2D",
+  "3D'yi kapat": "Matikan 3D",
 };

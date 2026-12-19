@@ -13771,4 +13771,8 @@ export const AR: Record<string, string> = {
   "Salon atmosferini gizle": "إخفاء الأجواء",
   "Detayları gizle": "إخفاء التفاصيل",
   "Detaylar: tartı, face-off, hakem, plan radarı": "التفاصيل: الوزن، المواجهة، الحكم، رادار الخطة",
+  "3D bu cihazda açılamadı": "تعذّر تشغيل 3D على هذا الجهاز",
+  "Maçın 2D'de devam edecek.": "سيستمر نزالك بوضع 2D.",
+  "2D'de devam et": "تابع بوضع 2D",
+  "3D'yi kapat": "إيقاف 3D",
 };

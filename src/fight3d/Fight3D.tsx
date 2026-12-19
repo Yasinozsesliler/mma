@@ -1,12 +1,13 @@
 // 3D MMA maçı: web3d sahnesi WebView içinde açılır; oyuncunun dövüşçüsü, rakip ve istatistikler sahneye verilir,
 // maç bitince sonuç (kazanan, yöntem, raunt, süre) geri gelir. Sonuç gelmeden kapanırsa maç 2D'de devam eder.
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { track } from '../analytics';
 import { L } from '../i18n';
 import { Icon } from '../ui/components';
+import { set3D } from './pref';
 import { C, F } from '../ui/theme';
 
 export type Result3D = { kazanan: 'p' | 'o'; yontem: 'KO' | 'TKO' | 'SUB' | 'KARAR'; raunt: number; sure: number; finishAd: string; pHp: number; oHp: number };
@@ -16,10 +17,27 @@ export function Fight3D({ cfg, onResult, onClose }: { cfg: Cfg3D; onResult: (r: 
   const ins = useSafeAreaInsets();
   const [ready, setReady] = useState(false);
   const [res, setRes] = useState<Result3D | null>(null);
-  // Sahne yalnızca 3D açılınca yüklenir (≈2 MB)
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const html = (require('./html') as { default: string }).default;
-  const inject = `window.YOL_CFG = ${JSON.stringify(cfg)}; true;`;
+  const [fail, setFail] = useState(false);
+  const [hata, setHata] = useState<string | null>(null);
+  // Ayarlar sayfanın içine gömülür: Android'de injectedJavaScriptBeforeContentLoaded sahne betiğinden sonra çalışabiliyor,
+  // o zaman sahne ayarsız açılıp "hazırlanıyor"da kalıyordu.
+  const cfgJs = JSON.stringify(cfg).replace(/</g, '\\u003c');
+  const html = useMemo(() => {
+    // Sahne yalnızca 3D açılınca yüklenir (≈2 MB)
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const raw = (require('./html') as { default: string }).default;
+    return raw.replace('<head>', () => `<head><script>window.YOL_CFG = ${cfgJs};</script>`);
+  }, [cfgJs]);
+  const inject = `window.YOL_CFG = window.YOL_CFG || ${cfgJs}; true;`;
+  // Bekçi: sahne 25 sn içinde hazır olmazsa (ya da açılışta hata verip 6 sn içinde toparlanmazsa) 2D'ye dönüş sunulur
+  useEffect(() => {
+    if (ready) return;
+    const t = setTimeout(() => setFail(true), hata ? 6000 : 25000);
+    return () => clearTimeout(t);
+  }, [ready, hata]);
+  useEffect(() => {
+    if (fail) track('mac_3d_yuklenemedi', { hata: hata ?? 'zaman' });
+  }, [fail, hata]);
   return (
     <Modal animationType="fade" onRequestClose={() => (res ? onResult(res) : onClose())} statusBarTranslucent>
       <View style={[st.root, { paddingTop: ins.top, paddingBottom: ins.bottom }]}>
@@ -39,6 +57,7 @@ export function Fight3D({ cfg, onResult, onClose }: { cfg: Cfg3D; onResult: (r: 
             try {
               const m = JSON.parse(e.nativeEvent.data) as { type: string } & Partial<Result3D>;
               if (m.type === 'hazir') setReady(true);
+              if (m.type === 'hata') setHata((m as { m?: string }).m ?? 'hata');
               if (m.type === 'sonuc') {
                 const r = m as Result3D;
                 setRes(r);
@@ -52,10 +71,30 @@ export function Fight3D({ cfg, onResult, onClose }: { cfg: Cfg3D; onResult: (r: 
           }}
           onError={() => onClose()}
         />
-        {!ready ? (
+        {!ready && !fail ? (
           <View style={st.load} pointerEvents="none">
             <ActivityIndicator color={C.gold} size="large" />
             <Text style={st.loadT}>{L("3D kafes hazırlanıyor…")}</Text>
+          </View>
+        ) : null}
+        {!ready && fail ? (
+          <View style={st.load}>
+            <Icon name="cube-off-outline" size={40} color={C.gold} />
+            <Text style={st.failT}>{L("3D bu cihazda açılamadı")}</Text>
+            <Text style={st.loadT}>{L("Maçın 2D'de devam edecek.")}</Text>
+            <Pressable onPress={onClose} style={({ pressed }) => [st.btn, pressed && { opacity: 0.85 }]}>
+              <Text style={st.btnT}>{L("2D'de devam et")}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                set3D(false);
+                track('mac_3d_kapat', { kaynak: 'yuklenemedi' });
+                onClose();
+              }}
+              hitSlop={8}
+            >
+              <Text style={st.link}>{L("3D'yi kapat")}</Text>
+            </Pressable>
           </View>
         ) : null}
         {!res ? (
@@ -73,7 +112,11 @@ const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   web: { flex: 1, backgroundColor: '#000' },
   load: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: '#000' },
-  loadT: { color: C.dim, fontFamily: F.semi, fontSize: 14 },
+  loadT: { color: C.dim, fontFamily: F.semi, fontSize: 14, textAlign: 'center', paddingHorizontal: 30 },
+  failT: { color: C.text, fontFamily: F.bold, fontSize: 18, textAlign: 'center' },
+  btn: { backgroundColor: C.gold, borderRadius: 12, paddingHorizontal: 28, paddingVertical: 13, marginTop: 8 },
+  btnT: { color: '#1f1605', fontFamily: F.black, fontSize: 15 },
+  link: { color: C.dim, fontFamily: F.semi, fontSize: 13, textDecorationLine: 'underline', marginTop: 4 },
   close: { position: 'absolute', left: 10, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#000000aa', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5 },
   closeT: { color: '#fff', fontFamily: F.semi, fontSize: 12 },
 });

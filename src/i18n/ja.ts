@@ -13771,4 +13771,8 @@ export const JA: Record<string, string> = {
   "Salon atmosferini gizle": "雰囲気を隠す",
   "Detayları gizle": "詳細を隠す",
   "Detaylar: tartı, face-off, hakem, plan radarı": "詳細: 計量、フェイスオフ、レフェリー、プランレーダー",
+  "3D bu cihazda açılamadı": "この端末では3Dを開始できませんでした",
+  "Maçın 2D'de devam edecek.": "試合は2Dで続行します。",
+  "2D'de devam et": "2Dで続ける",
+  "3D'yi kapat": "3Dをオフにする",
 };

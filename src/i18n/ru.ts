@@ -13680,4 +13680,8 @@ export const RU: Record<string, string> = {
   "Salon atmosferini gizle": "Скрыть атмосферу",
   "Detayları gizle": "Скрыть детали",
   "Detaylar: tartı, face-off, hakem, plan radarı": "Детали: взвешивание, дуэль взглядов, рефери, радар плана",
+  "3D bu cihazda açılamadı": "3D не запустился на этом устройстве",
+  "Maçın 2D'de devam edecek.": "Бой продолжится в 2D.",
+  "2D'de devam et": "Продолжить в 2D",
+  "3D'yi kapat": "Выключить 3D",
 };
