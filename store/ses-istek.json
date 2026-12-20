@@ -1,5 +1,6 @@
 {"islem":"karakter","roller":[{"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
- {"ad":"r3a","metin":"Bu tekmeyi telefonda attım."},
- {"ad":"r3b","metin":"Yere indir, bitirişi sen seç."},
- {"ad":"r3c","metin":"Sık... sık... hakem durdurdu!"},
- {"ad":"r3d","metin":"YOL artık 3D."}]}]}
+ {"ad":"s1","metin":"Bu tekmeyi telefonda attım."},
+ {"ad":"s2","metin":"Ama asıl kavga Kafesgram'da başladı."},
+ {"ad":"s3","metin":"Rakibim beni etiketledi... cevabımı verdim."},
+ {"ad":"s4","metin":"Zafer fotoğrafını paylaştım, beğeniler yağdı."},
+ {"ad":"s5","metin":"Sponsor yazdı. Pazarlık ettim, üç yüz altmış dolar!"}]}]}
