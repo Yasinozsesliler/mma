@@ -1345,7 +1345,8 @@ export function resolveCritical(prev: FightState, choice: number, q = 0.5): Figh
     }
   } else if (kind === 'subFirsat') {
     if (choice === 0) {
-      const sp = clamp(0.32 + (P.grappling - O.grappling) / 90 + (100 - fs.oKondisyon) / 400 + techLv(fs, subFromText(fs.subAdi)?.id) * 0.03 + add, 0.08, 0.92);
+      // Hasarsız ve taze rakip kolay tap atmaz: hasar ve yorgunluk belirleyici; basma oyunu ±%14
+      const sp = clamp(0.22 + (P.grappling - O.grappling) / 90 + (100 - fs.oKondisyon) / 330 + fs.oHasar / 260 + techLv(fs, subFromText(fs.subAdi)?.id) * 0.03 + add * 0.6, 0.06, 0.9);
       drain(fs, 'p', 'clinch', 3);
       if (chance(sp)) {
         finish(fs, 'p', 'SUB', L("🔒 {0} {1} kilidini sonuna kadar sıktı… {2} TAP ATTI!", [fs.pAd, fs.subAdi, fs.oAd]), b);

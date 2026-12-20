@@ -259,9 +259,14 @@ function MashGame({ label, resist, onEnd }: { label: string; resist: number; onE
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const lastTap = useRef<number | null>(null);
   const tap = () => {
     if (done.current) return;
-    v.current = Math.min(1, v.current + 0.055);
+    // Saniyede ~6,5 basıştan hızlısı ek güç vermez: parmak hızı değil ritim
+    const tn = now();
+    const gap = lastTap.current == null ? 1 : (tn - lastTap.current) / 1000;
+    lastTap.current = tn;
+    v.current = Math.min(1, v.current + 0.055 * Math.max(0, Math.min(1, gap / 0.15)));
     pulse.setValue(1);
     Animated.timing(pulse, { toValue: 0, duration: 140, useNativeDriver: ND }).start();
     sfx('tap', 0.6);

@@ -65,6 +65,7 @@ html.embed #app{grid-template-rows:minmax(0,1fr)}
 @keyframes fsin{from{transform:scale(.4);opacity:.3;border-radius:24px}}
 #mg .tug{position:absolute;left:18px;right:18px;top:4%;height:26px;border-radius:13px;background:#2a0b10cc;border:1px solid #ffffff38;overflow:hidden}
 #mg .tug i{display:block;height:100%;width:42%;background:#e63946;transition:width .05s linear}
+#mg .tug.kv{border-color:#ff9f1c;box-shadow:0 0 14px #ff9f1caa}
 #mg .tug::after{content:'';position:absolute;right:0;top:0;bottom:0;width:4px;background:#fff}
 #mg .tugp{position:absolute;top:calc(4% + 32px);width:100%;text-align:center;font:700 22px Oswald,sans-serif;color:#fff;text-shadow:0 2px 10px #000}
 #mg .mashb{position:absolute;left:50%;top:58%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:#e63946;border:4px solid #fff;display:grid;place-content:center;text-align:center;box-shadow:0 0 34px #e63946;transition:transform .14s}
@@ -1481,7 +1482,7 @@ function mgTap(x) {
     const el = document.elementFromPoint(x.cx, x.cy)?.closest('.cd'); if (!el || el.classList.contains('kapali')) return;
     m.pick = el.dataset.id; el.classList.add('on'); thump(6); setTimeout(() => MG === m && mgClose(), 260); m.kind = 'kart_'; return;
   }
-  if (m.kind === 'guc') { m.bar = Math.min(100, m.bar + m.push); mgTug(m); const mb = mgA.querySelector('.mashb'); if (mb) { mb.classList.add('p'); setTimeout(() => mb.classList.remove('p'), 60); } thump(3); if (m.onTap) m.onTap(); if (m.bar >= 100) mgClose(); return; }
+  if (m.kind === 'guc') { let gain = m.push; if (m.cap) { const tn = performance.now(), gap = m.lastTap == null ? 1 : (tn - m.lastTap)/1000; m.lastTap = tn; gain *= clamp(gap/0.15, 0, 1); } m.bar = Math.min(100, m.bar + gain); mgTug(m); const mb = mgA.querySelector('.mashb'); if (mb) { mb.classList.add('p'); setTimeout(() => mb.classList.remove('p'), 60); } thump(3); if (m.onTap) m.onTap(); if (m.bar >= 100) mgClose(); return; }
   if (!m.cur || m.cur.done) return;
   if (m.kind === 'hedef') {
     const r = m.cur.el.getBoundingClientRect(); if (Math.hypot(x.cx - (r.left + r.width/2), x.cy - (r.top + r.height/2)) > 60) return;
@@ -1500,7 +1501,7 @@ function mgStep(raw) {
   const m = MG; if (!m) return;
   m.t += raw; m.tt = (m.tt || 0) + raw;
   if (m.kind === 'kart' || m.kind === 'kart_') { mgBar.style.width = Math.max(0, 100 - m.tt/m.dur*100) + '%'; if (m.kind === 'kart' && m.tt >= m.dur) mgClose(); return; }
-  if (m.kind === 'guc') { m.bar = Math.max(0, m.bar - m.res*100*raw); mgTug(m); mgBar.style.width = Math.max(0, 100 - m.tt/m.dur*100) + '%'; if (m.tt >= m.dur || m.bar <= 0 && m.tt > 0.6) mgClose(); return; }
+  if (m.kind === 'guc') { m.bar = Math.max(0, m.bar - m.res*100*raw); if (m.jolt && m.bar < 100) { m.jt = (m.jt ?? m.jolt.first) - raw; if (m.jt <= 0) { m.bar = Math.max(0, m.bar - m.jolt.size*(0.6 + 0.8*Math.random())); m.jt = m.jolt.every*(0.8 + 0.4*Math.random()); thump(5); const mb = mgA.querySelector('.tug'); if (mb) { mb.classList.add('kv'); setTimeout(() => mb.classList.remove('kv'), 220); } } } mgTug(m); mgBar.style.width = Math.max(0, 100 - m.tt/m.dur*100) + '%'; if (m.tt >= m.dur || m.bar <= 0 && m.tt > 0.6) mgClose(); return; }
   mgBar.style.width = Math.min(100, (m.i + Math.min(1, m.t/m.win))/m.n*100) + '%';
   if (m.i < 0 || (m.cur && !m.cur.done && m.t >= m.win)) mgNext();
 }
@@ -1550,9 +1551,10 @@ if (new URLSearchParams(location.search).get('dbg')) window.__dbg = {get G() { r
 import('./art/cards.js').then((m) => { CARD = m.default || {}; }).catch(() => {});
 /** Submission uygunluğu (0..1): kilitçinin Yer'i, rakibin Yer'i, rakibin yorgunluğu, sarsılması ve canı */
 function subChance(me, foe, kind) {
-  const base = {armbar: 0.28, kimura: 0.34, ucgen: 0.26, rnc: 0.22}[kind] || 0.3;
+  // Taze ve hasarsız rakibe kilit tutmaz: yıpratma (nefes) ve hasar asıl belirleyici
+  const base = {armbar: 0.2, kimura: 0.26, ucgen: 0.18, rnc: 0.14}[kind] || 0.22;
   const w = kind === 'kimura' ? 'gures' : 'yer';
-  return clamp(base + 0.35*(sv(me, 'yer') - 1) + 0.15*(sv(me, w) - 1) - 0.3*(sv(foe, 'yer') - 1) + 0.45*(1 - foe.sta/100) + (foe.rocked > 0 ? 0.15 : 0) + (foe.hp < 50 ? 0.12 : 0), 0.02, 0.95);
+  return clamp(base + 0.35*(sv(me, 'yer') - 1) + 0.15*(sv(me, w) - 1) - 0.3*(sv(foe, 'yer') - 1) + 0.45*(1 - foe.sta/100) + 0.25*(1 - foe.hp/100) + (foe.rocked > 0 ? 0.15 : 0) + (foe.hp < 50 ? 0.08 : 0), 0.02, 0.95);
 }
 const SUBK = {armbar: {pos: 3, ad: 'Kol kilidi', img: 'armbar'}, kimura: {pos: 2, ad: 'Kimura', img: 'kimura'}, ucgen: {pos: 0, ad: 'Üçgen', img: 'ucgen'}, rnc: {pos: 4, ad: 'Arka boğaz', img: 'rnc'}};
 function subCard(me, foe, k) {
@@ -1564,9 +1566,12 @@ function subCard(me, foe, k) {
 function subGame(me, foe, k, c, onFail) {
   const g = G; g.pos = SUBK[k].pos; g.subBy = me; g.sub = 30; camEvent('sub', 3);
   const ad = SUBK[k].ad; say(ad.toLocaleUpperCase('tr') + '!', me === A ? '#ffd166' : '#ff4d5e');
-  const res = clamp(0.5 - 0.36*c, 0.15, 0.48);
-  mgOpen('guc', 'SIK!', ad + ' · kilidi sık, kaçmasına izin verme', {img: fsImg(SUBK[k].img), dur: 3.8, bar: 42, res, push: 7.5*clamp(sv(me, 'yer'), 0.8, 1.4), onTap: () => { g.chokeA = 0.6; g.sub = Math.max(g.sub, MG ? MG.bar : g.sub); }},
-    (q) => { if (q >= 1) { g.seq = 0; fsStamp(fsImg(SUBK[k].img), me === A ? 'PES ETTİ!' : 'PES ETTİN'); tapOut(me, ad); return; } g.sub = 0; g.subBy = null; g.pos = 2; me.sta = Math.max(0, me.sta - 15); say('KİLİT ÇÖZÜLDÜ', '#9aa0a8'); onFail(); });
+  // Parmak hızı tek başına yetmez: saniyede ~6,5 basıştan hızlısı güç katmaz (ritim), rakip uygunluğa göre direnir
+  // ve ara ara kıvranır; çubuk dolsa bile son kurtulma şansı uygunluğa bağlı (taze rakip son anda sıyrılır)
+  const res = clamp(0.62 - 0.6*c, 0.2, 0.5);
+  const tutar = Math.random() < clamp(0.15 + 1.1*c, 0.3, 0.95);
+  mgOpen('guc', 'SIK!', ad + ' · kilidi sık, kaçmasına izin verme', {img: fsImg(SUBK[k].img), dur: 4.2, bar: 42, res, cap: true, jolt: {first: 1.1, every: 1.4, size: 3 + 9*(1 - c)}, push: 7.5*clamp(sv(me, 'yer'), 0.8, 1.4), onTap: () => { g.chokeA = 0.6; g.sub = Math.max(g.sub, MG ? MG.bar : g.sub); }},
+    (q) => { if (q >= 1 && !tutar) { g.sub = 0; g.subBy = null; g.pos = 2; me.sta = Math.max(0, me.sta - 15); say('SON ANDA SIYRILDI', '#9aa0a8'); onFail(); return; } if (q >= 1) { g.seq = 0; fsStamp(fsImg(SUBK[k].img), me === A ? 'PES ETTİ!' : 'PES ETTİN'); tapOut(me, ad); return; } g.sub = 0; g.subBy = null; g.pos = 2; me.sta = Math.max(0, me.sta - 15); say('KİLİT ÇÖZÜLDÜ', '#9aa0a8'); onFail(); });
 }
 /** MMA'da yere inince tuş yok: sırayla mini oyunlar.
  *  Üstteysen: KONTROL (yön, yan kontrol) → kartlar (vur, kol kilidi, kimura); vurduktan sonra yine kartlar → SIK (hızlı dokunma).
