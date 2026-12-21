@@ -30,7 +30,7 @@ export function scoutRival(s: GameState) {
   const k = s.pending.kamp;
   const o = s.pending.rakip;
   const t = s.tarz;
-  if (!k || !o || !t || !STAGE_MUL[s.stage] || !chance(IZLEME[s.stage])) return;
+  if (!k || !o || !t || s.spor === 'boks' || !STAGE_MUL[s.stage] || !chance(IZLEME[s.stage])) return;
   const ad = o.soyad;
   if (t.gures > 0.45) {
     const v = Math.round(clamp((t.gures - 0.3) * 14 * STAGE_MUL[s.stage], 2, 7));

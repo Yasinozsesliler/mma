@@ -575,6 +575,10 @@ export interface FightState {
   kesikBakim?: boolean;
   /** Köşe molası (son raunt öncesi, reklamla): kondisyon tazelendi */
   koseMolasi?: boolean;
+  /** Boks: köşe talimatının verildiği raunt ve seçilen talimat (boxCorner.ts) */
+  koseTalimat?: { raunt: number; id: string };
+  /** Boks: ödüllü usta cutman bu maçta kullanıldı mı */
+  ustaCutman?: boolean;
   yerde?: boolean;
   /** Oyuncunun bitirişte kullandığı teknik */
   pTeknik?: string;

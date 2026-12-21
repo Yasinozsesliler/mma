@@ -41,6 +41,7 @@ import { maybePodcast } from './podcast';
 import { addCard } from './cards';
 import { addStat, advanceWeeks, currentOrg, fullName, statAverage } from './character';
 import { nemesisAfterFight } from './nemesis';
+import { boxRivalAfterFight } from './boxRivals';
 import { dwcsReady, uccMilestones, unbeatenRun } from './uccRoad';
 import { campCost, randomInjury, startCamp } from './camp';
 import { ORGS, WEIGHT_CLASSES, WEIGHT_MODS } from './data';
@@ -495,7 +496,7 @@ export function finishFight(s: GameState) {
     lines.push(tL("📜 Kontratta {0} dövüş kaldı.", [s.contract.kalan]));
   }
 
-  if (!caught) lines.push(...nemesisAfterFight(s, opp, won, draw, fs.unvanMaci));
+  if (!caught) lines.push(...nemesisAfterFight(s, opp, won, draw, fs.unvanMaci), ...boxRivalAfterFight(s, opp, won, draw));
   updateRival(s, opp, won, draw, r.yontem === 'SD' || finishMethod);
   if (!caught) {
     const st = istat(s);

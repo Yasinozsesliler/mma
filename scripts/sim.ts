@@ -82,7 +82,7 @@ const mapStat = { sehir: 0, kita: 0, odul: 0 };
 const cbStat = { n: 0, g: 0 };
 const bSeenT = new WeakSet<object>();
 const bSeenK = new WeakSet<object>();
-const boksStat = { raunt: {} as Record<number, number>, yontem: {} as Record<string, number>, hata: 0, sub: 0, maxKemer: 0, tartismasiz: 0, kemerli: 0, kaynak: {} as Record<string, number>, sizinti: {} as Record<string, number> };
+const boksStat = { raunt: {} as Record<number, number>, yontem: {} as Record<string, number>, hata: 0, sub: 0, maxKemer: 0, tartismasiz: 0, kemerli: 0, kaynak: {} as Record<string, number>, sizinti: {} as Record<string, number>, rakipMac: 0, raundOdul: 0 };
 const fanStat: Record<string, number> = { kurulan: 0, sadakat: 0 };
 const vedaStat = { ilan: 0, oynanan: 0, g: 0, emekli: 0, hata: 0, donus: 0, diger: 0 };
 const dwStat = { kariyer: 0, ulasan: 0, dwcs: 0, dwcsG: 0, buyuk: 0, ilkDwcs: 0 };
@@ -272,7 +272,7 @@ function playCareer() {
           offered.add(o.id);
         }
         lastOffer = new Set((s.pending.secenekler ?? []).map((o) => o.id));
-        { const fin = s.pending.secenekler?.findIndex((o) => o.amFinal) ?? -1; pickOpponent(s, s.pending.dayatma ? 0 : fin >= 0 ? fin : randInt(0, 2)); }
+        { const fin = s.pending.secenekler?.findIndex((o) => o.amFinal) ?? -1; const sec = s.pending.secenekler ?? []; if (sec.some((o) => !o)) console.log("HOLE", sec.length, JSON.stringify(sec.map((o) => !!o))); pickOpponent(s, s.pending.dayatma ? 0 : fin >= 0 ? fin : Math.min(randInt(0, 2), sec.length - 1)); }
         break;
       case 'kamp': {
         const k = s.pending.kamp!;
@@ -390,7 +390,10 @@ function playCareer() {
           boksStat.yontem[ky] = (boksStat.yontem[ky] ?? 0) + 1;
           if (d.maxRaunt >= 10 && (d.sonuc!.yontem === 'KO' || d.sonuc!.yontem === 'TKO')) { const k = [...d.sonuc!.aciklama][0] + ':r' + d.sonuc!.raunt; boksStat.kaynak[k] = (boksStat.kaynak[k] ?? 0) + 1; }
         }
+        const rivalFight = process.env.BOKS && (s.pending.dovus?.opp.id ?? '').startsWith('br-');
         finishFight(s);
+        if (rivalFight) boksStat.rakipMac = (boksStat.rakipMac ?? 0) + 1;
+        if (process.env.BOKS && s.odulToren?.sonuclar.some((r) => r.kat === 'raunt')) boksStat.raundOdul = (boksStat.raundOdul ?? 0) + 1;
         if (process.env.BOKS) for (const h of [...s.haberler.slice(0, 6), ...(s.pending.sonrasi?.satirlar ?? [])]) if (/kafes|MMA|submission|takedown|UCC|sekizgen|tekme|güreş|yer dövüş/i.test(h)) boksStat.sizinti[h.slice(0, 90)] = (boksStat.sizinti[h.slice(0, 90)] ?? 0) + 1;
         if (process.env.BOKS && s.ring) {
           boksStat.maxKemer = Math.max(boksStat.maxKemer, s.ring.kemerler.length);

@@ -120,6 +120,7 @@ import { PosterCard } from './PosterCard';
 import { FirstStepsCard } from './FirstStepsCard';
 import { LifeSummary, NextTarget, TodayRow } from './HubPolish';
 import { LuckyWheel } from './LuckyWheel';
+import { RingRivalsCard } from './BoxingCards';
 import { type HubCat, type HubTile } from './HubCategories';
 import { HubNav, type NavItem } from './HubNav';
 
@@ -505,6 +506,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
           ) : sub === 'yol' ? (
             <>
             <LegendHubCard s={s} act={act} />
+            <RingRivalsCard s={s} />
             <BeltLegendTease s={s} />
             {legendHoldsUcc(s) || currentChapter(s)?.uccKapi ? null : <UccRoadCard s={s} />}
             <GrandPrixCard s={s} act={act} />

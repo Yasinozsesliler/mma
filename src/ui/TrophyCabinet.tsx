@@ -9,7 +9,7 @@ import { AwardTrophy } from './AwardArt';
 import { Section } from './components';
 import { C, F } from './theme';
 
-const CATS: AwardCat[] = ['dovuscu', 'nakavt', 'dovus', 'yildiz'];
+const CATS: AwardCat[] = ['dovuscu', 'nakavt', 'dovus', 'yildiz', 'raunt'];
 
 export function TrophyCabinet({ s }: { s: GameState }) {
   const list = s.oduller ?? [];
@@ -18,7 +18,7 @@ export function TrophyCabinet({ s }: { s: GameState }) {
       <Section>{L("ÖDÜL VİTRİNİ")}</Section>
       <LinearGradient colors={['#17130b', '#0b0b0e']} style={st.case}>
         <View style={st.shelf}>
-          {CATS.map((k) => {
+          {CATS.filter((k) => k !== 'raunt' || s.spor === 'boks' || list.some((o) => o.kat === k)).map((k) => {
             const won = list.filter((o) => o.kat === k);
             return (
               <View key={k} style={st.slot}>

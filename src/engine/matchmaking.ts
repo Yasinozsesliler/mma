@@ -6,6 +6,7 @@ import { ORGS } from './data';
 import { divisionChampion, ensureDivision, freshenRank, rankedOpponent } from './division';
 import { generateOpponent, riskText } from './opponents';
 import { maybeNemesisOffer } from './nemesis';
+import { maybeBoxRivalOffer } from './boxRivals';
 import { ligAcik, ligChoices } from './amateurLeague';
 import { chance, clamp, randInt } from './rng';
 import type { GameState, Opponent } from './types';
@@ -90,6 +91,10 @@ export function opponentChoices(s: GameState): Opponent[] {
   if (!opts[2].champion) {
     const nem = maybeNemesisOffer(s, !!s.sampiyon);
     if (nem) opts[2] = nem;
+    else {
+      const br = maybeBoxRivalOffer(s, !!s.sampiyon);
+      if (br) opts[2] = br;
+    }
   }
   // Matchmaker'la arası kötü olana kolay maç verilmez
   if (mmNoEasy(s) && opts.length > 2 && opts[0].zorluk === -1) opts.shift();
@@ -107,7 +112,7 @@ export function imposedOpponent(s: GameState): Opponent {
     o.riskMetni = tL("Dean Wyatt tribünde. Sadece kazanmak yetmez, bitirmen gerekebilir.");
     return o;
   }
-  const nem = maybeNemesisOffer(s, !!s.sampiyon);
+  const nem = maybeNemesisOffer(s, !!s.sampiyon) ?? maybeBoxRivalOffer(s, !!s.sampiyon);
   if (nem) return nem;
   const strict = ORGS[org].stage === 'ufc' && s.zorluk !== 'kolay' && !s.efsane && !s.meydan;
   if (s.sampiyon) {

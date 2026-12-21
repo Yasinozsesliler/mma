@@ -34,6 +34,8 @@ const specialOf = (s: GameState, kural?: Sport): Special => {
 };
 import { CornerMoment } from './CornerMoment';
 import { AdOffer } from './AdOffer';
+import { BoxCornerOrders } from './BoxingCards';
+import { applyCornerOrder, canProCutman, proCutman } from '../engine/boxCorner';
 import { FightNotes } from './FightNotes';
 import { speakCoach, stopAnnounce } from '../announcer';
 import { criticalChoices, criticalLabel, TACTICS, tacticText } from '../engine/narration';
@@ -614,6 +616,10 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
               <P key={i}>{l}</P>
             ))}
           </Card>
+          <BoxCornerOrders fs={fs} onPick={(id) => setFs((f) => applyCornerOrder(f, id))} />
+          {canProCutman(fs) ? (
+            <AdOffer yer="usta_cutman" icon="medical-bag" title={L("Usta cutman")} desc={L("Reklam izle, ünlü cutman köşene girsin: şişlik iner, baş hasarı -10 (maçta bir kez).")} onReward={() => setFs((f) => proCutman(f))} />
+          ) : null}
           <CornerMoment fs={fs} onBreath={(q) => setFs((f) => cornerBreath(f, q))} onCut={(ok) => setFs((f) => cornerCut(f, ok))} />
           {canCornerBoost(fs) ? (
             <AdOffer yer="kose_molasi" icon="lightning-bolt" title={L("Köşe molası")} desc={L("Son raunt geliyor. Reklam izle, köşen seni toparlasın: kondisyon +25.")} onReward={() => setFs((f) => cornerBoost(f))} />

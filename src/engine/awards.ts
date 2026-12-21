@@ -3,10 +3,11 @@
 import { L, LOC } from '../i18n';
 import { currentOrg } from './character';
 import { ORGS } from './data';
+import { activeSport } from './boxing';
 import { chance, clamp, pick, shuffle } from './rng';
 import type { GameState } from './types';
 
-export type AwardCat = 'dovuscu' | 'nakavt' | 'dovus' | 'yildiz';
+export type AwardCat = 'dovuscu' | 'nakavt' | 'dovus' | 'yildiz' | 'raunt';
 
 export interface AwardResult {
   kat: AwardCat;
@@ -22,13 +23,17 @@ export interface AwardShow {
   yas: number;
   sonuclar: AwardResult[];
   acilan: number;
+  /** Ödüllü tören sonrası sponsor bonusu alındı mı */
+  sponsor?: boolean;
 }
 
+const boks = () => activeSport() === 'boks';
 export const AWARD_NAMES: Record<AwardCat, () => string> = {
-  dovuscu: () => L("Yılın Dövüşçüsü"),
+  dovuscu: () => (boks() ? L("Yılın Boksörü") : L("Yılın Dövüşçüsü")),
   nakavt: () => L("Yılın Nakavtı"),
-  dovus: () => L("Yılın Dövüşü"),
+  dovus: () => (boks() ? L("Yılın Maçı") : L("Yılın Dövüşü")),
   yildiz: () => L("Yükselen Yıldız"),
+  raunt: () => L("Yılın Raundu"),
 };
 
 const yearOf = (s: GameState) => Math.floor(s.hafta / 52);
@@ -76,6 +81,11 @@ export function prepareAwards(s: GameState): boolean {
   cat('nakavt', !!ko, (0.1 + kos.length * 0.05) * big, ko ? L("{0} karşısında, {1}. raunt", [ko.rakip, ko.raunt]) : undefined);
   const war = fights.find((h) => h.sonuc === 'G' && h.raunt >= 3 && !(h.yontem === 'KO' || h.yontem === 'TKO')) ?? fights.find((h) => h.raunt >= 3);
   cat('dovus', !!war, 0.1 * big, war ? L("{0} ile savaş", [war.rakip]) : undefined);
+  // Boks gecesine özel: Yılın Raundu (geç rauntta gelen nakavt ya da uzun bir savaşın en sert raundu)
+  if (s.spor === 'boks') {
+    const r = kos.find((h) => h.raunt >= 5) ?? fights.find((h) => h.raunt >= 8);
+    cat('raunt', !!r, 0.18 * big, r ? L("{0} maçı, {1}. raunt", [r.rakip, r.raunt]) : undefined);
+  }
   cat('yildiz', yas <= 27 && wins.length >= 2 && s.gecmis.filter((h) => h.org !== 'amator').length <= 12, 0.45, L("{0} yaşında yükselen isim", [yas]));
   s.odulToren = { yil: yil + 1, yas, sonuclar: res, acilan: 0 };
   return true;
@@ -94,6 +104,23 @@ export function openEnvelope(s: GameState) {
     s.oduller = [...(s.oduller ?? []), { kat: r.kat, yas: t.yas, yil: t.yil, not: r.not, para }];
     s.haberler.unshift(L("🏅 {0} ödülünü {1} kazandı! Ödül: ${2}", [AWARD_NAMES[r.kat](), s.fighter.soyad, para.toLocaleString(LOC)]));
   }
+}
+
+/** Bu törende kazanılan toplam ödül parası. */
+export const ceremonyPrize = (s: GameState) => {
+  const t = s.odulToren;
+  if (!t) return 0;
+  return (s.oduller ?? []).filter((o) => o.yil === t.yil && o.yas === t.yas).reduce((a, o) => a + (o.para ?? 0), 0);
+};
+/** Ödüllü: tören sonrası sponsor sahneye çıkar, bu gecenin ödül parası bir kez daha (tören başına bir kez). */
+export const canAfterParty = (s: GameState) => !!s.odulToren && !s.odulToren.sponsor && s.odulToren.acilan >= s.odulToren.sonuclar.length && ceremonyPrize(s) > 0;
+export function claimAfterParty(s: GameState) {
+  if (!canAfterParty(s)) return 0;
+  const n = ceremonyPrize(s);
+  s.para += n;
+  s.odulToren!.sponsor = true;
+  s.haberler.unshift(L("🥂 Ödül gecesi sonrası sponsor sahneye çıktı: +${0}", [n.toLocaleString(LOC)]));
+  return n;
 }
 
 export function closeAwards(s: GameState) {

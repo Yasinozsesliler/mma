@@ -77,7 +77,7 @@ export const bodyById = (id?: string) => BODIES.find((b) => b.id === id);
 /** Zorunlu savunma: her 3 maçta bir kuruluş zorunlu rakibi dayatır. */
 export const MANDATORY_EVERY = 3;
 
-export type BoxState = { kemerler: BodyId[]; zorunluSayac: number; tartismasiz?: number; birlestirme: number; /** Bir kez görülen boks olayları (boxingExtras.ts) */ olaylar?: string[]; /** Dünya Oyunları madalyası */ madalya?: 'altin' | 'gumus' | 'bronz' };
+export type BoxState = { kemerler: BodyId[]; zorunluSayac: number; tartismasiz?: number; birlestirme: number; /** Bir kez görülen boks olayları (boxingExtras.ts) */ olaylar?: string[]; /** Dünya Oyunları madalyası */ madalya?: 'altin' | 'gumus' | 'bronz'; /** Ünlü ring rakipleri (boxRivals.ts) */ rakipler?: import('./boxRivals').BoxRival[] };
 export const boxState = (s: GameState): BoxState => (s.ring ??= { kemerler: [], zorunluSayac: 0, birlestirme: 0 });
 
 // ---------- Raunt sayısı ----------

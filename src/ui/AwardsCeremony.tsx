@@ -14,7 +14,9 @@ import { lookFor } from '../engine/tale';
 import { money } from '../engine/career';
 import type { AwardCat } from '../engine/awards';
 import { sfx } from '../audio';
-import { AWARD_NAMES, closeAwards, openEnvelope } from '../engine/awards';
+import { AWARD_NAMES, canAfterParty, ceremonyPrize, claimAfterParty, closeAwards, openEnvelope } from '../engine/awards';
+import { activeSport } from '../engine/boxing';
+import { AdOffer } from './AdOffer';
 import type { GameState } from '../engine/types';
 import { buzz } from '../haptics';
 import { L, LOC } from '../i18n';
@@ -48,7 +50,7 @@ function WinMoment({ s, kat, yil, not, onClose }: { s: GameState; kat: AwardCat;
           <Polygon points={`${W / 2 - 30},0 ${W / 2 + 30},0 ${W / 2 + W * 0.42},${H * 0.62} ${W / 2 - W * 0.42},${H * 0.62}`} fill="url(#wmCone)" />
         </Svg>
         <Confetti width={W} />
-        <Text style={wm.kicker}>{L("{0}. YIL ÖDÜL TÖRENİ", [yil])}</Text>
+        <Text style={wm.kicker}>{(activeSport() === 'boks' ? L("{0}. YIL BOKS ÖDÜL GECESİ", [yil]) : L("{0}. YIL ÖDÜL TÖRENİ", [yil]))}</Text>
         <Animated.View style={{ opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }, { translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }] }}>
           <AwardTrophy kat={kat} size={Math.min(W * 0.62, 260)} />
         </Animated.View>
@@ -116,7 +118,7 @@ function GalaStage({ yil, kat, children }: { yil: number; kat: AwardCat | null; 
       <LinearGradient colors={['transparent', '#2a0710', '#5a0d1c']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[gs.curtain, { right: 0 }]} />
       {beam(-1)}
       {beam(1)}
-      <Text style={[gs.kicker, SLANT]}>{L("{0}. YIL ÖDÜL TÖRENİ", [yil])}</Text>
+      <Text style={[gs.kicker, SLANT]}>{(activeSport() === 'boks' ? L("{0}. YIL BOKS ÖDÜL GECESİ", [yil]) : L("{0}. YIL ÖDÜL TÖRENİ", [yil]))}</Text>
       {kat ? (
         <Animated.View style={{ transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }}>
           <AwardTrophy kat={kat} size={120} />
@@ -235,6 +237,9 @@ export function AwardsCeremony({ s, act }: { s: GameState; act: Act }) {
                 </PopIn>
               ))}
             </View>
+          ) : null}
+          {canAfterParty(s) ? (
+            <AdOffer yer="odul_sponsor" icon="glass-wine" title={L("Gece sonrası sponsor sahnesi")} desc={L("Reklam izle, sponsor sahneye çıksın: bu gecenin ödül parası bir kez daha, +{0}", [money(ceremonyPrize(s))])} onReward={() => act((x) => void claimAfterParty(x))} />
           ) : null}
         </View>
       )}
