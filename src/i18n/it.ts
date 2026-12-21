@@ -13468,4 +13468,6 @@ export const IT: Record<string, string> = {
   "Maçın 2D'de devam edecek.": "L'incontro continuerà in 2D.",
   "2D'de devam et": "Continua in 2D",
   "3D'yi kapat": "Disattiva il 3D",
+  "{0} sakatlık · sağlık {1}/100": "{0} infortuni · salute {1}/100",
+  "Lig maçı alabilirsin": "Puoi prenotare un incontro di lega",
 };

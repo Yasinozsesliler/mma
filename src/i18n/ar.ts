@@ -13886,4 +13886,6 @@ export const AR: Record<string, string> = {
   "Maçın 2D'de devam edecek.": "سيستمر نزالك بوضع 2D.",
   "2D'de devam et": "تابع بوضع 2D",
   "3D'yi kapat": "إيقاف 3D",
+  "{0} sakatlık · sağlık {1}/100": "{0} إصابات · الصحة {1}/100",
+  "Lig maçı alabilirsin": "يمكنك حجز نزال في الدوري",
 };

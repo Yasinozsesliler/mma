@@ -13886,4 +13886,6 @@ export const JA: Record<string, string> = {
   "Maçın 2D'de devam edecek.": "試合は2Dで続行します。",
   "2D'de devam et": "2Dで続ける",
   "3D'yi kapat": "3Dをオフにする",
+  "{0} sakatlık · sağlık {1}/100": "ケガ{0}件・健康{1}/100",
+  "Lig maçı alabilirsin": "リーグ戦を組める",
 };

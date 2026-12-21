@@ -13469,4 +13469,6 @@ export const ID: Record<string, string> = {
   "Maçın 2D'de devam edecek.": "Laga akan berlanjut dalam 2D.",
   "2D'de devam et": "Lanjut dalam 2D",
   "3D'yi kapat": "Matikan 3D",
+  "{0} sakatlık · sağlık {1}/100": "{0} cedera · kesehatan {1}/100",
+  "Lig maçı alabilirsin": "Kamu bisa ambil laga liga",
 };
