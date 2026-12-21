@@ -14014,4 +14014,10 @@ export const RU: Record<string, string> = {
   "{0} yeni": "Новых: {0}",
   "{0} sakatlık": "Травм: {0}",
   "Maç alabilirsin": "Можно взять бой",
+  "ÖNERİ · EN ZAYIF YÖNÜN": "СОВЕТ · ТВОЁ СЛАБОЕ МЕСТО",
+  "{0} puan · elinde {1}": "{0} очк. · у тебя {1}",
+  "Yeşil kutudaki sayı geliştirmenin puan maliyeti. Satıra dokun, ayrıntıyı gör.": "Число в зелёной рамке — стоимость улучшения в очках. Нажми на строку для подробностей.",
+  "Tanınıyor": "Узнаваемый",
+  "Henüz tanınmıyor": "Пока неизвестен",
+  "Ev, memleket ve sosyal medya şöhretini büyütür; şöhret arttıkça teklifler ve sponsorlar da büyür.": "Дом, родной город и соцсети растят славу; чем больше славы, тем крупнее предложения и спонсоры.",
 };

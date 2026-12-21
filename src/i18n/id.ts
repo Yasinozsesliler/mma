@@ -13688,4 +13688,10 @@ export const ID: Record<string, string> = {
   "{0} yeni": "{0} baru",
   "{0} sakatlık": "{0} cedera",
   "Maç alabilirsin": "Laga tersedia",
+  "ÖNERİ · EN ZAYIF YÖNÜN": "SARAN · SISI TERLEMAHMU",
+  "{0} puan · elinde {1}": "{0} poin · punya {1}",
+  "Yeşil kutudaki sayı geliştirmenin puan maliyeti. Satıra dokun, ayrıntıyı gör.": "Angka di kotak hijau adalah biaya poin. Ketuk baris untuk detail.",
+  "Tanınıyor": "Dikenal",
+  "Henüz tanınmıyor": "Belum dikenal",
+  "Ev, memleket ve sosyal medya şöhretini büyütür; şöhret arttıkça teklifler ve sponsorlar da büyür.": "Rumah, kampung halaman, dan media sosial menambah ketenaranmu; makin terkenal, tawaran dan sponsor makin besar.",
 };

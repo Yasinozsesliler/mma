@@ -118,7 +118,7 @@ import { canBook, OPEN_SPORTS, recOf, sportsOpen, weeksToNext } from '../engine/
 import { BrainCard } from './BrainCard';
 import { PosterCard } from './PosterCard';
 import { FirstStepsCard } from './FirstStepsCard';
-import { NextTarget, TodayRow } from './HubPolish';
+import { LifeSummary, NextTarget, TodayRow } from './HubPolish';
 import { type HubCat, type HubTile } from './HubCategories';
 import { HubNav, type NavItem } from './HubNav';
 
@@ -606,6 +606,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
         </>
       ) : tab === 'hayat' ? (
         <>
+          <LifeSummary s={s} />
           <Section>{L("YAŞAM")}</Section>
           <ActionGrid>{shown(['yasam']).map((t) => t.node)}</ActionGrid>
           {shown(['marka']).length ? (

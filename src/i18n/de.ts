@@ -14105,4 +14105,10 @@ export const DE: Record<string, string> = {
   "{0} yeni": "{0} neu",
   "{0} sakatlık": "{0} Verletzungen",
   "Maç alabilirsin": "Kampf verfügbar",
+  "ÖNERİ · EN ZAYIF YÖNÜN": "TIPP · DEINE SCHWÄCHSTE STELLE",
+  "{0} puan · elinde {1}": "{0} Pkt · du hast {1}",
+  "Yeşil kutudaki sayı geliştirmenin puan maliyeti. Satıra dokun, ayrıntıyı gör.": "Die Zahl im grünen Feld sind die Punktkosten. Tippe auf eine Zeile für Details.",
+  "Tanınıyor": "Bekannt",
+  "Henüz tanınmıyor": "Noch unbekannt",
+  "Ev, memleket ve sosyal medya şöhretini büyütür; şöhret arttıkça teklifler ve sponsorlar da büyür.": "Zuhause, Heimatstadt und Social Media steigern deinen Ruhm; mehr Ruhm bringt größere Angebote und Sponsoren.",
 };

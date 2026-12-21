@@ -14105,4 +14105,10 @@ export const AR: Record<string, string> = {
   "{0} yeni": "{0} جديد",
   "{0} sakatlık": "{0} إصابات",
   "Maç alabilirsin": "نزال متاح",
+  "ÖNERİ · EN ZAYIF YÖNÜN": "نصيحة · أضعف نقطة لديك",
+  "{0} puan · elinde {1}": "{0} نقاط · لديك {1}",
+  "Yeşil kutudaki sayı geliştirmenin puan maliyeti. Satıra dokun, ayrıntıyı gör.": "الرقم في المربع الأخضر هو تكلفة التطوير بالنقاط. اضغط على السطر للتفاصيل.",
+  "Tanınıyor": "معروف",
+  "Henüz tanınmıyor": "غير معروف بعد",
+  "Ev, memleket ve sosyal medya şöhretini büyütür; şöhret arttıkça teklifler ve sponsorlar da büyür.": "المنزل والمدينة الأم ووسائل التواصل تزيد شهرتك؛ شهرة أكبر تعني عروضًا ورعاة أكبر.",
 };

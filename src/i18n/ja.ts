@@ -14105,4 +14105,10 @@ export const JA: Record<string, string> = {
   "{0} yeni": "新着{0}",
   "{0} sakatlık": "ケガ{0}件",
   "Maç alabilirsin": "試合あり",
+  "ÖNERİ · EN ZAYIF YÖNÜN": "おすすめ・一番の弱点",
+  "{0} puan · elinde {1}": "{0}pt・所持{1}",
+  "Yeşil kutudaki sayı geliştirmenin puan maliyeti. Satıra dokun, ayrıntıyı gör.": "緑の枠の数字は強化に必要なポイント。行をタップで詳細。",
+  "Tanınıyor": "知られている",
+  "Henüz tanınmıyor": "まだ無名",
+  "Ev, memleket ve sosyal medya şöhretini büyütür; şöhret arttıkça teklifler ve sponsorlar da büyür.": "家・地元・SNSで知名度が上がる。知名度が上がるほどオファーとスポンサーも大きくなる。",
 };

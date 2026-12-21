@@ -10,6 +10,7 @@ import { buzz } from '../haptics';
 import { LEGENDS, legendCostText, legendStatus, trainWithLegend } from '../engine/legends';
 import { lookFor } from '../engine/tale';
 import { canSpend, spendPoint, statCost } from '../engine/progression';
+import { statKeysFor } from '../engine/boxing';
 import { canSign, SIGNATURE_LEVEL } from '../engine/signature';
 import { canUpgradeTech, MAX_TECH, TECHNIQUES, techById, techCost, techLevel, upgradeTech, xpNeed, type TechDef } from '../engine/techniques';
 import type { GameState, StatKey } from '../engine/types';
@@ -59,8 +60,9 @@ export function NewGrowth({ s, act, title }: { s: GameState; act: Act; title?: s
     { key: 'yetenek', ad: L("YETENEKLER"), badge: perk || undefined },
     { key: 'imza', ad: L("İMZA HAREKET") },
   ];
+  const keys = statKeysFor(s);
   const rowsOf = (c: Cat): Row[] => [
-    ...c.stats.map((k) => ({ key: `s:${k}`, ad: STAT_LABELS[k], tur: L("ÖZELLİK"), n: statStars(s.fighter.stats[k]), up: canSpend(s, k), stat: k })),
+    ...c.stats.filter((k) => keys.includes(k)).map((k) => ({ key: `s:${k}`, ad: STAT_LABELS[k], tur: L("ÖZELLİK"), n: statStars(s.fighter.stats[k]), up: canSpend(s, k), stat: k })),
     ...TECHNIQUES.filter((t) => c.tech(t) && (all || techLevel(s, t.id) > 0)).map((t) => ({ key: `t:${t.id}`, ad: t.ad, tur: L("TEKNİK"), n: techLevel(s, t.id), up: canUpgradeTech(s, t.id), tech: t })),
   ];
   return (
@@ -87,13 +89,15 @@ export function NewGrowth({ s, act, title }: { s: GameState; act: Act; title?: s
 
       {tab === 'ozellik' ? (
         <View style={{ gap: 12, paddingTop: 12 }}>
+          <Suggest s={s} act={act} />
           {CATS.map((c) => {
             const rows = rowsOf(c);
+            if (!rows.length) return null;
             const avg = c.stats.reduce((a, k) => a + s.fighter.stats[k], 0) / c.stats.length;
             return (
               <View key={c.id} style={g.cat}>
-                <LinearGradient colors={c.renk} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={g.band}>
-                  <Text style={g.bandTitle}>{c.ad}</Text>
+                <LinearGradient colors={[c.renk[0] + '40', '#111317']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[g.band, { borderLeftColor: c.renk[0] }]}>
+                  <Text style={[g.bandTitle, { color: c.renk[0] === '#3730a3' ? '#8b84ff' : c.renk[0] === '#15803d' ? '#4ade80' : '#fb923c' }]}>{c.ad}</Text>
                   <Stars n={statStars(avg)} size={13} />
                 </LinearGradient>
                 {rows.map((r) => (
@@ -107,7 +111,9 @@ export function NewGrowth({ s, act, title }: { s: GameState; act: Act; title?: s
                       <View style={{ width: 78, alignItems: 'flex-end' }}>
                         <Stars n={r.n} />
                       </View>
-                      <Text style={[g.rowUp, !r.up && { color: 'transparent' }]}>▲</Text>
+                      <View style={[g.upChip, !r.up && { backgroundColor: 'transparent', borderColor: 'transparent' }]}>
+                        {r.up ? <Text style={g.upText}>{r.stat ? statCost(s.fighter.stats[r.stat]) : r.tech ? techCost(techLevel(s, r.tech.id)) : ''}★</Text> : null}
+                      </View>
                     </Pressable>
                     {sel === r.key ? <Detail s={s} act={act} r={r} onSign={() => setTab('imza')} /> : null}
                   </View>
@@ -118,7 +124,7 @@ export function NewGrowth({ s, act, title }: { s: GameState; act: Act; title?: s
           <Pressable onPress={() => setAll(!all)} style={g.toggle}>
             <Text style={g.toggleText}>{all ? L("SADECE BİLDİKLERİM") : L("TÜM TEKNİKLERİ GÖSTER")}</Text>
           </Pressable>
-          <Text style={g.foot}>{L("Puan kazanmak için kamp yap ve dövüş. Galibiyet ve bitiriş daha çok kazandırır. Maliyet: 60’a kadar 1, 78’e kadar 2, 90’a kadar 3, sonrası 4 puan.")}</Text>
+          <Text style={g.foot}>{L("Yeşil kutudaki sayı geliştirmenin puan maliyeti. Satıra dokun, ayrıntıyı gör.")}{'\n'}{L("Puan kazanmak için kamp yap ve dövüş. Galibiyet ve bitiriş daha çok kazandırır. Maliyet: 60’a kadar 1, 78’e kadar 2, 90’a kadar 3, sonrası 4 puan.")}</Text>
         </View>
       ) : tab === 'yetenek' ? (
         <View style={{ paddingTop: 4 }}>
@@ -130,6 +136,36 @@ export function NewGrowth({ s, act, title }: { s: GameState; act: Act; title?: s
           <TechniquePanel s={s} act={act} />
         </View>
       )}
+    </View>
+  );
+}
+
+/** Puan varsa en zayıf geliştirilebilir özelliği önerir; tek dokunuşla puan oraya gider. */
+function Suggest({ s, act }: { s: GameState; act: Act }) {
+  if (s.puan <= 0) return null;
+  const keys = CATS.flatMap((c) => c.stats).filter((k) => statKeysFor(s).includes(k) && canSpend(s, k));
+  if (!keys.length) return null;
+  const k = keys.sort((a, b) => s.fighter.stats[a] - s.fighter.stats[b])[0];
+  const v = s.fighter.stats[k];
+  return (
+    <View style={g.sug}>
+      <Icon name="lightbulb-on" size={22} color="#b57bff" />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={g.sugK}>{L("ÖNERİ · EN ZAYIF YÖNÜN")}</Text>
+        <Text style={g.sugT} numberOfLines={1}>
+          {STAT_LABELS[k]} {v} → {v + 1}
+        </Text>
+        <Text style={g.sugS}>{L("{0} puan · elinde {1}", [statCost(v), s.puan])}</Text>
+      </View>
+      <Pressable
+        onPress={() => {
+          buzz('basari');
+          act((x) => spendPoint(x, k));
+        }}
+        style={({ pressed }) => [g.sugBtn, pressed && { opacity: 0.8 }]}
+      >
+        <Text style={g.sugBtnT}>{L("GELİŞTİR")}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -232,8 +268,16 @@ const g = StyleSheet.create({
   tab: { paddingTop: 8, paddingBottom: 9, borderBottomWidth: 3, borderBottomColor: 'transparent', minHeight: 44, justifyContent: 'center' },
   tabText: { color: '#8b919c', fontFamily: F.displayMed, fontSize: 13, letterSpacing: 1.2 },
   cat: { backgroundColor: '#111317', borderWidth: 1, borderColor: C.border, overflow: 'hidden' },
-  band: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 },
-  bandTitle: { color: '#fff', fontFamily: F.display, fontSize: 17, letterSpacing: 2 },
+  band: { height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderLeftWidth: 3 },
+  bandTitle: { color: '#fff', fontFamily: F.display, fontSize: 15, letterSpacing: 2 },
+  upChip: { minWidth: 26, height: 20, borderRadius: 10, borderWidth: 1, borderColor: C.green + '88', backgroundColor: C.green + '22', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  upText: { color: C.green, fontFamily: F.black, fontSize: 11 },
+  sug: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#1a1230', borderWidth: 1, borderColor: '#4a3a7a', borderRadius: 12, padding: 12 },
+  sugK: { color: '#b57bff', fontFamily: F.black, fontSize: 10, letterSpacing: 1.2 },
+  sugT: { color: C.text, fontFamily: F.bold, fontSize: 14, marginTop: 1 },
+  sugS: { color: C.dim, fontFamily: F.semi, fontSize: 11.5, marginTop: 1 },
+  sugBtn: { backgroundColor: '#b57bff', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
+  sugBtnT: { color: '#140a24', fontFamily: F.black, fontSize: 12, letterSpacing: 0.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42, paddingHorizontal: 12, borderTopWidth: 1, borderTopColor: '#1a1c21', borderWidth: 2, borderColor: 'transparent' },
   rowSel: { backgroundColor: '#1a0d10', borderColor: C.red },
   rowName: { flex: 1, color: C.text, fontFamily: F.medium, fontSize: 12.5 },

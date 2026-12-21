@@ -1,7 +1,10 @@
 // Kariyer ana ekranı düzeni: "Sıradaki hedef" kartı (sıralamada bir üstündeki rakip) ve Bugün bölümünün
 // tek satırlık kısayolları (Telefon · Dinlen · Dövüş Sporları). Kartlar sade; renk yalnızca işe yarayan yerde.
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { weeklyBusinessIncome } from '../engine/economy';
+import { fmtFollowers, followers } from '../engine/fame';
 import { phoneAlerts } from '../engine/phone';
+import { weeklyStaffCost } from '../engine/staff';
 import { canBook, sportsOpen } from '../engine/sportLeague';
 import type { GameState, Opponent } from '../engine/types';
 import { L } from '../i18n';
@@ -99,7 +102,48 @@ export function TodayRow({ s, act, onPhone, onRest }: { s: GameState; act: Act; 
   );
 }
 
+/** Hayat sekmesinin başı: şöhret, takipçi ve haftalık para akışı tek bakışta. */
+export function LifeSummary({ s }: { s: GameState }) {
+  const pop = Math.round(s.populerlik);
+  const gelir = weeklyBusinessIncome(s);
+  const gider = weeklyStaffCost(s);
+  const net = gelir - gider;
+  const seviye = pop >= 80 ? L("Süperstar") : pop >= 60 ? L("Ünlü") : pop >= 40 ? L("Tanınıyor") : pop >= 20 ? L("Yükselen isim") : L("Henüz tanınmıyor");
+  const cells = [
+    { ad: L("TAKİPÇİ"), val: fmtFollowers(followers(s)), renk: C.gold },
+    { ad: L("PARA"), val: `$${fmtFollowers(s.para)}`, renk: s.para < 0 ? C.red : C.green },
+    { ad: L("HAFTALIK"), val: gelir || gider ? `${net >= 0 ? '+' : '-'}$${fmtFollowers(Math.abs(net))}` : '—', renk: net > 0 ? C.green : net < 0 ? C.red : C.dim },
+  ];
+  return (
+    <View style={n.life}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Text style={n.k}>{L("ŞÖHRET")}</Text>
+        <Text style={n.lifeLvl}>{seviye}</Text>
+      </View>
+      <View style={n.popBar}>
+        <View style={{ width: `${Math.min(100, Math.max(2, pop))}%`, height: 6, borderRadius: 3, backgroundColor: C.gold }} />
+      </View>
+      <View style={{ flexDirection: 'row', marginTop: 10 }}>
+        {cells.map((c) => (
+          <View key={c.ad} style={{ flex: 1 }}>
+            <Text style={n.k}>{c.ad}</Text>
+            <Text style={[n.lifeVal, { color: c.renk }]} numberOfLines={1} adjustsFontSizeToFit>
+              {c.val}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Text style={n.lifeHint}>{L("Ev, memleket ve sosyal medya şöhretini büyütür; şöhret arttıkça teklifler ve sponsorlar da büyür.")}</Text>
+    </View>
+  );
+}
+
 const n = StyleSheet.create({
+  life: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 14, marginTop: 12 },
+  lifeLvl: { color: C.gold, fontFamily: F.bold, fontSize: 13 },
+  popBar: { height: 6, borderRadius: 3, backgroundColor: C.cardAlt, marginTop: 6 },
+  lifeVal: { fontFamily: F.display, fontSize: 20, marginTop: 2 },
+  lifeHint: { color: C.faint, fontFamily: F.body, fontSize: 11.5, lineHeight: 16, marginTop: 10 },
   box: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 12, marginTop: 10 },
   rank: { width: 44, height: 44, borderRadius: 10, backgroundColor: C.cardAlt, alignItems: 'center', justifyContent: 'center' },
   rankT: { color: C.text, fontFamily: F.display, fontSize: 17 },
