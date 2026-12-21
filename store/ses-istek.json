@@ -1,14 +1,12 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"t01","metin":"Rövaşatayla gol attım... hem de amatör ligde!"},
-  {"ad":"t02","metin":"Tek Sezon'da tek bir kariyerin var. Geri dönüş yok."},
-  {"ad":"t03","metin":"Antrenmana çık, şutunu geliştir."},
-  {"ad":"t04","metin":"Maçta kritik anlar senin elinde."},
-  {"ad":"t05","metin":"İlk maçım: üç gol, maçın adamı!"},
-  {"ad":"t06","metin":"Takipçin artıyor, ilk arabanı alıyorsun."},
-  {"ad":"t07","metin":"Tek Sezon. App Store'da ücretsiz!"}
+  {"ad":"s01","metin":"Bu nakavtla şampiyon oldum."},
+  {"ad":"s02","metin":"Ama ilk gün cebimde bin beş yüz dolar vardı."},
+  {"ad":"s03","metin":"Amatör ligde, basketbol salonunda dövüştüm."},
+  {"ad":"s04","metin":"Kazandıkça para, takipçi, sıralama... hepsi büyüdü."},
+  {"ad":"s05","metin":"Sonra o telefon geldi: ünvan maçı!"}
  ]},
- {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.5,"use_speaker_boost":true},"replikler":[
-  {"ad":"h01","metin":"Bu çocuk farklı!"}
+ {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.35,"similarity_boost":0.8,"style":0.7,"use_speaker_boost":true},"replikler":[
+  {"ad":"a01","metin":"Ve yeni şampiyon... Kaan Demir!"}
  ]}
 ]}
