@@ -1,5 +1,5 @@
 import { L } from '../i18n';
-import { statKeysFor } from '../engine/boxing';
+import { BODIES, statKeysFor } from '../engine/boxing';
 import { brainColor, brainLabel, brainOf } from '../engine/brain';
 import { useFrame } from '../cosmetics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -87,6 +87,15 @@ export function StatusPanel({ s, compact }: { s: GameState; compact?: boolean })
         <Pill text={rankLabel(s)} icon={s.sampiyon ? 'crown' : 'podium'} color={s.sampiyon ? C.gold : C.red} />
       </View>
 
+      {s.spor === 'boks' && s.stage === 'ufc' ? (
+        <View style={[fc.pills, { marginBottom: 8 }]}>
+          {BODIES.map((b) => {
+            const on = !!s.sampiyon && (s.ring?.kemerler ?? []).includes(b.id);
+            return <Pill key={b.id} text={`${on ? '🏆 ' : ''}${b.kisa}`} icon="circle-slice-8" color={on ? b.renk : C.faint} />;
+          })}
+        </View>
+      ) : null}
+
       <View style={fc.stats}>
         {statKeysFor(s).map((k) => {
           const v = f.stats[k];
@@ -108,7 +117,7 @@ export function StatusPanel({ s, compact }: { s: GameState; compact?: boolean })
       </View>
 
       <View style={fc.infoGrid}>
-        <Info wide icon="trophy-outline" label={amator ? L("Amatör karne") : L("Profesyonel karne")} value={L("{0}-{1}-{2}  ·  KO {3} · SUB {4} · KRR {5}", [r.g, r.m, r.b, r.ko, r.sub, r.karar])} />
+        <Info wide icon="trophy-outline" label={amator ? L("Amatör karne") : L("Profesyonel karne")} value={s.spor === 'boks' ? L("{0}-{1}-{2}  ·  KO {3} · KRR {4}", [r.g, r.m, r.b, r.ko, r.karar]) : L("{0}-{1}-{2}  ·  KO {3} · SUB {4} · KRR {5}", [r.g, r.m, r.b, r.ko, r.sub, r.karar])} />
         {!amator && a.g + a.m + a.b > 0 ? <Info wide icon="school-outline" label={L("Amatör karne")} value={L("{0}-{1}-{2}  ·  KO {3} · SUB {4} · KRR {5}", [a.g, a.m, a.b, a.ko, a.sub, a.karar])} /> : null}
         <Info icon="cash" label={L("Para")} value={money(s.para)} color={s.para < 0 ? C.red : undefined} />
         <Info icon="account-group" label={L("Takipçi")} value={`${fmtFollowers(followers(s))} · ${followerTier(followers(s))}`} />

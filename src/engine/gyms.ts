@@ -1,6 +1,7 @@
 // Salonlar, kamp yerleri ve tatiller.
 import { L } from '../i18n';
 import type { StatKey } from './types';
+import { boxingActive } from './boxing';
 
 export interface Gym {
   id: string;
@@ -24,7 +25,7 @@ const g = (ulke: string, id: string, salon: string, antrenor: string, kalite: nu
   imza: kalite * kalite * 400,
 });
 
-export const GYMS: Gym[] = [
+const GYMS_BASE: Gym[] = [
   g('tr', 'kapali', L("Kapalıçarşı Dövüş Kulübü"), L("Hakkı Usta"), 4, 'vurus', L("İstanbul’un en eski boks salonu. Eski usul, sert eller.")),
   g('tr', 'kirkpinar', L("Kırkpınar Güreş Evi"), L("Pehlivan Rıza Hoca"), 5, 'gures', L("Edirne’den çıkan ağır güreş ekolü. Minderde ezersin.")),
   g('tr', 'mahalle', L("Mahalle Spor Salonu"), L("Cemil Abi"), 2, 'kondisyon', L("Ucuz, samimi, eksik ekipman. Ama kalp var.")),
@@ -87,6 +88,79 @@ export const GYMS: Gym[] = [
   g('elit', 'atos', L("Ataque BJJ Global"), L("André Galhardo Jr."), 8, 'yer', L("Dünya BJJ şampiyonlarının evi.")),
 ];
 
+/** Boks Modu: salonların boks karşılıkları (ad, uzmanlık, açıklama); antrenör ve kalite aynı kalır. */
+const BOX_GYMS: Record<string, Pick<Gym, 'salon' | 'uzmanlik' | 'aciklama'>> = {
+  'tr-kapali': { salon: L("Kapalıçarşı Boks Kulübü"), uzmanlik: 'vurus', aciklama: L("İstanbul’un en eski boks salonu. Eski usul, sert eller.") },
+  'tr-kirkpinar': { salon: L("Edirne Yumruk Ocağı"), uzmanlik: 'cene', aciklama: L("Trakya’nın sert çocukları. Çene yapar, geri adım atmaz.") },
+  'tr-mahalle': { salon: L("Mahalle Boks Salonu"), uzmanlik: 'kondisyon', aciklama: L("Ucuz, samimi, eksik ekipman. Ama kalp var.") },
+  'us-iron': { salon: L("Iron Ridge Boxing Club"), uzmanlik: 'kondisyon', aciklama: L("Şafakta koşu, akşam 12 raunt sparring. Dayanıklılık fabrikası.") },
+  'us-vegas': { salon: L("Neon Boxing (Vegas)"), uzmanlik: 'vurus', aciklama: L("Dünya şampiyonlarıyla sparring imkânı.") },
+  'us-garage': { salon: L("Garaj Boks Kulübü"), uzmanlik: 'cene', aciklama: L("Bir garajda sert sparring. Kafan sağlamlaşır, beynin sarsılır.") },
+  'br-leao': { salon: L("Leão Dourado Boxe"), uzmanlik: 'hiz', aciklama: L("Rio’nun hızlı elleri: ritim, ayak oyunu, akan kombinasyonlar.") },
+  'br-favela': { salon: L("Favela Boks Projesi"), uzmanlik: 'vurus', aciklama: L("Sokaktan çıkan çocuklar için. Aç kurtlar yetiştirir.") },
+  'br-nova': { salon: L("Nova Boxe Team"), uzmanlik: 'kondisyon', aciklama: L("Modern boks takımı. Güçlü sparring havuzu.") },
+  'ru-kaspiy': { salon: L("Kaspiy Boks Akademisi"), uzmanlik: 'kondisyon', aciklama: L("Dağda koşu, sabah akşam idman. Acımasız ve etkili.") },
+  'ru-sambo': { salon: L("Moskova Ring-70"), uzmanlik: 'iq', aciklama: L("Sovyet okulu: jab, mesafe, disiplin. Ders kitabı gibi boks.") },
+  'ru-bodrum': { salon: L("Bodrum Kat Boks"), uzmanlik: 'cene', aciklama: L("Isıtması olmayan bir bodrum. Soğuk, sert, dayanıklı.") },
+  'gb-northside': { salon: L("Northside Boxing Lab"), uzmanlik: 'vurus', aciklama: L("İngiliz boks geleneği, hareketli ayaklar.") },
+  'gb-kbox': { salon: L("London Ring Works"), uzmanlik: 'iq', aciklama: L("Teknik ve taktik odaklı. Oyun planı ustaları.") },
+  'gb-pub': { salon: L("Pub Arkası Salon"), uzmanlik: 'cene', aciklama: L("Birahanenin arkasında bir ring. Hepsi bu.") },
+  'ie-liffey': { salon: L("Liffey Boxing Club"), uzmanlik: 'vurus', aciklama: L("Dublin’in karakter dolu salonu. Hareket ve sabır.") },
+  'ie-straight': { salon: L("Straight Line Gym"), uzmanlik: 'hiz', aciklama: L("Mesafe ve zamanlama üzerine kurulu bir felsefe.") },
+  'ie-docks': { salon: L("Docklands Boks"), uzmanlik: 'kondisyon', aciklama: L("Liman işçilerinin boks kulübü.") },
+  'fr-cercle': { salon: L("Le Cercle Boxe"), uzmanlik: 'hiz', aciklama: L("Hızlı jab ve kaçış: Fransız ring zarafeti.") },
+  'fr-paris': { salon: L("Paris Noble Art"), uzmanlik: 'iq', aciklama: L("“Soylu sanat” okulu: savunma önce gelir.") },
+  'fr-banlieue': { salon: L("Banliyö Boks Derneği"), uzmanlik: 'vurus', aciklama: L("Az imkân, çok hırs.") },
+  'de-kampfwerk': { salon: L("Kampfwerk Köln"), uzmanlik: 'kondisyon', aciklama: L("Alman mühendisliğiyle kondisyon planları.") },
+  'de-berlin': { salon: L("Berlin Faustkampf Akademie"), uzmanlik: 'vurus', aciklama: L("Ağır eller, düz çizgide yürüyen baskı.") },
+  'de-verein': { salon: L("Köy Boks Kulübü"), uzmanlik: 'cene', aciklama: L("Tek ring, tek torba, sert sparring.") },
+  'pl-wilk': { salon: L("Wilk Boxing"), uzmanlik: 'kondisyon', aciklama: L("Polonya’nın yorulmayan boksörleri.") },
+  'pl-krakow': { salon: L("Kraków Boxing Club"), uzmanlik: 'vurus', aciklama: L("Avrupa kemerlerinin çıktığı salon.") },
+  'pl-hala': { salon: L("Spor Salonu No:3"), uzmanlik: 'kondisyon', aciklama: L("Belediyenin eski salonu.") },
+  'cz-brno': { salon: L("Brno Boxing Club"), uzmanlik: 'vurus', aciklama: L("Kalabalık sparring, hızlı tempolu idman.") },
+  'cz-praha': { salon: L("Praha Box Klub"), uzmanlik: 'iq', aciklama: L("Sakin, teknik, sabırlı.") },
+  'cz-ostrava': { salon: L("Ostrava Maden Kulübü"), uzmanlik: 'cene', aciklama: L("Madencilerin kulübü. Sert insanlar.") },
+  'ge-tiflis': { salon: L("Tiflis Boks Akademisi"), uzmanlik: 'vurus', aciklama: L("Olimpik boksörlerin yuvası.") },
+  'ge-judo': { salon: L("Gürcü Ring Merkezi"), uzmanlik: 'kondisyon', aciklama: L("Dağ koşusu ve yüksek tempo.") },
+  'ge-dag': { salon: L("Dağ Köyü Salonu"), uzmanlik: 'kondisyon', aciklama: L("Yüksek rakım, sade hayat.") },
+  'kz-bozkir': { salon: L("Bozkır Yumrukları"), uzmanlik: 'cene', aciklama: L("Rüzgârda koşu, taş gibi çene.") },
+  'kz-almaty': { salon: L("Almaty Boks Merkezi"), uzmanlik: 'vurus', aciklama: L("Olimpik boks ekolü. Kusursuz teknik.") },
+  'kz-kovboy': { salon: L("Stepler Kulübü"), uzmanlik: 'cene', aciklama: L("Temel ama inatçı.") },
+  'mx-guerrero': { salon: L("Casa del Guerrero"), uzmanlik: 'vurus', aciklama: L("Meksika boks okulu: gövde çalışması ve cesaret.") },
+  'mx-altitud': { salon: L("Altitud Boxeo"), uzmanlik: 'kondisyon', aciklama: L("Mexico City’nin yüksekliğinde kondisyon.") },
+  'mx-barrio': { salon: L("Barrio Boxeo"), uzmanlik: 'cene', aciklama: L("Mahallenin sert boks salonu.") },
+  'jp-kaze': { salon: L("Kaze Boxing Gym"), uzmanlik: 'iq', aciklama: L("Disiplin, sabır, teknik mükemmellik.") },
+  'jp-shooto': { salon: L("Tokyo Teiken Ring"), uzmanlik: 'hiz', aciklama: L("Hafif sıkletlerin hız okulu.") },
+  'jp-karate': { salon: L("Osaka Kenko Boxing"), uzmanlik: 'cene', aciklama: L("Acıya alışırsın, geri adım atmazsın.") },
+  'ng-lagos': { salon: L("Lagos Lions Gym"), uzmanlik: 'vurus', aciklama: L("Afrika’nın yükselen yıldızları.") },
+  'ng-wrestle': { salon: L("Naija Punchers Club"), uzmanlik: 'vurus', aciklama: L("Ağır yumruklar, ağır sıkletler.") },
+  'ng-street': { salon: L("Sokak Kulübü"), uzmanlik: 'kondisyon', aciklama: L("Toz toprak içinde bir ring.") },
+  'au-southern': { salon: L("Southern Cross Boxing"), uzmanlik: 'kondisyon', aciklama: L("Sörf ve sprint: kondisyon canavarı yapar.") },
+  'au-city': { salon: L("Harbour City Boxing Sydney"), uzmanlik: 'iq', aciklama: L("Oyun planı dehası antrenörler.") },
+  'au-outback': { salon: L("Outback Boks"), uzmanlik: 'cene', aciklama: L("Çiftlikte ağır işler ve sparring.") },
+  'az-xezer': { salon: L("Xəzər Boks Klubu"), uzmanlik: 'kondisyon', aciklama: L("Hazar kıyısında sabah koşuları.") },
+  'az-baku': { salon: L("Bakü Elit Boks"), uzmanlik: 'vurus', aciklama: L("Genç ve iddialı bir takım.") },
+  'az-kend': { salon: L("Kənd Boks"), uzmanlik: 'kondisyon', aciklama: L("Köy salonu, dağ koşuları.") },
+  'th-kiatsongrit': { salon: L("Sor Kiatsongrit Boxing"), uzmanlik: 'vurus', aciklama: L("Bangkok’un efsane kampı, artık yalnızca yumruk.") },
+  'th-phuket': { salon: L("Phuket Ring Takımı"), uzmanlik: 'kondisyon', aciklama: L("Sıcakta günde iki antrenman ve kumda koşu.") },
+  'th-koy': { salon: L("Köy Ringi"), uzmanlik: 'cene', aciklama: L("Tapınak bahçesinde kurulmuş eski bir ring.") },
+  'elit-summit': { salon: L("Summit Boxing Center"), uzmanlik: 'kondisyon', aciklama: L("Dünyanın en iyi performans laboratuvarlarından.") },
+  'elit-kaspiyelit': { salon: L("Kaspiy Elite Boxing"), uzmanlik: 'kondisyon', aciklama: L("Şampiyonların yorulmayan fabrikası.") },
+  'elit-tiger': { salon: L("Tigris Boks Kampı (Phuket)"), uzmanlik: 'vurus', aciklama: L("Tayland’da sabah koşusu, öğlen torba, akşam ring.") },
+  'elit-altitude': { salon: L("Altitude Boxing (Denver)"), uzmanlik: 'iq', aciklama: L("Oyun planı dehası. En pahalısı.") },
+  'elit-atos': { salon: L("Wild Card Elite"), uzmanlik: 'hiz', aciklama: L("Dünya şampiyonlarının ter döktüğü efsane salon.") },
+};
+const boxed = (g: Gym): Gym => (boxingActive() && BOX_GYMS[g.id] ? { ...g, ...BOX_GYMS[g.id] } : g);
+/** Salonlar (Boks Modu'nda boks salonları) */
+export const GYMS: Gym[] = new Proxy(GYMS_BASE, {
+  get(t, k, r) {
+    if (typeof k === 'string' && /^\d+$/.test(k)) {
+      const g = t[Number(k)];
+      return g ? boxed(g) : g;
+    }
+    return Reflect.get(t, k, r);
+  },
+});
 export const gymById = (id: string) => GYMS.find((x) => x.id === id);
 export const gymsFor = (ulke: string) => GYMS.filter((x) => x.ulke === ulke);
 

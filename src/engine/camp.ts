@@ -1,5 +1,5 @@
 import { fizikFor } from './tape';
-import { boxRounds, isBox } from './boxing';
+import { boxCutman, boxRounds, isBox } from './boxing';
 import { analysisMod, depthCampMods } from './depth';
 import { cardFeeMult } from './modifiers';
 import { extraCampMods } from './extraEvents';
@@ -698,7 +698,7 @@ function beginFight(s: GameState) {
     pAd: s.fighter.lakap || s.fighter.soyad,
     koseAdi: s.takim.antrenor,
     opp,
-    mods: { ...(isBox(s) ? { kural: 'boks' as const, boksKariyer: true } : {}), stats: mods, fizik: fizikFor(s, opp), notlar: fightNotes(s), hakem: fightReferee(s)?.stil, kesikRisk: (k.anEtki?.kesik ?? 0) + (k.kesikEk ?? 0), plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: staffCutman(s), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
+    mods: { ...(isBox(s) ? { kural: 'boks' as const, boksKariyer: true } : {}), stats: mods, fizik: fizikFor(s, opp), notlar: fightNotes(s), hakem: fightReferee(s)?.stil, kesikRisk: (k.anEtki?.kesik ?? 0) + (k.kesikEk ?? 0), plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: Math.max(staffCutman(s), boxCutman(s)), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
     maxRaunt: isBox(s) ? boxRounds(s, unvan, anaMac) : unvan || anaMac ? 5 : 3,
     unvanMaci: unvan,
     anaMac,

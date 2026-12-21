@@ -4,6 +4,7 @@ import { cardsAfterFight } from './modifiers';
 import { extraAfterFight } from './extraEvents';
 import { gymLeagueAfterFight } from './gymLeague';
 import { L as tL, LOC } from '../i18n';
+import { announcerLine, punchStats } from './boxingExtras';
 import { BODIES, bodyById, boxChampionOptions, boxingActive, boxState, boxTitleLabel, boxUpdateRank, BOX_STAGE_LABELS, isBox } from './boxing';
 import { maybeSportInvite } from './sportLeague';
 import { noteStyle } from './scouting';
@@ -464,6 +465,12 @@ export function finishFight(s: GameState) {
   const wasChampion = s.sampiyon;
   const rankNote = caught ? null : updateRank(s, opp, won, draw);
   if (rankNote) lines.push(rankNote);
+  // Boks: ring spikerinin anonsu ve yumruk istatistiği
+  if (isBox(s)) {
+    const anons = announcerLine(s, won && !caught, !wasChampion && s.sampiyon, wasChampion && s.sampiyon && won);
+    if (anons) lines.push(anons);
+    lines.push(...punchStats(fs));
+  }
   if (!caught) lines.push(...ligAfterFight(s, opp, won, draw, finishMethod));
   if (!caught) lines.push(...recordsAfterFight(s, org, won, r.yontem));
   if (!caught) lines.push(...identityAfterFight(s, fs, won, r.yontem));

@@ -1,4 +1,5 @@
 import { DEPTH_EVENTS } from './depth';
+import { BOX_EVENTS } from './boxingExtras';
 import { NATIONS_EVENTS } from './nations';
 import { L, LOC } from '../i18n';
 import { addStat } from './character';
@@ -37,7 +38,7 @@ const BRANDS = [L("Kuvvet Protein"), L("Arslan Enerji İçeceği"), L("Kafes Giy
 
 const EVENTS: Record<string, EventDef> = {
   amKulup: {
-    kosul: (s) => ligAcik(s) && s.gecmis.length >= 1 && !s.amLig!.kulup,
+    kosul: (s) => ligAcik(s) && s.gecmis.length >= 1 && !s.amLig!.kulup && s.spor !== 'boks',
     agirlik: 6,
     kur: () => ({
       baslik: L("🥋 Hangi Kulüp?"),
@@ -484,7 +485,7 @@ const EVENTS: Record<string, EventDef> = {
 };
 
 // Patron olayları da aynı sistemde çalışır (ağırlığı 0 olanlar yalnızca dövüş sonrası tetiklenir).
-Object.assign(EVENTS, OWNER_EVENTS, TKL_EVENTS, THAI_EVENTS, EXTRA_EVENTS, DEPTH_EVENTS, NATIONS_EVENTS);
+Object.assign(EVENTS, OWNER_EVENTS, TKL_EVENTS, THAI_EVENTS, EXTRA_EVENTS, DEPTH_EVENTS, NATIONS_EVENTS, BOX_EVENTS);
 
 export function maybeEvent(s: GameState) {
   // Kariyer hikâyesi (zamanı gelen adım ya da yeni başlayan hikâye) rastgele olaylardan önce gelir.

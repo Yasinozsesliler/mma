@@ -77,7 +77,7 @@ export const bodyById = (id?: string) => BODIES.find((b) => b.id === id);
 /** Zorunlu savunma: her 3 maçta bir kuruluş zorunlu rakibi dayatır. */
 export const MANDATORY_EVERY = 3;
 
-export type BoxState = { kemerler: BodyId[]; zorunluSayac: number; tartismasiz?: number; birlestirme: number };
+export type BoxState = { kemerler: BodyId[]; zorunluSayac: number; tartismasiz?: number; birlestirme: number; /** Bir kez görülen boks olayları (boxingExtras.ts) */ olaylar?: string[]; /** Dünya Oyunları madalyası */ madalya?: 'altin' | 'gumus' | 'bronz' };
 export const boxState = (s: GameState): BoxState => (s.ring ??= { kemerler: [], zorunluSayac: 0, birlestirme: 0 });
 
 // ---------- Raunt sayısı ----------
@@ -155,7 +155,7 @@ export function boxChampionOptions(s: GameState, challenger: Opponent): { list: 
   if (b.zorunluSayac >= MANDATORY_EVERY) {
     const body = held[Math.floor(Math.random() * held.length)];
     return {
-      list: [{ ...challenger, zorunlu: true, etiket: L("⚖️ ZORUNLU SAVUNMA · {0}", [body.kisa]), riskMetni: L("{0} zorunlu rakibini atadı. Reddedersen kemer elinden alınır.", [body.ad()]) }],
+      list: [{ ...challenger, zorunlu: true, etiket: L("⚖️ ZORUNLU SAVUNMA · {0}", [body.kisa]), riskMetni: L("{0} zorunlu rakibini atadı. Kese ihalesiyle belirlendi: şampiyon payı %75 (kese ×1,4). Reddedersen kemer elinden alınır.", [body.ad()]) }],
       dayatma: true,
     };
   }
@@ -173,7 +173,7 @@ export function boxChampionOptions(s: GameState, challenger: Opponent): { list: 
       kurum: hedef.id,
       rank: null,
       etiket: L("🥊 BİRLEŞTİRME MAÇI · {0} kemeri", [hedef.kisa]),
-      riskMetni: L("{0} şampiyonuyla dev maç. Kazanırsan kemerler birleşir; kaybedersen hepsi gider.", [hedef.ad()]),
+      riskMetni: L("{0} şampiyonuyla dev maç. Birleştirme kesesi ×1,8. Kazanırsan kemerler birleşir; kaybedersen hepsi gider.", [hedef.ad()]),
     });
   }
   list.push({ ...challenger, etiket: L("🛡️ İSTEĞE BAĞLI SAVUNMA"), riskMetni: L("Sıralamadan bir rakip. Daha düşük risk, kemer sayacı zorunlu savunmaya bir adım yaklaşır.") });
@@ -191,3 +191,14 @@ export function boxTitleLabel(s: GameState): string | null {
 
 /** Kariyerin sporunda anlamlı istatistikler (boksta güreş ve yer dövüşü yok) */
 export const statKeysFor = (s: Pick<GameState, 'spor'> | null | undefined): StatKey[] => (s?.spor === 'boks' ? STAT_KEYS.filter((k) => k !== 'gures' && k !== 'yer') : STAT_KEYS);
+
+/** Boks kesesi çarpanı: zorunlu savunmada kese ihalesi (şampiyon %75), birleştirme maçında dev kese, dünya kemeri maçında büyük kese. */
+export function boxPurseMult(s: GameState, o: Opponent): number {
+  if (!isBox(s)) return 1;
+  if (s.sampiyon && o.champion && o.kurum) return 1.8;
+  if (o.zorunlu) return 1.4;
+  if (o.champion && s.stage === 'ufc') return 1.5;
+  return 1;
+}
+/** Ekipte efsane kesikçi var mı (boks olayı) */
+export const boxCutman = (s: GameState) => (isBox(s) && s.ring?.olaylar?.includes('kesiciAl') ? 0.5 : 0);

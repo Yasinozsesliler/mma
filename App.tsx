@@ -333,6 +333,8 @@ export default function App() {
   const [heritage, setHeritage] = useState<Heritage | null>(null);
   const newCareer = (x: Slot = slotRef.current, ch: ChallengeId | null = null, spor: Spor = 'mma') => {
     setNewSpor(spor);
+    // Karakter oluştururken salon listesi ve adlar seçilen spora göre
+    setActiveSport(spor);
     setChallenge(ch);
     setHeritage(null);
     setCreateSlot(x);
@@ -544,6 +546,7 @@ export default function App() {
         challenge={challenge}
         onBack={() => {
           setHeritage(null);
+          setActiveSport(gameRef.current?.spor);
           setView('menu');
         }}
         onDone={(input, stats) => {

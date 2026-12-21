@@ -1,6 +1,7 @@
 // Maç teklifi masası: her rakip seçeneği bir teklif kartıdır (kısa haber, eliminatör, unvan, ana maç, standart).
 // Teklif türü ücreti çarpar; oyuncu ücret ve (büyük maçlarda) PPV payı için birer kez pazarlık edebilir.
 // Başarı popülerlik, sıralama ve seriye bağlı; başarısız pazarlık popülerlik -1 ve o konuda kapanış demektir.
+import { boxPurseMult } from './boxing';
 import { L } from '../i18n';
 import { isBigFight } from './hype';
 import { chance, clamp } from './rng';
@@ -29,7 +30,7 @@ export function offerKind(s: GameState, o: Opponent): OfferKind {
 /** Ücret çarpanı: teklif türü × zorluk × pazarlık kazancı. */
 export function offerMult(s: GameState, o: Opponent) {
   const zor = o.zorluk === 1 ? 1.1 : o.zorluk === -1 ? 0.9 : 1;
-  return OFFER_KIND[offerKind(s, o)].carpan * zor * (1 + (o.pazarlik?.ucret ?? 0));
+  return OFFER_KIND[offerKind(s, o)].carpan * zor * (1 + (o.pazarlik?.ucret ?? 0)) * boxPurseMult(s, o);
 }
 
 export const offerPurse = (s: GameState, o: Opponent) => Math.round(((s.contract?.ucret ?? 0) * offerMult(s, o)) / 100) * 100;

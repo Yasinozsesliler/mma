@@ -1,6 +1,7 @@
 // Amatör Ligi: Şehir Ligi → Bölge Şampiyonası → Ulusal Turnuva. Puan topla, finale çık, madalyayı al, bir üst basamağa geç.
 // Hızlı akar: maçlar arası kısa, yenilgi birkaç puan götürür ama kariyeri durdurmaz; takılan oyuncuya tecrübe kapısı açılır.
 // Efsane Yolları, Meydan Okumalar ve bu sistemden önce başlamış kayıtlar eski kurala bağlı kalır (amLig yok ya da kapalı).
+import { boxingActive } from './boxing';
 import { L, LOC } from '../i18n';
 import { generateOpponent, riskText } from './opponents';
 import { chance, randInt } from './rng';
@@ -28,9 +29,9 @@ export interface AmatorLig {
 export const newLig = (): AmatorLig => ({ basamak: 0, puan: 0, madalya: [], kayip: 0, bitiris: 0, liste: [], puanlar: {} });
 
 export const LIG_BASAMAK = [
-  { ad: () => L("Şehir Ligi"), hedef: 5, para: 500, puan: 1, pop: 2 },
+  { ad: () => (boxingActive() ? L("Altın Eldiven Turnuvası") : L("Şehir Ligi")), hedef: 5, para: 500, puan: 1, pop: 2 },
   { ad: () => L("Bölge Şampiyonası"), hedef: 6, para: 1200, puan: 2, pop: 4 },
-  { ad: () => L("Ulusal Turnuva"), hedef: 6, para: 3000, puan: 3, pop: 6 },
+  { ad: () => (boxingActive() ? L("Ulusal Boks Şampiyonası") : L("Ulusal Turnuva")), hedef: 6, para: 3000, puan: 3, pop: 6 },
 ];
 const LISTE = 5;
 const MADALYA = ['🥉', '🥈', '🥇'];
