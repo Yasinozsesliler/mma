@@ -119,6 +119,7 @@ import { BrainCard } from './BrainCard';
 import { PosterCard } from './PosterCard';
 import { FirstStepsCard } from './FirstStepsCard';
 import { LifeSummary, NextTarget, TodayRow } from './HubPolish';
+import { LuckyWheel } from './LuckyWheel';
 import { type HubCat, type HubTile } from './HubCategories';
 import { HubNav, type NavItem } from './HubNav';
 
@@ -351,6 +352,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
             <RewardCard s={s} act={act} />
             <DailyGoals s={s} act={act} />
             <DailyBox s={s} act={act} />
+            <LuckyWheel s={s} act={act} />
             <FatigueCard s={s} act={act} />
             {canAgeRescue(s) ? (
               <AdOffer

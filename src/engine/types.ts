@@ -600,6 +600,8 @@ export interface PostFight {
   reklamCekimi?: number;
   /** Ödüllü galibiyet priminden kazanılan (yalnızca galibiyette, bir kez) */
   galibiyetPrimi?: number;
+  /** Ödüllü "takipçiyi ikiye katla" ile gelen ek takipçi (bir kez) */
+  takipciKat?: number;
   satirlar: string[];
   roportajSecenekleri: string[];
   roportaj?: { id: string; text: string }[];

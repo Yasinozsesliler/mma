@@ -5,6 +5,7 @@ import { deck } from './nightlife';
 import type { GameState, Offer, Opponent, Stage, Tactic } from './types';
 import { refreshCandidates } from './academy';
 import { L } from '../i18n';
+import { addFollowers } from './fame';
 
 // ---------- Sponsor reklam çekimi (maç sonrası) ----------
 
@@ -44,6 +45,20 @@ export function claimWinBonus(s: GameState): number {
   const n = winBonusAmount(s);
   s.para += n;
   ps.galibiyetPrimi = n;
+  return n;
+}
+
+// ---------- Takipçiyi ikiye katla (maç sonu, takipçi kazanıldıysa bir kez) ----------
+
+export const canDoubleFollowers = (s: GameState) => {
+  const ps = s.pending.sonrasi;
+  return !!ps && !ps.ozet?.nc && !ps.takipciKat && (ps.ozet?.takipciDelta ?? 0) > 0;
+};
+export function claimDoubleFollowers(s: GameState): number {
+  const ps = s.pending.sonrasi;
+  if (!ps || !canDoubleFollowers(s)) return 0;
+  const n = addFollowers(s, ps.ozet!.takipciDelta!);
+  ps.takipciKat = n;
   return n;
 }
 

@@ -9,7 +9,7 @@ import { DEAL_SKU } from '../monetization/skus';
 import { DealPopup } from './ShopSheet';
 import { canNeuroCheck, neuroCheck } from '../engine/campOffers';
 import { FirstBloodPopup } from './FirstBlood';
-import { adShootAmount, canWinBonus, careerFights, claimAdShoot, claimWinBonus, winBonusAmount } from '../engine/rewards';
+import { adShootAmount, canDoubleFollowers, canWinBonus, careerFights, claimAdShoot, claimDoubleFollowers, claimWinBonus, winBonusAmount } from '../engine/rewards';
 import { AdOffer } from './AdOffer';
 import { PostFightPitch } from './PremiumCard';
 import { NightResults } from './FightNight';
@@ -241,6 +241,10 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
         <AdOffer yer="kese_x2" icon="cash-plus" title={L("Keseni ikiye katla")} desc={L("Kısa bir reklam izle, bu maçın ücreti bir kez daha: +{0}", [money(winBonusAmount(s))])} onReward={() => act((x) => void claimWinBonus(x))} />
       ) : null}
       {ps.galibiyetPrimi ? <Text style={pf.shootDone}>{L("💰 Kese ikiye katlandı: +{0}", [money(ps.galibiyetPrimi)])}</Text> : null}
+      {canDoubleFollowers(s) ? (
+        <AdOffer yer="takipci_x2" icon="account-multiple-plus" title={L("Takipçini ikiye katla")} desc={L("Reklam izle, maç klibin gündeme otursun: {0} takipçi daha", [fmtDelta(o?.takipciDelta ?? 0)])} onReward={() => act((x) => void claimDoubleFollowers(x))} />
+      ) : null}
+      {ps.takipciKat ? <Text style={pf.shootDone}>{L("📈 Takipçi ikiye katlandı: {0}", [fmtDelta(ps.takipciKat)])}</Text> : null}
 
       <ArenaPostFight s={s} />
 
