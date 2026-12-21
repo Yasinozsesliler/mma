@@ -1,0 +1,108 @@
+<tr-TR>
+YOL 1.3.26
+• YENİ: Boks Modu! Ring kariyeri, 4 dünya kemeri, zorunlu rakipler, kese ihalesi
+• Boksta ring rakipleri, köşe talimatı ve boks ödül gecesi
+• Online Arena sezonları: Sezon Kemeri, terfi ve düşme maçları, Sezon Yolu
+• Günlük Şans Çarkı
+• Yenilenen Kariyer, Gelişim ve Hayat ekranları
+• Hata düzeltmeleri ve iyileştirmeler
+</tr-TR>
+<en-US>
+YOL 1.3.26
+• NEW: Boxing Mode! Ring career, 4 world belts, mandatory challengers, purse bids
+• Ring rivals, corner instructions and a boxing awards night
+• Online Arena seasons: Season Belt, promotion and relegation fights, Season Road
+• Daily Lucky Wheel
+• Redesigned Career, Growth and Life screens
+• Bug fixes and improvements
+</en-US>
+<es-ES>
+YOL 1.3.26
+• NUEVO: ¡Modo Boxeo! Carrera en el ring, 4 cinturones mundiales, retadores obligatorios, subasta de bolsa
+• Rivales del ring, instrucciones de esquina y gala de boxeo
+• Temporadas de la Arena online: Cinturón de Temporada, ascensos y descensos, Ruta de Temporada
+• Ruleta de la suerte diaria
+• Pantallas de Carrera, Progreso y Vida renovadas
+• Correcciones y mejoras
+</es-ES>
+<pt-BR>
+YOL 1.3.26
+• NOVO: Modo Boxe! Carreira no ringue, 4 cinturões mundiais, desafiantes obrigatórios, leilão de bolsa
+• Rivais do ringue, instruções do corner e noite de prêmios do boxe
+• Temporadas da Arena online: Cinturão da Temporada, acesso e rebaixamento, Rota da Temporada
+• Roleta da sorte diária
+• Telas de Carreira, Evolução e Vida renovadas
+• Correções e melhorias
+</pt-BR>
+<ru-RU>
+YOL 1.3.26
+• НОВОЕ: режим Бокса! Карьера на ринге, 4 мировых пояса, обязательные претенденты, торги за гонорар
+• Соперники на ринге, указания угла и вечер боксёрских наград
+• Сезоны онлайн-арены: пояс сезона, бои за повышение и вылет, путь сезона
+• Ежедневное колесо удачи
+• Обновлённые экраны карьеры, развития и жизни
+• Исправления и улучшения
+</ru-RU>
+<pl-PL>
+YOL 1.3.26
+• NOWOŚĆ: Tryb Boksu! Kariera w ringu, 4 pasy świata, obowiązkowi pretendenci, przetarg na gażę
+• Rywale w ringu, polecenia narożnika i gala bokserska
+• Sezony Areny online: Pas Sezonu, walki o awans i spadek, Droga Sezonu
+• Codzienne koło fortuny
+• Odświeżone ekrany Kariery, Rozwoju i Życia
+• Poprawki i ulepszenia
+</pl-PL>
+<de-DE>
+YOL 1.3.26
+• NEU: Box-Modus! Ringkarriere, 4 WM-Gürtel, Pflichtherausforderer, Börsenversteigerung
+• Ringrivalen, Anweisungen aus der Ecke und Box-Gala
+• Online-Arena-Saisons: Saisongürtel, Auf- und Abstiegskämpfe, Saisonpfad
+• Tägliches Glücksrad
+• Neu gestaltete Karriere-, Entwicklungs- und Lebensbildschirme
+• Fehlerbehebungen und Verbesserungen
+</de-DE>
+<fr-FR>
+YOL 1.3.26
+• NOUVEAU : Mode Boxe ! Carrière sur le ring, 4 ceintures mondiales, challengers obligatoires, enchères de bourse
+• Rivaux du ring, consignes du coin et gala de boxe
+• Saisons de l'Arène en ligne : Ceinture de saison, montées et descentes, Route de saison
+• Roue de la chance quotidienne
+• Écrans Carrière, Progression et Vie repensés
+• Corrections et améliorations
+</fr-FR>
+<it-IT>
+YOL 1.3.26
+• NOVITÀ: Modalità Boxe! Carriera sul ring, 4 cinture mondiali, sfidanti obbligatori, asta della borsa
+• Rivali del ring, istruzioni dall'angolo e gala della boxe
+• Stagioni dell'Arena online: Cintura Stagionale, promozioni e retrocessioni, Percorso Stagionale
+• Ruota della fortuna giornaliera
+• Schermate Carriera, Crescita e Vita rinnovate
+• Correzioni e miglioramenti
+</it-IT>
+<id>
+YOL 1.3.26
+• BARU: Mode Tinju! Karier di ring, 4 sabuk dunia, penantang wajib, lelang bayaran
+• Rival ring, instruksi sudut dan malam penghargaan tinju
+• Musim Arena Online: Sabuk Musim, laga promosi dan degradasi, Jalur Musim
+• Roda Keberuntungan harian
+• Tampilan Karier, Perkembangan dan Hidup baru
+• Perbaikan dan peningkatan
+</id>
+<ar>
+YOL 1.3.26
+• جديد: وضع الملاكمة! مسيرة في الحلبة، 4 أحزمة عالمية، منافسون إلزاميون، مزاد المحفظة
+• منافسو الحلبة وتعليمات الزاوية وليلة جوائز الملاكمة
+• مواسم الساحة عبر الإنترنت: حزام الموسم، نزالات الصعود والهبوط، طريق الموسم
+• عجلة الحظ اليومية
+• شاشات المسيرة والتطور والحياة بتصميم جديد
+• إصلاحات وتحسينات
+</ar>
+<ja-JP>
+YOL 1.3.26
+• 新登場：ボクシングモード！リングでのキャリア、4つの世界ベルト、指名挑戦者、興行入札
+• リングのライバル、セコンドの指示、ボクシング表彰式
+• オンラインアリーナのシーズン：シーズンベルト、昇格・降格戦、シーズンロード
+• 毎日のラッキールーレット
+• キャリア・成長・ライフ画面を刷新
+• 不具合の修正と改善
+</ja-JP>
