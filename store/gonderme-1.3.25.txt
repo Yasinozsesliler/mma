@@ -1,0 +1,1 @@
+1.3.25: abonelik ve uygulama içi ürünler App Store Connect'te elle eklenip gönderilecek

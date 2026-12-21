@@ -307,6 +307,9 @@ if (YENILE && VID !== 'dry') {
   }
 }
 
+// store/gonderme-<sürüm>.txt varsa: derleme bağlanır, metinler yazılır ama incelemeye gönderilmez
+// (ilk abonelik/uygulama içi ürünler App Store Connect'te sürüme elle eklenip oradan gönderilecek)
+if (existsSync(`store/gonderme-${VERSION}.txt`)) { console.log(`✋ ${VERSION} hazır, incelemeye gönderilmedi (store/gonderme-${VERSION}.txt)`); process.exit(0); }
 // 4) İncelemeye gönder
 const subs =(await api('GET', `/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW,UNRESOLVED_ISSUES&limit=5`)).data;
 let sub = subs[0];
