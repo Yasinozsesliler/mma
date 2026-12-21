@@ -52,3 +52,35 @@ export function sparringBots(me: { uid: string; f: DreamFighter; puan: number; h
   }
   return out;
 }
+
+/**
+ * Hazır Arena dövüşçüsü: henüz kariyeri olmayan oyuncu Arena'yı açınca kapıdan dönmesin diye. Orta seviye, cihaza
+ * kayıtlı (her açılışta aynı dövüşçü); oyuncu kariyer başlatınca kendi dövüşçüsünü seçebilir.
+ */
+export function starterFighter(seed: number, cc?: string): DreamFighter {
+  let x = (seed * 2654435761) >>> 0;
+  const rnd = () => {
+    x = (x * 1664525 + 1013904223) >>> 0;
+    return x / 4294967296;
+  };
+  const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
+  const pools = NAME_POOLS.filter((q) => CODE[q.ulke]);
+  const p = pools.find((q) => CODE[q.ulke] === cc?.toLowerCase()) ?? pick(pools);
+  const uyruk = CODE[p.ulke];
+  const stats = {} as Stats;
+  STAT_KEYS.forEach((k) => (stats[k] = 50 + Math.floor(rnd() * 8)));
+  const id = `starter-${seed}`;
+  return {
+    key: `arena-${id}`,
+    ad: pick(p.ad),
+    soyad: pick(p.soyad),
+    lakap: '',
+    uyruk,
+    memleket: '',
+    gecmis: 'kickboks',
+    siklet: 'hafif',
+    stats,
+    rekor: { g: 0, m: 0, b: 0 },
+    gorunum: lookFor({ id, uyruk }),
+  };
+}

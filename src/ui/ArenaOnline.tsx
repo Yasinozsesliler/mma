@@ -1,7 +1,7 @@
 // Online Arena'nın topluluk katmanı: dövüşçü profili, haftalık turnuva, arkadaşla dövüş, takım ligi ve ülke ligi.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { countryTable, createTeam, getTeam, isoWeek, joinTeam, leaveTeam, leagueOf, myInviteCode, playerByCode, teamMembers, teamTable, TEAM_MAX, weekChampions, type ArenaPlayer, type GroupRow, type Team } from '../arena';
+import { countryBoard, seasonEnds, createTeam, getTeam, isoWeek, joinTeam, leaveTeam, leagueOf, myInviteCode, playerByCode, teamMembers, teamTable, TEAM_MAX, weekChampions, type ArenaPlayer, type CountryBoard, type GroupRow, type Team } from '../arena';
 import { isBot } from '../arenaBots';
 import { cosmeticById } from '../engine/cosmetics';
 import { STAT_KEYS, STAT_LABELS, type StatKey } from '../engine/types';
@@ -117,6 +117,11 @@ function Stat({ k, v, c }: { k: string; v: string; c?: string }) {
 /** Lobi'deki "Online modlar" bölümü. */
 export function ArenaModes({ me, tourney, onTourney, onFriend, onProfile, onHof }: { me: ArenaPlayer; tourney: Tourney | null; onTourney: () => void; onFriend: (p: ArenaPlayer) => void; onProfile: (p: ArenaPlayer) => void; onHof?: () => void }) {
   const [open, setOpen] = useState<'' | 'dost' | 'takim' | 'ulke'>('');
+  const [board, setBoard] = useState<CountryBoard | null>(null);
+  useEffect(() => {
+    void countryBoard().then(setBoard);
+  }, []);
+  const ulkeSira = me.ulke && board ? board.rows.findIndex((r) => r.id === me.ulke) + 1 : 0;
   const tog = (k: typeof open) => setOpen((o) => (o === k ? '' : k));
   const t = tourney;
   const tLabel = !t
@@ -133,8 +138,8 @@ export function ArenaModes({ me, tourney, onTourney, onFriend, onProfile, onHof 
       {open === 'dost' ? <FriendFight onFound={onFriend} /> : null}
       <ModeRow icon="account-group" c="#6fa8ff" title={L("Takım Ligi")} sub={me.tk ? L("Takımınla haftalık puan topla") : L("Takım kur ya da koda katıl ({0} kişi)", [TEAM_MAX])} cta={open === 'takim' ? L("Kapat") : L("Aç")} onPress={() => tog('takim')} />
       {open === 'takim' ? <TeamPanel me={me} onProfile={onProfile} /> : null}
-      <ModeRow icon="earth" c="#e9a1ff" title={L("Ülke Ligi")} sub={me.ulke ? L("{0} {1} için puan topluyorsun", [flagIso(me.ulke), regionName(me.ulke)]) : L("Ülkeler haftalık puanla yarışır")} cta={open === 'ulke' ? L("Kapat") : L("Tablo")} onPress={() => tog('ulke')} />
-      {open === 'ulke' ? <GroupTable load={countryTable} mine={me.ulke} label={(r) => `${flagIso(r.id)} ${regionName(r.id)}`} /> : null}
+      <ModeRow icon="earth" c="#e9a1ff" title={L("Ülke Ligi")} sub={me.ulke ? (ulkeSira ? L("{0} {1} bu hafta {2}. sırada", [flagIso(me.ulke), regionName(me.ulke), ulkeSira]) : L("{0} {1} için puan topluyorsun", [flagIso(me.ulke), regionName(me.ulke)])) : L("Ülkeler haftalık puanla yarışır")} cta={open === 'ulke' ? L("Kapat") : L("Tablo")} onPress={() => tog('ulke')} />
+      {open === 'ulke' ? <CountryScoreboard me={me} board={board} onRefresh={() => void countryBoard(true).then(setBoard)} onProfile={onProfile} /> : null}
       {onHof ? <ModeRow icon="trophy-variant" c={C.gold} title={L("Onur Listesi")} sub={L("Biten kariyerlerin dünya sıralaması")} cta={L("Aç")} onPress={onHof} /> : null}
     </View>
   );
@@ -244,6 +249,82 @@ function TeamPanel({ me, onProfile }: { me: ArenaPlayer; onProfile: (p: ArenaPla
       {msg ? <Text style={[st.sub, { color: C.red }]}>{msg}</Text> : null}
       <Text style={st.h}>{L("Takım tablosu")}</Text>
       <GroupTable load={teamTable} label={(r) => r.ad} />
+    </View>
+  );
+}
+
+/** Ülke ligi haftalık skor tablosu: ülkenin sırası, üstteki ülkeye fark, senin katkın, ilk 10 ve ülkenin yıldızları. */
+function CountryScoreboard({ me, board, onRefresh, onProfile }: { me: ArenaPlayer; board: CountryBoard | null; onRefresh: () => void; onProfile: (p: ArenaPlayer) => void }) {
+  const [now] = useState(() => Date.now());
+  if (!board) return <ActivityIndicator color={C.gold} />;
+  const rows = board.rows;
+  const name = (id: string) => `${flagIso(id)} ${regionName(id)}`;
+  const i = me.ulke ? rows.findIndex((r) => r.id === me.ulke) : -1;
+  const mine = i >= 0 ? rows[i] : null;
+  const ust = i > 0 ? rows[i - 1] : null;
+  const katki = me.hafta === isoWeek() ? me.hp : 0;
+  const pay = mine && mine.hp ? Math.round((katki / mine.hp) * 100) : 0;
+  const kalan = Math.max(0, seasonEnds(now) - now);
+  const gun = Math.floor(kalan / 86_400_000);
+  const saat = Math.floor((kalan % 86_400_000) / 3_600_000);
+  const yildiz = me.ulke ? (board.yildiz[me.ulke] ?? []) : [];
+  return (
+    <View style={st.panel}>
+      <Text style={st.h}>{L("BU HAFTANIN SKOR TABLOSU")} · {L("{0} gün {1} sa kaldı", [gun, saat])}</Text>
+      {me.ulke ? (
+        mine ? (
+          <View style={st.cbHero}>
+            <Text style={st.cbRank}>{i + 1}.</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={st.cbName} numberOfLines={1}>{name(mine.id)}</Text>
+              <Text style={st.sub}>{L("{0} SP · {1} kişi", [mine.hp.toLocaleString(LOC), mine.n])}</Text>
+              {ust ? <Text style={[st.sub, { color: C.gold }]}>{L("{0}. sıraya çıkmak için {1} SP kaldı", [i, (ust.hp - mine.hp + 1).toLocaleString(LOC)])}</Text> : <Text style={[st.sub, { color: C.gold }]}>{L("Zirvedesiniz! Yeri koruyun.")}</Text>}
+            </View>
+          </View>
+        ) : (
+          <Text style={st.sub}>{L("{0} bu hafta henüz tabloda yok. İlk galibiyetle ülkeni tabloya sok!", [name(me.ulke)])}</Text>
+        )
+      ) : (
+        <Text style={st.sub}>{L("Cihazının bölgesi bulunamadı; ülke ligine puan yazılmıyor.")}</Text>
+      )}
+      {mine ? <Text style={st.sub}>{L("Senin katkın: {0} SP (ülke puanının %{1}'i). Her galibiyet ülkene 3 SP.", [katki, pay])}</Text> : null}
+      {rows.length ? (
+        <View style={{ gap: 4 }}>
+          {rows.slice(0, 10).map((r, k) => (
+            <View key={r.id} style={[st.trow, r.id === me.ulke && { borderColor: C.gold }]}>
+              <Text style={st.trowN}>{k < 3 ? ['🥇', '🥈', '🥉'][k] : k + 1}</Text>
+              <Text style={st.trowT} numberOfLines={1}>{name(r.id)}</Text>
+              <Text style={st.trowS}>{r.n} {L("kişi")}</Text>
+              <Text style={st.trowV}>{r.hp.toLocaleString(LOC)} {L("SP")}</Text>
+            </View>
+          ))}
+          {mine && i >= 10 ? (
+            <View style={[st.trow, { borderColor: C.gold }]}>
+              <Text style={st.trowN}>{i + 1}</Text>
+              <Text style={st.trowT} numberOfLines={1}>{name(mine.id)}</Text>
+              <Text style={st.trowS}>{mine.n} {L("kişi")}</Text>
+              <Text style={st.trowV}>{mine.hp.toLocaleString(LOC)} {L("SP")}</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : (
+        <Text style={st.sub}>{L("Bu hafta henüz puan yok. İlk puanı sen getir!")}</Text>
+      )}
+      {yildiz.length ? (
+        <>
+          <Text style={st.h}>{L("Ülkenin yıldızları")}</Text>
+          {yildiz.map((p, k) => (
+            <Pressable key={p.uid} onPress={() => onProfile(p)} style={[st.trow, p.uid === me.uid && { borderColor: C.gold }]}>
+              <Text style={st.trowN}>{k + 1}</Text>
+              <Text style={st.trowT} numberOfLines={1}>{upName(fname(p), p.f.uyruk)}</Text>
+              <Text style={st.trowV}>{p.hp} {L("SP")}</Text>
+            </Pressable>
+          ))}
+        </>
+      ) : null}
+      <Pressable onPress={onRefresh} style={({ pressed }) => [st.btnGhost, { flex: 0, paddingVertical: 8 }, pressed && { opacity: 0.8 }]}>
+        <Text style={st.btnGhostT}>{L("Yenile")}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -367,6 +448,9 @@ const st = StyleSheet.create({
   panel: { backgroundColor: '#ffffff08', borderRadius: 12, padding: 12, gap: 8, marginTop: -2 },
   code: { color: C.text, fontFamily: F.display, fontSize: 15, letterSpacing: 3 },
   input: { flex: 1, backgroundColor: '#ffffff0d', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, color: C.text, fontFamily: F.display, fontSize: 17, letterSpacing: 3, borderWidth: 1, borderColor: C.border },
+  cbHero: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#e9a1ff14', borderRadius: 12, borderWidth: 1, borderColor: '#e9a1ff55', padding: 10 },
+  cbRank: { color: '#e9a1ff', fontFamily: F.display, fontSize: 30 },
+  cbName: { color: C.text, fontFamily: F.display, fontSize: 17 },
   trow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#ffffff08', borderRadius: 8, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 10, paddingVertical: 7 },
   trowN: { color: C.faint, fontFamily: F.black, fontSize: 12, width: 18 },
   trowT: { flex: 1, color: C.text, fontFamily: F.bold, fontSize: 13 },

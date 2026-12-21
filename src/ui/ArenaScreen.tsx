@@ -12,7 +12,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../analytics';
 import { useSoundScene } from '../audio';
-import { arenaFighterKey, arenaSupported, claimInviteRewards, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
+import { noteArenaWin } from '../arenaCareer';
+import { starterFighter } from '../arenaBots';
+import { arenaFighterKey, arenaSupported, myCountry, claimInviteRewards, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
 import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTickets } from '../arenaTickets';
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
@@ -44,6 +46,7 @@ type Sonuc = 'G' | 'M' | 'B';
 /** Başlayıp bitmeyen maç: uygulama ortada kapatılırsa bir sonraki girişte mağlubiyet sayılır (kaybederken çıkmak işe yaramasın). */
 const OPEN = 'yol_arena_acik';
 const OPEN_T = 'yol_arena_turnuva_acik';
+const STARTER = 'yol_arena_hazir';
 
 
 function left(ms: number) {
@@ -57,6 +60,17 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   [...saves.filter((s): s is GameState => !!s && !isCoach(s)).map(myLegendOf), ...legends].forEach((f) => {
     if (!mine.some((x) => x.key === f.key)) mine.push(f);
   });
+  // Kariyeri olmayan oyuncu kapıdan dönmesin: hazır dövüşçü (Arena'ya onunla girdiyse kariyer başlatsa da kalır)
+  const [starter] = useState(() => {
+    let seed = Number(getPref(STARTER)) || 0;
+    if (!seed) {
+      seed = 1 + Math.floor(Math.random() * 1e9);
+      setPref(STARTER, String(seed));
+    }
+    return starterFighter(seed, myCountry());
+  });
+  const sadeceHazir = mine.length === 0;
+  if (sadeceHazir || arenaFighterKey() === starter.key) mine.push(starter);
   const [secili, setSecili] = useState(() => mine.find((f) => f.key === arenaFighterKey())?.key ?? mine[0]?.key ?? null);
   const [me, setMe] = useState<ArenaPlayer | null>(null);
   const [savunmalar, setSavunmalar] = useState<Defense[]>([]);
@@ -88,9 +102,6 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   // Arena'dan çıkınca rakip kıyafeti diğer maçlara taşınmasın
   useEffect(() => () => setOppKit(null), []);
   useEffect(() => {
-    track('arena_open');
-  }, []);
-  useEffect(() => {
     if (me) void weeklyRank(me).then(setRank);
     // Haftalık basamak ve lig ödülleri (bilet + Arena'ya özel kozmetik)
     if (me) {
@@ -99,18 +110,12 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     }
   }, [me]);
 
-  if (!arenaSupported())
-    return (
-      <Screen footer={<Button label={L("Menüye dön")} icon="arrow-left" tone="ghost" onPress={onExit} />}>
-        <Title art="tribun" kicker={L("🏟️ ONLINE ARENA")}>{L("Arena")}</Title>
-        <Text style={st.hint}>{L("Online Arena yalnızca mobil uygulamada (App Store ve Google Play) oynanabilir.")}</Text>
-      </Screen>
-    );
 
   const enter = async (f: DreamFighter) => {
     setBusy(true);
     setMsg('');
-    const r = await enterArena(f);
+    // Mobil ağda ilk istek sık sık düşer: bir kez daha dene
+    const r = (await enterArena(f)) ?? (await new Promise((ok) => setTimeout(ok, 1500)).then(() => enterArena(f)));
     if (!r) {
       setBusy(false);
       return setMsg(L("Arena'ya bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene."));
@@ -219,6 +224,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
           }
           setMe(x.me);
           setSon((s) => (s ? { ...s, delta: x.delta } : s));
+          // Puanlı galibiyet kariyere de yazılır (günde 3)
+          if (sonuc === 'G' && !sadeceHazir && noteArenaWin()) setMsg(L("🏟️ Bu galibiyet kariyerine de sayıldı: popülerlik ve prim kariyerine işlenecek."));
         });
       return;
     }
@@ -302,11 +309,31 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     prepareArenaInterstitial();
     track('arena_fight_start', { plan });
     setOppKit(kitFromIds(rakip.kit, OPP_BASE) as Kit | null);
-    const s = studioGame(ben, rakip.f, heavierClass(ben.siklet, rakip.f.siklet), plan, arenaOppMods(me?.puan ?? rakip.puan, rakip.puan));
+    // İlk Arena maçı: rakip ev sahibi avantajı almaz, biraz geride başlar (ilk maçı kazanan oyuncu kalıyor)
+    const ilk = mode === 'mac' && !!me && me.g + me.m === 0;
+    const mods = ilk ? firstFightMods() : arenaOppMods(me?.puan ?? rakip.puan, rakip.puan);
+    if (ilk) track('arena_first_fight');
+    const s = studioGame(ben, rakip.f, heavierClass(ben.siklet, rakip.f.siklet), plan, mods);
     gRef.current = s;
     setSon(null);
     setGame(s);
   };
+
+  useEffect(() => {
+    track('arena_open', { ilk: arenaFighterKey() ? 0 : 1, hazir: sadeceHazir ? 1 : 0 });
+    // İlk kez gelen ve tek dövüşçüsü olan oyuncu seçim ekranında beklemez: doğrudan girer, ilk maç hazırlanır
+    const ben0 = mine.find((f) => f.key === secili);
+    if (!arenaFighterKey() && mine.length === 1 && ben0) void Promise.resolve().then(() => enter(ben0));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!arenaSupported())
+    return (
+      <Screen footer={<Button label={L("Menüye dön")} icon="arrow-left" tone="ghost" onPress={onExit} />}>
+        <Title art="tribun" kicker={L("🏟️ ONLINE ARENA")}>{L("Arena")}</Title>
+        <Text style={st.hint}>{L("Online Arena yalnızca mobil uygulamada (App Store ve Google Play) oynanabilir.")}</Text>
+      </Screen>
+    );
 
   if (game) return <ArenaFight s={game} act={act} />;
 
@@ -382,7 +409,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
         <Title art="tribun" kicker={L("🏟️ ONLINE ARENA")} sub={L("Gerçek oyuncuların dövüşçüleriyle kapış. Sen yokken de dövüşçün Arena'da savunma yapar.")}>
           {L("Arena")}
         </Title>
-        {mine.length === 0 ? <Text style={st.hint}>{L("Arena'ya girmek için önce bir kariyer başlat.")}</Text> : null}
+        {sadeceHazir ? <Text style={st.hint}>{L("Henüz kariyerin yok: hazır dövüşçünle hemen gir. Kariyer başlatınca kendi dövüşçünü seçebilirsin.")}</Text> : null}
         {mine.length ? <Text style={st.pick}>{L("ARENA DÖVÜŞÇÜN")}</Text> : null}
         <View style={st.grid}>
           {mine.map((f) => (
@@ -518,6 +545,11 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
  * (saldıranların kazanma oranı ~%89'du; hedef %60-70). */
 function arenaOppMods(myPuan: number, oppPuan: number): Partial<Stats> {
   const b = Math.round(Math.max(-2, Math.min(7, 4 + (oppPuan - myPuan) / 30)));
+  return { vurus: b, gures: b, yer: b, kondisyon: b, cene: b, hiz: b, iq: b } as Partial<Stats>;
+}
+
+function firstFightMods(): Partial<Stats> {
+  const b = -4;
   return { vurus: b, gures: b, yer: b, kondisyon: b, cene: b, hiz: b, iq: b } as Partial<Stats>;
 }
 

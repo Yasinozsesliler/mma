@@ -120,6 +120,7 @@ import { socialWelcome } from './src/engine/social';
 import { HasTopBar, TopBar } from './src/ui/components';
 import { C, F } from './src/ui/theme';
 import type { Phase } from './src/engine/types';
+import { applyArenaToCareer } from './src/arenaCareer';
 
 const PHASE_LABELS: Record<Phase, string> = {
   hub: L("Kariyer"),
@@ -334,7 +335,14 @@ export default function App() {
   };
   const continueSlot = (x: Slot) => {
     setSlot(x);
-    setGame(saves[x - 1]);
+    // Arena'da biriken galibiyetler kariyere şöhret ve prim olarak işlenir
+    const s0 = saves[x - 1];
+    const s1 = applyArenaToCareer(s0);
+    if (s1 && s1 !== s0) {
+      saveGame(s1, x);
+      putSave(x, s1);
+    }
+    setGame(s1);
     setView('game');
   };
   const removeSlot = (x: Slot) => {

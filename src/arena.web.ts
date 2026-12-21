@@ -45,6 +45,8 @@ export const activeThisWeek = async (): Promise<number | null> => null;
 export const playerByCode = async (_raw: string): Promise<ArenaPlayer | 'yok' | 'kendi' | null> => null;
 export type GroupRow = { id: string; ad: string; hp: number; n: number };
 export const countryTable = async (): Promise<GroupRow[]> => [];
+export type CountryBoard = { rows: GroupRow[]; yildiz: Record<string, ArenaPlayer[]> };
+export const countryBoard = async (_force?: boolean): Promise<CountryBoard | null> => null;
 export const TEAM_MAX = 5;
 export type Team = { kod: string; ad: string; u: string };
 export const getTeam = async (_kod: string): Promise<Team | null> => null;

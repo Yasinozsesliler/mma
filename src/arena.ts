@@ -835,6 +835,32 @@ export async function countryTable(): Promise<GroupRow[]> {
   }
 }
 
+export type CountryBoard = { rows: GroupRow[]; yildiz: Record<string, ArenaPlayer[]> };
+let boardCache: { t: number; w: string; b: CountryBoard } | null = null;
+/** Ülke ligi skor tablosu: ülke sıralaması ve her ülkenin bu haftaki en çok puan getiren 3 oyuncusu (5 dk önbellek). */
+export async function countryBoard(force = false): Promise<CountryBoard | null> {
+  const w = isoWeek();
+  if (!force && boardCache && boardCache.w === w && Date.now() - boardCache.t < 300_000) return boardCache.b;
+  try {
+    const m = new Map<string, GroupRow>();
+    const yildiz: Record<string, ArenaPlayer[]> = {};
+    for (const p of await weekPlayers()) {
+      if (!p.ulke || p.hp <= 0) continue;
+      const r = m.get(p.ulke) ?? { id: p.ulke, ad: p.ulke, hp: 0, n: 0 };
+      r.hp += p.hp;
+      r.n++;
+      m.set(p.ulke, r);
+      const y = (yildiz[p.ulke] ??= []);
+      if (y.length < 3) y.push(p); // liste zaten haftalık puana göre sıralı
+    }
+    const b = { rows: [...m.values()].sort((a, c) => c.hp - a.hp), yildiz };
+    boardCache = { t: Date.now(), w, b };
+    return b;
+  } catch {
+    return boardCache?.w === w ? boardCache.b : null;
+  }
+}
+
 // Takım ligi: takım kodu `arena_takim/{kod}` (ad, kurucu); üyelik oyuncu kaydındaki `tk` alanı. En çok 5 üye.
 const TEAM = 'arena_takim';
 export const TEAM_MAX = 5;
