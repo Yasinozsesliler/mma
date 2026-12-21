@@ -59,7 +59,7 @@ function left(ms: number) {
 export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; onExit: () => void }) {
   const legends = useMyLegends();
   const mine: DreamFighter[] = [];
-  [...saves.filter((s): s is GameState => !!s && !isCoach(s)).map(myLegendOf), ...legends].forEach((f) => {
+  [...saves.filter((s): s is GameState => !!s && !isCoach(s) && s.spor !== 'boks').map(myLegendOf), ...legends].forEach((f) => {
     if (!mine.some((x) => x.key === f.key)) mine.push(f);
   });
   // Kariyeri olmayan oyuncu kapıdan dönmesin: hazır dövüşçü (Arena'ya onunla girdiyse kariyer başlatsa da kalır)
