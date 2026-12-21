@@ -1,16 +1,14 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"z01","metin":"Cebimde sadece yüz lira var. Hedefim: yüz bin."},
-  {"ad":"z02","metin":"İlk müşteri kömürlü ütü getirdi. Yüz elli istedi, doksana aldım."},
-  {"ad":"z03","metin":"Beş dakika sonra arayan çıktı... iki yüz seksen!"},
-  {"ad":"z04","metin":"Sonra bu genç geldi. Dedesinin plakları."},
-  {"ad":"z05","metin":"Durun... bir de arkasına bakalım."},
-  {"ad":"z06","metin":"Efsanevi baskı! Değeri tam beş kat!"},
-  {"ad":"z07","metin":"İki yüz yetmişe kaptım. Kasada yirmi lira kaldı."},
-  {"ad":"z08","metin":"Ve koleksiyoncu kapıda."},
-  {"ad":"z09","metin":"Yüz liradan... bin yüz yirmiye. Daha ilk gün!"},
-  {"ad":"z10","metin":"Yarın ne yapayım? Depo mezatı mı, canlı yayın mı? Yorumlara yazın."}]},
- {"rol":"kerem","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.5,"use_speaker_boost":true},"replikler":[
-  {"ad":"z11","metin":"Taşınıyorum abi, acelem var! Üç yüz seksen."}]},
- {"rol":"hikmet","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
-  {"ad":"z12","metin":"Gel bin yüz yapalım, el sıkışalım."}]}]}
+  {"ad":"t01","metin":"Rövaşatayla gol attım... hem de amatör ligde!"},
+  {"ad":"t02","metin":"Tek Sezon'da tek bir kariyerin var. Geri dönüş yok."},
+  {"ad":"t03","metin":"Antrenmana çık, şutunu geliştir."},
+  {"ad":"t04","metin":"Maçta kritik anlar senin elinde."},
+  {"ad":"t05","metin":"İlk maçım: üç gol, maçın adamı!"},
+  {"ad":"t06","metin":"Takipçin artıyor, ilk arabanı alıyorsun."},
+  {"ad":"t07","metin":"Tek Sezon. App Store'da ücretsiz!"}
+ ]},
+ {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.5,"use_speaker_boost":true},"replikler":[
+  {"ad":"h01","metin":"Bu çocuk farklı!"}
+ ]}
+]}
