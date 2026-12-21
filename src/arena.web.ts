@@ -2,14 +2,14 @@
 import type { DreamFighter } from './engine/dreamFight';
 export * from './arenaCore';
 
-export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; vit?: number; k?: boolean; kit?: { sort?: string; eldiven?: string }; ulke?: string; tk?: string; tc?: string };
+export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; vit?: number; k?: boolean; kit?: { sort?: string; eldiven?: string }; ulke?: string; tk?: string; tc?: string; sz?: string; szp?: number; szo?: string; szop?: number; ko?: number; el?: number; eb?: number };
 export type Defense = { id: string; rakip: string; kazandin: boolean; p: number; uid: string };
 export const arenaSupported = () => false;
 export const arenaUid = async (): Promise<string | null> => null;
 export const arenaFighterKey = () => '';
 export const enterArena = async (_f: DreamFighter): Promise<{ me: ArenaPlayer; savunmalar: Defense[] } | null> => null;
 export const findOpponents = async (_me: ArenaPlayer, _n = 3): Promise<ArenaPlayer[]> => [];
-export const reportFight = async (_me: ArenaPlayer, _opp: ArenaPlayer, _s: 'G' | 'M' | 'B'): Promise<{ me: ArenaPlayer; delta: number } | null> => null;
+export const reportFight = async (_me: ArenaPlayer, _opp: ArenaPlayer, _s: 'G' | 'M' | 'B', _ko = false): Promise<{ me: ArenaPlayer; delta: number; olay?: import('./arenaSeason').LadderEvent; lig?: string } | null> => null;
 export const weeklyTop = async (_n = 50): Promise<ArenaPlayer[]> => [];
 export const weeklyRank = async (_me: ArenaPlayer): Promise<number | null> => null;
 export const getPlayer = async (_uid: string): Promise<ArenaPlayer | null> => null;
@@ -63,3 +63,8 @@ export const submitHof = async (_key: string, _row: Omit<HofRow, 'id' | 'u' | 't
 export const hofTop = async (_n = 100): Promise<HofRow[] | null> => null;
 export const hofRank = async (_p: number): Promise<number | null> => null;
 export const hofTotal = async (): Promise<number | null> => null;
+export const seasonTop = async (_n = 50): Promise<ArenaPlayer[]> => [];
+export const lastSeasonTop = async (_n = 3): Promise<{ p: ArenaPlayer; puan: number }[]> => [];
+export type WeekBoards = { siklet: Record<string, ArenaPlayer[]>; sehir: GroupRow[]; ko: ArenaPlayer[] };
+export const weekBoards = async (): Promise<WeekBoards | null> => null;
+export const myCityKey = (m?: string) => (m ? m.trim().toLocaleUpperCase('tr-TR') : '');

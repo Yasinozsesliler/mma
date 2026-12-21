@@ -13,8 +13,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { track } from '../analytics';
 import { useSoundScene } from '../audio';
 import { noteArenaWin } from '../arenaCareer';
+import { claimComeback, claimKing, claimSeasonBelt, markSeasonReportShown, noteBest, noteSeasonFight, noteSeasonRank, pendingLadder, pendingSeasonReport, prevSeasonId, seasonId, type SeasonCard } from '../arenaSeason';
+import { ExtraBoards, LadderBanner, LastChampion, SeasonReport, SeasonRoadCard } from './ArenaSeasonViews';
 import { starterFighter } from '../arenaBots';
-import { arenaFighterKey, arenaSupported, myCountry, claimInviteRewards, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
+import { lastSeasonTop, arenaFighterKey, arenaSupported, myCountry, claimInviteRewards, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
 import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTickets } from '../arenaTickets';
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
@@ -98,11 +100,21 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const [now] = useState(() => Date.now());
   const [rovanslar, setRovanslar] = useState<string[]>([]);
   const [odul, setOdul] = useState<Reward[]>([]);
+  const [karne, setKarne] = useState<SeasonCard | null>(null);
+  const [lad, setLad] = useState(() => pendingLadder());
+  const [yolTick, setYolTick] = useState(0);
 
   // Arena'dan çıkınca rakip kıyafeti diğer maçlara taşınmasın
   useEffect(() => () => setOppKit(null), []);
   useEffect(() => {
-    if (me) void weeklyRank(me).then(setRank);
+    if (me)
+      void weeklyRank(me).then((r) => {
+        setRank(r);
+        noteSeasonRank(r);
+        noteBest(me.puan, r);
+        // Haftalık 1 numara: kalıcı "Arena Kralı" unvanı
+        if (claimKing(r)) setMsg(L("👑 Haftalık sıralamada 1 numarasın! “Arena Kralı” unvanı Dolap'ta."));
+      });
     // Haftalık basamak ve lig ödülleri (bilet + Arena'ya özel kozmetik)
     if (me) {
       const r = claimArenaRewards(me);
@@ -143,6 +155,14 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     setMe(cur);
     setSavunmalar(r.savunmalar);
     setBusy(false);
+    // Uzun aradan dönen oyuncuya bilet paketi; biten sezonun karnesi; geçen sezonun şampiyonuysan sezon kemeri
+    const donus = claimComeback();
+    if (donus) setMsg(L("🎁 Seni özledik! Geri dönüş paketi: +{0} bilet.", [donus]));
+    setKarne(pendingSeasonReport());
+    if (prevSeasonId() !== seasonId())
+      void lastSeasonTop(1).then((t) => {
+        if (t[0]?.p.uid === cur.uid && claimSeasonBelt(prevSeasonId())) setMsg(L("🏆 Geçen sezonu zirvede bitirdin! Sezon Kemeri şortu ve +10 bilet senin."));
+      });
     if (cur.g + cur.m === 0) void quick(cur);
     // Davet ettiği arkadaşlar Arena'da oynadıysa biletleri
     void claimInviteRewards().then((n) => {
@@ -167,7 +187,9 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     if (t.total <= 0) return setMsg(L("Biletin kalmadı. Reklam izleyerek ya da bilet paketiyle devam edebilirsin."));
     setBusy(true);
     setMsg('');
-    const list = await findOpponents(cur);
+    // Terfi maçında rakip bir üst ligden gelir
+    const terfi = pendingLadder().terfi;
+    const list = await findOpponents(terfi ? { ...cur, puan: cur.puan + 120 } : cur);
     setBusy(false);
     if (!list.length) return setMsg(L("Şu an rakip bulunamadı. Biraz sonra tekrar dene."));
     setRakipler(list);
@@ -215,8 +237,9 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
         track(mode === 'dostluk' ? 'arena_friend_end' : 'arena_trial_end', { sonuc });
         return;
       }
+      const ko = r.yontem === 'KO' || r.yontem === 'TKO';
       if (me && rakip)
-        void reportFight(me, rakip, sonuc).then((x) => {
+        void reportFight(me, rakip, sonuc, ko).then((x) => {
           setPref(OPEN, '');
           if (!x) {
             if (mode === 'mac') refundTicket();
@@ -224,6 +247,12 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
           }
           setMe(x.me);
           setSon((s) => (s ? { ...s, delta: x.delta } : s));
+          // Sezon Yolu ve karne
+          const yol = noteSeasonFight(sonuc, ko, x.me.puan);
+          if (yol.length) setOdul((o) => [...o, ...yol]);
+          setYolTick((n) => n + 1);
+          setLad(pendingLadder());
+          if (x.olay) setMsg(ladderText(x.olay));
           // Puanlı galibiyet kariyere de yazılır (günde 3)
           if (sonuc === 'G' && !sadeceHazir && noteArenaWin()) setMsg(L("🏟️ Bu galibiyet kariyerine de sayıldı: popülerlik ve prim kariyerine işlenecek."));
         });
@@ -458,6 +487,13 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
             : undefined
         }
       />
+      <SeasonReport
+        c={karne}
+        onClose={() => {
+          markSeasonReportShown();
+          setKarne(null);
+        }}
+      />
       <ArenaHero me={me} ben={ben} rank={rank} seasonLeft={left(seasonEnds(now) - now)} />
 
       <View style={st.tabs}>
@@ -470,12 +506,18 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       </View>
 
       {tab === 'sira' ? (
-        <Leaderboard me={me} rank={rank} onTry={(p) => void openSpecial('deneme', p)} onPick={setProfil} />
+        <>
+          <Leaderboard me={me} rank={rank} onTry={(p) => void openSpecial('deneme', p)} onPick={setProfil} />
+          <ExtraBoards me={me} onPick={setProfil} />
+        </>
       ) : (
         <>
           {odul.length ? <RewardBanner list={odul} onClose={() => setOdul([])} /> : null}
+          <LadderBanner terfi={lad.terfi} dusme={lad.dusme} />
           {t.total > 0 ? <Tickets /> : null}
+          <LastChampion />
           <ArenaRewardsCard me={me} />
+          <SeasonRoadCard tick={yolTick} />
           <InviteCard onMsg={setMsg} />
           <Feature me={me} onDone={(vit) => setMe({ ...me, vit })} />
           {msg ? <Text style={st.msg}>{msg}</Text> : null}
@@ -546,6 +588,25 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
 function arenaOppMods(myPuan: number, oppPuan: number): Partial<Stats> {
   const b = Math.round(Math.max(-2, Math.min(7, 4 + (oppPuan - myPuan) / 30)));
   return { vurus: b, gures: b, yer: b, kondisyon: b, cene: b, hiz: b, iq: b } as Partial<Stats>;
+}
+
+function ladderText(o: NonNullable<Awaited<ReturnType<typeof reportFight>>>['olay']) {
+  switch (o) {
+    case 'terfi_maci':
+      return L("⬆️ Lig sınırına geldin! Sıradaki maç TERFİ MAÇI: kazanırsan bir üst lige çıkarsın.");
+    case 'terfi':
+      return L("🎉 Terfi maçını kazandın, yeni ligine hoş geldin!");
+    case 'terfi_kacti':
+      return L("Terfi maçı kaçtı. Bir galibiyetle yeniden terfi maçına çıkarsın.");
+    case 'dusme_maci':
+      return L("⚠️ Lig sınırındasın. Sıradaki maç KÜME DÜŞME MAÇI: kaybedersen düşersin.");
+    case 'kurtuldu':
+      return L("💪 Küme düşme maçından kurtuldun, ligde kaldın!");
+    case 'dustu':
+      return L("📉 Küme düşme maçını kaybettin, bir alt lige düştün.");
+    default:
+      return '';
+  }
 }
 
 function firstFightMods(): Partial<Stats> {

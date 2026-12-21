@@ -8,6 +8,7 @@ import { STAT_KEYS, STAT_LABELS, type StatKey } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { currentOpp, TOURNEY_FINALIST, TOURNEY_PRIZE, type Tourney } from '../arenaTourney';
 import { LeagueEmblem, leagueName, OppGear, power } from './ArenaParts';
+import { LEAGUES } from '../arenaCore';
 import { Icon, SLANT, upName } from './components';
 import { FighterAvatar } from './FighterAvatar';
 import { C, F } from './theme';
@@ -55,6 +56,7 @@ export function FighterProfile({ p, onClose, onFight }: { p: ArenaPlayer | null;
             {p.k ? <Badge icon="check-decagram" c={C.gold} t={L("YOL Kulüp")} /> : null}
             {team && team.kod === p.tk ? <Badge icon="account-group" c="#6fa8ff" t={team.ad} /> : null}
             {isBot(p.uid) ? <Badge icon="robot" c={C.dim} t={L("SPARRING")} /> : null}
+            {p.el || p.eb ? <Badge icon="medal" c="#5ad1e8" t={L("En iyi: {0}{1}", [leagueName(LEAGUES[Math.min(LEAGUES.length - 1, p.el ?? 0)]), p.eb ? ` · #${p.eb}` : ''])} /> : null}
           </View>
           <View style={st.grid}>
             <Stat k={L("Lig")} v={leagueName(lig).toLocaleUpperCase(LOC)} c={lig.renk} />

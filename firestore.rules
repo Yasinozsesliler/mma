@@ -12,7 +12,7 @@ service cloud.firestore {
     }
     function okName(v) { return v is string && v.size() <= 24; }
     function okPlayer(d) {
-      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit', 'k', 'kit', 'ulke', 'tk', 'tc'])
+      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit', 'k', 'kit', 'ulke', 'tk', 'tc', 'sz', 'szp', 'szo', 'szop', 'ko', 'el', 'eb'])
         && okName(d.ad) && okName(d.soyad) && okName(d.lakap)
         && okStats(d.stats)
         && d.puan is int && d.puan >= 0 && d.puan <= 4000
@@ -27,6 +27,14 @@ service cloud.firestore {
         && (!('ulke' in d) || (d.ulke is string && d.ulke.size() <= 3))
         && (!('tk' in d) || (d.tk is string && d.tk.size() <= 8))
         && (!('tc' in d) || (d.tc is string && d.tc.size() <= 10))
+        // 4 haftalık sezon (kimlik, puan; biten sezonun arşivi), haftalık nakavt, en iyi lig ve sıra
+        && (!('sz' in d) || (d.sz is string && d.sz.size() <= 6))
+        && (!('szp' in d) || (d.szp is int && d.szp >= 0 && d.szp <= 20000))
+        && (!('szo' in d) || (d.szo is string && d.szo.size() <= 6))
+        && (!('szop' in d) || (d.szop is int && d.szop >= 0 && d.szop <= 20000))
+        && (!('ko' in d) || (d.ko is int && d.ko >= 0 && d.ko <= 500))
+        && (!('el' in d) || (d.el is int && d.el >= 0 && d.el <= 4))
+        && (!('eb' in d) || (d.eb is int && d.eb >= 0 && d.eb <= 100000))
         && d.upd == request.time;
     }
 
@@ -40,7 +48,9 @@ service cloud.firestore {
         && request.resource.data.g <= resource.data.g + 1
         // çok sık yazmayı engelle (maç arası en az 15 sn)
         && request.time > resource.data.upd + duration.value(15, 's')
-        && (request.resource.data.hafta != resource.data.hafta ? request.resource.data.hp <= 6 : request.resource.data.hp <= resource.data.hp + 6);
+        && (request.resource.data.hafta != resource.data.hafta ? request.resource.data.hp <= 6 : request.resource.data.hp <= resource.data.hp + 6)
+        && (!('szp' in request.resource.data) || !('szp' in resource.data) || (request.resource.data.get('sz', '') != resource.data.get('sz', '') ? request.resource.data.szp <= 6 : request.resource.data.szp <= resource.data.szp + 6))
+        && (!('ko' in request.resource.data) || !('ko' in resource.data) || request.resource.data.hafta != resource.data.hafta || request.resource.data.ko <= resource.data.ko + 1);
       allow delete: if signed() && request.auth.uid == uid;
     }
 

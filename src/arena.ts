@@ -12,6 +12,7 @@ import { getPref, setPref } from './prefs';
 import { grantTickets } from './arenaTickets';
 import { cleanName, eloDelta, isoWeek, leagueOf, START_PUAN, weekPoints } from './arenaCore';
 import { isBot, sparringBots } from './arenaBots';
+import { applyLadder, bestEver, noteBest, prevSeasonId, seasonId, type LadderEvent } from './arenaSeason';
 import { getLocales } from 'expo-localization';
 
 export * from './arenaCore';
@@ -157,13 +158,32 @@ async function writePlayer(uid: string, doc: Record<string, unknown>, opts: { cr
   try {
     await commit([setW(PLAYERS, uid, doc, opts)]);
   } catch (e) {
-    const NEW = ['kit', 'ulke', 'tk', 'tc'];
+    const NEW = ['kit', 'ulke', 'tk', 'tc', ...SEASON_KEYS];
     if (!NEW.some((k) => k in doc) || !(e instanceof ArenaError) || e.code !== 'PERMISSION_DENIED') throw e;
     const rest = { ...doc };
     for (const k of NEW) delete rest[k];
     await commit([setW(PLAYERS, uid, rest, opts)]);
   }
 }
+/** Sezon alanları (sunucu kuralı henüz tanımıyorsa yazılmadan geçilir) */
+const SEASON_KEYS = ['sz', 'szp', 'szo', 'szop', 'ko', 'el', 'eb'];
+/** Sezon alanları: sezon değiştiyse eski sezon arşivlenir, hafta değiştiyse nakavt sayısı sıfırlanır. */
+function seasonFields(old: Record<string, unknown> | null, hafta: string): Record<string, unknown> {
+  const sz = seasonId();
+  const b = bestEver();
+  const oldSz = typeof old?.sz === 'string' ? old.sz : '';
+  const num = (v: unknown) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.round(v)) : 0);
+  const yeni = oldSz !== sz;
+  return {
+    sz,
+    szp: yeni ? 0 : num(old?.szp),
+    ...(yeni && oldSz ? { szo: oldSz, szop: num(old?.szp) } : typeof old?.szo === 'string' ? { szo: old.szo, szop: num(old?.szop) } : {}),
+    ko: old?.hafta === hafta ? num(old?.ko) : 0,
+    el: Math.max(b.lig, num(old?.el)),
+    eb: b.sira || num(old?.eb),
+  };
+}
+
 async function getDoc(col: string, id: string): Promise<Record<string, unknown> | null> {
   try {
     const d = (await req(`${API}/${col}/${id}`, { headers: await auth() })) as FsDoc;
@@ -199,7 +219,7 @@ const randomId = () => Array.from({ length: 20 }, () => 'abcdefghijklmnopqrstuvw
 
 // ---------- Kayıtlar ----------
 
-export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; /** Ülke kodu (ülke ligi) */ ulke?: string; /** Takım kodu (takım ligi) */ tk?: string; /** Turnuva şampiyonluğu haftası */ tc?: string; /** Öne çıkarma bitişi (ms) */ vit?: number; /** YOL Kulüp üyesi (Onaylı Dövüşçü işareti) */ k?: boolean; /** Kuşandığı şort ve eldiven (kozmetik kimlikleri) */ kit?: { sort?: string; eldiven?: string } };
+export type ArenaPlayer = { uid: string; f: DreamFighter; puan: number; g: number; m: number; hafta: string; hp: number; /** Ülke kodu (ülke ligi) */ ulke?: string; /** Takım kodu (takım ligi) */ tk?: string; /** Turnuva şampiyonluğu haftası */ tc?: string; /** Öne çıkarma bitişi (ms) */ vit?: number; /** YOL Kulüp üyesi (Onaylı Dövüşçü işareti) */ k?: boolean; /** Kuşandığı şort ve eldiven (kozmetik kimlikleri) */ kit?: { sort?: string; eldiven?: string }; /** 4 haftalık sezon: kimlik ve puan; biten sezonun kimliği ve puanı */ sz?: string; szp?: number; szo?: string; szop?: number; /** Bu haftaki nakavt sayısı */ ko?: number; /** Tüm zamanların en iyi ligi (0-4) ve en iyi haftalık sırası */ el?: number; eb?: number };
 type Doc = Record<string, unknown>;
 
 /** Sunucudaki kayıt → doğrulanmış dövüşçü (Hayalet kodunun süzgecinden geçer; bozuk kayıt oyunu bozamaz). */
@@ -217,7 +237,7 @@ function toPlayer(uid: string, d: Doc): ArenaPlayer | null {
     const id = (v: unknown) => (typeof v === 'string' && v.length <= 40 ? v : undefined);
     const kit = kr ? { sort: id(kr.sort), eldiven: id(kr.eldiven) } : undefined;
     const sx = (v: unknown, max: number) => (typeof v === 'string' && v.length <= max && v ? v : undefined);
-    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp), ulke: sx(d.ulke, 3), tk: sx(d.tk, 8), tc: sx(d.tc, 10), vit: typeof d.vit === 'number' ? d.vit : undefined, k: d.k === true, ...(kit && (kit.sort || kit.eldiven) ? { kit } : {}) };
+    return { uid, f, puan: n(d.puan), g: n(d.g), m: n(d.m), hafta: typeof d.hafta === 'string' ? d.hafta : '', hp: n(d.hp), ulke: sx(d.ulke, 3), tk: sx(d.tk, 8), tc: sx(d.tc, 10), vit: typeof d.vit === 'number' ? d.vit : undefined, k: d.k === true, ...(kit && (kit.sort || kit.eldiven) ? { kit } : {}), sz: sx(d.sz, 6), szp: n(d.szp), szo: sx(d.szo, 6), szop: n(d.szop), ko: n(d.ko), el: n(d.el), eb: n(d.eb) };
   } catch {
     return null;
   }
@@ -279,7 +299,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
     const old = await getDoc(PLAYERS, uid);
     const hafta = isoWeek();
     if (!old) {
-      const doc = { ...snapshot(f), ...(myCountry() ? { ulke: myCountry() } : {}), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1, ...(clubActive() ? { k: true } : {}) };
+      const doc = { ...snapshot(f), ...(myCountry() ? { ulke: myCountry() } : {}), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1, ...(clubActive() ? { k: true } : {}), ...seasonFields(null, hafta) };
       await writePlayer(uid, doc, { create: true });
       saveLocal({ key: f.key, bekleyen: 0, bekleyenM: 0, son: Date.now() });
       track('arena_join');
@@ -318,6 +338,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
       ...(myCountry() ? { ulke: myCountry() } : {}),
       ...(typeof old.tk === 'string' ? { tk: old.tk } : {}),
       ...(typeof old.tc === 'string' ? { tc: old.tc } : {}),
+      ...seasonFields(old, hafta),
       v: 1,
     };
     await gap();
@@ -378,27 +399,43 @@ export async function findOpponents(me: ArenaPlayer, n = 3): Promise<ArenaPlayer
  * Maç sonucu sunucuya: kendi puanın, karnen ve haftalık puanın güncellenir; rakibe sonuç kaydı bırakılır.
  * Ağ yoksa ya da yazılamazsa null (bilet geri verilir).
  */
-export async function reportFight(me: ArenaPlayer, opp: ArenaPlayer, sonuc: 'G' | 'M' | 'B'): Promise<{ me: ArenaPlayer; delta: number } | null> {
+export async function reportFight(me: ArenaPlayer, opp: ArenaPlayer, sonuc: 'G' | 'M' | 'B', ko = false): Promise<{ me: ArenaPlayer; delta: number; olay?: LadderEvent; lig?: string } | null> {
   const uid = await arenaUid();
   if (!uid || uid !== me.uid) return null;
-  const delta = eloDelta(me.puan, opp.puan, sonuc);
+  const raw = Math.max(0, me.puan + eloDelta(me.puan, opp.puan, sonuc));
+  // Terfi ve küme düşme maçları: lig sınırında puan bekletilir
+  const lad = applyLadder(me.puan, raw, sonuc);
+  const delta = lad.puan - me.puan;
   const hafta = isoWeek();
   const hp = (me.hafta === hafta ? me.hp : 0) + weekPoints(sonuc);
-  const next: ArenaPlayer = { ...me, puan: Math.max(0, me.puan + delta), g: me.g + (sonuc === 'G' ? 1 : 0), m: me.m + (sonuc === 'M' ? 1 : 0), hafta, hp };
+  const sz = seasonId();
+  const szp = (me.sz === sz ? (me.szp ?? 0) : 0) + weekPoints(sonuc);
+  const kos = (me.hafta === hafta ? (me.ko ?? 0) : 0) + (ko && sonuc === 'G' ? 1 : 0);
+  const b = noteBest(lad.puan, null);
+  const arsiv = me.sz && me.sz !== sz ? { szo: me.sz, szop: me.szp ?? 0 } : {};
+  const next: ArenaPlayer = { ...me, puan: lad.puan, g: me.g + (sonuc === 'G' ? 1 : 0), m: me.m + (sonuc === 'M' ? 1 : 0), hafta, hp, sz, szp, ko: kos, el: b.lig, eb: b.sira || me.eb, ...arsiv };
+  const base = { puan: next.puan, g: next.g, m: next.m, hafta, hp };
   try {
     await gap();
-    await commit([setW(PLAYERS, uid, { puan: next.puan, g: next.g, m: next.m, hafta, hp }, { mask: ['puan', 'g', 'm', 'hafta', 'hp'] })]);
+    try {
+      const extra = { sz, szp, ko: kos, el: b.lig, ...(b.sira ? { eb: b.sira } : {}), ...arsiv };
+      await commit([setW(PLAYERS, uid, { ...base, ...extra }, { mask: [...Object.keys(base), ...Object.keys(extra)] })]);
+    } catch (e) {
+      // Sunucu kuralı sezon alanlarını henüz tanımıyorsa yalnızca temel alanlar yazılır
+      if (!(e instanceof ArenaError) || e.code !== 'PERMISSION_DENIED') throw e;
+      await commit([setW(PLAYERS, uid, base, { mask: Object.keys(base) })]);
+    }
     wrote();
     // Rakibe bırakılan kayıt: kim, kim kazandı, kaç puan (rakip açınca yarısı onun puanına işlenir). Sparring rakibine kayıt yok.
     if (isBot(opp.uid)) {
       track('arena_fight', { sonuc, delta, lig: leagueOf(next.puan).id, sparring: 1 });
-      return { me: next, delta };
+      return { me: next, delta, olay: lad.olay, lig: lad.lig };
     }
     const w = delta > 0 ? 'a' : 'd';
     const an = `${me.f.ad} ${me.f.soyad}`.slice(0, 24);
     await commit([setW(RESULTS, randomId(), { a: uid, d: opp.uid, w, p: Math.abs(delta), an, al: (me.f.lakap ?? '').slice(0, 24), t: Date.now() }, { create: true })]).catch(() => undefined);
-    track('arena_fight', { sonuc, delta, lig: leagueOf(next.puan).id });
-    return { me: next, delta };
+    track('arena_fight', { sonuc, delta, lig: leagueOf(next.puan).id, ...(lad.olay ? { merdiven: lad.olay } : {}) });
+    return { me: next, delta, olay: lad.olay, lig: lad.lig };
   } catch (e) {
     track('arena_err', { yer: 'sonuc', kod: errCode(e) });
     return null;
@@ -860,6 +897,68 @@ export async function countryBoard(force = false): Promise<CountryBoard | null> 
     return boardCache?.w === w ? boardCache.b : null;
   }
 }
+
+// ---------- Sezon tablosu, sıklet / şehir / nakavt tabloları ----------
+
+/** Bu sezonun sıralaması (sezon puanına göre; 4 hafta). */
+export async function seasonTop(n = 50): Promise<ArenaPlayer[]> {
+  try {
+    const docs = await query(PLAYERS, [['sz', 'EQUAL', seasonId()]], undefined, 500);
+    return docs.map((d) => toPlayer(d.id, d.data)).filter((x): x is ArenaPlayer => !!x && (x.szp ?? 0) > 0).sort((a, b) => (b.szp ?? 0) - (a.szp ?? 0)).slice(0, n);
+  } catch {
+    return [];
+  }
+}
+/** Biten sezonun ilk n'i: hâlâ o sezonda kalanlar ve yeni sezona geçip eski puanını arşivleyenler birlikte. */
+export async function lastSeasonTop(n = 3): Promise<{ p: ArenaPlayer; puan: number }[]> {
+  const sz = prevSeasonId();
+  if (sz === seasonId()) return [];
+  try {
+    const [a, b] = await Promise.all([query(PLAYERS, [['sz', 'EQUAL', sz]], undefined, 300), query(PLAYERS, [['szo', 'EQUAL', sz]], undefined, 300)]);
+    const m = new Map<string, { p: ArenaPlayer; puan: number }>();
+    for (const d of a) {
+      const p = toPlayer(d.id, d.data);
+      if (p && (p.szp ?? 0) > 0) m.set(p.uid, { p, puan: p.szp ?? 0 });
+    }
+    for (const d of b) {
+      const p = toPlayer(d.id, d.data);
+      if (p && (p.szop ?? 0) > 0) m.set(p.uid, { p, puan: p.szop ?? 0 });
+    }
+    return [...m.values()].sort((x, y) => y.puan - x.puan).slice(0, n);
+  } catch {
+    return [];
+  }
+}
+
+export type WeekBoards = { siklet: Record<string, ArenaPlayer[]>; sehir: GroupRow[]; ko: ArenaPlayer[] };
+let wbCache: { t: number; w: string; b: WeekBoards } | null = null;
+const cityKey = (s: string) => s.trim().toLocaleUpperCase('tr-TR').replace(/\s+/g, ' ').slice(0, 24);
+/** Haftanın sıklet sıralamaları, şehir ligi ve nakavt krallığı (5 dk önbellek). */
+export async function weekBoards(): Promise<WeekBoards | null> {
+  const w = isoWeek();
+  if (wbCache && wbCache.w === w && Date.now() - wbCache.t < 300_000) return wbCache.b;
+  try {
+    const ps = (await weekPlayers()).filter((p) => p.hp > 0);
+    const siklet: Record<string, ArenaPlayer[]> = {};
+    const sm = new Map<string, GroupRow>();
+    for (const p of ps) {
+      (siklet[p.f.siklet] ??= []).push(p);
+      const c = p.f.memleket ? cityKey(p.f.memleket) : '';
+      if (!c) continue;
+      const r = sm.get(c) ?? { id: c, ad: p.f.memleket.trim().slice(0, 24), hp: 0, n: 0 };
+      r.hp += p.hp;
+      r.n++;
+      sm.set(c, r);
+    }
+    const ko = ps.filter((p) => (p.ko ?? 0) > 0 && p.hafta === w).sort((a, b) => (b.ko ?? 0) - (a.ko ?? 0)).slice(0, 10);
+    const b = { siklet, sehir: [...sm.values()].sort((a, c) => c.hp - a.hp), ko };
+    wbCache = { t: Date.now(), w, b };
+    return b;
+  } catch {
+    return wbCache?.w === w ? wbCache.b : null;
+  }
+}
+export const myCityKey = (memleket?: string) => (memleket ? cityKey(memleket) : '');
 
 // Takım ligi: takım kodu `arena_takim/{kod}` (ad, kurucu); üyelik oyuncu kaydındaki `tk` alanı. En çok 5 üye.
 const TEAM = 'arena_takim';
