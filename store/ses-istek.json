@@ -1,12 +1,16 @@
 {"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"s01","metin":"Bu nakavtla şampiyon oldum."},
-  {"ad":"s02","metin":"Ama ilk gün cebimde bin beş yüz dolar vardı."},
-  {"ad":"s03","metin":"Amatör ligde, basketbol salonunda dövüştüm."},
-  {"ad":"s04","metin":"Kazandıkça para, takipçi, sıralama... hepsi büyüdü."},
-  {"ad":"s05","metin":"Sonra o telefon geldi: ünvan maçı!"}
- ]},
- {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.35,"similarity_boost":0.8,"style":0.7,"use_speaker_boost":true},"replikler":[
-  {"ad":"a01","metin":"Ve yeni şampiyon... Kaan Demir!"}
- ]}
+ {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
+  {"ad":"k10c1","metin":"Sabret... O sol kroşe gelecek."},
+  {"ad":"k10c2","metin":"Eğil!"},
+  {"ad":"k10c3","metin":"Bırakma Mert! Ellerini kurtar!"}]},
+ {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
+  {"ad":"k10h1","metin":"Ne bekliyorsun Mert?!"}]},
+ {"rol":"sampiyon","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
+  {"ad":"k10s1","metin":"Kaçma çocuk! Vur bana!"},
+  {"ad":"k10s2","metin":"Uyu, çocuk."}]},
+ {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
+  {"ad":"k10n1","metin":"Can'ın planı... işledi!"},
+  {"ad":"k10n2","metin":"Hayır! Giyotin!"},
+  {"ad":"k10n3","metin":"On iki saniye. Mert ne yapmalı? Bir: zile kadar dayansın. İki: kaldırıp yere çaksın."},
+  {"ad":"k10n4","metin":"Yorumlara yaz. On birinci bölüm, sizin kararınızla başlayacak."}]}
 ]}
