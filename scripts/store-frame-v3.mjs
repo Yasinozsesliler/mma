@@ -14,9 +14,10 @@ const RTL = lang === 'ar';
 // Önce kariyer, telefon ve modlar; canlı dövüş kareleri en sonda
 // 1.3.17: en güçlü kareler başta (aramada ilk üçü görünür): canlı dövüş, yeni dövüş sahnesi, kariyer
 // 1.3.24: 3D kafes modu başta (YENİ)
-const ORDER = ['3d-kafes', '3d-bitiris', 'canli-vurus', 'dovus-yeni', 'kemer', 'kariyer-yeni', 'canli-yer', 'telefon', 'menu', 'genclik', 'patron', 'menajer'];
+// 1.3.26: Boks Modu (3D ring ve nakavt sayımı) başta
+const ORDER = ['boks-3d', '3d-kafes', 'boks-yere', '3d-bitiris', 'canli-vurus', 'dovus-yeni', 'kemer', 'kariyer-yeni', 'canli-yer', 'telefon', 'menu', 'genclik'];
 const LIVE = new Set(['canli-vurus', 'canli-yer', 'lig-ring']);
-const NEW = new Set(['3d-kafes', '3d-bitiris']);
+const NEW = new Set(['boks-3d', 'boks-yere', '3d-kafes']);
 // [etiket, başlık]
 const TX = {
   tr: { '3d-kafes': ["3D MOD", "Artık 3D kafeste dövüş"], '3d-bitiris': ["3D YER OYUNU", "Bitirişini seç, kilidi sık"], 'dovus-yeni': ["KAFES GECESİ", "Salon ayağa kalkar, raundu son saniyede çal"], 'kariyer-yeni': ["KARİYERİN", "Menajer, kamp, basın: her şey senin elinde"], live: 'CANLI', yeni: 'YENİ', 'canli-vurus': ['CANLI DÖVÜŞ', 'Kafeste kendi elinle dövüş'], 'canli-yer': ['YER OYUNU', 'Yere indir, kilidi sen tak'], kemer: ['KARİYER MODU', "Sokaktan UCC kemerine"], 'lig-ring': ['BOKS · MUAY THAI · GÜREŞ', 'Ringde de kendi elinle dövüş'], telefon: ['TELEFON', 'Kariyerin cebinde'], menu: ['11 MOD', 'Tek oyunda 11 mod'], genclik: ['GENÇLİK YOLU', '12 yaşında başla, efsane ol'], patron: ['PATRON MODU', 'Kendi organizasyonunu kur'], menajer: ['MENAJER MODU', 'Pazarlığı yap, kemeri kazanın'], hakem: ['HAKEM MODU', 'Kafeste kararı sen ver'], banner: ['MMA KARİYER OYUNU', 'Sokaktan UCC kemerine'] },
@@ -32,6 +33,10 @@ const TX = {
   de: { '3d-kafes': ["3D-MODUS", "Jetzt im 3D-Käfig kämpfen"], '3d-bitiris': ["3D-BODENKAMPF", "Wähl den Finish, zieh zu"], 'dovus-yeni': ["KAMPFNACHT", "Die Halle steht, stiehl die Runde in letzter Sekunde"], 'kariyer-yeni': ["DEINE KARRIERE", "Manager, Camp, Presse: alles in deiner Hand"], live: 'LIVE', yeni: 'NEU', 'canli-vurus': ['LIVE-KÄMPFE', 'Kämpfe im Käfig mit eigenen Händen'], 'canli-yer': ['BODENKAMPF', 'Bring ihn zu Boden, setz den Hebel'], kemer: ['KARRIEREMODUS', 'Von der Straße zum UCC-Gürtel'], 'lig-ring': ['BOXEN · MUAY THAI · RINGEN', 'Kämpfe live auch im Ring'], telefon: ['DEIN HANDY', 'Deine Karriere in der Tasche'], menu: ['11 MODI', '11 Modi, ein Spiel'], genclik: ['JUGENDWEG', 'Starte mit 12, werde Legende'], patron: ['PROMOTER-MODUS', 'Gründe deine eigene Liga'], menajer: ['MANAGER-MODUS', 'Verhandle und holt den Gürtel'], hakem: ['SCHIEDSRICHTER', 'Im Käfig entscheidest du'], banner: ['MMA KARRIERESPIEL', 'Von der Straße zum UCC-Gürtel'] },
   fr: { '3d-kafes': ["MODE 3D", "Combats maintenant dans une cage 3D"], '3d-bitiris': ["SOL EN 3D", "Choisis ta finition, serre"], 'dovus-yeni': ["SOIRÉE DE COMBAT", "La salle se lève, vole le round au dernier moment"], 'kariyer-yeni': ["TA CARRIÈRE", "Manager, camp, presse : tout est entre tes mains"], live: 'EN DIRECT', yeni: 'NOUVEAU', 'canli-vurus': ['COMBATS EN DIRECT', 'Combats dans la cage de tes mains'], 'canli-yer': ['COMBAT AU SOL', 'Amène-le au sol, place la clé'], kemer: ['MODE CARRIÈRE', 'De la rue à la ceinture UCC'], 'lig-ring': ['BOXE · MUAY THAI · LUTTE', 'Combats en direct sur le ring aussi'], telefon: ['TON TÉLÉPHONE', 'Ta carrière dans ta poche'], menu: ['11 MODES', '11 modes, un seul jeu'], genclik: ['VOIE DE LA JEUNESSE', 'Commence à 12 ans, deviens une légende'], patron: ['MODE PROMOTEUR', 'Fonde ta propre organisation'], menajer: ['MODE MANAGER', 'Négocie et gagnez la ceinture'], hakem: ['MODE ARBITRE', 'Dans la cage, tu décides'], banner: ['JEU DE CARRIÈRE MMA', 'De la rue à la ceinture UCC'] },
 }[lang];
+
+// Boks Modu kareleri (1.3.26)
+const BOX = {"tr": {"boks-3d": ["BOKS MODU", "Ringe çık, dört kemeri birleştir"], "boks-yere": ["BOKS · 3D", "Yere indir, hakem saysın"]}, "en": {"boks-3d": ["BOXING MODE", "Step into the ring, unify four belts"], "boks-yere": ["BOXING · 3D", "Drop him, let the ref count"]}, "es": {"boks-3d": ["MODO BOXEO", "Sube al ring, unifica cuatro cinturones"], "boks-yere": ["BOXEO · 3D", "A la lona, que cuente el árbitro"]}, "pt": {"boks-3d": ["MODO BOXE", "Suba no ringue, unifique quatro cinturões"], "boks-yere": ["BOXE · 3D", "Derrube e deixe o juiz contar"]}, "ru": {"boks-3d": ["РЕЖИМ БОКСА", "Выходи на ринг, объедини четыре пояса"], "boks-yere": ["БОКС · 3D", "Нокдаун — рефери считает"]}, "pl": {"boks-3d": ["TRYB BOKSU", "Wejdź na ring, zunifikuj cztery pasy"], "boks-yere": ["BOKS · 3D", "Na deski, niech sędzia liczy"]}, "de": {"boks-3d": ["BOX-MODUS", "Ab in den Ring, vereine vier Gürtel"], "boks-yere": ["BOXEN · 3D", "Zu Boden, der Ringrichter zählt"]}, "fr": {"boks-3d": ["MODE BOXE", "Monte sur le ring, unifie quatre ceintures"], "boks-yere": ["BOXE · 3D", "Au tapis, l'arbitre compte"]}, "it": {"boks-3d": ["MODALITÀ BOXE", "Sali sul ring, unifica quattro cinture"], "boks-yere": ["BOXE · 3D", "Al tappeto, l'arbitro conta"]}, "id": {"boks-3d": ["MODE TINJU", "Naik ring, satukan empat sabuk"], "boks-yere": ["TINJU · 3D", "Jatuhkan dia, wasit menghitung"]}, "ar": {"boks-3d": ["وضع الملاكمة", "اصعد الحلبة ووحّد أربعة أحزمة"], "boks-yere": ["ملاكمة · 3D", "أسقطه والحكم يعدّ"]}, "ja": {"boks-3d": ["ボクシングモード", "4本のベルトを統一"], "boks-yere": ["ボクシング · 3D", "ダウンを奪え"]}};
+Object.assign(TX, BOX[lang] ?? BOX.en);
 
 const b64 = (p) => readFileSync(p).toString('base64');
 const gf = (f) => b64(`${root}/node_modules/@expo-google-fonts/${f}`);
@@ -67,6 +72,7 @@ const frame = async (FW, FH, out, names) => {
     const isNew = NEW.has(name);
     const len = [...cap].length;
     const big = RTL ? (len > 22 ? 112 : 132) : len > 32 ? 104 : len > 26 ? 118 : len > 20 ? 134 : 150;
+    const bigF = lang === 'ja' && len > 6 ? Math.min(big, 112) : big;
     const accent = live ? '#ff3b4a' : '#f4c04e';
     await g.setContent(`<html lang="${lang}" dir="${RTL ? 'rtl' : 'ltr'}"><head><style>${FONTS}
 *{margin:0;box-sizing:border-box}
@@ -78,7 +84,7 @@ body{width:${FW}px;height:${FH}px;overflow:hidden;position:relative;font-family:
 .tag{display:flex;align-items:center;gap:${Math.round(18 * K)}px;font-family:${TAGF};font-weight:800;font-size:${Math.round(48 * K)}px;letter-spacing:${RTL ? 0 : Math.round(6 * K)}px;color:${accent};margin-bottom:${Math.round(22 * K)}px}
 .pill{display:flex;align-items:center;gap:${Math.round(12 * K)}px;background:${accent};color:${live ? '#fff' : '#1a1206'};border-radius:${Math.round(40 * K)}px;padding:${Math.round(8 * K)}px ${Math.round(24 * K)}px;letter-spacing:${RTL ? 0 : Math.round(4 * K)}px}
 .dot{width:${Math.round(20 * K)}px;height:${Math.round(20 * K)}px;border-radius:50%;background:#fff;box-shadow:0 0 ${Math.round(16 * K)}px #fff}
-.cap{font-family:${HEAD};font-weight:800;font-size:${Math.round(big * K)}px;line-height:${RTL ? 1.25 : 1.04};color:#fff;${RTL ? '' : 'transform:skewX(-7deg);text-transform:uppercase;'}text-shadow:0 ${Math.round(6 * K)}px ${Math.round(30 * K)}px rgba(0,0,0,.6)}
+.cap{font-family:${HEAD};font-weight:800;font-size:${Math.round(bigF * K)}px;line-height:${RTL ? 1.25 : 1.04};color:#fff;${RTL ? '' : 'transform:skewX(-7deg);text-transform:uppercase;'}text-shadow:0 ${Math.round(6 * K)}px ${Math.round(30 * K)}px rgba(0,0,0,.6)}
 .ph{position:absolute;left:${Math.round((FW - pw) / 2)}px;top:${capH}px;width:${pw}px;height:${ph}px;border-radius:${Math.round(80 * K)}px;padding:${Math.round(14 * K)}px;background:linear-gradient(145deg,#3a3437,#0d0b0c);box-shadow:0 0 0 ${Math.round(3 * K)}px ${live ? 'rgba(255,59,74,.55)' : 'rgba(244,192,78,.45)'},0 ${Math.round(40 * K)}px ${Math.round(140 * K)}px ${live ? 'rgba(230,57,70,.45)' : 'rgba(0,0,0,.7)'}}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:${Math.round(66 * K)}px;display:block}
 </style></head><body>
@@ -99,8 +105,8 @@ await frame(1290, 2796, `${root}/store/graphics-ios/${lang}`, ORDER);
 await frame(1080, 1920, `${root}/store/graphics/${lang}`, ORDER.slice(0, 8));
 
 // Google Play tanıtım görseli 1024×500: telefon ve kemer
-const A = b64(`${raw}/telefon.png`);
-const B = existsSync(`${raw}/kemer.png`) ? b64(`${raw}/kemer.png`) : A;
+const A = b64(existsSync(`${raw}/3d-kafes.png`) ? `${raw}/3d-kafes.png` : `${raw}/telefon.png`);
+const B = existsSync(`${raw}/boks-3d.png`) ? b64(`${raw}/boks-3d.png`) : existsSync(`${raw}/kemer.png`) ? b64(`${raw}/kemer.png`) : A;
 await g.setViewport({ width: 1024, height: 500, deviceScaleFactor: 1 });
 await g.setContent(`<html lang="${lang}" dir="${RTL ? 'rtl' : 'ltr'}"><head><style>${FONTS}
 *{margin:0;box-sizing:border-box}

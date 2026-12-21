@@ -1034,7 +1034,7 @@ function buttonsFor(name) {
 }
 const pad = document.getElementById('pad');
 let padSet = '', padKey = '', curBtns = [];
-const TIP_BASIT = 'Yumruk J (seri bas) · Sert K · Kroşe L · Gard H · Kaç Boşluk · Mesafe otomatik';
+const TIP_BASIT = window.CFG ? 'YUMRUK seri bas · SERT sarsar' : 'Yumruk J (seri bas) · Sert K · Kroşe L · Gard H · Kaç Boşluk · Mesafe otomatik';
 const TIP_MMA = window.CFG ? 'YUMRUK seri bas · SERT sarsar · İNDİR ile bacaklara dal' : 'Yumruk J · Sert K · Tekme Ö · İndir G · Gard H · Kaç Boşluk';
 const TIPS_BASIT = {top: 'Üsttesin · VUR: yumruk ve dirsek · KONTROL: bastır, kalkmasını durdur · Rakip yorulunca SUBMISSION', bot: 'Alttasın · KALK\'a hızlı hızlı bas · SAVUN yumrukları keser'};
 const TIPS = {stand: 'İleri/Geri A D · Jab J · Direkt K · Kroşe L · Aparkat U · Tekme Ö · Gard H (basılı) · İndir G · Kaç Boşluk', top: 'Üsttesin · Yumruk J · Dirsek K · Armbar G', bot: 'Alttasın · KURTUL Boşluk (seri bas) · SAVUN H', none: ''};
@@ -1066,7 +1066,7 @@ function setPad(name) {
   const key = name + (G ? ':' + G.pos : '');
   if (padKey === key) return; padKey = key; padSet = name;
   curBtns = buttonsFor(name);
-  document.getElementById('tip').textContent = name === 'stand' && !PRO ? (MMA() ? tr(TIP_MMA) : TIP_BASIT) : !PRO && TIPS_BASIT[name] ? TIPS_BASIT[name] : TIPS[name];
+  document.getElementById('tip').textContent = name === 'stand' && !PRO ? (MMA() ? tr(TIP_MMA) : tr(TIP_BASIT)) : !PRO && TIPS_BASIT[name] ? TIPS_BASIT[name] : TIPS[name];
   if (name !== 'top' && name !== 'bot') document.getElementById('tip').style.visibility = '';
   pad.classList.toggle('five', name === 'stand' && PRO);
   pad.innerHTML = curBtns.map((b) => `<button data-a="${b.a}" style="--c:${b.c}" type="button"${b.sub === '—' ? ' class="off"' : ''}>${b.t}<small>${b.sub}</small></button>`).join('');
