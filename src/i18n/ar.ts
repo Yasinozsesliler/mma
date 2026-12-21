@@ -14095,4 +14095,6 @@ export const AR: Record<string, string> = {
   "🥉 Dünya Oyunları'nda bronz madalya! Popülerlik +5, vuruş +1, kondisyon +1.": "🥉 برونزية في الألعاب العالمية! الشعبية +5، الضرب +1، اللياقة +1.",
   "🥊 Sparring Partneri Teklifi": "🥊 عرض شريك تدريب",
   "🩹 Efsane Kesikçi": "🩹 معالج الجروح الأسطوري",
+  "{0} sakatlık · sağlık {1}/100": "{0} إصابات · الصحة {1}/100",
+  "Lig maçı alabilirsin": "يمكنك حجز نزال في الدوري",
 };

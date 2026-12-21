@@ -14004,4 +14004,6 @@ export const RU: Record<string, string> = {
   "🥉 Dünya Oyunları'nda bronz madalya! Popülerlik +5, vuruş +1, kondisyon +1.": "🥉 Бронза Всемирных игр! Популярность +5, удары +1, выносливость +1.",
   "🥊 Sparring Partneri Teklifi": "🥊 Предложение спарринга",
   "🩹 Efsane Kesikçi": "🩹 Легендарный катмен",
+  "{0} sakatlık · sağlık {1}/100": "Травм: {0} · здоровье {1}/100",
+  "Lig maçı alabilirsin": "Можно взять бой в лиге",
 };

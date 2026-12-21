@@ -14095,4 +14095,6 @@ export const JA: Record<string, string> = {
   "🥉 Dünya Oyunları'nda bronz madalya! Popülerlik +5, vuruş +1, kondisyon +1.": "🥉 ワールドゲームズ銅メダル！人気+5、打撃+1、スタミナ+1。",
   "🥊 Sparring Partneri Teklifi": "🥊 スパーリングパートナーの依頼",
   "🩹 Efsane Kesikçi": "🩹 伝説のカットマン",
+  "{0} sakatlık · sağlık {1}/100": "ケガ{0}件・健康{1}/100",
+  "Lig maçı alabilirsin": "リーグ戦を組める",
 };

@@ -13677,4 +13677,6 @@ export const IT: Record<string, string> = {
   "🥉 Dünya Oyunları'nda bronz madalya! Popülerlik +5, vuruş +1, kondisyon +1.": "🥉 Bronzo ai Giochi Mondiali! Popolarità +5, colpi +1, fiato +1.",
   "🥊 Sparring Partneri Teklifi": "🥊 Offerta di sparring",
   "🩹 Efsane Kesikçi": "🩹 Il cutman leggendario",
+  "{0} sakatlık · sağlık {1}/100": "{0} infortuni · salute {1}/100",
+  "Lig maçı alabilirsin": "Puoi prenotare un incontro di lega",
 };

@@ -43,7 +43,7 @@ const saveRec = (s: GameState, sp: Sport, r: SportRec) => (s.sporlar = { ...(s.s
 export const isThai = (s: GameState) => s.fighter.uyruk === 'Tayland' || s.fighter.uyruk === L("Tayland");
 export const thaiCircuit = (s: GameState, sp?: Sport) => isThai(s) && (sp == null || sp === 'muaythai');
 /** Ligler profesyonel kariyerde açılır (Efsane Yolu ve Antrenör Modu hariç). Taylandlılar için Muay Thai amatörde de açık. */
-export const sportsOpen = (s: GameState) => (s.stage !== 'amator' || isThai(s)) && !s.efsane && !s.antrenor && s.phase !== 'emeklilik';
+export const sportsOpen = (s: GameState) => (s.stage !== 'amator' || isThai(s)) && !s.efsane && !s.antrenor && s.phase !== 'emeklilik' && s.spor !== 'boks';
 export const SPORT_GAP = 6;
 export const weeksToNext = (s: GameState) => Math.max(0, (s.sporSon ?? -99) + SPORT_GAP - s.hafta);
 /** Bu an bir lig maçı alınabilir mi (MMA dövüşü ya da kamp sürmüyorsa) */
