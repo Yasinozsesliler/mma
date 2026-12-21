@@ -1,1 +1,12 @@
-{"islem":"karakter","roller":[{"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[{"ad":"deneme","metin":"Kafeste nakavt ettim."}]}]}
+{"islem":"karakter","roller":[
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
+  {"ad":"e1","metin":"Bu tekmeyi telefonda attım."},
+  {"ad":"e2","metin":"Ama asıl kavga maçtan sonra başladı."},
+  {"ad":"e4","metin":"Dijk... kafeste bu kadar konuşkan olmayacaksın."},
+  {"ad":"e5","metin":"Zafer pozunu attım. Beğeniler yağdı."},
+  {"ad":"e7","metin":"Üç yüz altmış olursa paylaşırım."},
+  {"ad":"e8","metin":"Rövanş kafeste. Bu sefer de 3D."}]},
+ {"rol":"rakip","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.45,"use_speaker_boost":true},"replikler":[
+  {"ad":"e3","metin":"Hakemler beni soydu. Kaya bunu biliyor."}]},
+ {"rol":"sponsor","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
+  {"ad":"e6","metin":"Merhaba! Ürünümüzü paylaşırsan iki yüz yirmi beş dolar."}]}]}
