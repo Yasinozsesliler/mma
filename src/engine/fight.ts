@@ -143,7 +143,7 @@ export function startFight(opts: {
   koseAdi: string;
   opp: Opponent;
   mods: FightMods;
-  maxRaunt: 3 | 5;
+  maxRaunt: number;
   unvanMaci: boolean;
   anaMac: boolean;
 }): FightState {
@@ -259,7 +259,9 @@ function addDmg(fs: FightState, victim: Side, d0: number) {
   // Puan planı: savunmaya öncelik, daha az hasar.
   const iz = victim === 'p' ? fs.mods.fizik?.hedefIz : undefined;
   const ciplak = fs.mods.kural === 'ciplak';
-  const d = d0 * SC * (victim === 'p' && fs.mods.plan === 'puan' ? (fs.mods.planUyum ? 0.85 : 0.92) : 1) * (iz === 'cene' || iz === 'iq' ? 1.08 : 1) * (ciplak ? 1.2 : 1);
+  // Boks Modu: uzun maçlarda (4-12 raunt) raunt başı hasar azalır; hasar maç boyunca birikir, karar maçları gerçekçi oranda kalır
+  const uzun = fs.mods.boksKariyer && fs.maxRaunt > 3 ? 3 / fs.maxRaunt : 1;
+  const d = d0 * SC * uzun * (victim === 'p' && fs.mods.plan === 'puan' ? (fs.mods.planUyum ? 0.85 : 0.92) : 1) * (iz === 'cene' || iz === 'iq' ? 1.08 : 1) * (ciplak ? 1.2 : 1);
   if (victim === 'p') fs.pHasar = clamp(fs.pHasar + d, 0, 100);
   else fs.oHasar = clamp(fs.oHasar + d, 0, 100);
   // Darbe almak nefesi de keser (özellikle gövdeye).
@@ -336,6 +338,24 @@ const subFromText = (t: string) => TECHNIQUES.find((x) => x.tur === 'sub' && t.t
 const techLv = (fs: FightState, id?: string) => (id ? fs.mods.teknik?.[id] ?? 0 : 0);
 
 function finish(fs: FightState, kazanan: Side, yontem: Method, aciklama: string, beat: number, sakatlik = false) {
+  // Boks Modu, uzun maç: yere giden boksör zorunlu 8 sayımında çoğu zaman kalkar (doktor ve köşe durdurmaları hariç)
+  if (fs.mods.boksKariyer && fs.maxRaunt >= 6 && (yontem === 'KO' || yontem === 'TKO') && !sakatlik && !/^(🩺|🏳️)/u.test(aciklama)) {
+    const kaybeden: Side = kazanan === 'p' ? 'o' : 'p';
+    const kd = kaybeden === 'p' ? fs.pKnockdown : fs.oKnockdown;
+    const hasar = kaybeden === 'p' ? fs.pHasar : fs.oHasar;
+    const kalk = clamp(0.62 - hasar / 260 - kd * 0.12, 0.12, 0.62) * (fs.maxRaunt >= 10 ? 1 : 0.75);
+    if (chance(kalk)) {
+      if (kaybeden === 'p') fs.pKnockdown++;
+      else fs.oKnockdown++;
+      addDmg(fs, kaybeden, 5);
+      addPts(fs, kazanan, 3);
+      fs.kritik = null;
+      if (fs.durum === 'kritik') fs.durum = 'taktik';
+      fs.log.push(kaybeden === 'p' ? L("⬇️ Yerdesin! Hakem sayıyor… 6, 7, 8. Ayağa kalktın, gözlerine bakıyor: devam!") : L("⬇️ {0} yerde! Hakem sayıyor… 6, 7, 8. Ayağa kalktı, hakem devam dedi!", [fs.oAd]));
+      moment(fs, '⬇️', kaybeden === 'p' ? L("Yere gittin ama 8 sayımında kalktın.") : L("{0} yere gitti, 8 sayımında kalktı.", [fs.oAd]), 6, kazanan === 'p');
+      return;
+    }
+  }
   fs.karar = null;
   fs.sonuc = { kazanan, yontem, raunt: fs.raunt, sure: sure(beat), aciklama, sakatlik };
   fs.durum = 'bitti';
@@ -374,6 +394,8 @@ function rockCheck(fs: FightState, victim: Side, dmg: number, beat: number): boo
   if (victim === 'o' && fs.mods.plan === 'govde' && fs.raunt >= 2) p *= fs.mods.planUyum ? 1.25 : 1.12;
   if (victim === 'o' && fs.mods.plan === 'puan') p *= 0.85;
   if (victim === 'o' && fs.mods.kimlik === 'nakavtci') p *= 1.05;
+  // Boks Modu, uzun maç: sarsılma raunt başına seyrek (12 raunt boyunca birikir)
+  if (fs.mods.boksKariyer && fs.maxRaunt > 3) p *= 3 / fs.maxRaunt;
   if (!chance(p)) return false;
   crowd(fs, 18);
   const att = other(victim);

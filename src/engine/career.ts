@@ -4,6 +4,7 @@ import { cardsAfterFight } from './modifiers';
 import { extraAfterFight } from './extraEvents';
 import { gymLeagueAfterFight } from './gymLeague';
 import { L as tL, LOC } from '../i18n';
+import { BODIES, bodyById, boxChampionOptions, boxingActive, boxState, boxTitleLabel, boxUpdateRank, BOX_STAGE_LABELS, isBox } from './boxing';
 import { maybeSportInvite } from './sportLeague';
 import { noteStyle } from './scouting';
 import { fatigue, fatigueAfterFight } from './fatigue';
@@ -77,18 +78,24 @@ import { maybeTklSpecial, tklAfter, tklLeave, tklWelcome } from './tkl';
 import { generateOpponent } from './opponents';
 import { STAT_LABELS, type GameState, type Offer, type Opponent, type OrgId, type StatKey, type WeightClass } from './types';
 
-export const STAGE_LABELS = {
+const STAGE_BASE = {
   amator: tL("Aşama 1 · Amatör"),
   bolgesel: tL("Aşama 2 · Bölgesel"),
   buyuk: tL("Aşama 3 · Büyük Organizasyon"),
   ufc: tL("Aşama 5 · UCC"),
 };
+/** Aşama adları (Boks Modu'nda boks aşamaları) */
+export const STAGE_LABELS: typeof STAGE_BASE = new Proxy(STAGE_BASE, {
+  get: (t, k: string) => (boxingActive() && k in BOX_STAGE_LABELS ? BOX_STAGE_LABELS[k as keyof typeof STAGE_BASE]() : t[k as keyof typeof STAGE_BASE]),
+});
 
 const money = (n: number) => `$${Math.round(n).toLocaleString(LOC)}`;
 export { money };
 
 export function rankLabel(s: GameState) {
   const org = currentOrg(s);
+  const boxT = boxTitleLabel(s);
+  if (boxT) return boxT;
   if (s.sampiyon) return tL("🏆 {0} ŞAMPİYONU", [ORGS[org].kisa]);
   if (org === 'amator') return tL("Amatör ({0}-{1}-{2})", [s.amator.g, s.amator.m, s.amator.b]);
   if (s.rank == null) return tL("Sıralamasız");
@@ -110,8 +117,13 @@ export function findNextFight(s: GameState) {
   // Organizasyon değiştiyse süren Grand Prix'den çekilmiş sayılır
   if (s.gp && !s.gp.bitti && s.gp.org !== currentOrg(s)) withdrawGp(s);
   const gpOpp = gpCurrentOpponent(s);
-  const sup = !gpOpp && s.sampiyon ? superFightOpponent(s, imposedOpponent(s)) : null;
-  if (sup) {
+  // Boks: şampiyon zorunlu savunma, birleştirme maçı ya da isteğe bağlı savunma arasından seçer
+  const boxCh = !gpOpp && s.sampiyon && isBox(s) && s.stage === 'ufc' ? boxChampionOptions(s, imposedOpponent(s)) : null;
+  const sup = !gpOpp && s.sampiyon && !boxCh ? superFightOpponent(s, imposedOpponent(s)) : null;
+  if (boxCh) {
+    s.pending.secenekler = boxCh.list;
+    s.pending.dayatma = boxCh.dayatma;
+  } else if (sup) {
     s.pending.secenekler = [sup];
     s.pending.dayatma = true;
   } else if (gpOpp) {
@@ -158,6 +170,8 @@ export function findNextFight(s: GameState) {
     s.pending.secenekler = [farewellOpponent(s)];
     s.pending.dayatma = true;
   }
+  // Boks: dünya şampiyonasındaki şampiyon rakiplerin kemer kuruluşu
+  if (isBox(s) && s.stage === 'ufc') s.pending.secenekler.forEach((o) => o.champion && !o.kurum && (o.kurum = BODIES[Math.floor(Math.random() * BODIES.length)].id));
   assignCities(s, s.pending.secenekler, currentOrg(s));
   s.pending.secenekler.forEach((o) => (o.macHafta = leadWeeks(s, o, s.kisaHaber)));
   s.sonTeklif = s.pending.secenekler.map((o) => o.id);
@@ -177,6 +191,19 @@ export function pickOpponent(s: GameState, idx: number) {
 export function rejectImposed(s: GameState) {
   if (gpCurrentOpponent(s)) {
     withdrawGp(s);
+    s.pending = {};
+    findNextFight(s);
+    return;
+  }
+  // Boks: zorunlu savunmayı reddeden şampiyonun kemerleri elinden alınır
+  if (isBox(s) && s.sampiyon && s.pending.secenekler?.some((o) => o.zorunlu)) {
+    const kemer = boxState(s).kemerler.map((k) => bodyById(k)?.kisa).join(' · ');
+    boxState(s).kemerler = [];
+    boxState(s).zorunluSayac = 0;
+    loseBelt(s, currentOrg(s), s.fighter.siklet);
+    s.sampiyon = false;
+    s.rank = 1;
+    s.haberler.unshift(tL("⚖️ Zorunlu savunmayı reddettin: {0} kemerleri elinden alındı. Sıralama #1.", [kemer]));
     s.pending = {};
     findNextFight(s);
     return;
@@ -489,8 +516,11 @@ export function finishFight(s: GameState) {
   if (caught) lines.push(...dopingFallout(s, banWeeks!));
   maybePodcast(s);
   maybeGpInvite(s);
-  maybeCrossover(s);
-  maybeSportInvite(s);
+  // Boks Modu'nda MMA'ya özgü davetler (boks süper maçı, dövüş sporları ligi) yok
+  if (!isBox(s)) {
+    maybeCrossover(s);
+    maybeSportInvite(s);
+  }
   const teklif = refreshSponsorOffers(s, won && !caught);
   if (teklif) lines.push(teklif);
   // Toparlanma: maçtan sonra kısa bir ara. Sıradaki maçın tarihi teklifte belirlenir (toplam ~60-90 gün).
@@ -608,11 +638,14 @@ function updateRank(s: GameState, opp: Opponent, won: boolean, draw: boolean): s
   const before = s.rank;
   const strict = ORGS[org].stage === 'ufc' && s.zorluk !== 'kolay' && !s.efsane && !s.meydan;
   if (opp.champion || !won) s.eleme = false;
+  const boxNote = boxUpdateRank(s, opp, won, draw);
+  if (boxNote !== undefined) return boxNote;
   if (opp.champion && won) {
     s.sampiyon = true;
     s.rank = null;
     s.savunma = 0;
-    const title = tL("{0} {1} Sıklet Şampiyonu", [ORGS[org].ad, WEIGHT_CLASSES[s.fighter.siklet].ad]);
+    const kurum = isBox(s) && s.stage === 'ufc' ? bodyById(boxState(s).kemerler[0]) : undefined;
+    const title = kurum ? tL("{0} ({1}) {2} Sıklet Dünya Şampiyonu", [kurum.ad(), kurum.kisa, WEIGHT_CLASSES[s.fighter.siklet].ad]) : tL("{0} {1} Sıklet Şampiyonu", [ORGS[org].ad, WEIGHT_CLASSES[s.fighter.siklet].ad]);
     const sayi = winBelt(s, org, s.fighter.siklet);
     s.unvanlar.push(title);
     if (sayi >= 2) {
@@ -801,7 +834,7 @@ export function afterPostFight(s: GameState) {
     s.phase = 'event';
     return;
   }
-  maybeKafesEviInvite(s);
+  if (!isBox(s)) maybeKafesEviInvite(s);
   maybeEvent(s);
 }
 

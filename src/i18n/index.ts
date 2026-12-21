@@ -29,5 +29,11 @@ export function setDict(d: Record<string, string>) {
 export function L(s: string, vars?: readonly unknown[] | Record<string, unknown>): string {
   let t = DICT[s] ?? s;
   if (vars) t = t.replace(/\{(\w+)\}/g, (m, k) => (vars as Record<string, unknown>)[k] !== undefined ? String((vars as Record<string, unknown>)[k]) : m);
-  return t;
+  return filt ? filt(t) : t;
+}
+
+/** Metin süzgeci (Boks Modu: MMA'ya özgü organizasyon adı boks karşılığına döner). */
+let filt: ((t: string) => string) | null = null;
+export function setTextFilter(f: ((t: string) => string) | null) {
+  filt = f;
 }

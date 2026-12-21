@@ -1,5 +1,6 @@
 import { L } from '../i18n';
 import type { Background, OrgId, Stage, StatKey, Stats, WeightClass } from './types';
+import { BOX_ORGS, boxingActive } from './boxing';
 
 // ---------- Ülkeler ----------
 // egitim: antrenman imkânı (0-10), taraftar: taraftar desteği (0-10)
@@ -186,7 +187,7 @@ export interface OrgInfo {
   rakipSecimi: boolean;
 }
 
-export const ORGS: Record<OrgId, OrgInfo> = {
+const ORGS_BASE: Record<OrgId, OrgInfo> = {
   amator: {
     ad: L("Şehir Amatör Ligi"),
     kisa: L("AMATÖR"),
@@ -279,6 +280,15 @@ export const ORGS: Record<OrgId, OrgInfo> = {
     rakipSecimi: false,
   },
 };
+
+/** Organizasyonlar: Boks Modu'nda adlar ve notlar boks organizatörlerine döner (boxing.ts). */
+export const ORGS: Record<OrgId, OrgInfo> = new Proxy(ORGS_BASE, {
+  get(t, k: string) {
+    const base = t[k as OrgId];
+    if (!base || !boxingActive()) return base;
+    return { ...base, ...BOX_ORGS[k as OrgId]() };
+  },
+});
 
 // ---------- Kurgusal isim havuzları ----------
 /** İsim havuzları; kadın adları ayrı, 'slav' havuzlarında soyadı kadın biçimine çevrilir (Volkov → Volkova). */

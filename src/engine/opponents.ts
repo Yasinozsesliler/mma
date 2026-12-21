@@ -1,4 +1,5 @@
 import { L } from '../i18n';
+import { isBox } from './boxing';
 import { diffOf } from './challenges';
 import { pickStar } from './uccRoster';
 import { evrenPick } from './universe';
@@ -164,11 +165,13 @@ export function generateOpponent(
   const star = org === 'ufc' ? pickStar(s, s.fighter.siklet, kadin, rank, champion, used.names) : null;
   if (star) ({ ad, soyad, lakap, uyruk, stil } = star);
   // YOL Evreni: büyük ligde ve UCC'de Menajer Modu'ndaki dövüşçülerin ara sıra karşına çıkar
-  const ev = !star && !champion && (s.stage === 'buyuk' || s.stage === 'ufc') && org !== 'amator' ? evrenPick('menajer', s.fighter.siklet, kadin, 0.12, used.names) : null;
+  const ev = !star && !champion && !isBox(s) && (s.stage === 'buyuk' || s.stage === 'ufc') && org !== 'amator' ? evrenPick('menajer', s.fighter.siklet, kadin, 0.12, used.names) : null;
   if (ev) {
     ({ ad, soyad, uyruk, stil } = ev);
     if (ev.lakap) lakap = ev.lakap;
   }
+  // Boks Modu: rakiplerin hepsi boksör (çoğu ring kökenli, bazıları kickboks ya da sokak)
+  if (isBox(s)) stil = weighted<Background>([['boks', 7], ['kickboks', 2], ['sokak', 1]]);
   const level = levelFor(s, org, opts.zorluk, rank, champion);
   const stats = baseStatsFor(stil, level);
   STAT_KEYS.forEach((k) => (stats[k] = Math.round(clamp(stats[k] + noise(4), 12, 96))));

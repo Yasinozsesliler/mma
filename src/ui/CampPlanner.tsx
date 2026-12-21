@@ -1,5 +1,6 @@
 // Kamp planı: süre, yer, odak, oyun planı, yoğunluk, kilo ve basın tek ekranda.
 // Varsayılan: son kampta seçtiklerin (ilk kezse hocanın önerisi); çoğu zaman tek dokunuşla "Kampa başla".
+import { statKeysFor } from '../engine/boxing';
 import { canSpar, canStudy, HABITS, hireLookalike, partnerCost, studyVideo } from '../engine/habits';
 import { PosterCard } from './PosterCard';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -224,7 +225,7 @@ export function CampPlanner({ s, act, choose, steps }: { s: GameState; act: Act;
 
         <Block title={L("ODAK")} right={<Text style={cp.blockNote}>{L("★ hocanın önerisi")}</Text>}>
           <View style={cp.wrap}>
-            {STAT_KEYS.map((st) => (
+            {statKeysFor(s).map((st) => (
               <Chip
                 key={st}
                 on={p.focus === st}

@@ -63,6 +63,8 @@ export async function recordRetirement(s: GameState): Promise<string | null> {
   const pr = prestigeStars();
   if (!prev || prev.p !== p) save({ ...recs, [k]: { p, ad: `${s.fighter.ad} ${s.fighter.soyad}`, gonderildi: prev?.gonderildi } });
   if (prev?.gonderildi === p) return k;
+  // Onur Listesi MMA kariyerlerinin: boks kariyeri prestije sayılır ama listeye gönderilmez
+  if (s.spor === 'boks') return k;
   const r = s.rekor;
   const ulke = /^[a-z]{2}$/.test(s.fighter.uyruk) ? s.fighter.uyruk.toUpperCase() : '';
   const id = await submitHof(k, {

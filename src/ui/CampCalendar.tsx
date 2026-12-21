@@ -9,7 +9,7 @@ import { campLengthsFor, CAMP_LENGTH_INFO, currentEvent, FREE_ACTS } from '../en
 import { campQuote } from '../engine/camp';
 import { DRILLS, drillDone, drillGrade, drillOfWeek } from '../engine/drills';
 import { money } from '../engine/career';
-import { TECHNIQUES, techLevel, MAX_TECH, xpNeed } from '../engine/techniques';
+import { techniquesFor, techLevel, MAX_TECH, xpNeed } from '../engine/techniques';
 import type { GameState } from '../engine/types';
 import { STAT_LABELS } from '../engine/types';
 import { Button, Icon, Screen, Section, SLANT, type IconName } from './components';
@@ -135,7 +135,7 @@ export function FreeWeeksStep({ s, header, choose }: { s: GameState; header: Rea
   const [pickTech, setPickTech] = useState(false);
   const ev = currentEvent(s);
   const week = (k.takvimIdx ?? 0) + 1;
-  const known = TECHNIQUES.filter((t) => techLevel(s, t.id) > 0 && techLevel(s, t.id) < MAX_TECH);
+  const known = techniquesFor(s).filter((t) => techLevel(s, t.id) > 0 && techLevel(s, t.id) < MAX_TECH);
   return (
     <Screen footer={<Button label={L("Kampa kadar otomatik geç")} icon="fast-forward" tone="ghost" onPress={() => choose('hizli')} />}>
       {header}

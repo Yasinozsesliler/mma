@@ -9,7 +9,7 @@ import { restMultiplier } from './shop';
 import { socialTick } from './social';
 import { prAdjust } from './staff';
 import { trashTalkFollowers } from './fame';
-import { addTechXp, randomKnown, TECHNIQUES, techLevel } from './techniques';
+import { addTechXp, randomKnown, techniquesFor, techLevel } from './techniques';
 import type { CalEvent, GameState, Opponent } from './types';
 import { STAT_LABELS } from './types';
 
@@ -223,7 +223,7 @@ function resolveEvent(s: GameState, e: CalEvent, i: number): string {
         return L("Çok şey öğrendin.{0}{1}", [xp, iq ? L(" IQ +{0}.", [iq]) : '']);
       }
       if (i === 1) {
-        const yeni = TECHNIQUES.filter((t) => techLevel(s, t.id) === 0);
+        const yeni = techniquesFor(s).filter((t) => techLevel(s, t.id) === 0);
         if (yeni.length && chance(0.4)) {
           const t = pick(yeni);
           addTechXp(s, t.id, 3);

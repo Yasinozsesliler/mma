@@ -1,4 +1,5 @@
 import { L } from '../i18n';
+import { statKeysFor } from '../engine/boxing';
 import { brainColor, brainLabel, brainOf } from '../engine/brain';
 import { useFrame } from '../cosmetics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -87,7 +88,7 @@ export function StatusPanel({ s, compact }: { s: GameState; compact?: boolean })
       </View>
 
       <View style={fc.stats}>
-        {STAT_KEYS.map((k) => {
+        {statKeysFor(s).map((k) => {
           const v = f.stats[k];
           return (
             <View key={k} style={fc.stat}>

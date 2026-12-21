@@ -196,7 +196,7 @@ function SlotCard({ n, save, active, onNew, onContinue, onDelete, onDynasty }: {
   );
 }
 
-type Sheet = 'ayarlar' | 'meydan' | 'efsane' | 'rehber' | 'antrenor' | null;
+type Sheet = 'ayarlar' | 'meydan' | 'efsane' | 'rehber' | 'antrenor' | 'boks' | null;
 
 /** Menünün üstündeki efsane vitrini: yüzler yan yana, dokununca o efsanenin ayrıntısı açılır. */
 function LegendShowcase({ onOpen }: { onOpen: (id?: LegendId) => void }) {
@@ -296,6 +296,7 @@ export function MenuScreen({
   saves,
   active,
   onNew,
+  onBoxing,
   onChallenge,
   onLegend,
   onCoach,
@@ -318,6 +319,8 @@ export function MenuScreen({
   saves: (GameState | null)[];
   active: Slot;
   onNew: (slot: Slot) => void;
+  /** Boks Modu: yeni boks kariyeri */
+  onBoxing?: (slot: Slot) => void;
   onChallenge: (id: ChallengeId, slot: Slot) => void;
   onLegend: (id: LegendId, isim: LegendName, slot: Slot, deneme: boolean) => void;
   onCoach: (isim: { ad: string; soyad: string; lakap: string; uyruk: string; gorunum?: Appearance }, slot: Slot, deneme: boolean) => void;
@@ -383,6 +386,7 @@ export function MenuScreen({
   const doneCount = chIds.filter((i) => doneCh.includes(i)).length;
   const modes: ModeCard[] = [
     ...(NAKAVTOK_ON ? [{ key: 'nakavtok', icon: 'play-box-multiple' as const, color: C.gold, title: 'NakavTok', sub: L("Oyuncuların nakavt klipleri"), badge: L("YENİ"), onPress: () => openNakavTok('yeni', 'menu') }] : []),
+    ...(onBoxing ? [{ key: 'boks', icon: 'boxing-glove' as const, color: '#f2c14e', title: L("Boks Modu"), sub: L("Ringde kariyer: dört kemeri birleştir"), badge: L("YENİ"), onPress: () => setSheet('boks') }] : []),
     { key: 'arena', icon: 'stadium', color: C.red, title: L("Online Arena"), sub: L("Gerçek oyunculara karşı lig"), onPress: onArena },
     ...(MGR_STORE ? [{ key: 'menajer', icon: 'briefcase' as const, color: C.green, title: L("Menajer Modu"), sub: L("Dövüşçü yönet, pazarlık yap"), onPress: onManager }] : []),
     { key: 'meydan', icon: 'sword-cross', color: C.red, title: L("Meydan Okumalar"), sub: L("{0}/{1} tamamlandı", [doneCount, chIds.length]), onPress: () => setSheet('meydan') },
@@ -582,6 +586,19 @@ export function MenuScreen({
       {yeni ? null : <PremiumCard />}
       <DealPopup />
 
+      {sheet === 'boks' && onBoxing ? (
+        <MenuSheet title={L("Boks Modu")} icon="boxing-glove" onClose={() => setSheet(null)}>
+          <BoxingStart
+            saves={saves}
+            slots={SLOTS}
+            onStart={(x) => {
+              setSheet(null);
+              onBoxing(x);
+            }}
+          />
+        </MenuSheet>
+      ) : null}
+
       {sheet === 'meydan' ? (
         <MenuSheet title={L("Meydan Okumalar")} icon="sword-cross" onClose={() => setSheet(null)}>
           <ChallengeList
@@ -759,3 +776,34 @@ const ms = StyleSheet.create({
   lockerSub: { color: C.dim, fontFamily: F.body, fontSize: 12 },
   lockerNew: { backgroundColor: C.red, color: '#fff', fontFamily: F.display, fontSize: 10, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
 });
+
+/** Boks Modu tanıtımı ve yuva seçimi (dolu yuva ancak yeni boksör tamamlanınca değişir). */
+function BoxingStart({ saves, slots, onStart }: { saves: (GameState | null)[]; slots: Slot[]; onStart: (x: Slot) => void }) {
+  const SLOTS = slots;
+  const empty = SLOTS.find((x) => !saves[x - 1]);
+  const madde = [
+    L("🥊 Yalnızca yumruk: jab, direkt, kroşe, aparkat, gövde. Tekme, indirme ve yer dövüşü yok."),
+    L("🔔 Profesyonel maçlar 4, 6, 8, 10 ve 12 raunt; puanlama 10 üzerinden, 3 hakem."),
+    L("⬇️ Nakavt düşüşünde zorunlu 8 sayımı; kesikte ringside doktoru karar verir."),
+    L("🏆 Amatör turnuvalardan profesyonelliğe, organizatör tekliflerinden dünya kemerine."),
+    L("👑 Dört kemer kuruluşu: birleştirme maçları, zorunlu savunma, tartışmasız şampiyonluk."),
+  ];
+  return (
+    <View style={{ gap: 10 }}>
+      {madde.map((m) => (
+        <Text key={m} style={{ color: C.text, fontFamily: F.semi, fontSize: 13, lineHeight: 19 }}>{m}</Text>
+      ))}
+      <Text style={{ color: C.dim, fontFamily: F.semi, fontSize: 12 }}>{L("Hayat, kamp, para, sosyal medya ve hikâyeler MMA kariyerindeki gibi; maçlar, organizasyonlar ve kemerler boksa göre.")}</Text>
+      {empty ? (
+        <Button label={L("Boks kariyerine başla · Yuva {0}", [empty])} icon="boxing-glove" tone="gold" onPress={() => onStart(empty)} />
+      ) : (
+        <>
+          <Text style={{ color: C.gold, fontFamily: F.bold, fontSize: 12 }}>{L("Boş yuva yok. Bir yuva seç: eski kariyer, yeni boksör tamamlanınca değişir.")}</Text>
+          {SLOTS.map((x) => (
+            <Button key={x} label={L("Yuva {0} · {1}", [x, saves[x - 1] ? `${saves[x - 1]!.fighter.ad} ${saves[x - 1]!.fighter.soyad}` : '—'])} icon="swap-horizontal" tone="ghost" onPress={() => onStart(x)} />
+          ))}
+        </>
+      )}
+    </View>
+  );
+}

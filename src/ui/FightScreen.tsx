@@ -382,16 +382,18 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
   }, []);
   // Dövüşün başında (bir kez): kafese yürüyüş ve ring anonsu.
   // Lig maçında kariyerin kafes yürüyüşü ve dövüş gecesi kulisi yok (organizasyon bilgisi MMA'ya ait)
-  const [intro, setIntro] = useState(fresh && !fs.mods.kural);
+  // Boks Modu kariyer maçı: kural boks ama lig maçı değil (kariyer yürüyüşü, kariyer bandı, 3D ring)
+  const ligKural = fs.mods.boksKariyer ? undefined : fs.mods.kural;
+  const [intro, setIntro] = useState(fresh && !ligKural);
   const [kulis, setKulis] = useState(fresh && !!s.pending.gece);
   // 3D görünüm (ayarlardan): yalnızca MMA maçı, kafes yürüyüşünden sonra 3D sahnede oynanır
-  const [mode3d, setMode3d] = useState(() => fresh && is3D() && !fs.mods.kural && fs.durum !== 'bitti');
+  const [mode3d, setMode3d] = useState(() => fresh && is3D() && !ligKural && fs.durum !== 'bitti');
   const [atmo, setAtmo] = useState(false);
-  const lig = fs.mods.kural ? SPORTS[fs.mods.kural] : null;
+  const lig = ligKural ? SPORTS[ligKural] : null;
   const org = (lig ? lig.kisa : ORGS[currentOrg(s)].kisa) + (fs.unvanMaci ? L(" · ÜNVAN") : fs.anaMac ? L(" · ANA MAÇ") : '');
   /** Yeni görünüm yayın bandı (canlı dövüş ve taktik izleme aynı) */
   // Gençlik turnuvasında gençlik karnesi, ligde lig karnesi
-  const ligRec = fs.mods.kural ? (s.genclik ? { ...recOf(s, fs.mods.kural), ...s.genclik.rekor, sira: 11, kemer: false } : recOf(s, fs.mods.kural)) : null;
+  const ligRec = ligKural && fs.mods.kural ? (s.genclik ? { ...recOf(s, fs.mods.kural), ...s.genclik.rekor, sira: 11, kemer: false } : recOf(s, fs.mods.kural)) : null;
   const band = lig
     ? {
         ...arenaLook(s),
@@ -471,7 +473,7 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
       {mode3d && !intro ? (
         <Fight3D
           cfg={{
-            mod: 'mma',
+            mod: fs.mods.boksKariyer ? 'boks' : 'mma',
             raunt: fs.maxRaunt,
             kalite: kalite3D(),
             dil: LANG,

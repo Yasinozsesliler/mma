@@ -909,14 +909,14 @@ stPick();
 // ---------- Dövüş türü: Boks / Muay Thai (vuruş sporları paketi). MMA yer oyunu bu prototipte kapalı. ----------
 const MODES = {mma: {ad: 'MMA', org: 'MMA', tekme: true, indir: true, raunt: 3, sure: 60}, boks: {ad: 'BOKS', org: 'BOKS', tekme: false, raunt: 3, sure: 60}, muay: {ad: 'MUAY THAİ', org: 'MUAY THAİ', tekme: true, raunt: 3, sure: 60}};
 const MMA = () => MODE === 'mma';
-if (window.CFG && window.CFG.raunt) MODES.mma.raunt = window.CFG.raunt;
+if (window.CFG && window.CFG.raunt) { MODES.mma.raunt = window.CFG.raunt; MODES.boks.raunt = window.CFG.raunt; }
 let MODE = (window.CFG && window.CFG.mod) || (new URLSearchParams(location.search).get('mod') || (() => { try { return localStorage.getItem('yol3d_mod'); } catch { return null; } })() || 'mma');
 if (!MODES[MODE]) MODE = 'mma';
 function applyMode() {
   const M = MODES[MODE]; cageG.visible = MMA(); ringG.visible = !MMA();
   document.querySelector('.md small').textContent = M.org;
   const h = document.querySelector('#start h2'); if (h) h.textContent = MMA() ? 'KAFESE GİR' : 'RİNGE ÇIK';
-  if (window.CFG) { const pp = document.querySelector('#start p'); if (pp) pp.textContent = 'Ayakta vur, bacaklara dal, yerde VUR · KONTROL · SUBMISSION. Sahneyi parmağınla döndürebilirsin.'; }
+  if (window.CFG) { const pp = document.querySelector('#start p'); if (pp) pp.textContent = MMA() ? 'Ayakta vur, bacaklara dal, yerde VUR · KONTROL · SUBMISSION. Sahneyi parmağınla döndürebilirsin.' : 'Yalnızca yumruk: jab, direkt, kroşe, aparkat. Gard al, kaç, kontra at. Sahneyi parmağınla döndürebilirsin.'; }
   const box = document.getElementById('modPick'); if (box) box.innerHTML = '<b>DÖVÜŞ TÜRÜ</b><div class="row">' + Object.entries(MODES).map(([k, v]) => `<button type="button" data-m="${k}" class="${k === MODE ? 'on' : ''}">${v.ad}</button>`).join('') + '</div><div class="stl">' + (MODE === 'boks' ? 'Sadece yumruk · 3 raunt · 10\'a kadar sayım' : MMA() ? 'Yumruk, tekme, yere indirme · yerde VUR / KONTROL / SUBMISSION' : 'Yumruk, tekme ve diz · 3 raunt · 10\'a kadar sayım') + '</div>';
   if (box) box.querySelectorAll('button').forEach((bt) => bt.addEventListener('click', () => { MODE = bt.dataset.m; try { localStorage.setItem('yol3d_mod', MODE); } catch {} padKey = ''; applyMode(); }));
 }

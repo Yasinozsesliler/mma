@@ -1,4 +1,5 @@
 import { ScoutNote } from './ScoutNote';
+import { statKeysFor } from '../engine/boxing';
 import { LockedPreview } from './LockedPreview';
 import { LockedLegendCard } from './PremiumSpots';
 import { DealBadge, MilestoneTriggers } from './MilestoneOffers';
@@ -1006,7 +1007,7 @@ export function CampScreen({ s, act }: { s: GameState; act: Act }) {
       <Screen>
         {header}
         <Title sub={L("Bu kampta hangi alana yükleneceksin?")}>{L("Odak Alanı")}</Title>
-        {STAT_KEYS.map((st: StatKey) => (
+        {statKeysFor(s).map((st: StatKey) => (
           <CampChoice key={st} icon={STAT_ICONS[st]} label={STAT_LABELS[st]} desc={L("Şu an: {0}", [s.fighter.stats[st]])} onPress={() => choose(st)} />
         ))}
       </Screen>

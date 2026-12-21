@@ -1,7 +1,7 @@
 import { L } from '../i18n';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { canUpgradeTech, MAX_TECH, TECH_KINDS, TECHNIQUES, techById, techCost, techLevel, upgradeTech, xpNeed } from '../engine/techniques';
+import { canUpgradeTech, MAX_TECH, TECH_KINDS, techniquesFor, techById, techCost, techLevel, upgradeTech, xpNeed } from '../engine/techniques';
 import { canSign, defaultSignatureName, setSignature, SIGNATURE_LEVEL } from '../engine/signature';
 import type { GameState } from '../engine/types';
 import { Icon, Section, type IconName } from './components';
@@ -31,8 +31,8 @@ export function TechniquePanel({ s, act }: { s: GameState; act: Act }) {
         
         {L("Bir maçı hangi hareketle bitirirsen o hareket ustalık kazanır. Teknik çalışması ve spar da ustalık verir. Özel hareketler dövüş sırasında riskli ama görkemli fırsatlar açar. Gelişim puanın:")}{' '}<Text style={{ color: C.gold }}>{s.puan}</Text>
       </Text>
-      {TECH_KINDS.map((kind) => {
-        const list = TECHNIQUES.filter((t) => t.tur === kind.id && (all || techLevel(s, t.id) > 0));
+      {TECH_KINDS.filter((k) => s.spor !== 'boks' || k.id === 'vurus').map((kind) => {
+        const list = techniquesFor(s).filter((t) => t.tur === kind.id && (all || techLevel(s, t.id) > 0));
         if (!list.length) return null;
         const col = KIND_COLOR[kind.id];
         return (

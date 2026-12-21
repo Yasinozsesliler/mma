@@ -91,6 +91,9 @@ export interface Fighter {
 }
 
 export interface Opponent {
+  /** Boks: rakibin dünya kemeri kuruluşu (birleştirme maçı) ve zorunlu rakip mi (boxing.ts) */
+  kurum?: string;
+  zorunlu?: boolean;
   /** Maçın yapılacağı şehir (worldMap.ts) */
   sehir?: string;
   /** Memlekette ana maç (hometown.ts) */
@@ -448,6 +451,8 @@ export interface FightMods {
   okunma?: number;
   /** Dövüş sporları ligi kuralı (sportLeague.ts); yoksa MMA */
   kural?: import('./sportRules').Sport;
+  /** Boks Modu kariyer maçı: kural boks ama lig maçı değil (kariyer karnesi, kariyer sahnesi) */
+  boksKariyer?: boolean;
   /** Gençlik turnuvası adı (youth.ts): yayın bandında lig adı yerine */
   ligAd?: string;
   /** Gençlik Yolu: 0 (12 yaş) … 1 (18 yaş); figür küçük ve ince çizilir */
@@ -947,6 +952,10 @@ export interface GameState {
   /** Kafes Evi realite şovu (kafesEvi.ts) */
   kafesEvi?: import('./kafesEvi').KafesEvi;
   /** Dövüş sporları ligleri: karneler, aktif maç, davet, son maç haftası (sportLeague.ts) */
+  /** Kariyerin sporu: yoksa MMA; 'boks' = Boks Modu (boxing.ts) */
+  spor?: import('./boxing').Spor;
+  /** Boks: tutulan dünya kemerleri, zorunlu savunma sayacı, birleştirmeler */
+  ring?: import('./boxing').BoxState;
   sporlar?: Partial<Record<import('./sportRules').Sport, import('./sportLeague').SportRec>>;
   sporMac?: import('./sportLeague').SportBout;
   sporDavet?: { spor: import('./sportRules').Sport; hafta: number };

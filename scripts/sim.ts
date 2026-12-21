@@ -1,4 +1,6 @@
 import { ORGS } from '../src/engine/data';
+import { setActiveSport } from '../src/engine/boxing';
+if (process.env.BOKS) setActiveSport('boks');
 import { announceFarewell, canAnnounceFarewell, isFarewellFight } from '../src/engine/farewell';
 import { canActivity, canFoundClub, doActivity, fanLevel, foundClub } from '../src/engine/fanClub';
 import { ALBUM_SETS } from '../src/engine/cards';
@@ -78,6 +80,9 @@ const kayit = { boyut: [] as number[], alan: {} as Record<string, number> };
 const kartStat: Record<string, number> = { toplam: 0 };
 const mapStat = { sehir: 0, kita: 0, odul: 0 };
 const cbStat = { n: 0, g: 0 };
+const bSeenT = new WeakSet<object>();
+const bSeenK = new WeakSet<object>();
+const boksStat = { raunt: {} as Record<number, number>, yontem: {} as Record<string, number>, hata: 0, sub: 0, maxKemer: 0, tartismasiz: 0, kemerli: 0, kaynak: {} as Record<string, number>, sizinti: {} as Record<string, number> };
 const fanStat: Record<string, number> = { kurulan: 0, sadakat: 0 };
 const vedaStat = { ilan: 0, oynanan: 0, g: 0, emekli: 0, hata: 0, donus: 0, diger: 0 };
 const dwStat = { kariyer: 0, ulasan: 0, dwcs: 0, dwcsG: 0, buyuk: 0, ilkDwcs: 0 };
@@ -162,6 +167,8 @@ function playCareer() {
   };
   if (process.env.CH === 'sonsans') input.yas = 35;
   if (process.env.CH === 'sokak') (input as { gecmis: Background }).gecmis = 'sokak';
+  // Boks Modu: BOKS=1
+  if (process.env.BOKS) Object.assign(input, { spor: 'boks', gecmis: 'boks' });
   const s = process.env.LEGEND ? createLegendGame(process.env.LEGEND as LegendId, undefined, !!process.env.TRIAL) : createGame(input, rollStartingStats(input));
   if (process.env.DIFF) s.zorluk = process.env.DIFF as 'kolay' | 'efsane' | 'kabus';
   if (process.env.CH) s.meydan = { id: process.env.CH as 'yenilmez', durum: 'devam' };
@@ -373,7 +380,23 @@ function playCareer() {
           (stats.ageWins[yb] ??= [0, 0])[r.kazanan === 'p' ? 0 : 1]++;
         }
         const hafta0 = s.hafta;
+        if (process.env.BOKS) {
+          const d = s.pending.dovus!;
+          boksStat.raunt[d.maxRaunt] = (boksStat.raunt[d.maxRaunt] ?? 0) + 1;
+          if (d.mods.kural !== 'boks') boksStat.hata++;
+          if (d.sonuc?.yontem === 'SUB') boksStat.sub++;
+          boksStat.yontem[d.sonuc!.yontem] = (boksStat.yontem[d.sonuc!.yontem] ?? 0) + 1;
+          const ky = `${d.maxRaunt}:${d.sonuc!.yontem === 'KO' || d.sonuc!.yontem === 'TKO' ? 'ko' : 'karar'}`;
+          boksStat.yontem[ky] = (boksStat.yontem[ky] ?? 0) + 1;
+          if (d.maxRaunt >= 10 && (d.sonuc!.yontem === 'KO' || d.sonuc!.yontem === 'TKO')) { const k = [...d.sonuc!.aciklama][0] + ':r' + d.sonuc!.raunt; boksStat.kaynak[k] = (boksStat.kaynak[k] ?? 0) + 1; }
+        }
         finishFight(s);
+        if (process.env.BOKS) for (const h of [...s.haberler.slice(0, 6), ...(s.pending.sonrasi?.satirlar ?? [])]) if (/kafes|MMA|submission|takedown|UCC|sekizgen|tekme|güreş|yer dövüş/i.test(h)) boksStat.sizinti[h.slice(0, 90)] = (boksStat.sizinti[h.slice(0, 90)] ?? 0) + 1;
+        if (process.env.BOKS && s.ring) {
+          boksStat.maxKemer = Math.max(boksStat.maxKemer, s.ring.kemerler.length);
+          if (s.ring.tartismasiz && !bSeenT.has(s)) { bSeenT.add(s); boksStat.tartismasiz++; }
+          if (s.sampiyon && s.stage === 'ufc' && !bSeenK.has(s)) { bSeenK.add(s); boksStat.kemerli++; }
+        }
         if (lastFightWeek != null) stats.gaps.push((hafta0 - lastFightWeek) * 7);
         lastFightWeek = hafta0;
         break;
@@ -550,3 +573,5 @@ console.log(`Kayıt boyutu (kariyer sonu): ort. ${Math.round(kayit.boyut.reduce(
 console.log(`Hoca bağı (kariyer sonu) ort. ${mean(stats.hocaBag)}, 80+ ${pct(stats.hocaBag.filter((b) => b >= 80).length, N)} · medya projesi ${mean(stats.medya)} · canlı dünyada takip edilen rakip ${mean(stats.dunya)} · kronik iz ${mean(stats.izler)}`);
 console.log(`Hatıralar (kariyer başına): müze ${mean(stats.muze)}/15, aile ${mean(stats.aile)} · albüm setleri ${mean(stats.setler)}/11, parlak kart ${mean(stats.parlak)}`);
 console.log(`Hikâyeler: kariyer başına ort. ${mean(stats.hikayeSayi)} · ${Object.entries(stats.hikaye).map(([k, v]) => `${k} ${pct(v, N)}`).join(', ')}`);
+
+if (process.env.BOKS) console.log('BOKS:', JSON.stringify(boksStat));

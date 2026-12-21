@@ -48,7 +48,10 @@ export function CreateScreen({
   onBack,
   heritage,
   challenge,
+  spor = 'mma',
 }: {
+  /** Boks Modu: dövüş geçmişi boks, Gençlik Yolu yok */
+  spor?: import('../engine/boxing').Spor;
   onDone: (input: NewFighterInput, stats: Stats) => void;
   onBack: () => void;
   heritage?: Heritage | null;
@@ -58,7 +61,7 @@ export function CreateScreen({
   const [zorluk, setZorluk] = useState<Difficulty>(ch?.zorluk ?? 'normal');
   /** Meydan okuma kuralları (yaş, branş) ve zorluk karakter bitince uygulanır; değişen alan olursa istatistik yeniden atılır. */
   const onDone = (input: NewFighterInput, stats: Stats) => {
-    const x: NewFighterInput = { ...input, zorluk, meydan: challenge ?? undefined };
+    const x: NewFighterInput = { ...input, zorluk, meydan: challenge ?? undefined, ...(spor === 'boks' ? { spor: 'boks' as const, gecmis: 'boks' as const, genclik: false } : {}) };
     if (ch?.yas) x.yas = ch.yas;
     // Meydan okuma yaşı belirliyorsa Gençlik Yolu kapanır
     if (ch?.yas) x.genclik = false;
@@ -137,7 +140,7 @@ export function CreateScreen({
       yas: ch?.yas ?? 22,
       siklet,
       boy: BASE_BOY[siklet],
-      gecmis: heritage?.gecmis ?? rnd(Object.keys(BACKGROUNDS) as Background[]),
+      gecmis: spor === 'boks' ? 'boks' : (heritage?.gecmis ?? rnd(Object.keys(BACKGROUNDS) as Background[])),
       gorunum: lookFor({ id: `oyuncu-${Date.now()}`, uyruk: COUNTRIES[inp.uyruk]?.ad ?? inp.uyruk, kadin: !!inp.kadin }),
     };
     // Genç karaktere rastgele gri saç verilmez (son renk gri); oyuncu isterse elle seçebilir.
@@ -151,7 +154,7 @@ export function CreateScreen({
   const premium = usePremium();
   const set = (p: Partial<NewFighterInput>) => setInp((x) => ({ ...x, ...p }));
   /** Meydan okumanın belirlediği adımlar atlanır: yaş (4), sıklet (5) ve dövüş geçmişi (6). */
-  const skip = (n: number) => (n === 4 && !!ch?.yas) || (n === 5 && !!ch?.siklet) || (n === 6 && !!ch?.gecmis);
+  const skip = (n: number) => (n === 4 && !!ch?.yas) || (n === 5 && !!ch?.siklet) || (n === 6 && (!!ch?.gecmis || spor === 'boks'));
   const next = () => {
     let n = step + 1;
     while (skip(n)) n++;
@@ -188,6 +191,15 @@ export function CreateScreen({
 
       {step === 1 && (
         <>
+          {spor === 'boks' ? (
+            <View style={cs.boxBanner}>
+              <Icon name="boxing-glove" size={22} color="#f2c14e" />
+              <View style={{ flex: 1 }}>
+                <Text style={cs.boxT}>{L("BOKS KARİYERİ")}</Text>
+                <Text style={cs.boxS}>{L("Yalnızca yumruk, ring ve 10 puan sistemi. Amatörden dünya şampiyonluğuna.")}</Text>
+              </View>
+            </View>
+          ) : null}
           <Title sub={L("Salonun yaşlı sahibi gözlüğünün üstünden bakıyor: “Buralarda seni daha önce görmedim. Kimsin sen, evlat?”")}>{L("Adın ne?")}</Title>
           {heritage ? <HeritageBanner h={heritage} /> : null}
           {ch ? (
@@ -258,7 +270,7 @@ export function CreateScreen({
           <HudBack />
           <Title sub={L("Genç dövüşçü hızlı gelişir ama ham başlar. Yaşlı dövüşçü tecrübeli başlar ama zamanı azdır.")}>{L("Kaç yaşındasın?")}</Title>
           {/* Gençlik Yolu (isteğe bağlı): 12 yaşında dövüş geçmişinin sporunda başla, 18'de MMA'ya geç */}
-          <Pressable onPress={() => set(inp.genclik ? { genclik: false } : { genclik: true, yas: 18 })} style={({ pressed }) => [pressed && { transform: [{ scale: 0.985 }] }]}>
+          {spor === 'boks' ? null : <Pressable onPress={() => set(inp.genclik ? { genclik: false } : { genclik: true, yas: 18 })} style={({ pressed }) => [pressed && { transform: [{ scale: 0.985 }] }]}>
             <BracketPanel on={!!inp.genclik} style={{ marginBottom: 12 }}>
               <View style={cs.ycRow}>
                 <GoldMedallion size={54}>
@@ -271,8 +283,8 @@ export function CreateScreen({
                 <Icon name={inp.genclik ? 'check-decagram' : 'chevron-right'} size={26} color={inp.genclik ? '#f1cd6a' : '#c9ccd1'} />
               </View>
             </BracketPanel>
-          </Pressable>
-          {inp.genclik ? null : <>
+          </Pressable>}
+          {inp.genclik && spor !== 'boks' ? null : <>
           <View style={cs.ageGrid}>
             {Array.from({ length: 13 }, (_, i) => 18 + i).map((y) => (
               <Pressable key={y} onPress={() => set({ yas: y })} style={({ pressed }) => [cs.ageCell, pressed && { transform: [{ scale: 0.95 }] }]}>
@@ -811,6 +823,9 @@ const cs = StyleSheet.create({
   branchMore: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.border },
   branchTitle: { color: C.text, fontSize: 22, fontFamily: F.display, letterSpacing: 0.5 },
   branchDesc: { color: C.dim, fontFamily: F.body, fontSize: 13, lineHeight: 19, marginTop: 4 },
+  boxBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#f2c14e88', backgroundColor: '#f2c14e14', borderRadius: 12, padding: 12, marginBottom: 12 },
+  boxT: { color: '#f2c14e', fontFamily: F.display, fontSize: 16, letterSpacing: 1 },
+  boxS: { color: C.dim, fontFamily: F.semi, fontSize: 12, marginTop: 2 },
   step: { color: C.red, fontSize: 12, fontFamily: F.black, letterSpacing: 1.5, marginBottom: 10 },
   label: { color: C.dim, fontFamily: F.body, fontSize: 13, marginBottom: 6 },
   input: { backgroundColor: C.card, borderRadius: R, borderWidth: 1, borderColor: C.border, color: C.text, padding: 14, fontFamily: F.body, fontSize: 16, marginBottom: 10 },

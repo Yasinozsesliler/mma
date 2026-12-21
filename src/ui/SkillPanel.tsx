@@ -1,4 +1,5 @@
 import { L } from '../i18n';
+import { statKeysFor } from '../engine/boxing';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ageCap } from '../engine/character';
 import { canSpend, spendPoint, statCost } from '../engine/progression';
@@ -35,7 +36,7 @@ export function SkillPanel({ s, act, title = L("GELİŞİM") }: { s: GameState; 
         <Text style={sp.title}>⭐ {title}</Text>
         <Text style={[sp.points, s.puan === 0 && { color: C.faint }]}>{L('{0} puan', [s.puan])}</Text>
       </View>
-      {STAT_KEYS.map((k) => {
+      {statKeysFor(s).map((k) => {
         const v = s.fighter.stats[k];
         const ok = canSpend(s, k);
         return (

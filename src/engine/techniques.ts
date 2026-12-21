@@ -53,6 +53,10 @@ export const TECH_KINDS: { id: TechKind; ad: string; ikon: string }[] = [
 ];
 
 export const techById = (id: string) => TECHNIQUES.find((t) => t.id === id);
+/** Boks Modu'nda yasal teknikler: yalnızca yumruklar */
+export const BOX_TECH = ['overhand', 'krose', 'aparkat'];
+/** Kariyerin sporunda geçerli teknikler (boksta submission, tekme ve özel hareket yok) */
+export const techniquesFor = (s: Pick<GameState, 'spor'>) => (s.spor === 'boks' ? TECHNIQUES.filter((t) => BOX_TECH.includes(t.id)) : TECHNIQUES);
 
 /** Branşa göre başlangıç teknikleri. */
 const START: Record<Background, Record<string, number>> = {

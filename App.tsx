@@ -121,6 +121,7 @@ import { HasTopBar, TopBar } from './src/ui/components';
 import { C, F } from './src/ui/theme';
 import type { Phase } from './src/engine/types';
 import { applyArenaToCareer } from './src/arenaCareer';
+import { setActiveSport, type Spor } from './src/engine/boxing';
 
 const PHASE_LABELS: Record<Phase, string> = {
   hub: L("Kariyer"),
@@ -219,6 +220,8 @@ export default function App() {
   const gameRef = useRef<GameState | null>(null);
   const setGame = (g: GameState | null) => {
     gameRef.current = g;
+    // Boks Modu: organizasyon ve aşama adları kaydın sporuna göre
+    setActiveSport(g?.spor);
     setGameState(g);
   };
   const [fontsLoaded, fontError] = useFonts({
@@ -324,10 +327,12 @@ export default function App() {
   };
 
   // Yuvadaki eski kayıt ancak yeni karakter tamamlanınca üzerine yazılır; oluşturmadan geri dönülürse kaybolmaz.
+  const [newSpor, setNewSpor] = useState<Spor>('mma');
   const [createSlot, setCreateSlot] = useState<Slot>(1);
   const [challenge, setChallenge] = useState<ChallengeId | null>(null);
   const [heritage, setHeritage] = useState<Heritage | null>(null);
-  const newCareer = (x: Slot = slotRef.current, ch: ChallengeId | null = null) => {
+  const newCareer = (x: Slot = slotRef.current, ch: ChallengeId | null = null, spor: Spor = 'mma') => {
+    setNewSpor(spor);
     setChallenge(ch);
     setHeritage(null);
     setCreateSlot(x);
@@ -419,6 +424,7 @@ export default function App() {
         saves={saves}
         active={slot}
         onNew={(x) => newCareer(x)}
+        onBoxing={(x) => newCareer(x, null, 'boks')}
         onChallenge={(id, x) => newCareer(x, id)}
         onLegend={(id, isim, x, deneme) => {
           const s = createLegendGame(id, isim, deneme);
@@ -533,6 +539,7 @@ export default function App() {
   } else if (view === 'create') {
     content = (
       <CreateScreen
+        spor={newSpor}
         heritage={heritage}
         challenge={challenge}
         onBack={() => {

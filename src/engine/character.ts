@@ -39,6 +39,8 @@ export interface NewFighterInput {
   genclik?: boolean;
   /** Zorluk kartları (modifiers.ts) */
   kartlar?: import('./modifiers').CardId[];
+  /** Kariyerin sporu: Boks Modu (boxing.ts) */
+  spor?: import('./boxing').Spor;
 }
 
 /** noise=false: zar atmadan beklenen değerler (seçim ekranındaki önizleme için). */
@@ -124,6 +126,15 @@ export function createGame(input: NewFighterInput, stats: Stats): GameState {
     ],
     pending: {},
   };
+  if (input.spor === 'boks') {
+    g.spor = 'boks';
+    g.ring = { kemerler: [], zorunluSayac: 0, birlestirme: 0 };
+    g.haberler = [
+      L("🥊 BOKS MODU: yalnızca yumruk, ring ve 10 puan sistemi. Amatör turnuvalarla başla, profesyonel ol, dört kemeri birleştir."),
+      L("⭐ {0} gelişim puanın var. “GELİŞİM” sekmesinden istatistiklerine harca.", [START_POINTS]),
+      L("{0} {1}, {2} sokaklarından çıkıp bir boks salonunun kapısını çaldı. Yol burada başlıyor.", [fighter.ad, fighter.soyad, fighter.memleket]),
+    ];
+  }
   applyCards(g, input.kartlar);
   return g;
 }
