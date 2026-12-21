@@ -137,6 +137,14 @@ const BOLUMLER = {
     ['j9kose', 7.2, [['crowd_loop', 0, 0.3], ['ses:hoca-j9h1', 0.2, 1.9], ['ses:can-j9c4', 2.1, 1.9], ['kalp', 4.8, 0.5], ['ses:mert-j9m1', 5.4, 1.9], ['swell', 5.4, 0.35]]],
     ['j9karar', 9.2, [['tap', 0.3, 0.4], ['ses:anlatici-j9n3', 0.4, 1.6], ['chime', 5.5, 0.3], ['ses:anlatici-j9n4', 5.6, 1.6]]],
   ],
+  '10': [
+    ['k10zil', 5.6, [['crowd_loop', 0, 0.35], ['bell', 0.1, 0.6], ['kalp', 1.2, 0.5], ['whoosh', 2.45, 0.3], ['ses:can-k10c1', 2.6, 1.9], ['kalp', 4.4, 0.5]]],
+    ['k10baski', 5.4, [['crowd_loop', 0, 0.4], ['ses:sampiyon-k10s1', 0.3, 1.9], ['punch1', 0.4, 0.45], ['punch2', 0.9, 0.5], ['punch3', 1.5, 0.55], ['ooh', 1.6, 0.35], ['punch1', 2.4, 0.45], ['ses:hoca-k10h1', 3.2, 1.9], ['punch2', 4.2, 0.5]]],
+    ['k10an', 4.8, [['crowd_loop', 0, 0.35], ['kalp', 0.5, 0.6], ['swell', 0.6, 0.45], ['ses:can-k10c2', 1.05, 2.0], ['whoosh', 1.75, 0.5], ['punch3', 2.0, 1.0], ['heavy', 2.01, 0.9], ['roar', 2.15, 0.6], ['ses:anlatici-k10n1', 2.7, 1.7]]],
+    ['k10bitir', 4.4, [['crowd_loop', 0, 0.4], ['punch1', 0.3, 0.6], ['punch2', 0.6, 0.65], ['roar', 0.7, 0.4], ['whoosh', 1.3, 0.5], ['slam', 1.45, 0.8], ['heavy', 1.46, 0.9], ['ooh', 1.6, 0.5], ['ses:anlatici-k10n2', 1.7, 1.7], ['kalp', 3.2, 0.6]]],
+    ['k10bogaz', 5.6, [['kalp', 0.0, 0.7], ['ses:sampiyon-k10s2', 0.3, 1.9], ['kalp', 0.85, 0.7], ['kalp', 1.7, 0.75], ['ses:can-k10c3', 1.8, 2.0], ['kalp', 2.55, 0.8], ['kalp', 3.4, 0.85], ['tik', 3.6, 0.4], ['kalp', 4.25, 0.9], ['tik', 4.4, 0.45], ['kalp', 5.0, 0.95], ['tik', 5.2, 0.5]]],
+    ['k10karar', 10.4, [['heavy', 0.2, 0.5], ['tap', 0.3, 0.4], ['ses:anlatici-k10n3', 0.4, 1.6], ['chime', 6.2, 0.3], ['ses:anlatici-k10n4', 6.3, 1.6]]],
+  ],
   // Sinematik fragman (reklam)
   fr: [
     ['fr1', 3.0, [['heavy', 0.0, 0.45], ['ses:anlatici-f1', 0.3, 1.6]]],
