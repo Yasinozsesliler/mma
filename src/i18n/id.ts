@@ -13680,4 +13680,12 @@ export const ID: Record<string, string> = {
   "🩹 Efsane Kesikçi": "🩹 Cutman Legendaris",
   "{0} sakatlık · sağlık {1}/100": "{0} cedera · kesehatan {1}/100",
   "Lig maçı alabilirsin": "Kamu bisa ambil laga liga",
+  "1 numaralı rakip · kemerini korumalısın": "Penantang no. 1 · pertahankan sabukmu",
+  "Şampiyon · yenersen kemer senin": "Juara · kalahkan dia, sabuk milikmu",
+  "Yenersen #{0} olursun": "Menang dan kamu jadi #{0}",
+  "Yenersen sıralamaya girersin": "Menang untuk masuk peringkat",
+  "SIRADAKİ HEDEF": "TARGET BERIKUTNYA",
+  "{0} yeni": "{0} baru",
+  "{0} sakatlık": "{0} cedera",
+  "Maç alabilirsin": "Laga tersedia",
 };

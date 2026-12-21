@@ -60,31 +60,25 @@ export function PersonalOffer({ s }: { s: GameState }) {
   };
   return (
     <View style={st.box}>
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <View style={st.icon}>
-          <Icon name={c.icon} size={20} color={C.gold} />
-        </View>
-        <Text style={st.title}>{c.title()}</Text>
+      <View style={st.icon}>
+        <Icon name={c.icon} size={18} color={C.gold} />
       </View>
-      <Text style={st.desc}>{c.desc()}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Pressable onPress={go} style={({ pressed }) => [st.cta, pressed && { opacity: 0.8 }]}>
-          <Text style={st.ctaText}>{c.cta()}</Text>
-          <Icon name="chevron-right" size={16} color="#1f1605" />
-        </Pressable>
-        <Pressable onPress={later} hitSlop={8}>
-          <Text style={st.later}>{L("Şimdi değil")}</Text>
-        </Pressable>
-      </View>
+      <Pressable onPress={go} style={{ flex: 1, minWidth: 0 }}>
+        <Text style={st.title} numberOfLines={1}>{c.title()}</Text>
+        <Text style={st.desc} numberOfLines={1}>{c.cta()} ›</Text>
+      </Pressable>
+      <Pressable onPress={later} hitSlop={10} accessibilityLabel={L("Şimdi değil")}>
+        <Icon name="close" size={18} color={C.faint} />
+      </Pressable>
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  box: { backgroundColor: '#12100c', borderWidth: 1, borderColor: C.goldDeep, borderRadius: 12, padding: 12, gap: 8, marginVertical: 6 },
+  box: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, marginVertical: 6 },
   icon: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#2a2210', alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, color: C.gold, fontFamily: F.bold, fontSize: 13.5 },
-  desc: { color: C.dim, fontFamily: F.body, fontSize: 12.5, lineHeight: 18 },
+  desc: { color: C.gold, fontFamily: F.semi, fontSize: 12, marginTop: 1 },
   cta: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: C.gold, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
   ctaText: { color: '#1f1605', fontFamily: F.bold, fontSize: 12 },
   later: { color: C.faint, fontFamily: F.semi, fontSize: 12 },

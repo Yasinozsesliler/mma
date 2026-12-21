@@ -14097,4 +14097,12 @@ export const JA: Record<string, string> = {
   "🩹 Efsane Kesikçi": "🩹 伝説のカットマン",
   "{0} sakatlık · sağlık {1}/100": "ケガ{0}件・健康{1}/100",
   "Lig maçı alabilirsin": "リーグ戦を組める",
+  "1 numaralı rakip · kemerini korumalısın": "1位挑戦者・ベルトを守れ",
+  "Şampiyon · yenersen kemer senin": "王者・勝てばベルトはお前のもの",
+  "Yenersen #{0} olursun": "勝てば#{0}",
+  "Yenersen sıralamaya girersin": "勝てばランク入り",
+  "SIRADAKİ HEDEF": "次の標的",
+  "{0} yeni": "新着{0}",
+  "{0} sakatlık": "ケガ{0}件",
+  "Maç alabilirsin": "試合あり",
 };

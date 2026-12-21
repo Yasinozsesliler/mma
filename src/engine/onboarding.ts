@@ -78,7 +78,9 @@ export const FIRST_STEPS: FirstStep[] = [
   { id: 'pro', ad: () => L("Profesyonel ol"), ipucu: () => L("Amatörde 3 galibiyet al, teklifler gelsin."), ok: (s) => s.stage !== 'amator', odul: 1000 },
 ];
 
-export const showFirstSteps = (s: GameState) => s.gecmis.length <= EARLY && (s.ilkAdim ?? []).length < FIRST_STEPS.length;
+// İlk 6 maçtan sonra yalnızca alınacak ödül varsa görünür (ana ekranı kalabalıklaştırmasın)
+export const showFirstSteps = (s: GameState) =>
+  s.gecmis.length <= EARLY && (s.ilkAdim ?? []).length < FIRST_STEPS.length && (s.gecmis.length <= 6 || FIRST_STEPS.some((x) => stepClaimable(s, x)));
 export const stepClaimable = (s: GameState, st: FirstStep) => st.ok(s) && !(s.ilkAdim ?? []).includes(st.id);
 
 export function claimStep(s: GameState, id: string): string {

@@ -85,7 +85,7 @@ export function DailyGoals({ s, act }: { s: GameState; act: Act }) {
 
   return (
     <View style={x.card}>
-      <LinearGradient colors={['#1f1206', '#0e0b08']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[C.card, C.card]} style={StyleSheet.absoluteFill} />
       <View style={x.head}>
         <Text style={x.title}>{L("GÜNLÜK HEDEFLER")}</Text>
         <View style={[x.streak, seri > 0 && { borderColor: FIRE }]}>
@@ -148,7 +148,7 @@ export function DailyGoals({ s, act }: { s: GameState; act: Act }) {
 }
 
 const x = StyleSheet.create({
-  card: { borderRadius: 12, borderWidth: 1, borderColor: '#4a2a0c', padding: 12, marginVertical: 6, overflow: 'hidden', gap: 7 },
+  card: { borderRadius: 12, borderWidth: 1, borderColor: C.border, borderLeftWidth: 3, borderLeftColor: FIRE, padding: 12, marginVertical: 6, overflow: 'hidden', gap: 7 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: '#ffb35c', fontFamily: F.bold, fontSize: 13, letterSpacing: 1 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, borderColor: '#3a2a1a', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 2 },

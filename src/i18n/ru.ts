@@ -14006,4 +14006,12 @@ export const RU: Record<string, string> = {
   "🩹 Efsane Kesikçi": "🩹 Легендарный катмен",
   "{0} sakatlık · sağlık {1}/100": "Травм: {0} · здоровье {1}/100",
   "Lig maçı alabilirsin": "Можно взять бой в лиге",
+  "1 numaralı rakip · kemerini korumalısın": "Претендент №1 · защити пояс",
+  "Şampiyon · yenersen kemer senin": "Чемпион · победи — и пояс твой",
+  "Yenersen #{0} olursun": "Победишь — станешь #{0}",
+  "Yenersen sıralamaya girersin": "Победишь — попадёшь в рейтинг",
+  "SIRADAKİ HEDEF": "СЛЕДУЮЩАЯ ЦЕЛЬ",
+  "{0} yeni": "Новых: {0}",
+  "{0} sakatlık": "Травм: {0}",
+  "Maç alabilirsin": "Можно взять бой",
 };

@@ -14097,4 +14097,12 @@ export const AR: Record<string, string> = {
   "🩹 Efsane Kesikçi": "🩹 معالج الجروح الأسطوري",
   "{0} sakatlık · sağlık {1}/100": "{0} إصابات · الصحة {1}/100",
   "Lig maçı alabilirsin": "يمكنك حجز نزال في الدوري",
+  "1 numaralı rakip · kemerini korumalısın": "المنافس رقم 1 · دافع عن حزامك",
+  "Şampiyon · yenersen kemer senin": "البطل · اهزمه والحزام لك",
+  "Yenersen #{0} olursun": "اربح وتصبح رقم {0}",
+  "Yenersen sıralamaya girersin": "اربح لتدخل التصنيف",
+  "SIRADAKİ HEDEF": "الهدف التالي",
+  "{0} yeni": "{0} جديد",
+  "{0} sakatlık": "{0} إصابات",
+  "Maç alabilirsin": "نزال متاح",
 };

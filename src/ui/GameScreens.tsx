@@ -98,7 +98,7 @@ import { ChampionHourCard } from './ChampionHourCard';
 import { NotifyAsk } from './NotifyAsk';
 import { RecordChase } from './RecordsPanel';
 import { LegacyPath } from './LegacyPath';
-import { OfferPhone, PhoneSheet, PhoneStrip, type PhoneView } from './PhoneSheet';
+import { OfferPhone, PhoneSheet, type PhoneView } from './PhoneSheet';
 import { takePhoneRequest, usePhoneRequest } from './phoneBus';
 import { FirstBloodCard, FirstBloodGrant } from './FirstBlood';
 import { MomentCard, MomentGrant, MomentPopup } from './MomentPacks';
@@ -118,6 +118,7 @@ import { canBook, OPEN_SPORTS, recOf, sportsOpen, weeksToNext } from '../engine/
 import { BrainCard } from './BrainCard';
 import { PosterCard } from './PosterCard';
 import { FirstStepsCard } from './FirstStepsCard';
+import { NextTarget, TodayRow } from './HubPolish';
 import { type HubCat, type HubTile } from './HubCategories';
 import { HubNav, type NavItem } from './HubNav';
 
@@ -338,15 +339,14 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
         <>
           {/* Premium ve süreli teklifler bölümlerin üstünde: hangi bölüm açık olursa olsun Kariyer sekmesinde görünür */}
           {/* Süreli teklifler yalnızca Bugün sekmesinde: Ekip (dinlen, dövüş sporları) ve Yol sekmelerini kapatmasın */}
+          {sub === 'bugun' ? <NextTarget s={s} onPress={fight.onPress} disabled={fight.disabled} /> : null}
           {sub === 'bugun' ? <FirstBloodCard s={s} act={act} compact /> : null}
           {!firstBloodEnds() && sub === 'bugun' ? <PackStrip /> : null}
-          {sub === 'bugun' ? <PersonalOffer s={s} /> : null}
           <LockedPreview />
           <HubSubTabs value={sub} onChange={setSub} items={subItems} />
           {sub === 'bugun' ? (
             <>
-            <QuickCare s={s} act={act} onRest={() => setResting(true)} />
-            <PhoneStrip s={s} onPress={() => setPhoneOpen(true)} />
+            <TodayRow s={s} act={act} onPhone={() => setPhoneOpen(true)} onRest={() => setResting(true)} />
             <CoachTip s={s} act={act} id="hub" />
             <RewardCard s={s} act={act} />
             <DailyGoals s={s} act={act} />
@@ -498,6 +498,7 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
             <NotifyAsk s={s} />
             <ChampionHourCard />
             <FirstStepsCard s={s} act={act} />
+            <PersonalOffer s={s} />
             </>
           ) : sub === 'yol' ? (
             <>
@@ -1416,34 +1417,6 @@ const gs = StyleSheet.create({
 });
 
 /** Bugün sekmesinde kısa yol: sakatlık ya da düşük sağlıkta Dinlen, lig maçı alınabiliyorsa Dövüş Sporları. */
-function QuickCare({ s, act, onRest }: { s: GameState; act: Act; onRest: () => void }) {
-  const yarali = s.sakatliklar.length > 0 || s.saglik < 70;
-  const lig = sportsOpen(s) && canBook(s) && !s.sporDavet;
-  if (!yarali && !lig) return null;
-  return (
-    <View style={qc.row}>
-      {yarali ? (
-        <Pressable onPress={onRest} style={({ pressed }) => [qc.btn, { borderColor: C.green + '88' }, pressed && { opacity: 0.8 }]}>
-          <Icon name="bed" size={18} color={C.green} />
-          <View style={{ flex: 1 }}>
-            <Text style={[qc.t, { color: C.green }]}>{L("Dinlen")}</Text>
-            <Text style={qc.s} numberOfLines={1}>{s.sakatliklar.length ? L("{0} sakatlık · sağlık {1}/100", [s.sakatliklar.length, s.saglik]) : L("Sağlık {0}/100", [s.saglik])}</Text>
-          </View>
-        </Pressable>
-      ) : null}
-      {lig ? (
-        <Pressable onPress={() => act((x) => (x.phase = 'sporLig'))} style={({ pressed }) => [qc.btn, { borderColor: '#d4a01788' }, pressed && { opacity: 0.8 }]}>
-          <Icon name="boxing-glove" size={18} color="#d4a017" />
-          <View style={{ flex: 1 }}>
-            <Text style={[qc.t, { color: '#d4a017' }]}>{L("Dövüş Sporları")}</Text>
-            <Text style={qc.s} numberOfLines={1}>{L("Lig maçı alabilirsin")}</Text>
-          </View>
-        </Pressable>
-      ) : null}
-    </View>
-  );
-}
-
 const qc = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   btn: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 12, padding: 10, backgroundColor: C.card },
