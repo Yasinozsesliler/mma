@@ -14180,4 +14180,5 @@ export const JA: Record<string, string> = {
   "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "ケガからの復帰：資金、灰からの復活装備、人気。",
   "Ya da her şeyi tek seferde al: Tam Paket · {0}": "まとめて全部：フルパック · {0}",
   "Bütün modlar, bütün paketler ve bu takım dahil": "全モード・全パック・この装備込み",
+  "3D'yi tekrar dene": "3Dを再試行",
 };

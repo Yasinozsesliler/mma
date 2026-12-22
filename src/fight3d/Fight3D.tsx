@@ -1,14 +1,35 @@
 // 3D MMA maçı: web3d sahnesi WebView içinde açılır; oyuncunun dövüşçüsü, rakip ve istatistikler sahneye verilir,
 // maç bitince sonuç (kazanan, yöntem, raunt, süre) geri gelir. Sonuç gelmeden kapanırsa maç 2D'de devam eder.
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { File, Paths } from 'expo-file-system';
 import { track } from '../analytics';
 import { L } from '../i18n';
 import { Icon } from '../ui/components';
 import { set3D } from './pref';
 import { C, F } from '../ui/theme';
+
+/** Sahneyi önbelleğe bir kez yazar (boyut değişince yeniden). Olmazsa null. */
+function sceneFile(): string | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const raw = (require('./html') as { default: string }).default;
+    const f = new File(Paths.cache, `yol3d-${raw.length}.html`);
+    const ok = new File(Paths.cache, `yol3d-${raw.length}.ok`);
+    // .ok işareti yazma bittikten sonra konur: yarım kalan dosya bir daha kullanılmaz
+    if (!ok.exists || !f.exists) {
+      if (f.exists) f.delete();
+      f.create();
+      f.write(raw);
+      if (!ok.exists) ok.create();
+    }
+    return f.uri;
+  } catch {
+    return null;
+  }
+}
 
 export type Result3D = { kazanan: 'p' | 'o'; yontem: 'KO' | 'TKO' | 'SUB' | 'KARAR'; raunt: number; sure: number; finishAd: string; pHp: number; oHp: number };
 export type Cfg3D = { mod: 'mma' | 'boks'; raunt: number; kalite?: string; dil?: string; org: string; a: { ad: string; st: Record<string, number>; o: Record<string, unknown> }; b: { ad: string; st: Record<string, number>; o: Record<string, unknown> } };
@@ -22,28 +43,43 @@ export function Fight3D({ cfg, onResult, onClose }: { cfg: Cfg3D; onResult: (r: 
   // Ayarlar sayfanın içine gömülür: Android'de injectedJavaScriptBeforeContentLoaded sahne betiğinden sonra çalışabiliyor,
   // o zaman sahne ayarsız açılıp "hazırlanıyor"da kalıyordu.
   const cfgJs = JSON.stringify(cfg).replace(/</g, '\\u003c');
+  const [deneme, setDeneme] = useState(0);
+  // Android: ≈2,8 MB'lık sahne köprüden metin olarak geçince bazı cihazlarda hiç açılmıyordu. Sahne bir kez önbelleğe
+  // dosya olarak yazılır, WebView dosyayı açar, ayarlar adresin # kısmıyla gelir. Yazılamazsa (ya da tekrar denemede) eski yol.
+  const fileUri = useMemo(() => (Platform.OS === 'android' && deneme === 0 ? sceneFile() : null), [deneme]);
   const html = useMemo(() => {
+    if (fileUri) return null;
     // Sahne yalnızca 3D açılınca yüklenir (≈2 MB)
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const raw = (require('./html') as { default: string }).default;
     return raw.replace('<head>', () => `<head><script>window.YOL_CFG = ${cfgJs};</script>`);
-  }, [cfgJs]);
+  }, [cfgJs, fileUri]);
+  const source = fileUri ? { uri: `${fileUri}#c=${encodeURIComponent(cfgJs)}` } : { html: html!, baseUrl: 'https://ozsstudio.dev/' };
+  const retry = () => {
+    track('mac_3d_tekrar', { dosya: fileUri ? 1 : 0 });
+    setHata(null);
+    setFail(false);
+    setDeneme((n) => n + 1);
+  };
   const inject = `window.YOL_CFG = window.YOL_CFG || ${cfgJs}; true;`;
   // Bekçi: sahne 25 sn içinde hazır olmazsa (ya da açılışta hata verip 6 sn içinde toparlanmazsa) 2D'ye dönüş sunulur
   useEffect(() => {
     if (ready) return;
     const t = setTimeout(() => setFail(true), hata ? 6000 : 25000);
     return () => clearTimeout(t);
-  }, [ready, hata]);
+  }, [ready, hata, deneme]);
   useEffect(() => {
-    if (fail) track('mac_3d_yuklenemedi', { hata: hata ?? 'zaman' });
-  }, [fail, hata]);
+    if (fail) track('mac_3d_yuklenemedi', { hata: hata ?? 'zaman', dosya: fileUri ? 1 : 0, deneme });
+  }, [fail, hata, fileUri, deneme]);
   return (
     <Modal animationType="fade" onRequestClose={() => (res ? onResult(res) : onClose())} statusBarTranslucent>
       <View style={[st.root, { paddingTop: ins.top, paddingBottom: ins.bottom }]}>
         <WebView
+          key={deneme}
           originWhitelist={['*']}
-          source={{ html, baseUrl: 'https://ozsstudio.dev/' }}
+          source={source}
+          allowFileAccess
+          allowFileAccessFromFileURLs
           injectedJavaScriptBeforeContentLoaded={inject}
           javaScriptEnabled
           allowsInlineMediaPlayback
@@ -85,6 +121,11 @@ export function Fight3D({ cfg, onResult, onClose }: { cfg: Cfg3D; onResult: (r: 
             <Pressable onPress={onClose} style={({ pressed }) => [st.btn, pressed && { opacity: 0.85 }]}>
               <Text style={st.btnT}>{L("2D'de devam et")}</Text>
             </Pressable>
+            {deneme < 2 ? (
+              <Pressable onPress={retry} hitSlop={8}>
+                <Text style={st.link}>{L("3D'yi tekrar dene")}</Text>
+              </Pressable>
+            ) : null}
             <Pressable
               onPress={() => {
                 set3D(false);

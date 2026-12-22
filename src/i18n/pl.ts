@@ -14021,4 +14021,5 @@ export const PL: Record<string, string> = {
   "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "Powrót po kontuzji: kasa, strój Z Popiołów i popularność.",
   "Ya da her şeyi tek seferde al: Tam Paket · {0}": "Albo wszystko naraz: Pełny Pakiet · {0}",
   "Bütün modlar, bütün paketler ve bu takım dahil": "Wszystkie tryby, wszystkie pakiety i ten strój",
+  "3D'yi tekrar dene": "Spróbuj 3D ponownie",
 };

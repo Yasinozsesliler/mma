@@ -13763,4 +13763,5 @@ export const ID: Record<string, string> = {
   "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "Kembali dari cedera: uang, perlengkapan Dari Abu, dan popularitas.",
   "Ya da her şeyi tek seferde al: Tam Paket · {0}": "Atau ambil semuanya sekaligus: Paket Lengkap · {0}",
   "Bütün modlar, bütün paketler ve bu takım dahil": "Semua mode, semua paket, dan perlengkapan ini",
+  "3D'yi tekrar dene": "Coba 3D lagi",
 };

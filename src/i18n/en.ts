@@ -14180,4 +14180,5 @@ export const EN: Record<string, string> = {
   "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "Injury comeback: cash, the From the Ashes kit and popularity.",
   "Ya da her şeyi tek seferde al: Tam Paket · {0}": "Or get everything at once: Full Pack · {0}",
   "Bütün modlar, bütün paketler ve bu takım dahil": "All modes, all packs and this kit included",
+  "3D'yi tekrar dene": "Try 3D again",
 };
