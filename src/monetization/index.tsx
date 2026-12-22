@@ -83,6 +83,9 @@ export async function initMonetization() {
     const att = await requestTrackingPermissionsAsync().catch(() => undefined);
     // Meta SDK (yalnızca iPhone): reklam kampanyalarının kurulum ölçümü
     void initMeta(att?.granted === true);
+  } else if (Platform.OS === 'android') {
+    // Android: reklam onayı (UMP) alındıysa Meta SDK açılır; Meta kurulum kampanyaları kurulumları görebilsin
+    void initMeta(true);
   }
   await mobileAds()
     .initialize()
