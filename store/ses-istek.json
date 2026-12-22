@@ -1,11 +1,10 @@
 {"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.45,"use_speaker_boost":true},"replikler":[
-  {"ad":"tf1","metin":"Diğer futbol oyunlarında kaybedersen... baştan yüklersin."},
-  {"ad":"tf2","metin":"Tek Sezon'da geri dönüş yok."},
-  {"ad":"tf3","metin":"Tek bir futbolcu. Tek bir kariyer."},
-  {"ad":"tf4","metin":"Kritik anları 3D sahada sen oynarsın."},
-  {"ad":"tf5","metin":"Golün viral olur, herkes seni konuşur."},
-  {"ad":"tf7","metin":"Altın Top'a giden yolda tek şansın var."},
-  {"ad":"tf8","metin":"Tek Sezon. App Store'da, ücretsiz!"}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.5,"use_speaker_boost":true},"replikler":[
+  {"ad":"tg1","metin":"Dört buçuk milyonluk arabayı peşin aldım."},
+  {"ad":"tg2","metin":"Oysa ilk gün cebimde bin lira vardı."},
+  {"ad":"tg3","metin":"Diğer oyunlarda maçı izlersin. Burada golü ben attım!"},
+  {"ad":"tg4","metin":"Maçın adamı oldum... İspanya'dan teklif geldi!"},
+  {"ad":"tg5","metin":"Şimdi sıra özel jette."},
+  {"ad":"tg6","metin":"Tek Sezon. Sen de sıfırdan başla. App Store'da, ücretsiz!"}
  ]}
 ]}
