@@ -14178,4 +14178,6 @@ export const AR: Record<string, string> = {
   "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 عُد أقوى",
   "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "الإصابة لن توقفك. عُد إلى القفص أقوى:",
   "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "العودة من الإصابة: مال وطقم من الرماد وشعبية.",
+  "Ya da her şeyi tek seferde al: Tam Paket · {0}": "أو احصل على كل شيء مرة واحدة: الباقة الكاملة · {0}",
+  "Bütün modlar, bütün paketler ve bu takım dahil": "كل الأوضاع وكل الباقات وهذا الطقم",
 };

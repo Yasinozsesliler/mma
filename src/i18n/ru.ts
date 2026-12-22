@@ -14087,4 +14087,6 @@ export const RU: Record<string, string> = {
   "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 ВЕРНИСЬ СИЛЬНЕЕ",
   "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "Травма тебя не остановит. Вернись в клетку сильнее:",
   "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "Возвращение после травмы: деньги, комплект «Из пепла» и популярность.",
+  "Ya da her şeyi tek seferde al: Tam Paket · {0}": "Или всё сразу: Полный пакет · {0}",
+  "Bütün modlar, bütün paketler ve bu takım dahil": "Все режимы, все пакеты и этот комплект",
 };

@@ -4,12 +4,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Ellipse, G } from 'react-native-svg';
+import { track } from '../analytics';
 import { sfx } from '../audio';
 import { money } from '../engine/career';
 import type { GameState } from '../engine/types';
 import { L } from '../i18n';
-import { buy, buyErrorText, currentDeal, firstBloodEnds, fmtLeft, grantMoment, markMomentGranted, markMomentSeen, maybeStartMoment, momentDef, momentOpen, momentsDue, priceOf, PURCHASES, startWelcomeAfterPurchase, useMomentState, useNow, useOwned, usePrice } from '../monetization';
-import { MOMENT_SKUS, type MomentId, DEAL_SKU } from '../monetization/skus';
+import { buy, buyErrorText, currentDeal, firstBloodEnds, fmtLeft, grantMoment, markMomentGranted, markMomentSeen, maybeStartMoment, momentDef, momentOpen, momentsDue, priceOf, PURCHASES, openShop, startWelcomeAfterPurchase, useMomentState, useNow, useOwned, usePrice } from '../monetization';
+import { MOMENT_SKUS, type MomentId, DEAL_SKU, ULTIMATE_SKU } from '../monetization/skus';
 import { Icon, type IconName } from './components';
 import type { Act } from './GameScreens';
 import { DEFAULT_LOOK } from './FighterAvatar';
@@ -167,7 +168,7 @@ const previewId = (): MomentId | null => {
   return v && v in LOOKS ? (v as MomentId) : null;
 };
 
-function Card({ s, id, ends, now, price, compact, busy, msg, onBuy, ihtiyac }: { s: GameState; id: MomentId; ends: number; now: number; price: string; compact?: boolean; busy: boolean; msg: string; onBuy: () => void; ihtiyac?: boolean }) {
+function Card({ s, id, ends, now, price, compact, busy, msg, onBuy, ihtiyac, fullPrice, onUpsell }: { s: GameState; id: MomentId; ends: number; now: number; price: string; compact?: boolean; busy: boolean; msg: string; onBuy: () => void; ihtiyac?: boolean; fullPrice?: string | null; onUpsell?: () => void }) {
   const lk = ihtiyac && NEED[id] ? { ...LOOKS[id], ...NEED[id] } : LOOKS[id];
   return (
     <LinearGradient colors={lk.bg} style={[mp.card, { borderColor: lk.vurgu }, compact && { padding: 12 }]}>
@@ -190,12 +191,19 @@ function Card({ s, id, ends, now, price, compact, busy, msg, onBuy, ihtiyac }: {
         <BigBuy label={L("{0} · {1}", [lk.ad(), price])} sub={L("Tek seferlik alım · yalnızca 48 saat")} tone={id === 'kemer' || id === 'yildonumu' ? 'gold' : 'red'} busy={busy} onPress={onBuy} />
       </View>
       {msg ? <Text style={mp.msg}>{msg}</Text> : null}
+      {!compact && fullPrice ? (
+        <Pressable onPress={onUpsell} hitSlop={6} style={({ pressed }) => [mp.upsell, pressed && { opacity: 0.8 }]}>
+          <Icon name="crown" size={16} color="#f3cf6b" />
+          <Text style={mp.upsellT}>{L("Ya da her şeyi tek seferde al: Tam Paket · {0}", [fullPrice])}</Text>
+          <Text style={mp.upsellS}>{L("Bütün modlar, bütün paketler ve bu takım dahil")}</Text>
+        </Pressable>
+      ) : null}
     </LinearGradient>
   );
 }
 
 /** Geri sayımlı teklif kartı. compact: kariyer ekranında kısa hali. */
-export function MomentCard({ s, act, compact, onBought }: { s: GameState; act: Act; compact?: boolean; onBought?: () => void }) {
+export function MomentCard({ s, act, compact, onBought, onLeave }: { s: GameState; act: Act; compact?: boolean; onBought?: () => void; onLeave?: () => void }) {
   const now = useNow(1000);
   useMomentState();
   const owned = useOwned();
@@ -204,6 +212,7 @@ export function MomentCard({ s, act, compact, onBought }: { s: GameState; act: A
   const id = open?.id ?? pv;
   const realPrice = usePrice(id ? MOMENT_SKUS[id] : '');
   const price = realPrice ?? (pv ? (pv === 'kemer' ? '$2.99' : pv === 'buyukLig' || pv === 'yildonumu' ? '$1.99' : '$0.99') : null);
+  const ultPrice = usePrice(ULTIMATE_SKU);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   if (!id || !price || owned.has(MOMENT_SKUS[id])) return null;
@@ -222,7 +231,11 @@ export function MomentCard({ s, act, compact, onBought }: { s: GameState; act: A
     } else if (r === 'hata') setMsg(buyErrorText());
   };
   const full = !!pv && typeof location !== 'undefined' && location.search.includes('tam');
-  return <Card s={s} id={id} ends={ends} now={now} price={price} compact={compact && !full} busy={busy} msg={msg} onBuy={go} ihtiyac={open?.ihtiyac} />;
+  return <Card s={s} id={id} ends={ends} now={now} price={price} compact={compact && !full} busy={busy} msg={msg} onBuy={go} ihtiyac={open?.ihtiyac} fullPrice={owned.has(ULTIMATE_SKU) ? null : ultPrice} onUpsell={() => {
+    onLeave?.();
+    track('an_paket_tampaket', { paket: id });
+    setTimeout(() => openShop('anpaket'), onLeave ? 350 : 0);
+  }} />;
 }
 
 /**
@@ -252,7 +265,7 @@ export function MomentPopup({ s, act }: { s: GameState; act: Act }) {
     <Modal transparent animationType="fade" onRequestClose={close}>
       <View style={mp.wrap}>
         <View>
-          <MomentCard s={s} act={act} onBought={close} />
+          <MomentCard s={s} act={act} onBought={close} onLeave={close} />
           <Pressable onPress={close} hitSlop={10} style={{ alignSelf: 'center', marginTop: 12 }}>
             <Text style={mp.later}>{L("Şimdi değil")}</Text>
           </Pressable>
@@ -263,6 +276,9 @@ export function MomentPopup({ s, act }: { s: GameState; act: Act }) {
 }
 
 const mp = StyleSheet.create({
+  upsell: { marginTop: 10, borderWidth: 1, borderColor: '#f3cf6b55', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, alignItems: 'center', gap: 2, backgroundColor: '#00000040' },
+  upsellT: { color: '#f3cf6b', fontFamily: F.bold, fontSize: 13, textAlign: 'center' },
+  upsellS: { color: '#cfc6b0', fontFamily: F.semi, fontSize: 11, textAlign: 'center' },
   wrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', paddingHorizontal: 14 },
   card: { borderRadius: R, borderWidth: 1, padding: 16, marginBottom: 12, gap: 8 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

@@ -14036,4 +14036,6 @@ export const PT: Record<string, string> = {
   "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 VOLTE MAIS FORTE",
   "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "Uma lesão não te para. Volte ao octógono mais forte:",
   "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "Volta da lesão: dinheiro, o kit Das Cinzas e popularidade.",
+  "Ya da her şeyi tek seferde al: Tam Paket · {0}": "Ou leve tudo de uma vez: Pacote Completo · {0}",
+  "Bütün modlar, bütün paketler ve bu takım dahil": "Todos os modos, todos os pacotes e este kit incluídos",
 };

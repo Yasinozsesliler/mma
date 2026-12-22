@@ -3,7 +3,7 @@
 import { L } from '../i18n';
 import type { Walkout } from '../audio/types';
 import type { CosmeticSku } from '../monetization/skus';
-import { ANADOLU_SKU, BUNDLE_SKU, FIRSTBLOOD_SKU, PREMIUM_SKU } from '../monetization/skus';
+import { ANADOLU_SKU, BUNDLE_SKU, FIRSTBLOOD_SKU, PREMIUM_SKU, ULTIMATE_SKU } from '../monetization/skus';
 import type { DailyStore } from './daily';
 import { nemesisBeaten } from './nemesis';
 import type { GameState } from './types';
@@ -275,7 +275,9 @@ export function isUnlocked(x: Cosmetic, earned: ReadonlySet<string>, owned: Read
   if (k.tur === 'sampiyon') return owned.has(PREMIUM_SKU);
   if (k.tur === 'anadolu') return owned.has(ANADOLU_SKU);
   if (k.tur === 'ilkkan') return owned.has(FIRSTBLOOD_SKU);
-  if (k.tur === 'vitrin' || k.tur === 'an') return owned.has(k.sku);
+  // Tam Paket (Şampiyon + Koleksiyon) kariyer anı takımlarını da açar
+  if (k.tur === 'an') return owned.has(k.sku) || owned.has(ULTIMATE_SKU);
+  if (k.tur === 'vitrin') return owned.has(k.sku);
   return packOwned(owned, k.sku);
 }
 

@@ -13761,4 +13761,6 @@ export const ID: Record<string, string> = {
   "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 KEMBALI LEBIH KUAT",
   "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "Cedera tak bisa menghentikanmu. Kembali ke kandang lebih kuat:",
   "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "Kembali dari cedera: uang, perlengkapan Dari Abu, dan popularitas.",
+  "Ya da her şeyi tek seferde al: Tam Paket · {0}": "Atau ambil semuanya sekaligus: Paket Lengkap · {0}",
+  "Bütün modlar, bütün paketler ve bu takım dahil": "Semua mode, semua paket, dan perlengkapan ini",
 };

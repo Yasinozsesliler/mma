@@ -14178,4 +14178,6 @@ export const JA: Record<string, string> = {
   "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 より強く復帰しろ",
   "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "ケガでは止まらない。より強くケージへ戻れ：",
   "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "ケガからの復帰：資金、灰からの復活装備、人気。",
+  "Ya da her şeyi tek seferde al: Tam Paket · {0}": "まとめて全部：フルパック · {0}",
+  "Bütün modlar, bütün paketler ve bu takım dahil": "全モード・全パック・この装備込み",
 };
