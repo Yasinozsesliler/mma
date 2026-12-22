@@ -1,10 +1,10 @@
 {"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"tb3","metin":"Maçta kritik anları sen oyna."},
-  {"ad":"tb4","metin":"Golünü paylaş, viral ol, takipçin patlasın!"},
-  {"ad":"tb6","metin":"Peki sen... Altın Top'u alabilecek misin?"}
- ]},
- {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.35,"similarity_boost":0.8,"style":0.7,"use_speaker_boost":true},"replikler":[
-  {"ad":"tb5","metin":"Ve yılın futbolcusu... Burak Kurt!"}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.45,"use_speaker_boost":true},"replikler":[
+  {"ad":"kh1","metin":"Bu Tepegöz. Ve ben onu devirmeye geldim."},
+  {"ad":"kh2","metin":"Atına bin, sürüleri biç!"},
+  {"ad":"kh3","metin":"Ganimeti topla..."},
+  {"ad":"kh4","metin":"Demircide kılıcını bas. Artı bir... artı iki... artı üç!"},
+  {"ad":"kh5","metin":"Obanı kur. Kuzey'den Nil'e, Olimpos'tan Yeraltı'na... efsaneleri fethet."},
+  {"ad":"kh6","metin":"Khanborn Android'e geliyor! Testçilerini arıyoruz. Profildeki linkten katıl, herkesten önce oyna."}
  ]}
 ]}
