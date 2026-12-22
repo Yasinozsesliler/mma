@@ -57,9 +57,22 @@ async function req(url: string, init: RequestInit & { json?: unknown } = {}): Pr
     return body;
   } catch (e) {
     if (e instanceof ArenaError) throw e;
-    throw new ArenaError('ag');
+    // Zaman aşımı (yavaş mobil ağ) ile bağlantı hiç yok ayrı sayılır
+    throw new ArenaError(ctl.signal.aborted ? 'zaman' : 'ag');
   } finally {
     clearTimeout(t);
+  }
+}
+const netErr = (e: unknown) => e instanceof ArenaError && (e.code === 'ag' || e.code === 'zaman');
+/** Kimlik isteği: yavaş ya da kesik ağda 3 deneme (1,5 sn ve 4 sn arayla); sunucu hatasında yeniden denemez. */
+async function reqRetry(url: string, init: RequestInit & { json?: unknown }): Promise<unknown> {
+  for (let i = 0; ; i++) {
+    try {
+      return await req(url, init);
+    } catch (e) {
+      if (!netErr(e) || i >= 2) throw e;
+      await new Promise((ok) => setTimeout(ok, i === 0 ? 1500 : 4000));
+    }
   }
 }
 const errCode = (e: unknown) => (e instanceof ArenaError ? e.code : 'x').slice(0, 30);
@@ -85,14 +98,14 @@ async function token(): Promise<Tok | null> {
     tokP = (async () => {
       try {
         if (tok?.refresh) {
-          const r = (await req(`https://securetoken.googleapis.com/v1/token?key=${KEY}`, {
+          const r = (await reqRetry(`https://securetoken.googleapis.com/v1/token?key=${KEY}`, {
             method: 'POST',
             headers: { 'content-type': 'application/x-www-form-urlencoded' },
             body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(tok.refresh)}`,
           })) as { id_token: string; refresh_token: string; user_id: string; expires_in: string };
           saveTok({ uid: r.user_id, id: r.id_token, refresh: r.refresh_token, exp: Date.now() + Number(r.expires_in) * 1000 });
         } else {
-          const r = (await req(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${KEY}`, { method: 'POST', json: { returnSecureToken: true } })) as {
+          const r = (await reqRetry(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${KEY}`, { method: 'POST', json: { returnSecureToken: true } })) as {
             idToken: string;
             refreshToken: string;
             localId: string;
@@ -102,7 +115,7 @@ async function token(): Promise<Tok | null> {
         }
         return tok;
       } catch (e) {
-        track('arena_err', { yer: 'kimlik', kod: errCode(e) });
+        track('arena_err', { yer: tok?.refresh ? 'kimlik_yenile' : 'kimlik_yeni', kod: errCode(e) });
         return null;
       } finally {
         tokP = null;
