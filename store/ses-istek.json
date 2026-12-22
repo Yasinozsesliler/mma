@@ -1,11 +1,11 @@
 {"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.4,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"kq1","metin":"Artı sekiz... ve... YANDI!"},
-  {"ad":"kq2","metin":"İlk gün tek bir alptim."},
-  {"ad":"kq3","metin":"Şimdi bir orduyum!"},
-  {"ad":"kq4","metin":"Tepegöz bile dayanamadı."},
-  {"ad":"kq5","metin":"Kuzey'den Nil'e, efsaneleri fethet."},
-  {"ad":"kq6","metin":"Ve sonunda... ARTI DOKUZ!"},
-  {"ad":"kq7","metin":"Sen kaça basardın? Khanborn Android'e geliyor! Testçi arıyoruz, profildeki linkten katıl."}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.45,"use_speaker_boost":true},"replikler":[
+  {"ad":"tf1","metin":"Diğer futbol oyunlarında kaybedersen... baştan yüklersin."},
+  {"ad":"tf2","metin":"Tek Sezon'da geri dönüş yok."},
+  {"ad":"tf3","metin":"Tek bir futbolcu. Tek bir kariyer."},
+  {"ad":"tf4","metin":"Kritik anları 3D sahada sen oynarsın."},
+  {"ad":"tf5","metin":"Golün viral olur, herkes seni konuşur."},
+  {"ad":"tf7","metin":"Altın Top'a giden yolda tek şansın var."},
+  {"ad":"tf8","metin":"Tek Sezon. App Store'da, ücretsiz!"}
  ]}
 ]}
