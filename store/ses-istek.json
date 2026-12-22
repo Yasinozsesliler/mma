@@ -1,16 +1,15 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"v01","metin":"O gece herkesin önünde yere serildim."},
-  {"ad":"v02","metin":"Hocam, rövanşı istiyorum."},
-  {"ad":"v03","metin":"Altı hafta. Her sabah. Her gece."},
-  {"ad":"v04","metin":"Bu sefer hazırım."},
-  {"ad":"v05","metin":"Şimdi kim yerde?"}
+  {"ad":"v11","metin":"O gece herkesin önünde pes ettim."},
+  {"ad":"v12","metin":"Rövanş istiyorum!"},
+  {"ad":"v13","metin":"Altı hafta. Her sabah. Her gece."},
+  {"ad":"v15","metin":"Şimdi kim ağlıyor?"}
  ]},
  {"rol":"rakip","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"r01","metin":"Bir daha kafese girme, çocuk."},
-  {"ad":"r02","metin":"Yine mi sen?"}
+  {"ad":"r11","metin":"Bir daha kafese girme, çocuk."},
+  {"ad":"r12","metin":"Cumartesi gecesi ağlayarak eve gideceksin."}
  ]},
  {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"h01","metin":"O zaman kalk... ve çalış."}
+  {"ad":"h11","metin":"O zaman kalk... ve çalış."}
  ]}
 ]}
