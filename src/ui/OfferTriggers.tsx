@@ -1,6 +1,6 @@
 // Kariyer ekranında sessizce çalışan teklif tetikleyicileri:
 //  • Doğum günü: dövüşçü yaş gününden sonraki 2 hafta içinde kariyer ekranındaysa 24 saatlik Doğum Günü Fırsatı açılır.
-//  • Sponsor mesajı: Premium'u olmayan oyuncuya 4. maçtan sonra, en fazla 16 haftada bir Kafesgram'dan Şampiyon Paketi teklifi.
+//  • Sponsor mesajı: Premium'u olmayan oyuncuya 4. maçtan sonra, en fazla 8 haftada bir Kafesgram'dan Şampiyon Paketi teklifi.
 // Ürün mağazada bulunmazsa (fiyat yoksa) hiçbiri tetiklenmez.
 import { useEffect } from 'react';
 import { comebackGift, sendSponsorDeal, sponsorDealWeeks, type DmMsg } from '../engine/dm';
@@ -14,7 +14,7 @@ import { DEAL_SKU, LASTCHANCE_SKU, PREMIUM_SKU } from '../monetization/skus';
 import { DealPopup } from './ShopSheet';
 import type { Act } from './GameScreens';
 
-const SPONSOR_EVERY = 16;
+const SPONSOR_EVERY = 8;
 
 export function OfferTriggers({ s, act }: { s: GameState; act: Act }) {
   const owned = useOwned();

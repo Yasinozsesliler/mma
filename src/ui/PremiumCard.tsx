@@ -11,7 +11,7 @@ import { buy, buyErrorText, buyPremium, closeExit, closeNudge, closeOffer, exitE
 import { CORE_LEGEND_IDS } from '../engine/legendRun';
 import { getPref, setPref } from '../prefs';
 import { DEAL_SKU, EXIT_SKU, PREMIUM_SKU, ULTIMATE_SKU } from '../monetization/skus';
-import { DealCard, FullPackLink, ShopModal } from './ShopSheet';
+import { DealCard, FullPackLink, PackStrip, ShopModal } from './ShopSheet';
 import { Button, Icon } from './components';
 import { C, F } from './theme';
 
@@ -153,7 +153,7 @@ export function FullVersionNudge() {
 }
 
 /** Maç sonunda her maç çıkan teklif kartı (2. maçtan itibaren): sonuca göre metin; açık fırsat varsa sayaçlı fırsat kartı.
- *  "Şimdi değil" 3 maç boyunca gizler. Pencere açmaz, devam etmeyi engellemez. */
+ *  "Şimdi değil" bir sonraki maçta gizler. Şampiyon Paketi olana Tam Paket şeridi çıkar. Pencere açmaz, devam etmeyi engellemez. */
 export function PostFightPitch({ fights, win }: { fights: number; win: boolean }) {
   const owned = useOwned();
   const deal = useDeal();
@@ -163,9 +163,11 @@ export function PostFightPitch({ fights, win }: { fights: number; win: boolean }
     if (!hidden) track('pitch_view', { sonuc: win ? 'G' : 'M', firsat: deal ? 1 : 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  if (!MONETIZATION || !PURCHASES || hidden || owned.has(PREMIUM_SKU) || owned.has(ULTIMATE_SKU)) return null;
+  if (!MONETIZATION || !PURCHASES || hidden || owned.has(ULTIMATE_SKU)) return null;
+  // Şampiyon Paketi olan oyuncuya kalan her şey için tek satırlık Tam Paket şeridi
+  if (owned.has(PREMIUM_SKU)) return <View style={{ marginBottom: 12 }}><PackStrip /></View>;
   const later = () => {
-    setPref('yol_mac_sonu_gizle', String(fights + 3));
+    setPref('yol_mac_sonu_gizle', String(fights + 2));
     track('pitch_later');
     setHidden(true);
   };

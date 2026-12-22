@@ -343,7 +343,8 @@ export function HubScreen({ s, act }: { s: GameState; act: Act }) {
           {/* Süreli teklifler yalnızca Bugün sekmesinde: Ekip (dinlen, dövüş sporları) ve Yol sekmelerini kapatmasın */}
           {sub === 'bugun' ? <NextTarget s={s} onPress={fight.onPress} disabled={fight.disabled} /> : null}
           {sub === 'bugun' ? <FirstBloodCard s={s} act={act} compact /> : null}
-          {!firstBloodEnds() && sub === 'bugun' ? <PackStrip /> : null}
+          {/* Tam Paket şeridi tek satır: her bölümde görünür (büyük kartlar yalnızca Bugün'de) */}
+          {!firstBloodEnds() ? <PackStrip /> : null}
           <LockedPreview />
           <HubSubTabs value={sub} onChange={setSub} items={subItems} />
           {sub === 'bugun' ? (

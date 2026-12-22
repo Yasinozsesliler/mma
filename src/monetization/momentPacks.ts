@@ -60,7 +60,7 @@ const KEY = 'yol_anpaket';
 const H = 3600 * 1000;
 export const MOMENT_H = 48;
 /** İki pencere arasında en az bu kadar saat */
-const GAP_H = 72;
+const GAP_H = 36;
 
 type St = {
   /** Açık pencere */
