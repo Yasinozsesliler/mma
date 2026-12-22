@@ -1,15 +1,9 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"v11","metin":"O gece herkesin önünde pes ettim."},
-  {"ad":"v12","metin":"Rövanş istiyorum!"},
-  {"ad":"v13","metin":"Altı hafta. Her sabah. Her gece."},
-  {"ad":"v15","metin":"Şimdi kim ağlıyor?"}
- ]},
- {"rol":"rakip","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"r11","metin":"Bir daha kafese girme, çocuk."},
-  {"ad":"r12","metin":"Cumartesi gecesi ağlayarak eve gideceksin."}
- ]},
- {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"h11","metin":"O zaman kalk... ve çalış."}
+  {"ad":"ta1","metin":"Tek Sezon, Android'e geliyor!"},
+  {"ad":"ta2","metin":"Futbolcunu yarat. Tek bir kariyerin var."},
+  {"ad":"ta3","metin":"Antrenman yap, maçta kritik anları sen oyna."},
+  {"ad":"ta4","metin":"Maçın adamı ol, ünlen, ilk arabanı al."},
+  {"ad":"ta5","metin":"Android testçilerini arıyoruz! Herkesten önce oynamak için yorumlara TEST yaz."}
  ]}
 ]}
