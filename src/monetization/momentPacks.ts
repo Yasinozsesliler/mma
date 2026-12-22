@@ -25,7 +25,12 @@ export type MomentDef = {
   kosul: (s: GameState) => boolean;
   /** Para dışındaki ödül */
   odul: (s: GameState) => void;
+  /** İhtiyaç anı: paketin işe yarayacağı an, asıl andan önce (kemer maçı yaklaşırken, uzun sakatlıkta). Aynı paket, bir kez. */
+  ihtiyac?: (s: GameState) => boolean;
 };
+
+const titleFightAhead = (s: GameState) => !(s.kemerler?.length) && (!!s.pending?.rakip?.champion || !!s.pending?.secenekler?.some((o) => o?.champion));
+const longInjury = (s: GameState) => s.sakatliklar.some((i) => i.hafta >= 3);
 
 const last2Lost = (s: GameState) => {
   const g = s.gecmis;
@@ -33,11 +38,11 @@ const last2Lost = (s: GameState) => {
 };
 
 export const MOMENTS: MomentDef[] = [
-  { id: 'kemer', para: 60000, renk: { sort: '#1a1408', serit: '#f2c14e', eldiven: '#d9a520', desen: 'yildiz' }, kosul: (s) => (s.kemerler?.length ?? 0) > 0, odul: (s) => void (s.populerlik = Math.min(100, s.populerlik + 3)) },
+  { id: 'kemer', para: 60000, renk: { sort: '#1a1408', serit: '#f2c14e', eldiven: '#d9a520', desen: 'yildiz' }, kosul: (s) => (s.kemerler?.length ?? 0) > 0, ihtiyac: titleFightAhead, odul: (s) => void (s.populerlik = Math.min(100, s.populerlik + 3)) },
   { id: 'buyukLig', para: 40000, renk: { sort: '#0d1b3d', serit: '#e8eef9', eldiven: '#1f3f8f', desen: 'simsek' }, kosul: (s) => s.stage === 'buyuk' || s.stage === 'ufc', odul: (s) => addFollowers(s, 20000) },
   { id: 'memleket', para: 15000, renk: { sort: '#b3121b', serit: '#ffffff', eldiven: '#d01c26' }, kosul: (s) => !!s.pending?.rakip?.memleket, odul: (s) => void (s.populerlik = Math.min(100, s.populerlik + 2)) },
   { id: 'milli', para: 20000, renk: { sort: '#ffffff', serit: '#c8102e', eldiven: '#c8102e', desen: 'yildiz' }, kosul: (s) => !!s.uluslar?.aktif, odul: (s) => addFollowers(s, 10000) },
-  { id: 'geriDonus', para: 20000, renk: { sort: '#151515', serit: '#ff7a1a', eldiven: '#ff7a1a', desen: 'alev' }, kosul: last2Lost, odul: (s) => void (s.populerlik = Math.min(100, s.populerlik + 1)) },
+  { id: 'geriDonus', para: 20000, renk: { sort: '#151515', serit: '#ff7a1a', eldiven: '#ff7a1a', desen: 'alev' }, kosul: last2Lost, ihtiyac: longInjury, odul: (s) => void (s.populerlik = Math.min(100, s.populerlik + 1)) },
   {
     id: 'podcast',
     para: 15000,
@@ -59,7 +64,7 @@ const GAP_H = 72;
 
 type St = {
   /** Açık pencere */
-  acik?: { id: MomentId; bas: number; goruldu?: boolean };
+  acik?: { id: MomentId; bas: number; goruldu?: boolean; /** İhtiyaç anında açıldı (kemer maçı öncesi, uzun sakatlık) */ ihtiyac?: boolean };
   /** Penceresi açılmış (bir kez) paketler */
   acilan?: MomentId[];
   /** Ödülü verilen paketler */
@@ -84,11 +89,11 @@ const commit = (next: St) => {
 };
 
 /** Açık pencere ve bitişi (paket alındıysa ya da süre dolduysa null). */
-export function momentOpen(now = Date.now()): { id: MomentId; ends: number; seen: boolean } | null {
+export function momentOpen(now = Date.now()): { id: MomentId; ends: number; seen: boolean; ihtiyac?: boolean } | null {
   const a = st.acik;
   if (!a || owns(MOMENT_SKUS[a.id])) return null;
   const ends = a.bas + MOMENT_H * H;
-  return now < ends ? { id: a.id, ends, seen: !!a.goruldu } : null;
+  return now < ends ? { id: a.id, ends, seen: !!a.goruldu, ihtiyac: a.ihtiyac } : null;
 }
 
 /**
@@ -108,10 +113,12 @@ export function maybeStartMoment(s: GameState, priced: (sku: string) => boolean,
   if (blocked || s.efsane || s.meydan) return null;
   if (cur.son && now - cur.son < GAP_H * H) return null;
   const done = new Set(cur.acilan ?? []);
-  const m = MOMENTS.find((x) => !done.has(x.id) && !owns(MOMENT_SKUS[x.id]) && priced(MOMENT_SKUS[x.id]) && x.kosul(s));
+  const ok = (x: MomentDef) => !done.has(x.id) && !owns(MOMENT_SKUS[x.id]) && priced(MOMENT_SKUS[x.id]);
+  const m = MOMENTS.find((x) => ok(x) && x.kosul(s)) ?? MOMENTS.find((x) => ok(x) && !!x.ihtiyac?.(s));
   if (!m) return null;
-  commit({ ...cur, acik: { id: m.id, bas: now }, acilan: [...done, m.id] });
-  track('an_paket_acildi', { paket: m.id });
+  const ihtiyac = !m.kosul(s);
+  commit({ ...cur, acik: { id: m.id, bas: now, ihtiyac }, acilan: [...done, m.id] });
+  track('an_paket_acildi', { paket: m.id, ihtiyac: ihtiyac ? 1 : 0 });
   return m.id;
 }
 

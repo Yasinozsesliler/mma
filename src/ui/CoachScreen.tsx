@@ -31,8 +31,8 @@ import { lookFor } from '../engine/tale';
 import type { Appearance, GameState } from '../engine/types';
 import { STAT_KEYS, STAT_LABELS } from '../engine/types';
 import { L, LOC } from '../i18n';
-import { buyErrorText, buy, PURCHASES, restorePurchases, useOwned, usePrice } from '../monetization';
-import { COACH_SKU, ULTIMATE_SKU } from '../monetization/skus';
+import { buyErrorText, buy, maybeStartTrialDeal, PURCHASES, restorePurchases, useOwned, usePrice } from '../monetization';
+import { COACH_SKU, DEAL_SKU, ULTIMATE_SKU } from '../monetization/skus';
 import { Bar, Button, CageBg, Card, Choice, Icon, SLANT, Screen, Section, type IconName } from './components';
 import { LookPicker } from './CreateScreen';
 import { FullPackLink } from './ShopSheet';
@@ -54,8 +54,12 @@ export function useCoachUnlocked() {
 }
 
 /** Antrenör Modu paketi satın alma kutusu (menüde ve deneme sonunda). */
-export function CoachPack({ lead }: { lead?: string }) {
+export function CoachPack({ lead, over }: { lead?: string; over?: boolean }) {
   const price = usePrice(COACH_SKU);
+  const dealReady = !!usePrice(DEAL_SKU);
+  useEffect(() => {
+    if (over) maybeStartTrialDeal(dealReady, 'antrenor');
+  }, [over, dealReady]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   if (!PURCHASES) return null;
@@ -285,7 +289,7 @@ function SalonTab({ s, act, notes, onCorner }: { s: GameState; act: Act; notes: 
   return (
     <>
       {canExtendCoach(s) ? <AdOffer yer="deneme_antrenor" icon="play-circle" title={L("İki hafta daha oyna")} desc={L("Kısa bir reklam izle, salonunu iki hafta daha yönet. Kalan hak: {0}", [TRIAL_EXT_MAX - (r.ek ?? 0)])} onReward={() => act(extendCoach)} /> : null}
-      {r.bekle ? <CoachPack lead={L("Deneme bitti. Salonun seni bekliyor:")} /> : null}
+      {r.bekle ? <CoachPack over lead={L("Deneme bitti. Salonun seni bekliyor:")} /> : null}
       {!r.felsefe ? <PhilosophyPicker s={s} act={act} first /> : null}
       {r.olay ? <EventCard s={s} act={act} onResult={setSonuc} /> : null}
       {sonuc && !r.olay ? (

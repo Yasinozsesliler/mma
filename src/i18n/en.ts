@@ -14172,4 +14172,10 @@ export const EN: Record<string, string> = {
   "{0}. YIL BOKS ÖDÜL GECESİ": "YEAR {0} BOXING AWARDS NIGHT",
   "Usta cutman": "Pro cutman",
   "Reklam izle, ünlü cutman köşene girsin: şişlik iner, baş hasarı -10 (maçta bir kez).": "Watch an ad and a famous cutman joins your corner: swelling goes down, head damage -10 (once per fight).",
+  "🏆 KEMER MAÇI YAKLAŞIYOR": "🏆 TITLE FIGHT AHEAD",
+  "Kariyerinin en büyük gecesi geliyor. Şampiyon gibi hazırlan:": "The biggest night of your career is coming. Prepare like a champion:",
+  "Kemer maçına hazırlık: para, efsane Altın Kemer takımı ve popülerlik.": "Title fight prep: cash, the legendary Gold Belt kit and popularity.",
+  "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 COME BACK STRONGER",
+  "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "An injury can't stop you. Return to the cage stronger:",
+  "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "Injury comeback: cash, the From the Ashes kit and popularity.",
 };

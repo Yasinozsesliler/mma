@@ -14172,4 +14172,10 @@ export const JA: Record<string, string> = {
   "{0}. YIL BOKS ÖDÜL GECESİ": "第{0}年 ボクシング表彰式",
   "Usta cutman": "一流カットマン",
   "Reklam izle, ünlü cutman köşene girsin: şişlik iner, baş hasarı -10 (maçta bir kez).": "広告を見ると名カットマンがセコンドに：腫れが引き頭部ダメージ-10（1試合1回）。",
+  "🏆 KEMER MAÇI YAKLAŞIYOR": "🏆 タイトル戦が迫る",
+  "Kariyerinin en büyük gecesi geliyor. Şampiyon gibi hazırlan:": "キャリア最大の夜が来る。王者のように備えろ：",
+  "Kemer maçına hazırlık: para, efsane Altın Kemer takımı ve popülerlik.": "タイトル戦の準備：資金、伝説のゴールドベルト装備、人気。",
+  "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 より強く復帰しろ",
+  "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "ケガでは止まらない。より強くケージへ戻れ：",
+  "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "ケガからの復帰：資金、灰からの復活装備、人気。",
 };

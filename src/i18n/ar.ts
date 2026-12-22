@@ -14172,4 +14172,10 @@ export const AR: Record<string, string> = {
   "{0}. YIL BOKS ÖDÜL GECESİ": "ليلة جوائز الملاكمة · السنة {0}",
   "Usta cutman": "طبيب زاوية محترف",
   "Reklam izle, ünlü cutman köşene girsin: şişlik iner, baş hasarı -10 (maçta bir kez).": "شاهد إعلانًا لينضم طبيب زاوية شهير: يخف التورم وضرر الرأس -10 (مرة لكل نزال).",
+  "🏆 KEMER MAÇI YAKLAŞIYOR": "🏆 نزال اللقب يقترب",
+  "Kariyerinin en büyük gecesi geliyor. Şampiyon gibi hazırlan:": "أكبر ليلة في مسيرتك قادمة. استعد كبطل:",
+  "Kemer maçına hazırlık: para, efsane Altın Kemer takımı ve popülerlik.": "تحضير لنزال اللقب: مال وطقم الحزام الذهبي الأسطوري وشعبية.",
+  "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 عُد أقوى",
+  "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "الإصابة لن توقفك. عُد إلى القفص أقوى:",
+  "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "العودة من الإصابة: مال وطقم من الرماد وشعبية.",
 };

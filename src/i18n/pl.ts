@@ -14013,4 +14013,10 @@ export const PL: Record<string, string> = {
   "{0}. YIL BOKS ÖDÜL GECESİ": "GALA BOKSERSKA · ROK {0}",
   "Usta cutman": "Doświadczony cutman",
   "Reklam izle, ünlü cutman köşene girsin: şişlik iner, baş hasarı -10 (maçta bir kez).": "Obejrzyj reklamę, a słynny cutman wejdzie do narożnika: opuchlizna zejdzie, obrażenia głowy -10 (raz na walkę).",
+  "🏆 KEMER MAÇI YAKLAŞIYOR": "🏆 WALKA O PAS NADCHODZI",
+  "Kariyerinin en büyük gecesi geliyor. Şampiyon gibi hazırlan:": "Nadchodzi największa noc twojej kariery. Przygotuj się jak mistrz:",
+  "Kemer maçına hazırlık: para, efsane Altın Kemer takımı ve popülerlik.": "Przygotowanie do walki o pas: kasa, legendarny strój Złoty Pas i popularność.",
+  "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 WRÓĆ SILNIEJSZY",
+  "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "Kontuzja cię nie zatrzyma. Wróć do klatki silniejszy:",
+  "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "Powrót po kontuzji: kasa, strój Z Popiołów i popularność.",
 };

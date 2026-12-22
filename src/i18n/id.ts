@@ -13755,4 +13755,10 @@ export const ID: Record<string, string> = {
   "{0}. YIL BOKS ÖDÜL GECESİ": "MALAM PENGHARGAAN TINJU · TAHUN {0}",
   "Usta cutman": "Cutman ahli",
   "Reklam izle, ünlü cutman köşene girsin: şişlik iner, baş hasarı -10 (maçta bir kez).": "Tonton iklan, cutman terkenal masuk sudutmu: bengkak turun, kerusakan kepala -10 (sekali per laga).",
+  "🏆 KEMER MAÇI YAKLAŞIYOR": "🏆 LAGA PEREBUTAN SABUK MENDEKAT",
+  "Kariyerinin en büyük gecesi geliyor. Şampiyon gibi hazırlan:": "Malam terbesar kariermu segera tiba. Bersiaplah seperti juara:",
+  "Kemer maçına hazırlık: para, efsane Altın Kemer takımı ve popülerlik.": "Persiapan laga sabuk: uang, perlengkapan legendaris Sabuk Emas, dan popularitas.",
+  "🩹 SAKATLIKTAN GÜÇLÜ DÖN": "🩹 KEMBALI LEBIH KUAT",
+  "Sakatlık seni durduramaz. Kafese daha güçlü dön:": "Cedera tak bisa menghentikanmu. Kembali ke kandang lebih kuat:",
+  "Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.": "Kembali dari cedera: uang, perlengkapan Dari Abu, dan popularitas.",
 };

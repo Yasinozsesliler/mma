@@ -34,6 +34,12 @@ type Look = {
   takim: () => string;
 };
 
+/** İhtiyaç anında açılan paketin başlık ve girişi (kemer maçı öncesi, uzun sakatlık). */
+const NEED: Partial<Record<MomentId, { kicker: () => string; giris: () => string; kisa: () => string }>> = {
+  kemer: { kicker: () => L("🏆 KEMER MAÇI YAKLAŞIYOR"), giris: () => L("Kariyerinin en büyük gecesi geliyor. Şampiyon gibi hazırlan:"), kisa: () => L("Kemer maçına hazırlık: para, efsane Altın Kemer takımı ve popülerlik.") },
+  geriDonus: { kicker: () => L("🩹 SAKATLIKTAN GÜÇLÜ DÖN"), giris: () => L("Sakatlık seni durduramaz. Kafese daha güçlü dön:"), kisa: () => L("Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.") },
+};
+
 const LOOKS: Record<MomentId, Look> = {
   kemer: {
     bg: ['#3a2a05', '#0d0a04'],
@@ -161,8 +167,8 @@ const previewId = (): MomentId | null => {
   return v && v in LOOKS ? (v as MomentId) : null;
 };
 
-function Card({ s, id, ends, now, price, compact, busy, msg, onBuy }: { s: GameState; id: MomentId; ends: number; now: number; price: string; compact?: boolean; busy: boolean; msg: string; onBuy: () => void }) {
-  const lk = LOOKS[id];
+function Card({ s, id, ends, now, price, compact, busy, msg, onBuy, ihtiyac }: { s: GameState; id: MomentId; ends: number; now: number; price: string; compact?: boolean; busy: boolean; msg: string; onBuy: () => void; ihtiyac?: boolean }) {
+  const lk = ihtiyac && NEED[id] ? { ...LOOKS[id], ...NEED[id] } : LOOKS[id];
   return (
     <LinearGradient colors={lk.bg} style={[mp.card, { borderColor: lk.vurgu }, compact && { padding: 12 }]}>
       <View style={mp.top}>
@@ -216,7 +222,7 @@ export function MomentCard({ s, act, compact, onBought }: { s: GameState; act: A
     } else if (r === 'hata') setMsg(buyErrorText());
   };
   const full = !!pv && typeof location !== 'undefined' && location.search.includes('tam');
-  return <Card s={s} id={id} ends={ends} now={now} price={price} compact={compact && !full} busy={busy} msg={msg} onBuy={go} />;
+  return <Card s={s} id={id} ends={ends} now={now} price={price} compact={compact && !full} busy={busy} msg={msg} onBuy={go} ihtiyac={open?.ihtiyac} />;
 }
 
 /**
@@ -239,7 +245,7 @@ export function MomentPopup({ s, act }: { s: GameState; act: Act }) {
     }
     // Kariyer anı değişince yeniden bakılır
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s.gecmis.length, s.stage, s.kemerler?.length, !!s.uluslar?.aktif, !!s.derin?.podcast, !!s.pending?.rakip?.memleket, Math.floor(s.hafta / 4)]);
+  }, [s.gecmis.length, s.stage, s.kemerler?.length, !!s.uluslar?.aktif, !!s.derin?.podcast, !!s.pending?.rakip?.memleket, !!s.pending?.rakip?.champion, !!s.pending?.secenekler?.some((o) => o?.champion), s.sakatliklar.some((i) => i.hafta >= 3), Math.floor(s.hafta / 4)]);
   if (!open || !momentOpen()) return null;
   const close = () => setOpen(false);
   return (

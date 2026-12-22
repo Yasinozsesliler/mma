@@ -83,8 +83,8 @@ import { orgName } from '../engine/refereeCareer';
 import { lookFor } from '../engine/tale';
 import type { Appearance, FightState } from '../engine/types';
 import { L, LOC } from '../i18n';
-import { buyErrorText, buy, PURCHASES, restorePurchases, useOwned, usePrice } from '../monetization';
-import { REF_SKU, ULTIMATE_SKU } from '../monetization/skus';
+import { buyErrorText, buy, maybeStartTrialDeal, PURCHASES, restorePurchases, useOwned, usePrice } from '../monetization';
+import { DEAL_SKU, REF_SKU, ULTIMATE_SKU } from '../monetization/skus';
 import { actRef, retireRef, setRun, useHall, useRefRun } from '../refereeStore';
 import { CageView } from './CageView';
 import { AdOffer } from './AdOffer';
@@ -109,8 +109,12 @@ export function useRefUnlocked() {
 }
 
 /** Hakem Modu satın alma kutusu. */
-export function RefPack({ lead }: { lead?: string }) {
+export function RefPack({ lead, over }: { lead?: string; over?: boolean }) {
   const price = usePrice(REF_SKU);
+  const dealReady = !!usePrice(DEAL_SKU);
+  useEffect(() => {
+    if (over) maybeStartTrialDeal(dealReady, 'hakem');
+  }, [over, dealReady]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   if (!PURCHASES) return null;
@@ -353,7 +357,7 @@ function CareerTab({ r, unlocked, onExit }: { r: RefRun; unlocked: boolean; onEx
       ) : null}
       {r.son ? <LastBout r={r} /> : null}
       {kilit && canExtendTrial(r) ? <AdOffer yer="deneme_hakem" icon="play-circle" title={L("Bir maç daha yönet")} desc={L("Kısa bir reklam izle, bir maç daha hakemlik yap. Kalan hak: {0}", [TRIAL_EXT_MAX - (r.ek ?? 0)])} onReward={() => actRef(extendTrial)} /> : null}
-      {kilit ? <RefPack lead={L("Deneme bitti. Kafes seni bekliyor:")} /> : null}
+      {kilit ? <RefPack over lead={L("Deneme bitti. Kafes seni bekliyor:")} /> : null}
       {r.sozlesme ? (
         <View style={[rs.notice, { borderColor: C.gold }]}>
           <Icon name="file-sign" size={18} color={C.gold} />
