@@ -14181,4 +14181,13 @@ export const JA: Record<string, string> = {
   "Ya da her şeyi tek seferde al: Tam Paket · {0}": "まとめて全部：フルパック · {0}",
   "Bütün modlar, bütün paketler ve bu takım dahil": "全モード・全パック・この装備込み",
   "3D'yi tekrar dene": "3Dを再試行",
+  "Bugün {0} reklam izledin. Şampiyon Paketi'yle hiçbirini izlemeden bütün ödüller anında gelirdi.": "今日は広告を{0}回見ました。チャンピオンパックなら広告なしで報酬がすぐに届きます。",
+  "🔥 RÖVANŞ KAMPI": "🔥 リベンジキャンプ",
+  "Bu yenilgi hikâyenin sonu değil. Rövanşa hazırlan:": "この敗北は物語の終わりじゃない。リベンジに備えよう：",
+  "Rövanş kampı: para, Küllerinden takımı ve popülerlik.": "リベンジキャンプ：資金、「灰の中から」キット、人気。",
+  "🔥 Son 7 günde {0} oyuncu paket aldı": "🔥 過去7日間で{0}人がパックを購入",
+  "🔥 Seri {0}. gün: {1} bilet!": "🔥 連続{0}日目：チケット{1}枚！",
+  "Günlük Kulüp sandığı · {0}. gün": "毎日のクラブ宝箱・{0}日目",
+  "7. gün büyük sandık: 15 bilet!": "7日目の大宝箱：チケット15枚！",
+  "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "今日はチケット{0}枚。毎日ログインで連続記録アップ、7日目は15枚。1日休むとリセット。",
 };

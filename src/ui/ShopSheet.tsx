@@ -36,6 +36,7 @@ import {
 } from '../monetization';
 import { track } from '../analytics';
 import { pct as salePct } from '../monetization/sale';
+import { useWeeklyBuyers } from '../monetization/socialProof';
 import { BUNDLE_SKU, COACH_SKU, DEAL_SKU, MGR_SKU, PATRON_SKU, PREMIUM_SKU, REF_SKU, ULTIMATE_SKU, UPGRADE_SKU } from '../monetization/skus';
 import { Icon, type IconName } from './components';
 import { ClubCard } from './ClubScreen';
@@ -192,14 +193,16 @@ function FullPackCard({ onBought }: { onBought?: () => void }) {
   const sep = useSeparateTotal();
   const save = sep && amt && sep.cur === amt.cur ? pct(amt, sep.total) : 0;
   const diff = useUpgradeDiff();
+  const buyers = useWeeklyBuyers();
   const { busy, msg, go } = useBuy(onBought);
   return (
     <LinearGradient colors={['#2e2206', '#0e0c07']} style={[s.card, { borderColor: C.gold }]}>
       <Text style={s.badge}>{L("EN İYİ DEĞER")}</Text>
       <Text style={s.cardTitle}>{L("TAM PAKET")}</Text>
+      {buyers ? <Text style={s.proof}>{L("🔥 Son 7 günde {0} oyuncu paket aldı", [buyers])}</Text> : null}
       <Text style={s.lead}>{L("Oyundaki her şey, tek seferde ve sonsuza dek.")}</Text>
       <Items items={FULL_ITEMS()} />
-      {sep && save >= 10 ? (
+      {sep && save >= 5 ? (
         <View style={s.priceRow}>
           <Text style={s.sepLabel}>{L("Ayrı ayrı:")}</Text>
           <Text style={s.was}>{sep.text}</Text>
@@ -333,7 +336,6 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
           </View>
           <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
             {!all ? <SaleBanner /> : null}
-            {!all ? <ClubCard kaynak="magaza" before={closeShop} /> : null}
             {all ? <WeeklyShowcase /> : null}
             {all ? (
               <View style={[s.card, { alignItems: 'center' }]}>
@@ -346,6 +348,7 @@ export function ShopModal({ nested = false }: { nested?: boolean }) {
                 {deal && dealPrice && !prem ? <DealCard deal={deal} onBought={closeShop} /> : null}
                 {prem ? <CompleteCard owned={owned} /> : <FullPackCard onBought={closeShop} />}
                 {!prem ? <ChampionCard onBought={closeShop} /> : null}
+                <ClubCard kaynak="magaza" before={closeShop} />
                 <WeeklyShowcase />
               </>
             )}
@@ -433,6 +436,7 @@ const s = StyleSheet.create({
   card: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 14, padding: 14, gap: 9 },
   cardTitle: { color: C.gold, fontFamily: F.display, fontSize: 22, letterSpacing: 1 },
   badge: { alignSelf: 'flex-start', color: '#1f1605', backgroundColor: C.gold, fontFamily: F.bold, fontSize: 10, letterSpacing: 1, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  proof: { color: '#ffb3b8', fontFamily: F.semi, fontSize: 12.5, marginTop: -2 },
   lead: { color: C.dim, fontFamily: F.body, fontSize: 12.5, lineHeight: 18 },
   itemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   item: { flex: 1, color: C.text, fontFamily: F.semi, fontSize: 13, lineHeight: 18 },

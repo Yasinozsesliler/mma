@@ -5,6 +5,7 @@
 // derleme araçlarını etkilemez. Kimlik: Firebase Anonim Giriş (hesap yok); jeton cihazda saklanır.
 import { equippedKitIds } from './cosmetics';
 import { clubActive } from './monetization/club';
+import { isPremium } from './monetization/premium';
 import { track } from './analytics';
 import type { DreamFighter } from './engine/dreamFight';
 import { ghostCode, parseGhost } from './ghostCode';
@@ -299,7 +300,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
     const old = await getDoc(PLAYERS, uid);
     const hafta = isoWeek();
     if (!old) {
-      const doc = { ...snapshot(f), ...(myCountry() ? { ulke: myCountry() } : {}), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1, ...(clubActive() ? { k: true } : {}), ...seasonFields(null, hafta) };
+      const doc = { ...snapshot(f), ...(myCountry() ? { ulke: myCountry() } : {}), puan: START_PUAN, g: 0, m: 0, hafta, hp: 0, rnd: Math.random() + 1e-9, v: 1, ...(clubActive() || isPremium() ? { k: true } : {}), ...seasonFields(null, hafta) };
       await writePlayer(uid, doc, { create: true });
       saveLocal({ key: f.key, bekleyen: 0, bekleyenM: 0, son: Date.now() });
       track('arena_join');
@@ -334,7 +335,7 @@ export async function enterArena(f: DreamFighter): Promise<{ me: ArenaPlayer; sa
       hp: yeniHafta ? 0 : Number(old.hp) || 0,
       rnd: typeof old.rnd === 'number' ? old.rnd : Math.random() + 1e-9,
       ...(typeof old.vit === 'number' ? { vit: old.vit } : {}),
-      ...(clubActive() ? { k: true } : {}),
+      ...(clubActive() || isPremium() ? { k: true } : {}),
       ...(myCountry() ? { ulke: myCountry() } : {}),
       ...(typeof old.tk === 'string' ? { tk: old.tk } : {}),
       ...(typeof old.tc === 'string' ? { tc: old.tc } : {}),

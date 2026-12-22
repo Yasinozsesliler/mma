@@ -14181,4 +14181,13 @@ export const AR: Record<string, string> = {
   "Ya da her şeyi tek seferde al: Tam Paket · {0}": "أو احصل على كل شيء مرة واحدة: الباقة الكاملة · {0}",
   "Bütün modlar, bütün paketler ve bu takım dahil": "كل الأوضاع وكل الباقات وهذا الطقم",
   "3D'yi tekrar dene": "أعد محاولة 3D",
+  "Bugün {0} reklam izledin. Şampiyon Paketi'yle hiçbirini izlemeden bütün ödüller anında gelirdi.": "شاهدت اليوم {0} إعلانات. مع حزمة البطل ستصلك كل المكافآت فورًا بلا إعلانات.",
+  "🔥 RÖVANŞ KAMPI": "🔥 معسكر الثأر",
+  "Bu yenilgi hikâyenin sonu değil. Rövanşa hazırlan:": "هذه الخسارة ليست نهاية القصة. استعد للثأر:",
+  "Rövanş kampı: para, Küllerinden takımı ve popülerlik.": "معسكر الثأر: مال، طقم من الرماد، وشعبية.",
+  "🔥 Son 7 günde {0} oyuncu paket aldı": "🔥 {0} لاعبًا اشتروا حزمة في آخر 7 أيام",
+  "🔥 Seri {0}. gün: {1} bilet!": "🔥 السلسلة اليوم {0}: {1} تذاكر!",
+  "Günlük Kulüp sandığı · {0}. gün": "صندوق النادي اليومي · اليوم {0}",
+  "7. gün büyük sandık: 15 bilet!": "الصندوق الكبير لليوم 7: 15 تذكرة!",
+  "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "اليوم {0} تذاكر. ادخل كل يوم لتكبر السلسلة؛ اليوم السابع يمنح 15 تذكرة. إذا فوّت يومًا تبدأ من جديد.",
 };

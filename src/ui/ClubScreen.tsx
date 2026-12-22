@@ -27,6 +27,9 @@ import {
   openClub,
   restorePurchases,
   takeChest,
+  takeDaily,
+  useDailyReady,
+  dailyNextStreak,
   takeGift,
   useChestReady,
   useGiftReady,
@@ -120,12 +123,41 @@ export function ClubCard({
   const member = useClub();
   const plans = useClubPlans();
   const chest = useChestReady();
+  const daily = useDailyReady();
   const gift = useGiftReady() && giftPool().length > 0;
   const [msg, setMsg] = useState("");
+  const [dmsg, setDmsg] = useState("");
   if (member) {
-    if (!chest && !msg && !gift) return null;
+    if (!chest && !msg && !gift && !daily && !dmsg) return null;
+    const next = dailyNextStreak();
     return (
       <View style={{ gap: 8 }}>
+        {daily || dmsg ? (
+          <Pressable
+            onPress={() => {
+              const c = takeDaily();
+              if (c && grantTickets(c.n, c.id)) {
+                sfx("cash");
+                setDmsg(L("🔥 Seri {0}. gün: {1} bilet!", [c.gun, c.n]));
+              }
+            }}
+            style={({ pressed }) => [pressed && { opacity: 0.8 }]}
+          >
+            <LinearGradient colors={["#2b1408", "#120804"]} style={st.card}>
+              <Icon name="fire" size={26} color="#ff8a3d" />
+              <View style={{ flex: 1 }}>
+                <Text style={st.cardT}>{dmsg || L("Günlük Kulüp sandığı · {0}. gün", [next])}</Text>
+                {!dmsg ? (
+                  <Text style={st.cardD}>
+                    {next === 7
+                      ? L("7. gün büyük sandık: 15 bilet!")
+                      : L("Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.", [next])}
+                  </Text>
+                ) : null}
+              </View>
+            </LinearGradient>
+          </Pressable>
+        ) : null}
         {chest || msg ? (
           <Pressable
             onPress={() => {

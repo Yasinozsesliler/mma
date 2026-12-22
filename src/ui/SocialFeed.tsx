@@ -5,6 +5,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { fmtFollowers, followers } from '../engine/fame';
 import { markStorySeen, storiesFor, storySeen, toggleLike, type Story } from '../engine/feed';
 import { handleOf, playerHandle, REPLY_TONES, replyToPost } from '../engine/social';
+import { isPremium } from '../monetization/premium';
 import { lookFor } from '../engine/tale';
 import type { Appearance, GameState, Opponent, Post } from '../engine/types';
 import { L } from '../i18n';
@@ -50,7 +51,7 @@ function Avatar({ s, p, size = 32 }: { s: GameState; p: Post; size?: number }) {
   );
 }
 
-const verified = (s: GameState, p: Post) => p.tur === 'organizasyon' || p.tur === 'medya' || (!!s.bolum?.sampiyon && handleOf(s.bolum.sampiyon.ad, s.bolum.sampiyon.soyad) === p.kullanici);
+const verified = (s: GameState, p: Post) => (isPremium() && p.kullanici === playerHandle(s)) || p.tur === 'organizasyon' || p.tur === 'medya' || (!!s.bolum?.sampiyon && handleOf(s.bolum.sampiyon.ad, s.bolum.sampiyon.soyad) === p.kullanici);
 
 function TextArt({ p, w }: { p: Post; w: number }) {
   const [a, b, col] = TEXT_BG[p.tur];
@@ -243,7 +244,7 @@ function ProfileStrip({ s }: { s: GameState }) {
           <Text style={ps.name} numberOfLines={1}>
             {s.fighter.ad} {s.fighter.soyad}
           </Text>
-          {followers(s) >= 100000 ? <Icon name="check-decagram" size={15} color={BLUE_TICK} /> : null}
+          {isPremium() ? <Icon name="check-decagram" size={15} color={C.gold} /> : followers(s) >= 100000 ? <Icon name="check-decagram" size={15} color={BLUE_TICK} /> : null}
         </View>
         <Text style={ps.handle}>{playerHandle(s)}</Text>
         <View style={{ flexDirection: 'row', gap: 14 }}>

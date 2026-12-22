@@ -31,6 +31,8 @@ export type MomentDef = {
 
 const titleFightAhead = (s: GameState) => !(s.kemerler?.length) && (!!s.pending?.rakip?.champion || !!s.pending?.secenekler?.some((o) => o?.champion));
 const longInjury = (s: GameState) => s.sakatliklar.some((i) => i.hafta >= 3);
+/** Son maç yenilgi: rövanş kampı anı */
+const lastLost = (s: GameState) => s.gecmis[0]?.sonuc === 'M' && s.gecmis.length >= 3;
 
 const last2Lost = (s: GameState) => {
   const g = s.gecmis;
@@ -42,7 +44,7 @@ export const MOMENTS: MomentDef[] = [
   { id: 'buyukLig', para: 40000, renk: { sort: '#0d1b3d', serit: '#e8eef9', eldiven: '#1f3f8f', desen: 'simsek' }, kosul: (s) => s.stage === 'buyuk' || s.stage === 'ufc', odul: (s) => addFollowers(s, 20000) },
   { id: 'memleket', para: 15000, renk: { sort: '#b3121b', serit: '#ffffff', eldiven: '#d01c26' }, kosul: (s) => !!s.pending?.rakip?.memleket, odul: (s) => void (s.populerlik = Math.min(100, s.populerlik + 2)) },
   { id: 'milli', para: 20000, renk: { sort: '#ffffff', serit: '#c8102e', eldiven: '#c8102e', desen: 'yildiz' }, kosul: (s) => !!s.uluslar?.aktif, odul: (s) => addFollowers(s, 10000) },
-  { id: 'geriDonus', para: 20000, renk: { sort: '#151515', serit: '#ff7a1a', eldiven: '#ff7a1a', desen: 'alev' }, kosul: last2Lost, ihtiyac: longInjury, odul: (s) => void (s.populerlik = Math.min(100, s.populerlik + 1)) },
+  { id: 'geriDonus', para: 20000, renk: { sort: '#151515', serit: '#ff7a1a', eldiven: '#ff7a1a', desen: 'alev' }, kosul: last2Lost, ihtiyac: (s) => longInjury(s) || lastLost(s), odul: (s) => void (s.populerlik = Math.min(100, s.populerlik + 1)) },
   {
     id: 'podcast',
     para: 15000,

@@ -8,6 +8,7 @@ import { sfx } from '../audio';
 import { track } from '../analytics';
 import { L } from '../i18n';
 import { buy, buyErrorText, buyPremium, closeExit, closeNudge, closeOffer, exitEnds, fmtLeft, maybeShowExit, noteOfferDismissed, useExitOpen, useNow, COACH_STORE, dismissUpsell, LEGENDS_STORE, maybeStartBeltDeal, openOffer, openShop, REF_STORE, rewardedCount, useDeal, useNudge, MONETIZATION, PURCHASES, useOffer, useOwned, usePremium, usePremiumPrice, usePrice, useUpsellDue, type OfferReason } from '../monetization';
+import { adsWatchedToday } from '../monetization/offers';
 import { CORE_LEGEND_IDS } from '../engine/legendRun';
 import { getPref, setPref } from '../prefs';
 import { DEAL_SKU, EXIT_SKU, PREMIUM_SKU, ULTIMATE_SKU } from '../monetization/skus';
@@ -77,6 +78,8 @@ export function PremiumCard() {
 }
 
 const st = StyleSheet.create({
+  missed: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#2a1214', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 8 },
+  missedT: { flex: 1, color: '#ffb3b8', fontFamily: F.semi, fontSize: 12.5, lineHeight: 17 },
   once: { color: C.dim, fontFamily: F.semi, fontSize: 11.5, textAlign: 'center', marginTop: 4 },
   box: { borderWidth: 1, borderColor: C.goldDeep, borderRadius: 14, padding: 14, gap: 8, marginTop: 12, marginBottom: 4 },
   owned: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#1a1405' },
@@ -174,6 +177,7 @@ export function PostFightPitch({ fights, win }: { fights: number; win: boolean }
   if (deal && dealPrice)
     return (
       <View style={{ gap: 6, marginBottom: 12 }}>
+        <MissedLine />
         <DealCard deal={deal} compact />
         <Pressable onPress={later} hitSlop={8} style={{ alignSelf: 'center' }}>
           <Text style={st.later}>{L("Şimdi değil")}</Text>
@@ -186,6 +190,7 @@ export function PostFightPitch({ fights, win }: { fights: number; win: boolean }
         <Icon name="crown" size={20} color={C.gold} />
         <Text style={[st.title, { fontSize: 15, flex: 1 }]}>{win ? L("ZAFERİ ŞAMPİYON GİBİ YAŞA") : L("BİR SONRAKİ MAÇA GÜÇLÜ DÖN")}</Text>
       </View>
+      <MissedLine />
       <Text style={st.lead}>
         {win
           ? L("Şampiyon Paketi: reklamsız oyun, bütün ödüller anında, 5 kariyer yuvası ve bütün efsaneler. Tek seferlik alım.")
@@ -199,6 +204,20 @@ export function PostFightPitch({ fights, win }: { fights: number; win: boolean }
         </Pressable>
       </View>
     </LinearGradient>
+  );
+}
+
+/** Kaçırılanı gösteren satır: bugün izlenen ödüllü reklamlar Şampiyon Paketi'yle izlenmeden gelirdi. */
+function MissedLine() {
+  const n = adsWatchedToday();
+  if (n < 1) return null;
+  return (
+    <View style={st.missed}>
+      <Icon name="timer-sand" size={15} color="#ff8a91" />
+      <Text style={st.missedT}>
+        {L("Bugün {0} reklam izledin. Şampiyon Paketi'yle hiçbirini izlemeden bütün ödüller anında gelirdi.", [n])}
+      </Text>
+    </View>
   );
 }
 

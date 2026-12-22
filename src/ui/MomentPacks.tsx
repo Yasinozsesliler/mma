@@ -36,8 +36,9 @@ type Look = {
 };
 
 /** İhtiyaç anında açılan paketin başlık ve girişi (kemer maçı öncesi, uzun sakatlık). */
-const NEED: Partial<Record<MomentId, { kicker: () => string; giris: () => string; kisa: () => string }>> = {
+const NEED: Partial<Record<MomentId | 'revans', { kicker: () => string; giris: () => string; kisa: () => string }>> = {
   kemer: { kicker: () => L("🏆 KEMER MAÇI YAKLAŞIYOR"), giris: () => L("Kariyerinin en büyük gecesi geliyor. Şampiyon gibi hazırlan:"), kisa: () => L("Kemer maçına hazırlık: para, efsane Altın Kemer takımı ve popülerlik.") },
+  revans: { kicker: () => L("🔥 RÖVANŞ KAMPI"), giris: () => L("Bu yenilgi hikâyenin sonu değil. Rövanşa hazırlan:"), kisa: () => L("Rövanş kampı: para, Küllerinden takımı ve popülerlik.") },
   geriDonus: { kicker: () => L("🩹 SAKATLIKTAN GÜÇLÜ DÖN"), giris: () => L("Sakatlık seni durduramaz. Kafese daha güçlü dön:"), kisa: () => L("Sakatlık dönüşü: para, Küllerinden takımı ve popülerlik.") },
 };
 
@@ -169,7 +170,8 @@ const previewId = (): MomentId | null => {
 };
 
 function Card({ s, id, ends, now, price, compact, busy, msg, onBuy, ihtiyac, fullPrice, onUpsell }: { s: GameState; id: MomentId; ends: number; now: number; price: string; compact?: boolean; busy: boolean; msg: string; onBuy: () => void; ihtiyac?: boolean; fullPrice?: string | null; onUpsell?: () => void }) {
-  const lk = ihtiyac && NEED[id] ? { ...LOOKS[id], ...NEED[id] } : LOOKS[id];
+  const need = id === 'geriDonus' && !s.sakatliklar.some((i) => i.hafta >= 3) ? NEED.revans : NEED[id];
+  const lk = ihtiyac && need ? { ...LOOKS[id], ...need } : LOOKS[id];
   return (
     <LinearGradient colors={lk.bg} style={[mp.card, { borderColor: lk.vurgu }, compact && { padding: 12 }]}>
       <View style={mp.top}>

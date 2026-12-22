@@ -63,8 +63,19 @@ export function milestoneOffer(reason: OfferReason, key: string, delay = 900): b
 }
 
 /** Ödüllü reklam izlendi: oturumdaki 3. reklamdan sonra bir kez; ayrıca 10 reklamda bir (en fazla haftada bir). */
+const ADS_DAY_KEY = 'yol_odullu_gun';
+/** Bugün izlenen ödüllü reklam sayısı (Şampiyon Paketi'yle kaçırılanı göstermek için) */
+export function adsWatchedToday(): number {
+  try {
+    const r = JSON.parse(getPref(ADS_DAY_KEY) || 'null') as { d: string; n: number } | null;
+    return r && r.d === new Date().toDateString() ? r.n : 0;
+  } catch {
+    return 0;
+  }
+}
 export function noteRewardedWatched() {
   sessionAds++;
+  setPref(ADS_DAY_KEY, JSON.stringify({ d: new Date().toDateString(), n: adsWatchedToday() + 1 }));
   // Şampiyon Saati bu reklamla kazanıldıysa araya satış penceresi girmesin.
   if (noteHourAd()) return;
   const n = Number(getPref('yol_odullu_sayac') || 0) + 1;

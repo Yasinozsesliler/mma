@@ -14090,4 +14090,13 @@ export const RU: Record<string, string> = {
   "Ya da her şeyi tek seferde al: Tam Paket · {0}": "Или всё сразу: Полный пакет · {0}",
   "Bütün modlar, bütün paketler ve bu takım dahil": "Все режимы, все пакеты и этот комплект",
   "3D'yi tekrar dene": "Повторить 3D",
+  "Bugün {0} reklam izledin. Şampiyon Paketi'yle hiçbirini izlemeden bütün ödüller anında gelirdi.": "Сегодня ты посмотрел {0} рекламы. С Набором чемпиона все награды пришли бы сразу, без рекламы.",
+  "🔥 RÖVANŞ KAMPI": "🔥 ЛАГЕРЬ РЕВАНША",
+  "Bu yenilgi hikâyenin sonu değil. Rövanşa hazırlan:": "Это поражение — не конец истории. Готовься к реваншу:",
+  "Rövanş kampı: para, Küllerinden takımı ve popülerlik.": "Лагерь реванша: деньги, комплект «Из пепла» и популярность.",
+  "🔥 Son 7 günde {0} oyuncu paket aldı": "🔥 {0} игроков купили набор за последние 7 дней",
+  "🔥 Seri {0}. gün: {1} bilet!": "🔥 Серия, день {0}: {1} билетов!",
+  "Günlük Kulüp sandığı · {0}. gün": "Ежедневный сундук Клуба · день {0}",
+  "7. gün büyük sandık: 15 bilet!": "Большой сундук 7-го дня: 15 билетов!",
+  "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "Сегодня {0} билетов. Заходи каждый день, чтобы росла серия; на 7-й день 15 билетов. Пропустишь день — серия сбросится.",
 };

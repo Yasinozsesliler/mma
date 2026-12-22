@@ -14181,4 +14181,13 @@ export const DE: Record<string, string> = {
   "Ya da her şeyi tek seferde al: Tam Paket · {0}": "Oder alles auf einmal: Komplettpaket · {0}",
   "Bütün modlar, bütün paketler ve bu takım dahil": "Alle Modi, alle Pakete und dieses Outfit inklusive",
   "3D'yi tekrar dene": "3D erneut versuchen",
+  "Bugün {0} reklam izledin. Şampiyon Paketi'yle hiçbirini izlemeden bütün ödüller anında gelirdi.": "Du hast heute {0} Werbespots gesehen. Mit dem Champion-Paket kämen alle Belohnungen sofort, ohne Werbung.",
+  "🔥 RÖVANŞ KAMPI": "🔥 REVANCHE-CAMP",
+  "Bu yenilgi hikâyenin sonu değil. Rövanşa hazırlan:": "Diese Niederlage ist nicht das Ende der Geschichte. Mach dich bereit für die Revanche:",
+  "Rövanş kampı: para, Küllerinden takımı ve popülerlik.": "Revanche-Camp: Geld, das Aus-der-Asche-Outfit und Popularität.",
+  "🔥 Son 7 günde {0} oyuncu paket aldı": "🔥 {0} Spieler haben in den letzten 7 Tagen ein Paket gekauft",
+  "🔥 Seri {0}. gün: {1} bilet!": "🔥 Serie Tag {0}: {1} Tickets!",
+  "Günlük Kulüp sandığı · {0}. gün": "Täglich Club-Truhe · Tag {0}",
+  "7. gün büyük sandık: 15 bilet!": "Große Truhe an Tag 7: 15 Tickets!",
+  "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "Heute {0} Tickets. Komm täglich, damit die Serie wächst; Tag 7 bringt 15 Tickets. Ein Tag verpasst, und sie beginnt neu.",
 };

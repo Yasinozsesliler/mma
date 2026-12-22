@@ -20,6 +20,9 @@ type St = {
   teklif: number;
   /** Aylık hediye kozmetiğin alındığı ay (YYYY-MM) */
   hediye: string;
+  /** Günlük sandık: son açılan gün (YYYY-MM-DD) ve seri */
+  gun?: string;
+  seri?: number;
 };
 function load(): St {
   try {
@@ -33,6 +36,8 @@ function load(): St {
         sandik: s.sandik ?? "",
         teklif: s.teklif ?? 0,
         hediye: s.hediye ?? "",
+        gun: s.gun ?? "",
+        seri: s.seri ?? 0,
       };
   } catch {}
   return {
@@ -191,6 +196,29 @@ export function takeChest(): { n: number; id: string } | null {
   commit({ ...st, sandik: w });
   track("club_chest");
   return { n: CLUB_CHEST_TICKETS, id: `kulup-sandik-${w}` };
+}
+
+// ---- Günlük giriş sandığı (seri) ----
+/** Üyeler her gün bir sandık açar; seri her gün bir artar (en fazla 7), bir gün kaçarsa 1'e döner.
+ *  Bilet: seri günü kadar (1-7); 7. gün büyük sandık. */
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const yesterday = () => dayKey(new Date(Date.now() - DAY));
+export const dailyReady = () => clubActive() && st.gun !== dayKey();
+/** Bugün açılırsa serinin kaçıncı günü olur */
+export const dailyNextStreak = () => (st.gun === yesterday() ? Math.min(7, (st.seri ?? 0) + 1) : 1);
+/** Seri kaybolmak üzere mi (dün açıldı, bugün açılmadı) */
+export const dailyStreak = () => (st.gun === dayKey() || st.gun === yesterday() ? st.seri ?? 0 : 0);
+export function useDailyReady(): boolean {
+  return useSyncExternalStore(subscribe, dailyReady, dailyReady);
+}
+/** Günlük sandığı açar; bilet sayısını, seri gününü ve işlem kimliğini döndürür. */
+export function takeDaily(): { n: number; gun: number; id: string } | null {
+  if (!dailyReady()) return null;
+  const g = dailyNextStreak();
+  const k = dayKey();
+  commit({ ...st, gun: k, seri: g });
+  track("club_daily", { seri: g });
+  return { n: g === 7 ? 15 : g, gun: g, id: `kulup-gunluk-${k}` };
 }
 
 // ---- Aylık hediye kozmetik ----

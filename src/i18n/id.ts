@@ -13764,4 +13764,13 @@ export const ID: Record<string, string> = {
   "Ya da her şeyi tek seferde al: Tam Paket · {0}": "Atau ambil semuanya sekaligus: Paket Lengkap · {0}",
   "Bütün modlar, bütün paketler ve bu takım dahil": "Semua mode, semua paket, dan perlengkapan ini",
   "3D'yi tekrar dene": "Coba 3D lagi",
+  "Bugün {0} reklam izledin. Şampiyon Paketi'yle hiçbirini izlemeden bütün ödüller anında gelirdi.": "Hari ini kamu menonton {0} iklan. Dengan Paket Juara semua hadiah langsung didapat tanpa iklan.",
+  "🔥 RÖVANŞ KAMPI": "🔥 KAMP BALAS DENDAM",
+  "Bu yenilgi hikâyenin sonu değil. Rövanşa hazırlan:": "Kekalahan ini bukan akhir cerita. Bersiaplah untuk balas dendam:",
+  "Rövanş kampı: para, Küllerinden takımı ve popülerlik.": "Kamp balas dendam: uang, set Dari Abu, dan popularitas.",
+  "🔥 Son 7 günde {0} oyuncu paket aldı": "🔥 {0} pemain membeli paket dalam 7 hari terakhir",
+  "🔥 Seri {0}. gün: {1} bilet!": "🔥 Beruntun hari ke-{0}: {1} tiket!",
+  "Günlük Kulüp sandığı · {0}. gün": "Peti harian Klub · hari ke-{0}",
+  "7. gün büyük sandık: 15 bilet!": "Peti besar hari ke-7: 15 tiket!",
+  "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "Hari ini {0} tiket. Masuk tiap hari agar beruntun bertambah; hari ke-7 dapat 15 tiket. Lewat sehari, ulang dari awal.",
 };
