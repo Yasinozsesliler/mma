@@ -1,16 +1,16 @@
 {"islem":"karakter","roller":[
- {"rol":"can","ses":"Vv1QW9Yx3WB2mLKFmyZG","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
-  {"ad":"k10c1","metin":"Sabret... O sol kroşe gelecek."},
-  {"ad":"k10c2","metin":"Eğil!"},
-  {"ad":"k10c3","metin":"Bırakma Mert! Ellerini kurtar!"}]},
- {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
-  {"ad":"k10h1","metin":"Ne bekliyorsun Mert?!"}]},
- {"rol":"sampiyon","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.35,"use_speaker_boost":true},"replikler":[
-  {"ad":"k10s1","metin":"Kaçma çocuk! Vur bana!"},
-  {"ad":"k10s2","metin":"Uyu, çocuk."}]},
- {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.55,"similarity_boost":0.8,"style":0.3,"use_speaker_boost":true},"replikler":[
-  {"ad":"k10n1","metin":"Can'ın planı... işledi!"},
-  {"ad":"k10n2","metin":"Hayır! Giyotin!"},
-  {"ad":"k10n3","metin":"On iki saniye. Mert ne yapmalı? Bir: zile kadar dayansın. İki: kaldırıp yere çaksın."},
-  {"ad":"k10n4","metin":"Yorumlara yaz. On birinci bölüm, sizin kararınızla başlayacak."}]}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
+  {"ad":"v01","metin":"O gece herkesin önünde yere serildim."},
+  {"ad":"v02","metin":"Hocam, rövanşı istiyorum."},
+  {"ad":"v03","metin":"Altı hafta. Her sabah. Her gece."},
+  {"ad":"v04","metin":"Bu sefer hazırım."},
+  {"ad":"v05","metin":"Şimdi kim yerde?"}
+ ]},
+ {"rol":"rakip","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
+  {"ad":"r01","metin":"Bir daha kafese girme, çocuk."},
+  {"ad":"r02","metin":"Yine mi sen?"}
+ ]},
+ {"rol":"hoca","ses":"0DihkedLJYKoWg7H1u4d","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
+  {"ad":"h01","metin":"O zaman kalk... ve çalış."}
+ ]}
 ]}
