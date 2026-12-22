@@ -1,0 +1,96 @@
+<tr-TR>
+YOL 1.3.27
+• 3D maçlar Android'de daha hızlı ve sorunsuz açılıyor; açılmazsa "3D'yi tekrar dene"
+• Kemer maçı öncesi ve sakatlık dönüşü için özel paketler
+• Tam Paket artık kariyer anı takımlarını da içeriyor
+• Hakem ve Antrenör denemesi sonrası fırsat
+• Hata düzeltmeleri
+</tr-TR>
+<en-US>
+YOL 1.3.27
+• 3D fights open faster and more reliably on Android; if not, "Try 3D again"
+• Special packs before title fights and after injuries
+• Full Pack now includes career moment kits
+• Offer after Referee and Coach trials
+• Bug fixes
+</en-US>
+<es-ES>
+YOL 1.3.27
+• Las peleas 3D abren más rápido y mejor en Android; si no, "Reintentar 3D"
+• Paquetes especiales antes de peleas por el título y tras lesiones
+• El Paquete Completo incluye los equipos de momentos de carrera
+• Oferta tras las pruebas de Árbitro y Entrenador
+• Correcciones
+</es-ES>
+<pt-BR>
+YOL 1.3.27
+• Lutas 3D abrem mais rápido e melhor no Android; se não, "Tentar 3D de novo"
+• Pacotes especiais antes de lutas pelo título e após lesões
+• O Pacote Completo agora inclui os kits de momentos da carreira
+• Oferta após os testes de Árbitro e Treinador
+• Correções
+</pt-BR>
+<ru-RU>
+YOL 1.3.27
+• 3D-бои на Android открываются быстрее и надёжнее; если нет — «Повторить 3D»
+• Особые пакеты перед титульными боями и после травм
+• Полный пакет включает комплекты моментов карьеры
+• Предложение после пробных режимов рефери и тренера
+• Исправления
+</ru-RU>
+<pl-PL>
+YOL 1.3.27
+• Walki 3D otwierają się szybciej i pewniej na Androidzie; jeśli nie, „Spróbuj 3D ponownie”
+• Specjalne pakiety przed walkami o pas i po kontuzjach
+• Pełny Pakiet zawiera stroje z momentów kariery
+• Oferta po próbie trybu sędziego i trenera
+• Poprawki
+</pl-PL>
+<de-DE>
+YOL 1.3.27
+• 3D-Kämpfe öffnen auf Android schneller und zuverlässiger; sonst „3D erneut versuchen“
+• Spezielle Pakete vor Titelkämpfen und nach Verletzungen
+• Komplettpaket enthält jetzt die Karrieremoment-Outfits
+• Angebot nach Ringrichter- und Trainer-Test
+• Fehlerbehebungen
+</de-DE>
+<fr-FR>
+YOL 1.3.27
+• Les combats 3D s'ouvrent plus vite et mieux sur Android ; sinon « Réessayer la 3D »
+• Packs spéciaux avant les combats pour le titre et après blessure
+• Le Pack Complet inclut les tenues des moments de carrière
+• Offre après les essais Arbitre et Entraîneur
+• Corrections
+</fr-FR>
+<it-IT>
+YOL 1.3.27
+• Gli incontri 3D si aprono più velocemente su Android; altrimenti «Riprova il 3D»
+• Pacchetti speciali prima dei match per il titolo e dopo gli infortuni
+• Il Pacchetto Completo include i kit dei momenti di carriera
+• Offerta dopo le prove Arbitro e Allenatore
+• Correzioni
+</it-IT>
+<id>
+YOL 1.3.27
+• Laga 3D terbuka lebih cepat dan stabil di Android; jika tidak, "Coba 3D lagi"
+• Paket khusus sebelum laga sabuk dan setelah cedera
+• Paket Lengkap kini berisi perlengkapan momen karier
+• Penawaran setelah uji coba Wasit dan Pelatih
+• Perbaikan
+</id>
+<ar>
+YOL 1.3.27
+• نزالات 3D تفتح أسرع وأكثر ثباتًا على أندرويد؛ وإلا «أعد محاولة 3D»
+• باقات خاصة قبل نزالات اللقب وبعد الإصابات
+• الباقة الكاملة تشمل الآن أطقم لحظات المسيرة
+• عرض بعد تجربة وضعي الحكم والمدرب
+• إصلاحات
+</ar>
+<ja-JP>
+YOL 1.3.27
+• Androidで3D試合がより速く安定して開くように。開かない時は「3Dを再試行」
+• タイトル戦前とケガ明けの特別パック
+• フルパックにキャリアの瞬間装備を追加
+• レフェリー・トレーナー体験後のオファー
+• 不具合修正
+</ja-JP>
