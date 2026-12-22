@@ -1,9 +1,10 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.5,"similarity_boost":0.8,"style":0.4,"use_speaker_boost":true},"replikler":[
-  {"ad":"ta1","metin":"Tek Sezon, Android'e geliyor!"},
-  {"ad":"ta2","metin":"Futbolcunu yarat. Tek bir kariyerin var."},
-  {"ad":"ta3","metin":"Antrenman yap, maçta kritik anları sen oyna."},
-  {"ad":"ta4","metin":"Maçın adamı ol, ünlen, ilk arabanı al."},
-  {"ad":"ta5","metin":"Android testçilerini arıyoruz! Herkesten önce oynamak için yorumlara TEST yaz."}
+  {"ad":"tb3","metin":"Maçta kritik anları sen oyna."},
+  {"ad":"tb4","metin":"Golünü paylaş, viral ol, takipçin patlasın!"},
+  {"ad":"tb6","metin":"Peki sen... Altın Top'u alabilecek misin?"}
+ ]},
+ {"rol":"anlatici","ses":"nPczCjzI2devNBz1zQrb","ayar":{"stability":0.35,"similarity_boost":0.8,"style":0.7,"use_speaker_boost":true},"replikler":[
+  {"ad":"tb5","metin":"Ve yılın futbolcusu... Burak Kurt!"}
  ]}
 ]}
