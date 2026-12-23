@@ -5,6 +5,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
+    // Yönetim paneli (Google ile giriş): yalnızca bu doğrulanmış adresler
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email in ['yasinozseslilerdirectscouts@gmail.com', 'yasinozsesliler2231@gmail.com'];
+    }
     function isStat(v) { return v is int && v >= 0 && v <= 100; }
     function okStats(s) {
       return s is map && s.keys().hasOnly(['vurus', 'gures', 'yer', 'kondisyon', 'cene', 'hiz', 'iq'])
@@ -156,6 +161,32 @@ service cloud.firestore {
     match /klip_sikayet/{id} {
       allow create: if signed() && request.resource.data.keys().hasOnly(['k', 'u', 't']) && request.resource.data.u == request.auth.uid
         && id == request.resource.data.k + '_' + request.auth.uid;
+    }
+
+    // Hediyeler: yalnızca yönetici yazar. to: oyuncu uid'i, '*' (herkes) ya da 'ulke:TR'. son: son alma zamanı.
+    function okHediye(d) {
+      return d.keys().hasOnly(['to', 'bilet', 'koz', 'mesaj', 't', 'son', 'by'])
+        && d.to is string && d.to.size() >= 1 && d.to.size() <= 40
+        && d.bilet is int && d.bilet >= 0 && d.bilet <= 500
+        && (!('koz' in d) || (d.koz is string && d.koz.size() <= 40))
+        && d.mesaj is string && d.mesaj.size() <= 140
+        && d.t is timestamp && d.son is timestamp && d.by is string;
+    }
+    function hediyeBenim(h) {
+      return (h.to == request.auth.uid || h.to == '*' || h.to.matches('ulke:[A-Z]{2,3}')) && h.son > request.time;
+    }
+    match /hediye/{id} {
+      allow read: if signed();
+      allow create, update: if isAdmin() && okHediye(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    // Hediyeyi alan oyuncu kimlik_uid belgesini bir kez açar (ikinci kez açılamaz, değiştirilemez).
+    match /hediye_al/{id} {
+      allow read: if isAdmin() || (signed() && resource.data.u == request.auth.uid);
+      allow create: if signed() && request.resource.data.keys().hasOnly(['h', 'u', 't'])
+        && request.resource.data.u == request.auth.uid && request.resource.data.t == request.time
+        && request.resource.data.h is string && id == request.resource.data.h + '_' + request.auth.uid
+        && hediyeBenim(get(/databases/$(database)/documents/hediye/$(request.resource.data.h)).data);
     }
 
     match /arena_results/{id} {

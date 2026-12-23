@@ -10,6 +10,10 @@
       "destination": "/indir.html"
     },
     {
+      "source": "/panel",
+      "destination": "/panel.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

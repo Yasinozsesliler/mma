@@ -68,3 +68,5 @@ export const lastSeasonTop = async (_n = 3): Promise<{ p: ArenaPlayer; puan: num
 export type WeekBoards = { siklet: Record<string, ArenaPlayer[]>; sehir: GroupRow[]; ko: ArenaPlayer[] };
 export const weekBoards = async (): Promise<WeekBoards | null> => null;
 export const myCityKey = (m?: string) => (m ? m.trim().toLocaleUpperCase('tr-TR') : '');
+export type Gift = { id: string; bilet: number; koz?: string; mesaj: string };
+export const claimGifts = async (): Promise<Gift[]> => [];

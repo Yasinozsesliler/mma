@@ -5,13 +5,14 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, Ellipse, G, LinearGradient as SvgLinear, Polygon, Stop } from 'react-native-svg';
 import { playWalkout, pushScene, sfx, walkoutSeconds } from '../audio';
-import { clearNew, equip, useCosmetics, useUnlocked } from '../cosmetics';
+import { buyWithTickets, clearNew, equip, useCosmetics, useUnlocked } from '../cosmetics';
+import { useTickets } from '../arenaTickets';
 import { COSMETICS, packOwned, PACKS, RARITY, rarityOf, type Cosmetic, type CosSlot, type FxKind, type Rarity } from '../engine/cosmetics';
 import { useAnadoluVisible } from './AnadoluPack';
 import type { Appearance } from '../engine/types';
 import { L, LOC } from '../i18n';
 import { buyErrorText, buy, MONETIZATION, openShop, PACK_STORE, PURCHASES, restorePurchases, useOwned, usePrice } from '../monetization';
-import { BUNDLE_SKU, vitrinNow } from '../monetization/skus';
+import { BUNDLE_SKU, TICKET_SKUS, vitrinNow } from '../monetization/skus';
 import { seasonIndex } from '../engine/season';
 import { Belt } from './Belt';
 import { Button, Icon, Screen, Section, SLANT, Title, type IconName } from './components';
@@ -45,10 +46,72 @@ function lockText(x: Cosmetic) {
   if (k.tur === 'anadolu') return L("Anadolu Efsaneleri paketi ile gelir");
   if (k.tur === 'ilkkan') return L("İlk Kan Paketi ile gelir");
   if (k.tur === 'vitrin') return L("Haftanın Vitrini'nde satışta");
+  if (k.tur === 'bilet') return L("Bilet Mağazası · {0} bilet", [k.fiyat]);
   if (k.tur === 'an') return L("Kariyer anı paketi");
   if (k.tur === 'paket') return PACK_STORE ? L("{0} paketinde", [PACK_NAME[k.sku]]) : L("Tam Paket'te");
   if (k.tur === 'sezon') return k.pro ? L("Sezon Kemeri · {0}. basamak (Şampiyon)", [k.basamak]) : L("Sezon Kemeri · {0}. basamak", [k.basamak]);
   return '';
+}
+
+/** Önizlenen kilitli Bilet Mağazası eşyası: bilet bakiyesiyle satın al; bakiye yetmezse bilet paketleri. */
+function TicketBuy({ prev, onBought }: { prev: Preview; onBought: (x: Cosmetic) => void }) {
+  const unlocked = useUnlocked();
+  const t = useTickets();
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState('');
+  const x = (Object.values(prev) as unknown[]).find((v): v is Cosmetic => typeof v === 'object' && !!v && 'kaynak' in v && (v as Cosmetic).kaynak.tur === 'bilet' && !unlocked(v as Cosmetic));
+  if (!x || x.kaynak.tur !== 'bilet') return null;
+  const fiyat = x.kaynak.fiyat;
+  const yeter = t.bought >= fiyat;
+  return (
+    <View style={ls.tkBox}>
+      <Pressable
+        onPress={() => {
+          const r = buyWithTickets(x);
+          if (r === 'ok') {
+            sfx('swell', 0.5);
+            setMsg('');
+            onBought(x);
+          } else if (r === 'yetersiz') setMsg(L("Bakiyende {0} bilet var, {1} bilet gerekiyor.", [t.bought, fiyat]));
+        }}
+        style={({ pressed }) => [ls.fullCta, !yeter && { opacity: 0.55 }, pressed && { opacity: 0.85 }]}
+      >
+        <Icon name="ticket" size={16} color="#1f1605" />
+        <Text style={ls.fullCtaText}>{L("{0} biletle al", [fiyat])}</Text>
+      </Pressable>
+      <Text style={ls.tkNote}>{L("Bilet bakiyen: {0} · Günlük ücretsiz biletler Arena maçları içindir.", [t.bought])}</Text>
+      {!yeter && PURCHASES ? (
+        <View style={ls.tkPacks}>
+          {Object.entries(TICKET_SKUS).map(([sku, n]) => (
+            <TicketPack key={sku} sku={sku} n={n} busy={busy === sku} onBusy={setBusy} onMsg={setMsg} />
+          ))}
+        </View>
+      ) : null}
+      {msg ? <Text style={ls.tkNote}>{msg}</Text> : null}
+    </View>
+  );
+}
+
+function TicketPack({ sku, n, busy, onBusy, onMsg }: { sku: string; n: number; busy: boolean; onBusy: (s: string) => void; onMsg: (s: string) => void }) {
+  const price = usePrice(sku);
+  if (!price) return null;
+  return (
+    <Pressable
+      disabled={busy}
+      onPress={async () => {
+        onBusy(sku);
+        onMsg('');
+        const r = await buy(sku);
+        onBusy('');
+        if (r === 'ok') onMsg(L("🎟️ {0} bilet eklendi!", [n]));
+        else if (r === 'hata') onMsg(buyErrorText());
+      }}
+      style={({ pressed }) => [ls.tkPack, (pressed || busy) && { opacity: 0.7 }]}
+    >
+      <Text style={ls.tkPackN}>🎟️ {n}</Text>
+      <Text style={ls.tkPackP}>{busy ? '…' : price}</Text>
+    </Pressable>
+  );
 }
 
 /** Kafesteki dövüşçü, seçili kıyafetle. */
@@ -419,6 +482,8 @@ export function LockerScreen({ look = DEFAULT_LOOK, onExit }: { look?: Appearanc
         </Pressable>
       ) : null}
 
+      {prev ? <TicketBuy prev={prev} onBought={(x) => { setPrev(null); equip(x); }} /> : null}
+
       {/* Koleksiyon ilerlemesi */}
       <View style={ls.coll}>
         <Text style={ls.collText}>{L("KOLEKSİYON {0}/{1}", [have, total])}</Text>
@@ -488,6 +553,12 @@ export function LockerScreen({ look = DEFAULT_LOOK, onExit }: { look?: Appearanc
 const ls = StyleSheet.create({
   fullCta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.gold, borderRadius: 12, paddingVertical: 11, marginTop: 8 },
   fullCtaText: { color: '#1f1605', fontFamily: F.display, fontSize: 14, letterSpacing: 0.5 },
+  tkBox: { gap: 6 },
+  tkNote: { color: C.dim, fontFamily: F.body, fontSize: 12, textAlign: 'center' },
+  tkPacks: { flexDirection: 'row', gap: 8 },
+  tkPack: { flex: 1, borderRadius: 12, borderWidth: 1, borderColor: C.gold + '88', paddingVertical: 8, alignItems: 'center', backgroundColor: '#1a1508' },
+  tkPackN: { color: C.text, fontFamily: F.display, fontSize: 15 },
+  tkPackP: { color: C.gold, fontFamily: F.body, fontSize: 12 },
   hero: { height: 250, borderWidth: 1, borderColor: C.border, borderRadius: 16, overflow: 'hidden', justifyContent: 'center' },
   heroRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, gap: 4 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: C.border, backgroundColor: '#00000066', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 4 },

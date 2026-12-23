@@ -40,7 +40,9 @@ type Source =
   /** An Paketleri (momentPacks.ts): yalnızca o paketle */
   | { tur: 'an'; sku: string }
   /** Sezon Kemeri ödülü (season.ts): alınınca açılanlar listesine eklenir */
-  | { tur: 'sezon'; sezon: number; basamak: number; pro: boolean };
+  | { tur: 'sezon'; sezon: number; basamak: number; pro: boolean }
+  /** Bilet Mağazası: satın alınan ya da kazanılan bilet bakiyesiyle açılır */
+  | { tur: 'bilet'; fiyat: number };
 
 export type Cosmetic = {
   id: string;
@@ -200,6 +202,17 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'ef_simsek', slot: 'efekt', ad: L("Şimşek"), renk: [], fx: 'simsek', kaynak: paket('paket_gece') },
   { id: 'ef_ates', slot: 'efekt', ad: L("Ateş"), renk: [], fx: 'ates', nadir: 'efsane', kaynak: paket('paket_ejder') },
   { id: 'ef_kar', slot: 'efekt', ad: L("Kar Fırtınası"), renk: [], fx: 'kar', nadir: 'efsane', kaynak: paket('paket_buz') },
+  // ---- Bilet Mağazası (fiyat: nadir 25, epik 50, efsane 100 bilet) ----
+  { id: 'sort_bilet_kum', slot: 'sort', ad: L("Kum Fırtınası"), renk: ['#c2a878', '#3d2b1a'], desen: 'simsek', desenRenk: '#3d2b1a', nadir: 'nadir', kaynak: { tur: 'bilet', fiyat: 25 } },
+  { id: 'sort_bilet_kartal', slot: 'sort', ad: L("Gece Kartalı"), renk: ['#14213d', '#e5e5e5'], desen: 'yildiz', desenRenk: '#fca311', nadir: 'epik', kaynak: { tur: 'bilet', fiyat: 50 } },
+  { id: 'sort_bilet_zumrut', slot: 'sort', ad: L("Zümrüt"), renk: ['#0b6e4f', '#f2c14e'], desen: 'kaplan', desenRenk: '#f2c14e', nadir: 'efsane', kaynak: { tur: 'bilet', fiyat: 100 } },
+  { id: 'eld_bilet_bakir', slot: 'eldiven', ad: L("Bakır"), renk: ['#b87333', '#2b1a0e'], nadir: 'nadir', kaynak: { tur: 'bilet', fiyat: 25 } },
+  { id: 'eld_bilet_kartal', slot: 'eldiven', ad: L("Gece Kartalı"), renk: ['#14213d', '#fca311'], nadir: 'epik', kaynak: { tur: 'bilet', fiyat: 50 } },
+  { id: 'eld_bilet_zumrut', slot: 'eldiven', ad: L("Zümrüt"), renk: ['#0b6e4f', '#f2c14e'], nadir: 'efsane', kaynak: { tur: 'bilet', fiyat: 100 } },
+  { id: 'cer_bilet_bakir', slot: 'cerceve', ad: L("Bakır"), renk: ['#b87333'], nadir: 'nadir', kaynak: { tur: 'bilet', fiyat: 25 } },
+  { id: 'cer_bilet_zumrut', slot: 'cerceve', ad: L("Zümrüt"), renk: ['#0b6e4f'], nadir: 'efsane', kaynak: { tur: 'bilet', fiyat: 100 } },
+  { id: 'unv_bilet_mudavim', slot: 'unvan', ad: L("Arena Müdavimi"), renk: ['#c9ced6'], nadir: 'nadir', kaynak: { tur: 'bilet', fiyat: 25 } },
+  { id: 'unv_bilet_bekci', slot: 'unvan', ad: L("Kafes Bekçisi"), renk: ['#f2c14e'], nadir: 'epik', kaynak: { tur: 'bilet', fiyat: 50 } },
 ];
 
 export const DEFAULT_EQUIP: Record<CosSlot, string> = { unvan: 'unv_yok', kafes: 'kfs_klasik', kart: 'krt_klasik', sort: 'sort_klasik', eldiven: 'eld_klasik', cerceve: 'cer_klasik', kemer: 'kem_klasik', giris: 'gir_yok', efekt: 'ef_yok' };
@@ -278,6 +291,7 @@ export function isUnlocked(x: Cosmetic, earned: ReadonlySet<string>, owned: Read
   // Tam Paket (Şampiyon + Koleksiyon) kariyer anı takımlarını da açar
   if (k.tur === 'an') return owned.has(k.sku) || owned.has(ULTIMATE_SKU);
   if (k.tur === 'vitrin') return owned.has(k.sku);
+  if (k.tur === 'bilet') return false;
   return packOwned(owned, k.sku);
 }
 

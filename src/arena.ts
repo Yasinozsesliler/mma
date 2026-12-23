@@ -3,7 +3,8 @@
 // kendi cihazında sonuç kayıtlarından düşülür; böylece kimse başkasının kaydına yazamaz ve sunucu kodu gerekmez.
 // Bağlantı Firebase'in REST arayüzüyle (fetch) kurulur: yerel modül gerekmez, eski derlemeleri ve Android/iOS
 // derleme araçlarını etkilemez. Kimlik: Firebase Anonim Giriş (hesap yok); jeton cihazda saklanır.
-import { equippedKitIds } from './cosmetics';
+import { equippedKitIds, grantCosmetic } from './cosmetics';
+import { cosmeticById } from './engine/cosmetics';
 import { clubActive } from './monetization/club';
 import { isPremium } from './monetization/premium';
 import { track } from './analytics';
@@ -573,6 +574,66 @@ export async function redeemInvite(raw: string): Promise<'ok' | 'yok' | 'kendi' 
     return 'ok';
   } catch {
     return 'hata';
+  }
+}
+
+// ---------- Hediyeler (yönetim panelinden) ----------
+// hediye/{id}: { to: uid | '*' | 'ulke:TR', bilet, koz?, mesaj, t, son }. Yalnızca yönetici yazar.
+// Oyuncu hediyeyi alırken hediye_al/{id}_{uid} belgesini bir kez açar; belge zaten varsa hediye ikinci kez verilmez.
+const GIFTS = 'hediye';
+const GIFTS_TAKEN = 'hediye_al';
+const GIFT_PREF = 'yol_hediye_alinan';
+export type Gift = { id: string; bilet: number; koz?: string; mesaj: string };
+const takenLocal = (): string[] => {
+  try {
+    const a = JSON.parse(getPref(GIFT_PREF) || '[]') as unknown;
+    return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+};
+const markTaken = (id: string) => setPref(GIFT_PREF, JSON.stringify([...takenLocal().filter((x) => x !== id), id].slice(-100)));
+
+/** Bekleyen hediyeleri alır ve verir (Arena'ya girişte). Verilen hediyeler. */
+export async function claimGifts(): Promise<Gift[]> {
+  try {
+    const uid = await arenaUid();
+    if (!uid) return [];
+    const ulke = myCountry();
+    const hedef = [uid, '*', ...(ulke ? [`ulke:${ulke}`] : [])];
+    const docs = await query(GIFTS, [['to', 'IN', hedef]], undefined, 30);
+    const now = Date.now();
+    const done = new Set(takenLocal());
+    const out: Gift[] = [];
+    for (const d of docs) {
+      if (done.has(d.id)) continue;
+      const son = typeof d.data.son === 'number' ? d.data.son : 0;
+      if (son && son < now) continue;
+      const bilet = Math.max(0, Math.min(500, Math.round(Number(d.data.bilet) || 0)));
+      const koz = typeof d.data.koz === 'string' && cosmeticById(d.data.koz) ? d.data.koz : undefined;
+      const mesaj = typeof d.data.mesaj === 'string' ? d.data.mesaj.slice(0, 140) : '';
+      try {
+        await commit([
+          {
+            update: { name: `${ROOT}/${GIFTS_TAKEN}/${d.id}_${uid}`, fields: encFields({ h: d.id, u: uid }) },
+            updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }],
+            currentDocument: { exists: false },
+          },
+        ]);
+      } catch (e) {
+        // Zaten alınmış (başka bir oturumda) ya da kural reddetti: bir daha denenmez
+        if (e instanceof ArenaError && !netErr(e)) markTaken(d.id);
+        continue;
+      }
+      markTaken(d.id);
+      if (bilet > 0) grantTickets(bilet, `hediye-${d.id}`);
+      if (koz) grantCosmetic(koz);
+      out.push({ id: d.id, bilet, koz, mesaj });
+    }
+    if (out.length) track('hediye_al', { n: out.length, bilet: out.reduce((a, g) => a + g.bilet, 0) });
+    return out;
+  } catch {
+    return [];
   }
 }
 

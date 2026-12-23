@@ -4,6 +4,7 @@ import { cosmeticById, COSMETICS, DEFAULT_EQUIP, earnedNow, isPaidCosmetic, isUn
 import { owns, ownsForever, useOwned } from './monetization/premium';
 import { ALL_SKUS } from './monetization/skus';
 import { getPref, setPref } from './prefs';
+import { spendBalance } from './arenaTickets';
 import './customKit';
 
 const KEY = 'yol_kozmetik';
@@ -47,6 +48,15 @@ export function refreshUnlocks(c: UnlockCtx) {
 export function grantCosmetic(id: string) {
   if (state.acik.includes(id)) return;
   commit({ ...state, acik: [...state.acik, id], yeni: [...state.yeni, id] });
+}
+
+/** Bilet Mağazası eşyasını bilet bakiyesiyle satın alır. */
+export function buyWithTickets(x: Cosmetic): 'ok' | 'yetersiz' | 'yok' {
+  if (x.kaynak.tur !== 'bilet') return 'yok';
+  if (state.acik.includes(x.id)) return 'ok';
+  if (!spendBalance(x.kaynak.fiyat)) return 'yetersiz';
+  grantCosmetic(x.id);
+  return 'ok';
 }
 
 export function clearNew() {

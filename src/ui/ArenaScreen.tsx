@@ -16,10 +16,11 @@ import { noteArenaWin } from '../arenaCareer';
 import { claimComeback, claimKing, claimSeasonBelt, markSeasonReportShown, noteBest, noteSeasonFight, noteSeasonRank, pendingLadder, pendingSeasonReport, prevSeasonId, seasonId, type SeasonCard } from '../arenaSeason';
 import { ExtraBoards, LadderBanner, LastChampion, SeasonReport, SeasonRoadCard } from './ArenaSeasonViews';
 import { starterFighter } from '../arenaBots';
-import { lastSeasonTop, arenaFighterKey, arenaSupported, myCountry, claimInviteRewards, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
+import { lastSeasonTop, arenaFighterKey, arenaSupported, myCountry, claimGifts, claimInviteRewards, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
 import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTickets } from '../arenaTickets';
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
+import { cosmeticById } from '../engine/cosmetics';
 import { endDreamFight, heavierClass, studioGame, type DreamFighter } from '../engine/dreamFight';
 import type { GameState, PlanKey, Stats } from '../engine/types';
 import { L } from '../i18n';
@@ -167,6 +168,15 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     // Davet ettiği arkadaşlar Arena'da oynadıysa biletleri
     void claimInviteRewards().then((n) => {
       if (n > 0) setMsg(L("Davet ettiğin arkadaşların Arena'da oynadı: +{0} bilet!", [n]));
+    });
+    // Yönetim panelinden gönderilen hediyeler
+    void claimGifts().then((gs) => {
+      if (!gs.length) return;
+      const bilet = gs.reduce((a, g) => a + g.bilet, 0);
+      const koz = gs.map((g) => (g.koz ? cosmeticById(g.koz)?.ad : '')).filter(Boolean);
+      const mesaj = gs.map((g) => g.mesaj).filter(Boolean).pop();
+      const odul = [bilet > 0 ? L("+{0} bilet", [bilet]) : '', ...koz].filter(Boolean).join(' · ');
+      setMsg(L("🎁 Hediye geldi! {0}", [odul]) + (mesaj ? `\n“${mesaj}”` : ''));
     });
   };
 

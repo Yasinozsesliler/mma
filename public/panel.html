@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>YOL Yönetim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0e;--card:#15161b;--line:#262833;--ink:#f1f2f5;--dim:#9aa0ad;--red:#e63946;--gold:#f2c14e;--green:#2fbf71}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:.3px}
+h2{font-size:24px;margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;min-height:44px;background:var(--red);color:#fff;font-weight:600}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,select,textarea{background:#0f1014;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.dim{color:var(--dim);font-size:13px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--dim);font-weight:500;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:#0b0b0eee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.logo{font-family:"Barlow Condensed";font-size:28px;font-weight:700;color:var(--gold)}
+.logo b{color:var(--red)}
+.top .sp{flex:1}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav a{color:var(--dim);text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap}
+nav a.on{background:var(--card);color:var(--ink)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="logo">YOL <b>/</b> Yönetim</div>
+    <nav id="nav" hidden>
+      <a href="#genel" data-v="genel">Genel</a>
+      <a href="#ulkeler" data-v="ulkeler">Ülkeler</a>
+      <a href="#ligler" data-v="ligler">Ligler</a>
+      <a href="#oyuncular" data-v="oyuncular">Oyuncular</a>
+      <a href="#hediye" data-v="hediye">Hediye</a>
+    </nav>
+    <div class="sp"></div>
+    <span id="who" class="dim"></span>
+    <button id="refresh" class="ghost" hidden>Yenile</button>
+    <button id="logout" class="ghost" hidden>Çıkış</button>
+  </div>
+</header>
+
+<style>
+.login{min-height:70vh;display:grid;place-items:center;text-align:center}
+.login .card{max-width:420px;padding:28px}
+.login h1{font-size:44px;line-height:1.05;margin:0 0 8px}
+</style>
+<section id="login" class="wrap login">
+  <div class="card">
+    <h1>Online modu canlı izle</h1>
+    <p class="dim">Aktif oyuncular, ülkeler, ligler ve hediyeler. Yalnızca yetkili Google hesaplarıyla açılır.</p>
+    <button id="signin">Google ile giriş yap</button>
+    <p id="loginMsg" class="dim"></p>
+  </div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi .big{font-size:42px;line-height:1;font-weight:700}
+.kpi.hot{background:var(--red);border-color:var(--red)}
+.kpi.hot .dim{color:#ffe3e5}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:12px;background:#22242c;border-radius:6px;overflow:hidden}
+.bar .f{height:100%;background:var(--gold);border-radius:6px}
+.note{font-size:12px;color:var(--dim);margin-top:8px}
+.view{display:none}.view.on{display:block}
+</style>
+<main id="app" class="wrap" hidden>
+  <p id="stamp" class="dim"></p>
+
+  <section id="v-genel" class="view">
+    <div class="kpis">
+      <div class="kpi hot"><div class="big" id="k15">–</div><div class="dim">Şu an · son 15 dk</div></div>
+      <div class="kpi"><div class="big" id="k60">–</div><div class="dim">Son 1 saat</div></div>
+      <div class="kpi"><div class="big" id="k24">–</div><div class="dim">Son 24 saat</div></div>
+      <div class="kpi"><div class="big" id="k7">–</div><div class="dim">Son 7 gün</div></div>
+      <div class="kpi"><div class="big" id="kWeek">–</div><div class="dim">Bu hafta maç yapan</div></div>
+      <div class="kpi"><div class="big" id="kAll">–</div><div class="dim">Toplam Arena oyuncusu</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Ülkeler · son 7 gün</h2>
+        <div id="countryBars" class="bars"></div>
+      </div>
+      <div class="card">
+        <h2>Ligler · son 7 gün</h2>
+        <div id="leagueBars" class="bars"></div>
+        <p class="note">Lig, oyuncunun şu anki puanına göre: Bronz 0, Gümüş 1100, Altın 1300, Elmas 1500, Efsane 1700.</p>
+      </div>
+      <div class="card">
+        <h2>Diğer</h2>
+        <table><tbody id="other"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Bu haftanın ilk 10'u</h2>
+        <div class="scroll"><table><thead><tr><th>#</th><th>Dövüşçü</th><th>Ülke</th><th class="n">Hafta puanı</th><th class="n">G-M</th></tr></thead><tbody id="top10"></tbody></table></div>
+      </div>
+    </div>
+    <p class="note">"Şu an" sayıları, son Arena maçı ya da girişi o zaman aralığında olan oyuncuları sayar. Uygulamayı açan herkesin anlık sayısı için Firebase'deki <a href="https://console.firebase.google.com/project/yol-mma-27bdc/analytics/app/android:com.yolmma.game/realtime" style="color:var(--gold)">Gerçek zamanlı Analytics</a> sayfasına bak.</p>
+  </section>
+
+  <section id="v-ulkeler" class="view">
+    <div class="card">
+      <h2>Ülkelere göre · son 7 günde aktif oyuncular</h2>
+      <div class="scroll"><table class="stack"><thead><tr><th>Ülke</th><th class="n">Oyuncu</th><th class="n">Şu an (15 dk)</th><th class="n">Toplam maç</th><th class="n">Galibiyet %</th><th class="n">Bu hafta puan</th><th class="n">Bu hafta KO</th></tr></thead><tbody id="countryTable"></tbody></table></div>
+      <p class="note">Toplam maç: bu oyuncuların Arena'daki galibiyet + mağlubiyet sayısı.</p>
+    </div>
+  </section>
+
+  <section id="v-ligler" class="view">
+    <div class="grid2">
+      <div class="card">
+        <h2>Lig dağılımı</h2>
+        <div class="scroll"><table><thead><tr><th>Lig</th><th class="n">Oyuncu</th><th class="n">Ort. puan</th><th class="n">Toplam maç</th></tr></thead><tbody id="leagueTable"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Takımlar</h2>
+        <div class="scroll"><table><thead><tr><th>Takım</th><th>Kod</th><th class="n">Aktif üye</th><th class="n">Hafta puanı</th></tr></thead><tbody id="teamTable"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Haftalık sıralama · ilk 20</h2>
+        <div class="scroll"><table><thead><tr><th>#</th><th>Dövüşçü</th><th>Ülke</th><th class="n">Puan</th><th class="n">Hafta</th><th class="n">KO</th></tr></thead><tbody id="top20"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+  .row>*{flex:1 1 180px}
+  .row>button{flex:0 0 auto}
+  .pcard{margin-top:12px;display:grid;gap:4px}
+  .pcard b{font-size:20px;font-family:"Barlow Condensed"}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#22242c;font-size:12px;margin-right:6px}
+  </style>
+  <section id="v-oyuncular" class="view">
+    <div class="card">
+      <h2>Oyuncu bul</h2>
+      <div class="row">
+        <label>Oyuncu kodu (6 hane) ya da isim<input id="q" placeholder="ör. K7M2QX ya da Ahmet" autocomplete="off"></label>
+        <button id="find">Ara</button>
+      </div>
+      <div id="found"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Son aktif oyuncular</h2>
+      <div class="scroll"><table><thead><tr><th>Dövüşçü</th><th>Ülke</th><th>Lig</th><th class="n">Puan</th><th class="n">G-M</th><th>Son görülme</th><th></th></tr></thead><tbody id="recent"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="v-hediye" class="view">
+    <div class="grid2">
+      <div class="card">
+        <h2>Hediye gönder</h2>
+        <form id="giftForm" class="pcard">
+          <label>Kime
+            <select id="gTo">
+              <option value="*">Herkes (Arena'ya giren tüm oyuncular)</option>
+              <option value="ulke">Bir ülke</option>
+              <option value="uid">Tek oyuncu</option>
+            </select>
+          </label>
+          <label id="gUlkeL" hidden>Ülke<select id="gUlke"></select></label>
+          <label id="gUidL" hidden>Oyuncu kimliği (uid)<input id="gUid" autocomplete="off" placeholder="Oyuncular sekmesinden seç"></label>
+          <label>Bilet<input id="gBilet" type="number" min="0" max="500" value="10" inputmode="numeric"></label>
+          <label>Kozmetik (isteğe bağlı)<select id="gKoz"><option value="">— yok —</option></select></label>
+          <label>Mesaj (oyuncu görür, 140 karakter)<textarea id="gMesaj" maxlength="140" rows="2" placeholder="ör. Yılbaşı hediyemiz, iyi dövüşler!"></textarea></label>
+          <label>Geçerlilik (gün)<input id="gGun" type="number" min="1" max="60" value="7" inputmode="numeric"></label>
+          <button type="submit" id="gSend">Gönder</button>
+          <p id="gMsg" class="dim"></p>
+        </form>
+        <p class="note">Oyuncu hediyeyi Arena'ya girdiğinde alır; her oyuncu bir hediyeyi yalnızca bir kez alabilir. Bu özellik oyunun yeni sürümüyle çalışır.</p>
+      </div>
+      <div class="card">
+        <h2>Gönderilen hediyeler</h2>
+        <div class="scroll"><table><thead><tr><th>Kime</th><th>Hediye</th><th class="n">Alan</th><th>Bitiş</th><th></th></tr></thead><tbody id="gifts"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+.stack td::before{color:var(--dim)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, getDoc, doc, getCountFromServer, addDoc, deleteDoc, serverTimestamp, Timestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+
+const app = initializeApp({
+  apiKey: 'AIzaSyC5LR4Fs0FAI5dS0itYv5p6LqZm-_18teE',
+  authDomain: 'yol-mma-27bdc.firebaseapp.com',
+  projectId: 'yol-mma-27bdc',
+  appId: '1:321608969359:web:30a48764092717ba5514fa',
+  messagingSenderId: '321608969359',
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+const ADMINS = ['yasinozseslilerdirectscouts@gmail.com', 'yasinozsesliler2231@gmail.com'];
+const COS = [["sort_vitrin_kobra","sort","Kobra"],["sort_vitrin_okyanus","sort","Okyanus"],["sort_vitrin_lav","sort","Lav"],["sort_vitrin_panter","sort","Pembe Panter"],["sort_an_kemer","sort","İlk Kemer"],["sort_an_buyuklig","sort","Büyük Sahne"],["sort_an_memleket","sort","Memleket"],["sort_an_milli","sort","Milli Forma"],["sort_an_geridonus","sort","Küllerinden"],["sort_an_podcast","sort","Stüdyo"],["sort_an_yildonumu","sort","1. Yıl"],["sort_ilkkan","sort","İlk Kan"],["sort_gece","sort","Gece"],["sort_seri","sort","Seri Ustası"],["sort_alev","sort","Ateş Şortu"],["sort_kaplan","sort","Beyaz Kaplan"],["sort_yildirim","sort","Yıldırım"],["sort_gece2","sort","Gece Yarısı"],["sort_ejder","sort","Ejderha"],["sort_buz","sort","Buz Kralı"],["sort_altin","sort","Altın"],["sort_sokak","sort","Kamuflaj"],["sort_sultan","sort","Sultan"],["sort_parlak","sort","Hologram"],["sort_kar","sort","Kar Beyazı"],["sort_kral","sort","Yeşil Ada"],["sort_dahi","sort","İskelet"],["sort_profesor","sort","Akçaağaç"],["sort_yenilmez","sort","Dağ Kartalı"],["sort_kralice","sort","Kol Kilidi"],["sort_orumcek","sort","Örümcek Ağı"],["sort_imparator","sort","Son İmparator"],["sort_arena_gumus","sort","Arena Gümüş"],["sort_arena_altin","sort","Arena Altın"],["sort_kirmizibeyaz","sort","Kırmızı-Beyaz"],["sort_sezon_kemer","sort","Sezon Kemeri"],["eld_sezon","eldiven","Sezon Yolu"],["eld_arena","eldiven","Arena Savaşçısı"],["eld_arena_elmas","eldiven","Elmas Yumruk"],["cer_arena","cerceve","Arena"],["eld_ayyildiz","eldiven","Ay Yıldız"],["gir_davulzurna","giris","Davul & Zurna"],["cer_anadolu","cerceve","Anadolu"],["sort_pehlivan","sort","Kispet"],["sort_kartal","sort","Kartal"],["sort_gurbetci","sort","Gurbetçi"],["sort_firtina","sort","Fırtına"],["sort_bogaz","sort","Boğaz"],["sort_balkabagi","sort","Balkabağı"],["eld_vitrin_altin","eldiven","Altın Yumruk"],["eld_vitrin_derin","eldiven","Derin Mavi"],["eld_vitrin_zehir","eldiven","Zehir"],["eld_vitrin_kanay","eldiven","Kan Ay"],["eld_an_kemer","eldiven","İlk Kemer"],["eld_an_buyuklig","eldiven","Büyük Sahne"],["eld_an_memleket","eldiven","Memleket"],["eld_an_milli","eldiven","Milli Forma"],["eld_an_geridonus","eldiven","Küllerinden"],["eld_an_podcast","eldiven","Stüdyo"],["eld_an_yildonumu","eldiven","1. Yıl"],["eld_ilkkan","eldiven","İlk Kan"],["eld_siyah","eldiven","Siyah"],["eld_beyaz","eldiven","Beyaz"],["eld_alev","eldiven","Ateş Eldiveni"],["eld_altin","eldiven","Altın"],["eld_neon","eldiven","Neon"],["eld_sultan","eldiven","Bordo"],["eld_mavi","eldiven","Mavi"],["eld_gece","eldiven","Mor Neon"],["eld_ejder","eldiven","Ateş"],["eld_buz","eldiven","Buz"],["eld_avci","eldiven","Şampiyon Avcısı"],["eld_yonca","eldiven","Yonca"],["eld_karacuma","eldiven","Kara Altın"],["eld_kalp","eldiven","Kalp"],["cer_gumus","cerceve","Gümüş"],["cer_hanedan","cerceve","Hanedan"],["cer_intikam","cerceve","İntikam"],["cer_alev","cerceve","Ateş Çerçevesi"],["cer_altin","cerceve","Altın"],["cer_neon","cerceve","Neon"],["cer_sultan","cerceve","Sultan"],["cer_gece","cerceve","Gece Yarısı"],["cer_ejder","cerceve","Ejderha"],["cer_buz","cerceve","Buz Kralı"],["cer_koleksiyoncu","cerceve","Koleksiyoncu"],["cer_alternatif","cerceve","Alternatif Tarih"],["cer_gunes","cerceve","Güneş"],["kem_beyaz","kemer","Beyaz Altın"],["kem_alev","kemer","Ateş Kemeri"],["kem_lig_boks","kemer","Altın Eldiven"],["kem_lig_muaythai","kemer","Sekiz Silah"],["kem_lig_grappling","kemer","Kilit"],["kem_lig_gures","kemer","Er Meydanı"],["kem_altin","kemer","Kraliyet"],["kem_sokak","kemer","Karbon"],["kem_sultan","kemer","Sultan"],["kem_gece","kemer","Gece Yarısı"],["kem_ejder","kemer","Ejderha"],["kem_buz","kemer","Buz Kralı"],["kem_bayram","kemer","Bayram"],["gir_rock","giris","Rock"],["gir_epik","giris","Epik"],["gir_trap","giris","Trap"],["gir_mehter","giris","Mehter"],["ef_duman","efekt","Duman"],["ef_konfeti","efekt","Konfeti"],["ef_simsek","efekt","Şimşek"],["ef_ates","efekt","Ateş"],["ef_kar","efekt","Kar Fırtınası"],["sort_bilet_kum","sort","Kum Fırtınası"],["sort_bilet_kartal","sort","Gece Kartalı"],["sort_bilet_zumrut","sort","Zümrüt"],["eld_bilet_bakir","eldiven","Bakır"],["eld_bilet_kartal","eldiven","Gece Kartalı"],["eld_bilet_zumrut","eldiven","Zümrüt"],["cer_bilet_bakir","cerceve","Bakır"],["cer_bilet_zumrut","cerceve","Zümrüt"],["unv_bilet_mudavim","unvan","Arena Müdavimi"],["unv_bilet_bekci","unvan","Kafes Bekçisi"],["sort_kabus","sort","Kabus"],["eld_kabus","eldiven","Kabus"],["cer_kabus","cerceve","Kabus"],["kfs_kabus","kafes","Kabus Kafesi"],["krt_kabus","kart","Kabus Kartı"],["unv_turnuva","unvan","Turnuva Şampiyonu"],["unv_arena","unvan","Arena Gladyatörü"],["unv_arena_kral","unvan","Arena Kralı"],["unv_sezon","unvan","Sezonluk"],["unv_arena_efsane","unvan","Arena Efsanesi"],["unv_kabus","unvan","Kabusun Efendisi"],["ef_kabus","efekt","Kabus Dumanı"],["sz1_1","eldiven","Gece Yarısı Korkusu Eldiveni"],["sz1_3","cerceve","Gece Yarısı Korkusu Çerçevesi"],["sz1_5","sort","Gece Yarısı Korkusu Şortu"],["sz1_6","giris","Gece Yarısı Korkusu Müziği"],["sz1_7","eldiven","Gece Yarısı Korkusu Bandajı"],["sz1_9","cerceve","Gece Yarısı Korkusu Halesi"],["sz1_10","unvan","Gece Yarısı Korkusu"],["sz1_11","kafes","Gece Yarısı Korkusu Kafesi"],["sz1_12","sort","Gece Yarısı Korkusu Antrenman Şortu"],["sz1_13","efekt","Gece Yarısı Korkusu Girişi"],["sz1_14","kart","Gece Yarısı Korkusu Kartı"],["sz1_16","kemer","Gece Yarısı Korkusu Kemeri"],["sz1_17","kemer","Gece Yarısı Korkusu Kayışı"],["sz1_19","unvan","Gece Yarısı Korkusu Efsanesi"],["sz1_20","sort","Gece Yarısı Korkusu Şampiyonu"],["sz2_1","eldiven","Sonbahar Fırtınası Eldiveni"],["sz2_3","cerceve","Sonbahar Fırtınası Çerçevesi"],["sz2_5","sort","Sonbahar Fırtınası Şortu"],["sz2_6","giris","Sonbahar Fırtınası Müziği"],["sz2_7","eldiven","Sonbahar Fırtınası Bandajı"],["sz2_9","cerceve","Sonbahar Fırtınası Halesi"],["sz2_10","unvan","Sonbahar Fırtınası"],["sz2_11","kafes","Sonbahar Fırtınası Kafesi"],["sz2_12","sort","Sonbahar Fırtınası Antrenman Şortu"],["sz2_13","efekt","Sonbahar Fırtınası Girişi"],["sz2_14","kart","Sonbahar Fırtınası Kartı"],["sz2_16","kemer","Sonbahar Fırtınası Kemeri"],["sz2_17","kemer","Sonbahar Fırtınası Kayışı"],["sz2_19","unvan","Sonbahar Fırtınası Efsanesi"],["sz2_20","sort","Sonbahar Fırtınası Şampiyonu"],["sz3_1","eldiven","Kış Savaşları Eldiveni"],["sz3_3","cerceve","Kış Savaşları Çerçevesi"],["sz3_5","sort","Kış Savaşları Şortu"],["sz3_6","giris","Kış Savaşları Müziği"],["sz3_7","eldiven","Kış Savaşları Bandajı"],["sz3_9","cerceve","Kış Savaşları Halesi"],["sz3_10","unvan","Kış Savaşları"],["sz3_11","kafes","Kış Savaşları Kafesi"],["sz3_12","sort","Kış Savaşları Antrenman Şortu"],["sz3_13","efekt","Kış Savaşları Girişi"],["sz3_14","kart","Kış Savaşları Kartı"],["sz3_16","kemer","Kış Savaşları Kemeri"],["sz3_17","kemer","Kış Savaşları Kayışı"],["sz3_19","unvan","Kış Savaşları Efsanesi"],["sz3_20","sort","Kış Savaşları Şampiyonu"],["sz4_1","eldiven","Yeni Yıl Eldiveni"],["sz4_3","cerceve","Yeni Yıl Çerçevesi"],["sz4_5","sort","Yeni Yıl Şortu"],["sz4_6","giris","Yeni Yıl Müziği"],["sz4_7","eldiven","Yeni Yıl Bandajı"],["sz4_9","cerceve","Yeni Yıl Halesi"],["sz4_10","unvan","Yeni Yıl"],["sz4_11","kafes","Yeni Yıl Kafesi"],["sz4_12","sort","Yeni Yıl Antrenman Şortu"],["sz4_13","efekt","Yeni Yıl Girişi"],["sz4_14","kart","Yeni Yıl Kartı"],["sz4_16","kemer","Yeni Yıl Kemeri"],["sz4_17","kemer","Yeni Yıl Kayışı"],["sz4_19","unvan","Yeni Yıl Efsanesi"],["sz4_20","sort","Yeni Yıl Şampiyonu"]];
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = (n) => Number(n || 0).toLocaleString('tr-TR');
+const LEAGUES = [['Bronz', 0, '#c07a45'], ['Gümüş', 1100, '#c9ced6'], ['Altın', 1300, '#f2c14e'], ['Elmas', 1500, '#5ad1e8'], ['Efsane', 1700, '#e63946']];
+const leagueOf = (p) => [...LEAGUES].reverse().find((l) => p >= l[1]) || LEAGUES[0];
+const regionName = (() => { try { const d = new Intl.DisplayNames(['tr'], { type: 'region' }); return (c) => { try { return d.of(c) || c; } catch { return c; } }; } catch { return (c) => c; } })();
+const flag = (c) => (c && /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map((x) => 127397 + x.charCodeAt(0))) : '🏳️');
+function isoWeek(t = Date.now()) {
+  const d = new Date(t);
+  const day = (d.getUTCDay() + 6) % 7;
+  const th = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day + 3));
+  const y = th.getUTCFullYear();
+  const w = 1 + Math.floor((th.getTime() - Date.UTC(y, 0, 1)) / 604800000);
+  return `${y}-W${String(w).padStart(2, '0')}`;
+}
+const ago = (ms) => {
+  if (!ms) return '–';
+  const s = (Date.now() - ms) / 1000;
+  if (s < 60) return 'az önce';
+  if (s < 3600) return `${Math.floor(s / 60)} dk önce`;
+  if (s < 86400) return `${Math.floor(s / 3600)} saat önce`;
+  return `${Math.floor(s / 86400)} gün önce`;
+};
+const tsMs = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : 0);
+const name = (d) => [d.ad, d.lakap ? `“${d.lakap}”` : '', d.soyad].filter(Boolean).join(' ') || 'İsimsiz';
+
+const players = collection(db, 'arena_players');
+let active = [];
+let teams = new Map();
+
+// ---- Görünümler (#genel, #ulkeler …) ----
+function route() {
+  const v = (location.hash || '#genel').slice(1);
+  const ok = ['genel', 'ulkeler', 'ligler', 'oyuncular', 'hediye'].includes(v) ? v : 'genel';
+  document.querySelectorAll('.view').forEach((s) => s.classList.toggle('on', s.id === `v-${ok}`));
+  document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === ok));
+  if (ok === 'hediye') loadGifts();
+}
+addEventListener('hashchange', route);
+
+// ---- Giriş ----
+$('signin').addEventListener('click', async () => {
+  $('loginMsg').textContent = '';
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $('loginMsg').textContent = 'Giriş yapılamadı: ' + (e.code || e.message); }
+});
+$('logout').addEventListener('click', () => signOut(auth));
+$('refresh').addEventListener('click', () => loadAll());
+
+onAuthStateChanged(auth, (u) => {
+  const ok = !!u && u.emailVerified && ADMINS.includes(u.email);
+  $('login').hidden = ok;
+  $('app').hidden = !ok;
+  $('nav').hidden = !ok;
+  $('refresh').hidden = !ok;
+  $('logout').hidden = !u;
+  $('who').textContent = u ? u.email : '';
+  if (u && !ok) $('loginMsg').textContent = 'Bu hesabın panele yetkisi yok. Yetkili bir Google hesabıyla giriş yap.';
+  if (ok) { route(); loadAll(); }
+});
+
+// ---- Veriler ----
+const count = async (...c) => (await getCountFromServer(query(players, ...c))).data().count;
+const since = (ms) => where('upd', '>=', Timestamp.fromMillis(Date.now() - ms));
+
+async function loadCounts() {
+  const wk = isoWeek();
+  const [a, b, c, d, w, all] = await Promise.all([
+    count(since(15 * 60e3)), count(since(3600e3)), count(since(86400e3)), count(since(7 * 86400e3)),
+    count(where('hafta', '==', wk)), getCountFromServer(players).then((r) => r.data().count),
+  ]);
+  $('k15').textContent = fmt(a); $('k60').textContent = fmt(b); $('k24').textContent = fmt(c);
+  $('k7').textContent = fmt(d); $('kWeek').textContent = fmt(w); $('kAll').textContent = fmt(all);
+}
+
+async function loadActive() {
+  const snap = await getDocs(query(players, since(7 * 86400e3), orderBy('upd', 'desc'), limit(1500)));
+  active = snap.docs.map((x) => ({ uid: x.id, ...x.data(), _upd: tsMs(x.data().upd) }));
+}
+
+async function loadTeams() {
+  try {
+    const s = await getDocs(query(collection(db, 'arena_takim'), limit(500)));
+    teams = new Map(s.docs.map((x) => [x.id, x.data().ad]));
+  } catch { teams = new Map(); }
+}
+
+async function loadOther() {
+  const safe = async (f) => { try { return fmt(await f()); } catch { return '–'; } };
+  const c = (col) => getCountFromServer(collection(db, col)).then((r) => r.data().count);
+  const rows = [
+    ['NakavTok klipleri', await safe(() => c('klip'))],
+    ['Onur Listesi kariyerleri', await safe(() => c('onur'))],
+    ['Davet kodu açan oyuncu', await safe(() => c('davet'))],
+    ['Davet koduyla gelen', await safe(() => c('davet_kullan'))],
+    ['Takımlar', fmt(teams.size)],
+    ['Bu hafta', isoWeek()],
+  ];
+  $('other').innerHTML = rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${esc(v)}</td></tr>`).join('');
+}
+
+function bars(el, rows, max) {
+  el.innerHTML = rows.map(([label, n, color]) => `<div class="bar"><span>${label}</span><div class="t"><div class="f" style="width:${max ? Math.max(2, (n / max) * 100) : 0}%;background:${color || 'var(--gold)'}"></div></div><span class="n">${fmt(n)}</span></div>`).join('') || '<p class="dim">Veri yok.</p>';
+}
+
+function render() {
+  const now = Date.now();
+  const wk = isoWeek();
+  // Ülkeler
+  const cm = new Map();
+  for (const p of active) {
+    const k = p.ulke || '??';
+    const r = cm.get(k) || { k, n: 0, live: 0, g: 0, m: 0, hp: 0, ko: 0 };
+    r.n++; r.g += p.g || 0; r.m += p.m || 0;
+    if (now - p._upd < 15 * 60e3) r.live++;
+    if (p.hafta === wk) { r.hp += p.hp || 0; r.ko += p.ko || 0; }
+    cm.set(k, r);
+  }
+  const cs = [...cm.values()].sort((a, b) => b.n - a.n);
+  const cname = (k) => (k === '??' ? 'Bilinmiyor' : `${flag(k)} ${esc(regionName(k))}`);
+  bars($('countryBars'), cs.slice(0, 12).map((r) => [cname(r.k), r.n]), cs[0]?.n);
+  $('countryTable').innerHTML = cs.map((r) => {
+    const t = r.g + r.m;
+    return `<tr><td data-l="Ülke">${cname(r.k)}</td><td class="n" data-l="Oyuncu">${fmt(r.n)}</td><td class="n" data-l="Şu an">${fmt(r.live)}</td><td class="n" data-l="Toplam maç">${fmt(t)}</td><td class="n" data-l="Galibiyet %">${t ? Math.round((r.g / t) * 100) + '%' : '–'}</td><td class="n" data-l="Hafta puanı">${fmt(r.hp)}</td><td class="n" data-l="Hafta KO">${fmt(r.ko)}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="dim">Son 7 günde aktif oyuncu yok.</td></tr>';
+  // Ülke seçimi (hediye)
+  const sel = $('gUlke');
+  const cur = sel.value;
+  sel.innerHTML = cs.filter((r) => r.k !== '??').map((r) => `<option value="${esc(r.k)}">${cname(r.k)} (${fmt(r.n)})</option>`).join('');
+  if (cur) sel.value = cur;
+  // Ligler
+  const lm = LEAGUES.map((l) => ({ l, n: 0, sum: 0, mac: 0 }));
+  for (const p of active) { const i = LEAGUES.indexOf(leagueOf(p.puan || 0)); lm[i].n++; lm[i].sum += p.puan || 0; lm[i].mac += (p.g || 0) + (p.m || 0); }
+  bars($('leagueBars'), lm.map((r) => [esc(r.l[0]), r.n, r.l[2]]), Math.max(...lm.map((r) => r.n)));
+  $('leagueTable').innerHTML = lm.map((r) => `<tr><td><span class="tag" style="background:${r.l[2]};color:#111">${esc(r.l[0])}</span></td><td class="n">${fmt(r.n)}</td><td class="n">${r.n ? fmt(Math.round(r.sum / r.n)) : '–'}</td><td class="n">${fmt(r.mac)}</td></tr>`).join('');
+  // Takımlar
+  const tm = new Map();
+  for (const p of active) if (p.tk) { const r = tm.get(p.tk) || { n: 0, hp: 0 }; r.n++; if (p.hafta === wk) r.hp += p.hp || 0; tm.set(p.tk, r); }
+  $('teamTable').innerHTML = [...tm.entries()].sort((a, b) => b[1].hp - a[1].hp || b[1].n - a[1].n).slice(0, 50).map(([k, r]) => `<tr><td>${esc(teams.get(k) || '—')}</td><td>${esc(k)}</td><td class="n">${fmt(r.n)}</td><td class="n">${fmt(r.hp)}</td></tr>`).join('') || '<tr><td colspan="4" class="dim">Aktif takım yok.</td></tr>';
+  // Sıralamalar
+  const wkList = active.filter((p) => p.hafta === wk).sort((a, b) => (b.hp || 0) - (a.hp || 0));
+  const row = (p, i, full) => `<tr><td>${i + 1}</td><td>${esc(name(p))}</td><td>${flag(p.ulke)}</td>${full ? `<td class="n">${fmt(p.puan)}</td>` : ''}<td class="n">${fmt(p.hp)}</td>${full ? `<td class="n">${fmt(p.ko)}</td>` : `<td class="n">${fmt(p.g)}-${fmt(p.m)}</td>`}</tr>`;
+  $('top10').innerHTML = wkList.slice(0, 10).map((p, i) => row(p, i, false)).join('') || '<tr><td colspan="5" class="dim">Bu hafta henüz maç yok.</td></tr>';
+  $('top20').innerHTML = wkList.slice(0, 20).map((p, i) => row(p, i, true)).join('') || '<tr><td colspan="6" class="dim">Bu hafta henüz maç yok.</td></tr>';
+  // Son aktif oyuncular
+  $('recent').innerHTML = active.slice(0, 60).map((p) => playerRow(p)).join('') || '<tr><td colspan="7" class="dim">Son 7 günde aktif oyuncu yok.</td></tr>';
+}
+
+const playerRow = (p) => { const l = leagueOf(p.puan || 0); return `<tr><td>${esc(name(p))}</td><td>${flag(p.ulke)} ${esc(p.ulke || '')}</td><td><span class="tag" style="background:${l[2]};color:#111">${esc(l[0])}</span></td><td class="n">${fmt(p.puan)}</td><td class="n">${fmt(p.g)}-${fmt(p.m)}</td><td>${esc(ago(p._upd))}</td><td><button class="ghost" data-gift="${esc(p.uid)}">Hediye</button></td></tr>`; };
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-gift]');
+  if (!b) return;
+  $('gTo').value = 'uid';
+  $('gUid').value = b.dataset.gift;
+  syncTo();
+  location.hash = 'hediye';
+});
+
+async function loadAll() {
+  $('stamp').textContent = 'Yükleniyor…';
+  try {
+    await Promise.all([loadCounts(), loadActive(), loadTeams()]);
+    render();
+    await loadOther();
+    $('stamp').textContent = `Güncellendi: ${new Date().toLocaleTimeString('tr-TR')} · son 7 günde ${fmt(active.length)} aktif oyuncu yüklendi`;
+  } catch (e) {
+    $('stamp').textContent = 'Veri alınamadı: ' + (e.code || e.message);
+  }
+}
+// Üst sayılar her dakika yenilenir (okuma maliyeti düşük)
+setInterval(() => { if (!$('app').hidden && document.visibilityState === 'visible') loadCounts().catch(() => {}); }, 60e3);
+
+// ---- Oyuncu bul ----
+$('find').addEventListener('click', findPlayer);
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') findPlayer(); });
+async function findPlayer() {
+  const raw = $('q').value.trim();
+  const out = $('found');
+  if (!raw) return;
+  out.innerHTML = '<p class="dim">Aranıyor…</p>';
+  let list = [];
+  const kod = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (kod.length === 6) {
+    try {
+      const d = await getDoc(doc(db, 'davet', kod));
+      const uid = d.exists() ? d.data().uid : '';
+      if (uid) { const p = await getDoc(doc(db, 'arena_players', uid)); if (p.exists()) list = [{ uid, ...p.data(), _upd: tsMs(p.data().upd) }]; }
+    } catch {}
+  }
+  if (!list.length && raw.length >= 20) {
+    try { const p = await getDoc(doc(db, 'arena_players', raw)); if (p.exists()) list = [{ uid: raw, ...p.data(), _upd: tsMs(p.data().upd) }]; } catch {}
+  }
+  if (!list.length) {
+    const q = raw.toLocaleLowerCase('tr-TR');
+    list = active.filter((p) => name(p).toLocaleLowerCase('tr-TR').includes(q)).slice(0, 20);
+  }
+  out.innerHTML = list.length
+    ? `<div class="scroll"><table><tbody>${list.map((p) => playerRow(p) + `<tr><td colspan="7" class="dim">uid: ${esc(p.uid)} · siklet: ${esc(p.siklet || '–')} · takım: ${esc(p.tk ? (teams.get(p.tk) || p.tk) : '–')} · en iyi lig: ${esc(LEAGUES[p.el || 0]?.[0] || '–')}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="dim">Bulunamadı. İsim aramasında yalnızca son 7 günde aktif oyuncular aranır.</p>';
+}
+
+// ---- Hediye ----
+const kozSel = $('gKoz');
+const SLOT = { sort: 'Şort', eldiven: 'Eldiven', cerceve: 'Çerçeve', kemer: 'Kemer', giris: 'Giriş müziği', efekt: 'Giriş efekti', unvan: 'Unvan', kafes: 'Kafes', kart: 'Kart' };
+kozSel.innerHTML += COS.map(([id, slot, ad]) => `<option value="${esc(id)}">${esc(SLOT[slot] || slot)} · ${esc(ad)}</option>`).join('');
+const kozName = (id) => { const x = COS.find((c) => c[0] === id); return x ? `${SLOT[x[1]] || x[1]} · ${x[2]}` : id; };
+function syncTo() {
+  $('gUlkeL').hidden = $('gTo').value !== 'ulke';
+  $('gUidL').hidden = $('gTo').value !== 'uid';
+}
+$('gTo').addEventListener('change', syncTo);
+$('giftForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = $('gMsg');
+  const mode = $('gTo').value;
+  const to = mode === '*' ? '*' : mode === 'ulke' ? `ulke:${$('gUlke').value}` : $('gUid').value.trim();
+  const bilet = Math.max(0, Math.min(500, Math.round(Number($('gBilet').value) || 0)));
+  const koz = kozSel.value;
+  const gun = Math.max(1, Math.min(60, Math.round(Number($('gGun').value) || 7)));
+  if (!to || to === 'ulke:') return (msg.textContent = 'Hedef seç.');
+  if (!bilet && !koz) return (msg.textContent = 'Bilet ya da kozmetik seç.');
+  const kime = to === '*' ? 'herkese' : to.startsWith('ulke:') ? `${regionName(to.slice(5))} oyuncularına` : 'bu oyuncuya';
+  if (!window.__onay) {
+    window.__onay = true;
+    $('gSend').textContent = `Onayla: ${kime} gönder`;
+    msg.textContent = `${kime} ${bilet ? bilet + ' bilet' : ''}${bilet && koz ? ' + ' : ''}${koz ? kozName(koz) : ''} gidecek. Göndermek için tekrar bas.`;
+    return;
+  }
+  window.__onay = false;
+  $('gSend').textContent = 'Gönder';
+  $('gSend').disabled = true;
+  try {
+    const data = { to, bilet, mesaj: $('gMesaj').value.trim().slice(0, 140), t: serverTimestamp(), son: Timestamp.fromMillis(Date.now() + gun * 86400e3), by: auth.currentUser.email };
+    if (koz) data.koz = koz;
+    await addDoc(collection(db, 'hediye'), data);
+    msg.textContent = 'Gönderildi ✓';
+    $('gMesaj').value = '';
+    loadGifts();
+  } catch (err) {
+    msg.textContent = err.code === 'permission-denied' ? 'Yetki yok: Firestore kurallarının yeni hali henüz yayınlanmamış olabilir.' : 'Gönderilemedi: ' + (err.code || err.message);
+  } finally {
+    $('gSend').disabled = false;
+  }
+});
+['gTo', 'gUlke', 'gUid', 'gBilet', 'gKoz', 'gGun'].forEach((id) => $(id).addEventListener('input', () => { window.__onay = false; $('gSend').textContent = 'Gönder'; }));
+
+async function loadGifts() {
+  const tb = $('gifts');
+  try {
+    const s = await getDocs(query(collection(db, 'hediye'), orderBy('t', 'desc'), limit(30)));
+    const rows = await Promise.all(s.docs.map(async (d) => {
+      const g = d.data();
+      let n = '–';
+      try { n = fmt((await getCountFromServer(query(collection(db, 'hediye_al'), where('h', '==', d.id)))).data().count); } catch {}
+      const kime = g.to === '*' ? 'Herkes' : g.to.startsWith('ulke:') ? `${flag(g.to.slice(5))} ${regionName(g.to.slice(5))}` : `Oyuncu ${g.to.slice(0, 6)}…`;
+      const hed = [g.bilet ? `${g.bilet} bilet` : '', g.koz ? kozName(g.koz) : ''].filter(Boolean).join(' + ');
+      const son = tsMs(g.son);
+      return `<tr><td>${esc(kime)}</td><td>${esc(hed)}${g.mesaj ? `<div class="dim">“${esc(g.mesaj)}”</div>` : ''}</td><td class="n">${n}</td><td>${son ? esc(new Date(son).toLocaleDateString('tr-TR')) + (son < Date.now() ? ' (bitti)' : '') : '–'}</td><td><button class="ghost" data-del="${esc(d.id)}">Sil</button></td></tr>`;
+    }));
+    tb.innerHTML = rows.join('') || '<tr><td colspan="5" class="dim">Henüz hediye gönderilmedi.</td></tr>';
+  } catch (e) {
+    tb.innerHTML = `<tr><td colspan="5" class="dim">Liste alınamadı (${esc(e.code || e.message)}).</td></tr>`;
+  }
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-del]');
+  if (!b) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin?'; return; }
+  try { await deleteDoc(doc(db, 'hediye', b.dataset.del)); loadGifts(); } catch (err) { b.textContent = 'Silinemedi'; }
+});
+</script>
+</body>
+</html>

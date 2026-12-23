@@ -72,6 +72,13 @@ export function spendTicket(): boolean {
   if (s.bakiye > 0) return commit({ ...s, bakiye: s.bakiye - 1 }), true;
   return false;
 }
+/** Bilet Mağazası: yalnızca bakiyeden (satın alınan, kazanılan, hediye) harcar; günlük ücretsiz biletler maç içindir. */
+export function spendBalance(n: number): boolean {
+  const s = fresh();
+  if (n <= 0 || s.bakiye < n) return false;
+  commit({ ...s, bakiye: s.bakiye - n });
+  return true;
+}
 /** Maç sunucuya kaydedilemeden düştüyse bilet geri verilir (satın alınana eklenmez, günlüğe döner). */
 export function refundTicket() {
   const s = fresh();
