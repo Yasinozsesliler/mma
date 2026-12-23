@@ -923,10 +923,27 @@ export async function playerByCode(raw: string): Promise<ArenaPlayer | 'yok' | '
   }
 }
 
-/** Bu haftanın aktif oyuncuları (lig tabloları için, en çok 500). */
-async function weekPlayers(): Promise<ArenaPlayer[]> {
-  const docs = await query(PLAYERS, [['hafta', 'EQUAL', isoWeek()]], ['hp', 'DESCENDING'], 500);
-  return docs.map((d) => toPlayer(d.id, d.data)).filter((x): x is ArenaPlayer => !!x);
+// Büyük tablo sorguları (yüzlerce belge okur): oturum içinde önbellek + aynı anda tek istek.
+// Arena her açıldığında yeniden okumak Firestore okumalarının çoğunu oluşturuyordu.
+const memo = new Map<string, { t: number; v: Promise<unknown> }>();
+function cached<T>(key: string, ttl: number, fn: () => Promise<T>): Promise<T> {
+  const m = memo.get(key);
+  if (m && Date.now() - m.t < ttl) return m.v as Promise<T>;
+  const v = fn().catch((e) => {
+    memo.delete(key);
+    throw e;
+  });
+  memo.set(key, { t: Date.now(), v });
+  return v;
+}
+
+/** Bu haftanın aktif oyuncuları (lig tabloları için, en çok 500; 10 dk önbellek). */
+function weekPlayers(): Promise<ArenaPlayer[]> {
+  const w = isoWeek();
+  return cached(`hafta:${w}`, 600_000, async () => {
+    const docs = await query(PLAYERS, [['hafta', 'EQUAL', w]], ['hp', 'DESCENDING'], 500);
+    return docs.map((d) => toPlayer(d.id, d.data)).filter((x): x is ArenaPlayer => !!x);
+  });
 }
 
 export type GroupRow = { id: string; ad: string; hp: number; n: number };
@@ -978,8 +995,12 @@ export async function countryBoard(force = false): Promise<CountryBoard | null> 
 /** Bu sezonun sıralaması (sezon puanına göre; 4 hafta). */
 export async function seasonTop(n = 50): Promise<ArenaPlayer[]> {
   try {
-    const docs = await query(PLAYERS, [['sz', 'EQUAL', seasonId()]], undefined, 500);
-    return docs.map((d) => toPlayer(d.id, d.data)).filter((x): x is ArenaPlayer => !!x && (x.szp ?? 0) > 0).sort((a, b) => (b.szp ?? 0) - (a.szp ?? 0)).slice(0, n);
+    const sz = seasonId();
+    const all = await cached(`sezon:${sz}`, 600_000, async () => {
+      const docs = await query(PLAYERS, [['sz', 'EQUAL', sz]], undefined, 500);
+      return docs.map((d) => toPlayer(d.id, d.data)).filter((x): x is ArenaPlayer => !!x && (x.szp ?? 0) > 0).sort((a, b) => (b.szp ?? 0) - (a.szp ?? 0));
+    });
+    return all.slice(0, n);
   } catch {
     return [];
   }
@@ -988,7 +1009,24 @@ export async function seasonTop(n = 50): Promise<ArenaPlayer[]> {
 export async function lastSeasonTop(n = 3): Promise<{ p: ArenaPlayer; puan: number }[]> {
   const sz = prevSeasonId();
   if (sz === seasonId()) return [];
+  // Biten sezonun sonucu değişmez: cihazda saklanır, sezon başına bir kez okunur (her Arena girişinde 600 okuma yerine)
+  const key = `yol_gecen_sezon_${sz}`;
   try {
+    const saved = JSON.parse(getPref(key) || 'null') as { p: ArenaPlayer; puan: number }[] | null;
+    if (Array.isArray(saved) && saved.length >= Math.min(n, 3)) return saved.slice(0, n);
+  } catch {
+    // bozuk kayıt: yeniden okunur
+  }
+  try {
+    const top = await cached(`gecen:${sz}`, 3_600_000, () => fetchLastSeason(sz));
+    if (top.length) setPref(key, JSON.stringify(top.slice(0, 3)));
+    return top.slice(0, n);
+  } catch {
+    return [];
+  }
+}
+async function fetchLastSeason(sz: string): Promise<{ p: ArenaPlayer; puan: number }[]> {
+  {
     const [a, b] = await Promise.all([query(PLAYERS, [['sz', 'EQUAL', sz]], undefined, 300), query(PLAYERS, [['szo', 'EQUAL', sz]], undefined, 300)]);
     const m = new Map<string, { p: ArenaPlayer; puan: number }>();
     for (const d of a) {
@@ -999,9 +1037,7 @@ export async function lastSeasonTop(n = 3): Promise<{ p: ArenaPlayer; puan: numb
       const p = toPlayer(d.id, d.data);
       if (p && (p.szop ?? 0) > 0) m.set(p.uid, { p, puan: p.szop ?? 0 });
     }
-    return [...m.values()].sort((x, y) => y.puan - x.puan).slice(0, n);
-  } catch {
-    return [];
+    return [...m.values()].sort((x, y) => y.puan - x.puan).slice(0, 10);
   }
 }
 
