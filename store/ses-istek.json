@@ -1,11 +1,9 @@
 {"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.5,"use_speaker_boost":true},"replikler":[
-  {"ad":"gd1","metin":"Bu dövüşçü gerçek değil."},
-  {"ad":"gd2","metin":"Bir yıl önce sayfası bomboştu. Sıfır maç, sıfır galibiyet."},
-  {"ad":"gd3","metin":"Sonra iki kemer geldi."},
-  {"ad":"gd4","metin":"Ve bu gece..."},
-  {"ad":"gd5","metin":"Otuz dördüncü galibiyet!"},
-  {"ad":"gd6","metin":"Senin dövüşçünün sayfası hâlâ boş mu?"},
-  {"ad":"gd7","metin":"YOL. App Store ve Google Play'de ücretsiz."}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.42,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
+  {"ad":"kz1","metin":"Tepegöz karşımda..."},
+  {"ad":"kz2","metin":"Ve... indi!"},
+  {"ad":"kz3","metin":"Destan yüzük düştü!"},
+  {"ad":"kz4","metin":"Hemen kuşandım. Şimdi sıra kılıçta."},
+  {"ad":"kz7","metin":"Khanborn. App Store'da, ücretsiz!"}
  ]}
 ]}
