@@ -358,19 +358,34 @@ function canvasTex(w, h, draw, rep) {
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
   return t;
 }
+// ---------- Organizasyon temalari: kafes rengi, zemin ve logo organizasyona gore degisir ----------
+const ORG_THEME = {
+  amator: {pad: 0xf1f1ee, top: 0xe4e6ea, fence: 0xc4c8d0, post: 0x9aa0aa, mat: ['#2f3a4c', '#1a212d'], acc: '#3a86ff', apron: 0x1a2230},
+  cfc: {pad: 0x2c2f38, top: 0xd6d7dc, fence: 0xa0a6b0, post: 0x15161a, mat: ['#2a2d35', '#15171c'], acc: '#ff8c42', apron: 0x101216},
+  tkl: {pad: 0xc1121f, top: 0xf4f4f4, fence: 0xd0d3d8, post: 0xf4f4f4, mat: ['#3d1519', '#1d0a0c'], acc: '#ffffff', apron: 0x2a0b0e},
+  oktagon: {pad: 0x1d3557, top: 0xc9d3df, fence: 0xc0c7d1, post: 0x8d99ae, mat: ['#1e2c40', '#10161f'], acc: '#a8dadc', apron: 0x0f1724},
+  pfl: {pad: 0x111827, top: 0x2563eb, fence: 0x8a93a3, post: 0x111827, mat: ['#18213a', '#0b1020'], acc: '#60a5fa', apron: 0x0b1020},
+  one: {pad: 0x7a0c12, top: 0xd4a84a, fence: 0xb9a57a, post: 0x2a1a0c, mat: ['#3a1a14', '#1a0c08'], acc: '#f2c14e', apron: 0x1f0d08},
+  mvp: {pad: 0x2b0a3d, top: 0xc77dff, fence: 0x9d8ab8, post: 0x1a0b26, mat: ['#26103a', '#120820'], acc: '#c77dff', apron: 0x140a1f},
+  dwcs: {pad: 0x2b2b2b, top: 0x3a3a3a, fence: 0x8f8f8f, post: 0x1b1b1b, mat: ['#2b2b2e', '#141416'], acc: '#f2c14e', apron: 0x111113},
+  ufc: {pad: 0x0d0d0f, top: 0x1c1c20, fence: 0x55575e, post: 0x0d0d0f, mat: ['#222226', '#0c0c0f'], acc: '#d4a84a', apron: 0x0a0a0c},
+};
+const ORG_ID = (window.CFG && window.CFG.orgId) || new URLSearchParams(location.search).get('org') || 'ufc';
+const TH = ORG_THEME[ORG_ID] || ORG_THEME.ufc;
 const matTex = canvasTex(1024, 1024, (g, w) => {
   const gr = g.createRadialGradient(w/2, w/2, 60, w/2, w/2, w/2);
-  gr.addColorStop(0, '#2a2d35'); gr.addColorStop(1, '#15171c');
+  gr.addColorStop(0, TH.mat[0]); gr.addColorStop(1, TH.mat[1]);
   g.fillStyle = gr; g.fillRect(0, 0, w, w);
   g.translate(w/2, w/2);
   const oct = (r) => { g.beginPath(); for (let k = 0; k <= 8; k++) { const a = k*Math.PI/4 + Math.PI/8; g.lineTo(Math.sin(a)*r, Math.cos(a)*r); } };
-  g.lineWidth = 14; g.strokeStyle = '#e63946'; oct(486); g.stroke();
+  g.lineWidth = 14; g.strokeStyle = TH.acc; oct(486); g.stroke();
   g.lineWidth = 3; g.strokeStyle = '#ffffff22'; oct(330); g.stroke();
-  g.beginPath(); g.arc(0, 0, 150, 0, 7); g.stroke(); g.lineWidth = 8; g.strokeStyle = '#e6394699'; g.beginPath(); g.arc(0, 0, 175, 0, 7); g.stroke();
+  g.beginPath(); g.arc(0, 0, 150, 0, 7); g.stroke(); g.lineWidth = 8; g.strokeStyle = TH.acc + '99'; g.beginPath(); g.arc(0, 0, 175, 0, 7); g.stroke();
   g.fillStyle = '#ffffff1c'; g.font = '700 190px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('YOL', 0, 8);
-  g.font = '700 34px Inter, sans-serif'; g.fillStyle = '#ffffff22';
-  g.fillText('UCC · KIŞ SAVAŞLARI', 0, 250); g.rotate(Math.PI); g.fillText('UCC · KIŞ SAVAŞLARI', 0, 250);
+  const org = ((window.CFG && window.CFG.org) || 'UCC · KIŞ SAVAŞLARI').slice(0, 34);
+  g.font = '700 34px Inter, sans-serif'; g.fillStyle = TH.acc + '55';
+  g.fillText(org, 0, 250); g.rotate(Math.PI); g.fillText(org, 0, 250);
 });
 const fenceTex = canvasTex(128, 128, (g, w) => {
   g.clearRect(0, 0, w, w); g.strokeStyle = '#9aa0aa'; g.lineWidth = 3;
@@ -396,14 +411,14 @@ const RAD = 4.2;
 const flat = (o) => { o.userData = NO_LINE; return o; };
 const floor = new THREE.Mesh(new THREE.CylinderGeometry(RAD, RAD, 0.12, 8, 1, false, Math.PI/8), flat(new THREE.MeshStandardMaterial({map: matTex, roughness: 0.85})));
 floor.position.y = -0.06; floor.receiveShadow = true; scene.add(floor);
-const apron = new THREE.Mesh(new THREE.CylinderGeometry(RAD + 0.6, RAD + 0.9, 0.9, 8, 1, false, Math.PI/8), flat(new THREE.MeshStandardMaterial({color: 0x101216, roughness: 0.6, metalness: 0.2})));
+const apron = new THREE.Mesh(new THREE.CylinderGeometry(RAD + 0.6, RAD + 0.9, 0.9, 8, 1, false, Math.PI/8), flat(new THREE.MeshStandardMaterial({color: TH.apron, roughness: 0.6, metalness: 0.2})));
 apron.position.y = -0.57; scene.add(apron);
-const postMat = flat(new THREE.MeshStandardMaterial({color: 0x15161a, roughness: 0.4, metalness: 0.5}));
-const padMat = flat(new THREE.MeshStandardMaterial({color: 0x2c2f38, roughness: 0.55}));
+const postMat = flat(new THREE.MeshStandardMaterial({color: TH.post, roughness: 0.4, metalness: 0.5}));
+const padMat = flat(new THREE.MeshStandardMaterial({color: TH.pad, roughness: 0.55}));
 const padRed = flat(new THREE.MeshStandardMaterial({color: 0xe63946, roughness: 0.5}));
 const padBlue = flat(new THREE.MeshStandardMaterial({color: 0x3a86ff, roughness: 0.5}));
-const topPad = flat(new THREE.MeshStandardMaterial({color: 0xd6d7dc, roughness: 0.6}));
-const fenceMat = flat(new THREE.MeshStandardMaterial({map: fenceTex, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, metalness: 0.6, roughness: 0.4}));
+const topPad = flat(new THREE.MeshStandardMaterial({color: TH.top, roughness: 0.6}));
+const fenceMat = flat(new THREE.MeshStandardMaterial({map: fenceTex, color: new THREE.Color(TH.fence).multiplyScalar(1.6), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, metalness: 0.6, roughness: 0.4}));
 const railMat = flat(new THREE.MeshStandardMaterial({color: 0x202228, roughness: 0.35, metalness: 0.6}));
 const corner = (k) => { const a = k*Math.PI/4 + Math.PI/8; return new THREE.Vector3(Math.sin(a)*RAD, 0, Math.cos(a)*RAD); };
 const FH = 1.85;
@@ -448,6 +463,30 @@ const ringG = new THREE.Group(); ringG.visible = false; scene.add(ringG);
 // ---------- Tribün ve seyirci ----------
 const STAND_IN = 6.3, STAND_OUT = 12.5, STAND_H = 4.4;
 const standY = (r) => -0.45 + (r - STAND_IN)/(STAND_OUT - STAND_IN)*STAND_H;
+
+// ---------- Kafes kenari: zemin, koseler (tabure + kova), yayin kameralari, yorumcu masasi (Meshy modelleri) ----------
+{
+  const ground = new THREE.Mesh(new THREE.RingGeometry(RAD + 0.5, STAND_IN + 0.2, 64), flat(new THREE.MeshStandardMaterial({color: 0x0c0d10, roughness: 0.9})));
+  ground.rotation.x = -Math.PI/2; ground.position.y = -0.449; ground.receiveShadow = true; scene.add(ground);
+  const GY = -0.45;
+  const place = (o, r, a, face) => { o.position.set(Math.sin(a)*r, GY, Math.cos(a)*r); o.rotation.y = a + Math.PI + (face || 0); };
+  import('./props_glb.js').then(async (m) => {
+    const ld = (k) => { const bin = atob(m.default[k]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(u8.buffer, '').then((g) => { g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = Q.sh > 0; o.userData = NO_LINE; } }); return g.scene; }); };
+    const [stool, kit, desk, cam] = await Promise.all(['tabure', 'kova', 'masa', 'kamera'].map(ld));
+    const propsG = new THREE.Group(); propsG.name = 'props'; scene.add(propsG);
+    // kirmizi kose (k=6) ve mavi kose (k=1) disinda tabure + kova
+    for (const k of [6, 1]) {
+      const a = k*Math.PI/4 + Math.PI/8;
+      const s1 = stool.clone(); place(s1, RAD + 0.85, a); propsG.add(s1);
+      const k1 = kit.clone(); place(k1, RAD + 0.95, a + 0.12, 0.6); propsG.add(k1);
+    }
+    // yorumcu masasi: kirmizi/mavi koselerin arasindaki kenarda, kafese bakar
+    const d1 = desk.clone(); d1.scale.setScalar(1.15); place(d1, RAD + 1.35, Math.PI*0.5); propsG.add(d1);
+    // yayin kameralari
+    for (const a of [Math.PI*0.08, Math.PI*1.08, Math.PI*1.55]) { const c1 = cam.clone(); place(c1, RAD + 1.0, a, Math.PI); propsG.add(c1); }
+    window.__props = propsG;
+  }).catch((e) => console.warn('props', e));
+}
 const stands = new THREE.Mesh(new THREE.CylinderGeometry(STAND_OUT, STAND_IN, STAND_H, 64, 1, true), flat(new THREE.MeshLambertMaterial({color: 0x15161c, side: THREE.DoubleSide})));
 stands.position.y = -0.45 + STAND_H/2; scene.add(stands);
 for (let i = 0; i < 9; i++) {

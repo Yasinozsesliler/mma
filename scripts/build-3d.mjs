@@ -8,7 +8,7 @@ const src = readFileSync('web3d/index.html', 'utf8');
 const m = src.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!m) throw new Error('modül betiği bulunamadı');
 mkdirSync('.tmp3d', { recursive: true });
-writeFileSync('.tmp3d/entry.js', m[1].replace(/'\.\/(fighter_glb|gclips_glb|art\/cards|i18n3d)\.js'/g, "'../web3d/$1.js'"));
+writeFileSync('.tmp3d/entry.js', m[1].replace(/'\.\/(fighter_glb|gclips_glb|props_glb|art\/cards|i18n3d)\.js'/g, "'../web3d/$1.js'"));
 const out = await build({
   entryPoints: ['.tmp3d/entry.js'],
   bundle: true,
