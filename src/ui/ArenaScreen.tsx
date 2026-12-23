@@ -16,7 +16,7 @@ import { noteArenaWin } from '../arenaCareer';
 import { claimComeback, claimKing, claimSeasonBelt, markSeasonReportShown, noteBest, noteSeasonFight, noteSeasonRank, pendingLadder, pendingSeasonReport, prevSeasonId, seasonId, type SeasonCard } from '../arenaSeason';
 import { ExtraBoards, LadderBanner, LastChampion, SeasonReport, SeasonRoadCard } from './ArenaSeasonViews';
 import { starterFighter } from '../arenaBots';
-import { lastSeasonTop, arenaFighterKey, arenaSupported, myCountry, claimGifts, claimInviteRewards, enterArena, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
+import { lastSeasonTop, arenaFighterKey, arenaSupported, myCountry, activeTourney, arenaBanned, claimEventBonus, claimGifts, claimInviteRewards, doubleActive, enterArena, liveConfig, liveNotice, tourneyTop, type LiveCfg, type Tourney as SpecialTourney, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
 import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTickets } from '../arenaTickets';
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
@@ -79,6 +79,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
   const [savunmalar, setSavunmalar] = useState<Defense[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [live, setLive] = useState<LiveCfg | null>(null);
+  const [ozel, setOzel] = useState<SpecialTourney | null>(null);
   const [rakipler, setRakipler] = useState<ArenaPlayer[] | null>(null);
   const [rakip, setRakip] = useState<ArenaPlayer | null>(null);
   const [game, setGame] = useState<GameState | null>(null);
@@ -131,6 +133,7 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
     const r = (await enterArena(f)) ?? (await new Promise((ok) => setTimeout(ok, 1500)).then(() => enterArena(f)));
     if (!r) {
       setBusy(false);
+      if (arenaBanned()) return setMsg(L("Hesabın kural ihlali nedeniyle Arena'dan uzaklaştırıldı. Kariyer modunu oynamaya devam edebilirsin."));
       return setMsg(L("Arena'ya bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene."));
     }
     let cur = r.me;
@@ -178,6 +181,13 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       const odul = [bilet > 0 ? L("+{0} bilet", [bilet]) : '', ...koz].filter(Boolean).join(' · ');
       setMsg(L("🎁 Hediye geldi! {0}", [odul]) + (mesaj ? `\n“${mesaj}”` : ''));
     });
+    // Panel: duyuru, çift puan, bilet bonusu, özel turnuva
+    void liveConfig(true).then((c) => {
+      setLive(c);
+      const n = claimEventBonus(c);
+      if (n > 0) setMsg(L("🎉 Etkinlik hediyesi: +{0} bilet!", [n]));
+    });
+    void activeTourney().then(setOzel);
   };
 
   const search = async () => {
@@ -523,6 +533,8 @@ export function ArenaScreen({ saves, onExit }: { saves: (GameState | null)[]; on
       ) : (
         <>
           {odul.length ? <RewardBanner list={odul} onClose={() => setOdul([])} /> : null}
+          <LiveBanner c={live} />
+          {ozel ? <SpecialTourneyCard t={ozel} me={me} onPick={setProfil} /> : null}
           <LadderBanner terfi={lad.terfi} dusme={lad.dusme} />
           {t.total > 0 ? <Tickets /> : null}
           <LastChampion />
@@ -651,6 +663,54 @@ function RewardBanner({ list, onClose }: { list: Reward[]; onClose: () => void }
       ))}
       {bilet ? <Text style={st.odulL}>{L("+{0} bilet", [bilet])}</Text> : null}
     </Pressable>
+  );
+}
+
+/** Panelden duyuru ve süren etkinlikler (çift puan). */
+function LiveBanner({ c }: { c: LiveCfg | null }) {
+  const notice = liveNotice(c);
+  const cift = doubleActive(c);
+  const [now] = useState(() => Date.now());
+  if (!notice && !cift) return null;
+  return (
+    <View style={st.live}>
+      {cift ? (
+        <View style={st.liveRow}>
+          <Text style={st.liveChip}>{L("2× PUAN")}</Text>
+          <Text style={st.liveT}>{L("Etkinlik sürüyor: haftalık ve sezon puanların iki katı! Bitiş: {0}", [left((c?.cift ?? 0) - now)])}</Text>
+        </View>
+      ) : null}
+      {notice ? (
+        <View style={st.liveRow}>
+          <Icon name="bullhorn" size={18} color={C.gold} />
+          <Text style={st.liveT}>{notice}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** Panelden açılan özel turnuva: kalan süre, ödüller, ilk 5 ve senin puanın. */
+function SpecialTourneyCard({ t, me, onPick }: { t: SpecialTourney; me: ArenaPlayer; onPick: (p: ArenaPlayer) => void }) {
+  const [top, setTop] = useState<ArenaPlayer[]>([]);
+  const [now] = useState(() => Date.now());
+  useEffect(() => {
+    void tourneyTop(t.id, 5).then(setTop);
+  }, [t.id]);
+  const benim = me.tid === t.id ? (me.tp ?? 0) : 0;
+  return (
+    <View style={st.ozel}>
+      <Text style={st.ozelK}>{L("🏆 ÖZEL TURNUVA · {0} KALDI", [left(t.bit - now)])}</Text>
+      <Text style={st.ozelT}>{t.ad || L("Özel Turnuva")}</Text>
+      <Text style={st.liveT}>{L("Arena maçlarından kazandığın puanlar turnuvaya da yazılır. Ödüller: {0}", [t.odul.map((n, i) => `${i + 1}. ${n} 🎟️`).join(' · ')])}</Text>
+      {top.map((p, i) => (
+        <Pressable key={p.uid} onPress={() => onPick(p)} style={st.ozelRow}>
+          <Text style={[st.ozelN, p.uid === me.uid && { color: C.gold }]}>{`${i + 1}. ${upName(p.f.soyad, p.f.uyruk)}`}</Text>
+          <Text style={st.ozelP}>{p.tp ?? 0}</Text>
+        </Pressable>
+      ))}
+      <Text style={st.ozelMe}>{L("Senin turnuva puanın: {0}", [benim])}</Text>
+    </View>
   );
 }
 
@@ -846,6 +906,17 @@ const st = StyleSheet.create({
   tkDots: { flexDirection: 'row', gap: 4 },
   tkDot: { width: 8, height: 14, borderRadius: 2, backgroundColor: '#ffffff18' },
   tkDotOn: { backgroundColor: C.gold },
+  live: { gap: 6, borderWidth: 1, borderColor: C.gold + '55', backgroundColor: '#17130a', borderRadius: 12, padding: 10, marginBottom: 8 },
+  liveRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  liveChip: { color: '#1f1605', backgroundColor: C.gold, fontFamily: F.bold, fontSize: 11, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
+  liveT: { flex: 1, color: C.text, fontFamily: F.semi, fontSize: 12.5, lineHeight: 18 },
+  ozel: { gap: 6, borderWidth: 1, borderColor: '#c86bff88', backgroundColor: '#1a1028', borderRadius: 12, padding: 12, marginBottom: 8 },
+  ozelK: { color: '#c86bff', fontFamily: F.bold, fontSize: 11, letterSpacing: 1 },
+  ozelT: { color: C.text, fontFamily: F.display, fontSize: 18 },
+  ozelRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 },
+  ozelN: { color: C.text, fontFamily: F.semi, fontSize: 13 },
+  ozelP: { color: C.gold, fontFamily: F.bold, fontSize: 13 },
+  ozelMe: { color: C.dim, fontFamily: F.semi, fontSize: 12 },
   clubRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: C.gold + '55', backgroundColor: '#1a1508', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10 },
   clubT: { flex: 1, color: C.gold, fontFamily: F.semi, fontSize: 12 },
   tkHint: { color: C.faint, fontFamily: F.body, fontSize: 11, marginTop: 8 },

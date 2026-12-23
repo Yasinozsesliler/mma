@@ -17,7 +17,7 @@ service cloud.firestore {
     }
     function okName(v) { return v is string && v.size() <= 24; }
     function okPlayer(d) {
-      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit', 'k', 'kit', 'ulke', 'tk', 'tc', 'sz', 'szp', 'szo', 'szop', 'ko', 'el', 'eb'])
+      return d.keys().hasOnly(['ad', 'soyad', 'lakap', 'uyruk', 'memleket', 'gecmis', 'siklet', 'kadin', 'boy', 'gorunum', 'stats', 'rekor', 'puan', 'g', 'm', 'hafta', 'hp', 'rnd', 'upd', 'v', 'vit', 'k', 'kit', 'ulke', 'tk', 'tc', 'sz', 'szp', 'szo', 'szop', 'ko', 'el', 'eb', 'tid', 'tp'])
         && okName(d.ad) && okName(d.soyad) && okName(d.lakap)
         && okStats(d.stats)
         && d.puan is int && d.puan >= 0 && d.puan <= 4000
@@ -40,7 +40,15 @@ service cloud.firestore {
         && (!('ko' in d) || (d.ko is int && d.ko >= 0 && d.ko <= 500))
         && (!('el' in d) || (d.el is int && d.el >= 0 && d.el <= 4))
         && (!('eb' in d) || (d.eb is int && d.eb >= 0 && d.eb <= 100000))
+        // panelden açılan özel turnuva: kimlik ve turnuva puanı
+        && (!('tid' in d) || (d.tid is string && d.tid.size() <= 20))
+        && (!('tp' in d) || (d.tp is int && d.tp >= 0 && d.tp <= 2000))
         && d.upd == request.time;
+    }
+    // Çift puan etkinliği sürüyorsa bir maçta en fazla 12, yoksa 6 puan
+    function hpLim() {
+      return exists(/databases/$(database)/documents/ayar/canli)
+        && get(/databases/$(database)/documents/ayar/canli).data.get('cift', 0) > request.time.toMillis() ? 12 : 6;
     }
 
     match /arena_players/{uid} {
@@ -53,10 +61,39 @@ service cloud.firestore {
         && request.resource.data.g <= resource.data.g + 1
         // çok sık yazmayı engelle (maç arası en az 15 sn)
         && request.time > resource.data.upd + duration.value(15, 's')
-        && (request.resource.data.hafta != resource.data.hafta ? request.resource.data.hp <= 6 : request.resource.data.hp <= resource.data.hp + 6)
-        && (!('szp' in request.resource.data) || !('szp' in resource.data) || (request.resource.data.get('sz', '') != resource.data.get('sz', '') ? request.resource.data.szp <= 6 : request.resource.data.szp <= resource.data.szp + 6))
+        && (request.resource.data.hafta != resource.data.hafta ? request.resource.data.hp <= hpLim() : request.resource.data.hp <= resource.data.hp + hpLim())
+        && (!('szp' in request.resource.data) || !('szp' in resource.data) || (request.resource.data.get('sz', '') != resource.data.get('sz', '') ? request.resource.data.szp <= hpLim() : request.resource.data.szp <= resource.data.szp + hpLim()))
+        && (!('tp' in request.resource.data) || (request.resource.data.get('tid', '') != resource.data.get('tid', '') ? request.resource.data.tp <= hpLim() : request.resource.data.tp <= resource.data.get('tp', 0) + hpLim()))
         && (!('ko' in request.resource.data) || !('ko' in resource.data) || request.resource.data.hafta != resource.data.hafta || request.resource.data.ko <= resource.data.ko + 1);
       allow delete: if signed() && request.auth.uid == uid;
+      // Yönetim paneli: hileli puanı sıfırlama
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['puan', 'hp', 'szp', 'tp', 'ko']);
+    }
+
+    // Yönetim paneli: canlı ayarlar (duyuru, etkinlikler), özel turnuvalar, oyuncu denetimi. Herkes okur, yalnızca yönetici yazar.
+    match /ayar/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+    match /turnuva/{id} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+    match /arena_mod/{uid} {
+      allow read: if signed();
+      allow write: if isAdmin();
+    }
+    // Günlük sayaçlar (panel grafikleri): her yazışta yalnızca bir alan 1 artar.
+    function gunAlan() { return ['aktif', 'mac', 'hata', 'giris']; }
+    match /gunluk/{gun} {
+      allow read: if isAdmin();
+      allow create: if signed() && gun.matches('20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
+        && request.resource.data.keys().hasOnly(gunAlan()) && request.resource.data.size() == 1
+        && request.resource.data[request.resource.data.keys()[0]] == 1;
+      allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(gunAlan())
+        && request.resource.data[request.resource.data.diff(resource.data).affectedKeys().toList()[0]]
+           == resource.data.get(request.resource.data.diff(resource.data).affectedKeys().toList()[0], 0) + 1;
     }
 
     // Takım ligi: 6 haneli takım kodu → ad ve kurucu. Bir kez açılır, değiştirilemez; üyelik oyuncu kaydındaki tk alanı.

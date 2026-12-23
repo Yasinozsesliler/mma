@@ -14070,4 +14070,12 @@ export const PT: Record<string, string> = {
   "Kulüp üyelerine her gün +{0} Arena bileti, haftalık sandık ve altın rozet": "Membros do Clube ganham +{0} ingressos da Arena por dia, um baú semanal e um selo dourado",
   "MMA kariyerini silmeden boksör aç": "Crie um boxeador sem apagar sua carreira de MMA",
   "Şampiyon Paketi ile 5 kariyer yuvası: MMA dövüşçün kalır, boks kariyerin yanında başlar. Reklamsız oyun ve anında ödüller de içinde.": "O Pacote Campeão dá 5 espaços de carreira: seu lutador de MMA fica e sua carreira no boxe começa ao lado. Inclui jogo sem anúncios e recompensas na hora.",
+  "Hesabın kural ihlali nedeniyle Arena'dan uzaklaştırıldı. Kariyer modunu oynamaya devam edebilirsin.": "Sua conta foi removida da Arena por violar as regras. Você pode continuar jogando o modo carreira.",
+  "🎉 Etkinlik hediyesi: +{0} bilet!": "🎉 Presente do evento: +{0} ingressos!",
+  "2× PUAN": "2× PONTOS",
+  "Etkinlik sürüyor: haftalık ve sezon puanların iki katı! Bitiş: {0}": "Evento rolando: pontos semanais e de temporada em dobro! Termina em: {0}",
+  "🏆 ÖZEL TURNUVA · {0} KALDI": "🏆 TORNEIO ESPECIAL · FALTAM {0}",
+  "Özel Turnuva": "Torneio especial",
+  "Arena maçlarından kazandığın puanlar turnuvaya da yazılır. Ödüller: {0}": "Os pontos que você ganha na Arena também contam para o torneio. Prêmios: {0}",
+  "Senin turnuva puanın: {0}": "Seus pontos no torneio: {0}",
 };

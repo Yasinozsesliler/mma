@@ -14212,4 +14212,12 @@ export const JA: Record<string, string> = {
   "Kulüp üyelerine her gün +{0} Arena bileti, haftalık sandık ve altın rozet": "クラブ会員は毎日アリーナチケット+{0}枚、週替わりの宝箱、金バッジ",
   "MMA kariyerini silmeden boksör aç": "MMAのキャリアを消さずにボクサーを始めよう",
   "Şampiyon Paketi ile 5 kariyer yuvası: MMA dövüşçün kalır, boks kariyerin yanında başlar. Reklamsız oyun ve anında ödüller de içinde.": "チャンピオンパックでキャリア枠が5つに:MMAファイターはそのまま、ボクシングのキャリアを並行して始められる。広告なしと即時報酬も付属。",
+  "Hesabın kural ihlali nedeniyle Arena'dan uzaklaştırıldı. Kariyer modunu oynamaya devam edebilirsin.": "ルール違反のためアリーナから除外されました。キャリアモードは引き続き遊べます。",
+  "🎉 Etkinlik hediyesi: +{0} bilet!": "🎉 イベントプレゼント:チケット+{0}枚!",
+  "2× PUAN": "ポイント2倍",
+  "Etkinlik sürüyor: haftalık ve sezon puanların iki katı! Bitiş: {0}": "イベント開催中:週間・シーズンポイントが2倍!終了まで:{0}",
+  "🏆 ÖZEL TURNUVA · {0} KALDI": "🏆 特別トーナメント · 残り{0}",
+  "Özel Turnuva": "特別トーナメント",
+  "Arena maçlarından kazandığın puanlar turnuvaya da yazılır. Ödüller: {0}": "アリーナで得たポイントはトーナメントにも加算。賞品:{0}",
+  "Senin turnuva puanın: {0}": "あなたのトーナメントポイント:{0}",
 };

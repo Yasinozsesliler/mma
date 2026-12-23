@@ -38,7 +38,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .logo{font-family:"Barlow Condensed";font-size:28px;font-weight:700;color:var(--gold)}
 .logo b{color:var(--red)}
 .top .sp{flex:1}
-nav{display:flex;gap:6px;overflow-x:auto}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+nav a{flex:none}
+@media(max-width:700px){nav{order:3;width:100%}}
 nav a{color:var(--dim);text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap}
 nav a.on{background:var(--card);color:var(--ink)}
 </style>
@@ -51,6 +53,9 @@ nav a.on{background:var(--card);color:var(--ink)}
       <a href="#ligler" data-v="ligler">Ligler</a>
       <a href="#oyuncular" data-v="oyuncular">Oyuncular</a>
       <a href="#hediye" data-v="hediye">Hediye</a>
+      <a href="#canli" data-v="canli">Duyuru ve etkinlik</a>
+      <a href="#turnuva" data-v="turnuva">Turnuva</a>
+      <a href="#grafik" data-v="grafik">Grafik</a>
     </nav>
     <div class="sp"></div>
     <span id="who" class="dim"></span>
@@ -162,6 +167,7 @@ nav a.on{background:var(--card);color:var(--ink)}
         <button id="find">Ara</button>
       </div>
       <div id="found"></div>
+      <div id="modBox"></div>
     </div>
     <div class="card" style="margin-top:12px">
       <h2>Son aktif oyuncular</h2>
@@ -198,6 +204,81 @@ nav a.on{background:var(--card);color:var(--ink)}
       </div>
     </div>
   </section>
+
+  <section id="v-canli" class="view">
+    <div class="grid2">
+      <div class="card">
+        <h2>Duyuru</h2>
+        <form id="dForm" class="pcard">
+          <label>Mesaj (Arena girişinde görünür, 200 karakter)<textarea id="dMesaj" maxlength="200" rows="3" placeholder="ör. Bu akşam 21:00'de çift puan başlıyor!"></textarea></label>
+          <label>Kime<select id="dUlke"><option value="">Herkes</option></select></label>
+          <label>Ne kadar süre (saat)<input id="dSaat" type="number" min="1" max="336" value="24" inputmode="numeric"></label>
+          <button type="submit">Duyuruyu yayınla</button>
+          <button type="button" class="ghost" id="dSil">Duyuruyu kaldır</button>
+          <p id="dMsg" class="dim"></p>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Etkinlikler</h2>
+        <div class="pcard">
+          <b>Çift puan</b>
+          <p class="dim" id="eCiftDurum">–</p>
+          <div class="row">
+            <label>Süre (saat)<input id="eCiftSaat" type="number" min="1" max="72" value="3" inputmode="numeric"></label>
+            <button id="eCiftAc">Başlat</button>
+            <button id="eCiftKapat" class="ghost">Bitir</button>
+          </div>
+          <b style="margin-top:12px">Herkese bilet</b>
+          <p class="dim" id="eBonusDurum">–</p>
+          <div class="row">
+            <label>Bilet<input id="eBonusN" type="number" min="1" max="50" value="3" inputmode="numeric"></label>
+            <label>Süre (saat)<input id="eBonusSaat" type="number" min="1" max="168" value="24" inputmode="numeric"></label>
+            <button id="eBonusAc">Başlat</button>
+            <button id="eBonusKapat" class="ghost">Bitir</button>
+          </div>
+          <p id="eMsg" class="dim"></p>
+        </div>
+        <p class="note">Oyuncular duyuruyu ve etkinliği Arena'ya girişte görür (en geç 10 dk içinde). Her oyuncu bilet hediyesini bir kez alır. Bu özellik oyunun 1.3.29 sürümüyle çalışır.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-turnuva" class="view">
+    <div class="grid2">
+      <div class="card">
+        <h2>Yeni özel turnuva</h2>
+        <form id="tForm" class="pcard">
+          <label>Ad<input id="tAd" maxlength="40" placeholder="ör. Yılbaşı Kupası"></label>
+          <label>Başlangıç<input id="tBas" type="datetime-local"></label>
+          <label>Bitiş<input id="tBit" type="datetime-local"></label>
+          <label>Ödüller (bilet, 1.'den başlayarak, virgülle)<input id="tOdul" value="50,30,20,10,10" inputmode="numeric"></label>
+          <button type="submit">Turnuvayı oluştur</button>
+          <p id="tMsg" class="dim"></p>
+        </form>
+        <p class="note">Turnuva süresince oyuncuların Arena maçlarından kazandığı puanlar turnuvaya da yazılır. Bitince "Ödülleri dağıt" ilk sıradakilere biletleri hediye olarak gönderir.</p>
+      </div>
+      <div class="card">
+        <h2>Turnuvalar</h2>
+        <div id="tList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-grafik" class="view">
+    <div class="card">
+      <h2>Son 30 gün</h2>
+      <div class="row" style="margin-bottom:10px">
+        <label>Gösterilen<select id="gAlan"><option value="aktif">Arena'ya giren oyuncu</option><option value="mac">Arena maçı</option><option value="giris">Arena girişi</option><option value="hata">Hata</option></select></label>
+      </div>
+      <div id="gChart" class="bars"></div>
+      <p class="note">Sayaçlar oyunun 1.3.29 sürümüyle tutulmaya başlar. Hata: cihaz başına günde en çok 3 kez sayılır.</p>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Arena sağlığı · bugün</h2>
+      <table><tbody id="gSaglik"></tbody></table>
+      <p class="note">Hata oranı %5'in üstündeyse bir sorun var demektir. Okuma kullanımı için <a href="https://console.firebase.google.com/project/yol-mma-27bdc/firestore/databases/-default-/usage" style="color:var(--gold)">Firestore kullanım sayfası</a>.</p>
+    </div>
+  </section>
 </main>
 
 <style>
@@ -208,7 +289,7 @@ nav a.on{background:var(--card);color:var(--ink)}
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import { getFirestore, collection, query, where, orderBy, limit, getDocs, getDoc, doc, getCountFromServer, addDoc, deleteDoc, serverTimestamp, Timestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, getDoc, doc, getCountFromServer, addDoc, deleteDoc, setDoc, updateDoc, serverTimestamp, Timestamp, documentId } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyC5LR4Fs0FAI5dS0itYv5p6LqZm-_18teE',
@@ -255,10 +336,13 @@ let teams = new Map();
 // ---- Görünümler (#genel, #ulkeler …) ----
 function route() {
   const v = (location.hash || '#genel').slice(1);
-  const ok = ['genel', 'ulkeler', 'ligler', 'oyuncular', 'hediye'].includes(v) ? v : 'genel';
+  const ok = ['genel', 'ulkeler', 'ligler', 'oyuncular', 'hediye', 'canli', 'turnuva', 'grafik'].includes(v) ? v : 'genel';
   document.querySelectorAll('.view').forEach((s) => s.classList.toggle('on', s.id === `v-${ok}`));
   document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === ok));
   if (ok === 'hediye') loadGifts();
+  if (ok === 'canli') loadLive();
+  if (ok === 'turnuva') loadTourneys();
+  if (ok === 'grafik') loadDaily();
 }
 addEventListener('hashchange', route);
 
@@ -370,7 +454,7 @@ function render() {
   $('recent').innerHTML = active.slice(0, 60).map((p) => playerRow(p)).join('') || '<tr><td colspan="7" class="dim">Son 7 günde aktif oyuncu yok.</td></tr>';
 }
 
-const playerRow = (p) => { const l = leagueOf(p.puan || 0); return `<tr><td>${esc(name(p))}</td><td>${flag(p.ulke)} ${esc(p.ulke || '')}</td><td><span class="tag" style="background:${l[2]};color:#111">${esc(l[0])}</span></td><td class="n">${fmt(p.puan)}</td><td class="n">${fmt(p.g)}-${fmt(p.m)}</td><td>${esc(ago(p._upd))}</td><td><button class="ghost" data-gift="${esc(p.uid)}">Hediye</button></td></tr>`; };
+const playerRow = (p) => { const l = leagueOf(p.puan || 0); return `<tr><td>${esc(name(p))}</td><td>${flag(p.ulke)} ${esc(p.ulke || '')}</td><td><span class="tag" style="background:${l[2]};color:#111">${esc(l[0])}</span></td><td class="n">${fmt(p.puan)}</td><td class="n">${fmt(p.g)}-${fmt(p.m)}</td><td>${esc(ago(p._upd))}</td><td><button class="ghost" data-gift="${esc(p.uid)}">Hediye</button> <button class="ghost" data-mod="${esc(p.uid)}">Yönet</button></td></tr>`; };
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-gift]');
@@ -493,6 +577,148 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin?'; return; }
   try { await deleteDoc(doc(db, 'hediye', b.dataset.del)); loadGifts(); } catch (err) { b.textContent = 'Silinemedi'; }
 });
+
+// ---- Oyuncu yönetimi ----
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-mod]');
+  if (!b) return;
+  const uid = b.dataset.mod;
+  const box = $('modBox');
+  location.hash = 'oyuncular';
+  box.innerHTML = '<p class="dim">Yükleniyor…</p>';
+  const [pd, md] = await Promise.all([getDoc(doc(db, 'arena_players', uid)), getDoc(doc(db, 'arena_mod', uid))]);
+  const p = pd.exists() ? pd.data() : {};
+  const m = md.exists() ? md.data() : {};
+  box.innerHTML = `<div class="card" style="margin-top:12px"><h2>Yönet: ${esc(name(p))}</h2>
+    <p class="dim">uid: ${esc(uid)} · puan ${fmt(p.puan)} · G-M ${fmt(p.g)}-${fmt(p.m)} · hafta ${fmt(p.hp)}</p>
+    <div class="pcard">
+      <label><input type="checkbox" id="mGz" ${m.gz ? 'checked' : ''} style="width:auto;min-height:0"> Sıralamalardan gizle</label>
+      <label><input type="checkbox" id="mYasak" ${m.yasak ? 'checked' : ''} style="width:auto;min-height:0"> Arena'dan uzaklaştır</label>
+      <label>Ad değiştir (boş bırak: değişmez)<input id="mAd" maxlength="24" value="${esc(m.ad || '')}"></label>
+      <label>Lakap değiştir<input id="mLakap" maxlength="24" value="${esc(m.lakap ?? '')}"></label>
+      <div class="row"><button id="mKaydet">Kaydet</button><button id="mSifir" class="ghost">Puanı sıfırla (1000, hafta 0)</button></div>
+      <p id="mMsg" class="dim"></p></div></div>`;
+  $('mKaydet').onclick = async () => {
+    const d = { gz: $('mGz').checked, yasak: $('mYasak').checked, t: serverTimestamp(), by: auth.currentUser.email };
+    if ($('mAd').value.trim()) d.ad = $('mAd').value.trim().slice(0, 24);
+    if ($('mLakap').value.trim() || m.lakap !== undefined) d.lakap = $('mLakap').value.trim().slice(0, 24);
+    try { await setDoc(doc(db, 'arena_mod', uid), d); $('mMsg').textContent = 'Kaydedildi ✓ (oyuncu bir sonraki girişinde uygulanır)'; }
+    catch (err) { $('mMsg').textContent = 'Kaydedilemedi: ' + (err.code || err.message); }
+  };
+  $('mSifir').onclick = async (ev) => {
+    if (ev.target.dataset.sure !== '1') { ev.target.dataset.sure = '1'; ev.target.textContent = 'Emin misin? Tekrar bas'; return; }
+    try { await updateDoc(doc(db, 'arena_players', uid), { puan: 1000, hp: 0, szp: 0, tp: 0, ko: 0 }); $('mMsg').textContent = 'Puan sıfırlandı ✓'; }
+    catch (err) { $('mMsg').textContent = 'Sıfırlanamadı: ' + (err.code || err.message); }
+  };
+});
+
+// ---- Duyuru ve etkinlikler ----
+const CANLI = doc(db, 'ayar', 'canli');
+let canli = {};
+const until = (ms) => (ms && ms > Date.now() ? `açık · bitiş ${new Date(ms).toLocaleString('tr-TR')}` : 'kapalı');
+async function loadLive() {
+  try { const d = await getDoc(CANLI); canli = d.exists() ? d.data() : {}; } catch { canli = {}; }
+  const du = canli.duyuru;
+  $('dMesaj').value = du?.m || '';
+  $('dUlke').innerHTML = '<option value="">Herkes</option>' + $('gUlke').innerHTML;
+  $('dUlke').value = du?.ulke || '';
+  $('dMsg').textContent = du?.m ? `Yayında · ${until(du.bit)}` : 'Yayında duyuru yok';
+  $('eCiftDurum').textContent = 'Çift puan: ' + until(canli.cift);
+  $('eBonusDurum').textContent = canli.bonus ? `${canli.bonus.n} bilet · ${until(canli.bonus.bit)}` : 'kapalı';
+}
+async function saveLive(patch, msgEl, ok) {
+  try { canli = { ...canli, ...patch }; await setDoc(CANLI, canli); msgEl.textContent = ok; loadLive(); }
+  catch (err) { msgEl.textContent = (err.code === 'permission-denied' ? 'Yetki yok: kuralların yeni hali yayınlanmamış olabilir.' : 'Kaydedilemedi: ' + (err.code || err.message)); }
+}
+$('dForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const m = $('dMesaj').value.trim().slice(0, 200);
+  if (!m) return ($('dMsg').textContent = 'Mesaj yaz.');
+  const saat = Math.max(1, Math.min(336, Number($('dSaat').value) || 24));
+  saveLive({ duyuru: { m, bit: Date.now() + saat * 3600e3, ...($('dUlke').value ? { ulke: $('dUlke').value } : {}) } }, $('dMsg'), 'Duyuru yayında ✓');
+});
+$('dSil').onclick = () => { const c = { ...canli }; delete c.duyuru; canli = c; saveLive({}, $('dMsg'), 'Duyuru kaldırıldı ✓'); };
+$('eCiftAc').onclick = () => saveLive({ cift: Date.now() + Math.max(1, Math.min(72, Number($('eCiftSaat').value) || 3)) * 3600e3 }, $('eMsg'), 'Çift puan başladı ✓');
+$('eCiftKapat').onclick = () => saveLive({ cift: 0 }, $('eMsg'), 'Çift puan bitti ✓');
+$('eBonusAc').onclick = () => saveLive({ bonus: { id: 'b' + Date.now().toString(36), n: Math.max(1, Math.min(50, Number($('eBonusN').value) || 3)), bit: Date.now() + Math.max(1, Math.min(168, Number($('eBonusSaat').value) || 24)) * 3600e3 } }, $('eMsg'), 'Bilet hediyesi başladı ✓');
+$('eBonusKapat').onclick = () => saveLive({ bonus: { ...(canli.bonus || { id: 'x', n: 0 }), bit: 1 } }, $('eMsg'), 'Bilet hediyesi bitti ✓');
+
+// ---- Özel turnuva ----
+const dtl = (ms) => { const d = new Date(ms - new Date().getTimezoneOffset() * 60e3); return d.toISOString().slice(0, 16); };
+$('tBas').value = dtl(Date.now() + 3600e3);
+$('tBit').value = dtl(Date.now() + 3 * 86400e3);
+$('tForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const bas = new Date($('tBas').value).getTime(), bit = new Date($('tBit').value).getTime();
+  const odul = $('tOdul').value.split(',').map((x) => Math.max(0, Math.min(500, Math.round(Number(x) || 0)))).filter((x) => x > 0).slice(0, 10);
+  if (!$('tAd').value.trim() || !(bit > bas) || !odul.length) return ($('tMsg').textContent = 'Ad, geçerli tarihler ve en az bir ödül gir.');
+  try { await addDoc(collection(db, 'turnuva'), { ad: $('tAd').value.trim().slice(0, 40), bas, bit, odul, t: serverTimestamp(), by: auth.currentUser.email }); $('tMsg').textContent = 'Turnuva oluşturuldu ✓'; loadTourneys(); }
+  catch (err) { $('tMsg').textContent = 'Oluşturulamadı: ' + (err.code || err.message); }
+});
+async function loadTourneys() {
+  const box = $('tList');
+  try {
+    const s = await getDocs(query(collection(db, 'turnuva'), orderBy('bit', 'desc'), limit(10)));
+    if (!s.size) return (box.innerHTML = '<p class="dim">Henüz turnuva yok.</p>');
+    const parts = await Promise.all(s.docs.map(async (d) => {
+      const t = d.data();
+      const now = Date.now();
+      const durum = now < t.bas ? 'başlamadı' : now < t.bit ? 'sürüyor' : t.dagitildi ? 'bitti · ödüller verildi' : 'bitti';
+      let rows = [];
+      try { rows = (await getDocs(query(players, where('tid', '==', d.id), limit(300)))).docs.map((x) => ({ uid: x.id, ...x.data() })).filter((p) => (p.tp || 0) > 0).sort((a, b) => b.tp - a.tp).slice(0, 10); } catch {}
+      const list = rows.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(name(p))}</td><td>${flag(p.ulke)}</td><td class="n">${fmt(p.tp)}</td><td class="n">${t.odul[i] ? t.odul[i] + ' 🎟️' : ''}</td></tr>`).join('');
+      const can = now >= t.bit && !t.dagitildi && rows.length;
+      return `<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(t.ad)}</b> <span class="tag">${durum}</span>
+        <div class="dim">${new Date(t.bas).toLocaleString('tr-TR')} → ${new Date(t.bit).toLocaleString('tr-TR')} · ödüller ${t.odul.join(', ')}</div>
+        <div class="scroll"><table><tbody>${list || '<tr><td class="dim">Henüz puan yok.</td></tr>'}</tbody></table></div>
+        ${can ? `<button data-dagit="${esc(d.id)}">Ödülleri dağıt</button>` : ''} <button class="ghost" data-tsil="${esc(d.id)}">Sil</button></div>`;
+    }));
+    box.innerHTML = parts.join('');
+  } catch (e) { box.innerHTML = `<p class="dim">Liste alınamadı (${esc(e.code || e.message)}).</p>`; }
+}
+document.addEventListener('click', async (e) => {
+  const dg = e.target.closest('[data-dagit]');
+  const ts = e.target.closest('[data-tsil]');
+  if (ts) {
+    if (ts.dataset.sure !== '1') { ts.dataset.sure = '1'; ts.textContent = 'Emin misin?'; return; }
+    try { await deleteDoc(doc(db, 'turnuva', ts.dataset.tsil)); loadTourneys(); } catch { ts.textContent = 'Silinemedi'; }
+  }
+  if (!dg) return;
+  if (dg.dataset.sure !== '1') { dg.dataset.sure = '1'; dg.textContent = 'Onayla: ödülleri gönder'; return; }
+  dg.disabled = true;
+  try {
+    const id = dg.dataset.dagit;
+    const t = (await getDoc(doc(db, 'turnuva', id))).data();
+    const rows = (await getDocs(query(players, where('tid', '==', id), limit(300)))).docs.map((x) => ({ uid: x.id, ...x.data() })).filter((p) => (p.tp || 0) > 0).sort((a, b) => b.tp - a.tp);
+    for (let i = 0; i < Math.min(t.odul.length, rows.length); i++) {
+      await addDoc(collection(db, 'hediye'), { to: rows[i].uid, bilet: t.odul[i], mesaj: `${t.ad}: ${i + 1}. oldun, tebrikler!`.slice(0, 140), t: serverTimestamp(), son: Timestamp.fromMillis(Date.now() + 30 * 86400e3), by: auth.currentUser.email });
+    }
+    await updateDoc(doc(db, 'turnuva', id), { dagitildi: true });
+    loadTourneys();
+  } catch (err) { dg.textContent = 'Gönderilemedi: ' + (err.code || err.message); dg.disabled = false; }
+});
+
+// ---- Grafik ve sağlık ----
+let daily = [];
+async function loadDaily() {
+  try {
+    const from = new Date(Date.now() - 29 * 86400e3).toISOString().slice(0, 10);
+    const s = await getDocs(query(collection(db, 'gunluk'), where(documentId(), '>=', from), orderBy(documentId()), limit(31)));
+    daily = s.docs.map((d) => ({ gun: d.id, ...d.data() }));
+  } catch (e) { $('gChart').innerHTML = `<p class="dim">Veri alınamadı (${esc(e.code || e.message)}).</p>`; return; }
+  drawDaily();
+  const today = new Date().toISOString().slice(0, 10);
+  const t = daily.find((d) => d.gun === today) || {};
+  const oran = t.aktif ? ((t.hata || 0) / t.aktif) * 100 : 0;
+  $('gSaglik').innerHTML = [['Arena\'ya giren oyuncu', fmt(t.aktif)], ['Arena maçı', fmt(t.mac)], ['Arena girişi', fmt(t.giris)], ['Hata', fmt(t.hata)], ['Hata oranı', t.aktif ? `<span style="color:${oran > 5 ? 'var(--red)' : 'var(--green)'}">%${oran.toFixed(1)}</span>` : '–']]
+    .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${v}</td></tr>`).join('');
+}
+function drawDaily() {
+  const f = $('gAlan').value;
+  const max = Math.max(1, ...daily.map((d) => d[f] || 0));
+  $('gChart').innerHTML = daily.length ? daily.map((d) => `<div class="bar"><span>${esc(d.gun.slice(5).split('-').reverse().join('.'))}</span><div class="t"><div class="f" style="width:${Math.max(1, ((d[f] || 0) / max) * 100)}%;background:${f === 'hata' ? 'var(--red)' : 'var(--gold)'}"></div></div><span class="n">${fmt(d[f])}</span></div>`).join('') : '<p class="dim">Henüz veri yok. Sayaçlar 1.3.29 ile başlar.</p>';
+}
+$('gAlan').addEventListener('change', drawDaily);
 </script>
 </body>
 </html>
