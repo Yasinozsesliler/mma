@@ -1,0 +1,96 @@
+<tr-TR>
+YOL 1.3.29
+• Arena etkinlikleri: çift puan günleri ve herkese bilet hediyeleri
+• Özel turnuvalar: Arena maçlarınla yarış, ilk sıralar bilet kazanır
+• Arena duyuruları
+• Hileye karşı daha adil sıralamalar
+• Satın alma ve Boks Modu iyileştirmeleri
+</tr-TR>
+<en-US>
+YOL 1.3.29
+• Arena events: double-points days and ticket gifts for everyone
+• Special tournaments: compete with your Arena fights, top places win tickets
+• Arena announcements
+• Fairer leaderboards against cheating
+• Purchase and Boxing Mode improvements
+</en-US>
+<es-ES>
+YOL 1.3.29
+• Eventos de la Arena: días de puntos dobles y boletos de regalo para todos
+• Torneos especiales: compite con tus peleas de Arena, los primeros ganan boletos
+• Anuncios de la Arena
+• Clasificaciones más justas contra las trampas
+• Mejoras en compras y en el Modo Boxeo
+</es-ES>
+<pt-BR>
+YOL 1.3.29
+• Eventos da Arena: dias de pontos em dobro e ingressos de presente para todos
+• Torneios especiais: dispute com suas lutas da Arena, os primeiros ganham ingressos
+• Avisos da Arena
+• Rankings mais justos contra trapaças
+• Melhorias nas compras e no Modo Boxe
+</pt-BR>
+<ru-RU>
+YOL 1.3.29
+• События Арены: дни двойных очков и билеты в подарок всем
+• Особые турниры: соревнуйся в боях Арены, лидеры получают билеты
+• Объявления Арены
+• Более честные рейтинги против читеров
+• Улучшения покупок и режима бокса
+</ru-RU>
+<pl-PL>
+YOL 1.3.29
+• Wydarzenia Areny: dni podwójnych punktów i bilety w prezencie dla wszystkich
+• Turnieje specjalne: rywalizuj w walkach na Arenie, czołówka wygrywa bilety
+• Ogłoszenia Areny
+• Uczciwsze rankingi przeciw oszustom
+• Ulepszenia zakupów i trybu boksu
+</pl-PL>
+<de-DE>
+YOL 1.3.29
+• Arena-Events: Tage mit doppelten Punkten und Ticket-Geschenke für alle
+• Sonderturniere: Tritt mit deinen Arena-Kämpfen an, die Besten gewinnen Tickets
+• Arena-Ankündigungen
+• Fairere Ranglisten gegen Schummler
+• Verbesserungen bei Käufen und im Boxmodus
+</de-DE>
+<fr-FR>
+YOL 1.3.29
+• Événements de l'Arène : jours de points doublés et tickets offerts à tous
+• Tournois spéciaux : affronte les autres dans l'Arène, les premiers gagnent des tickets
+• Annonces de l'Arène
+• Classements plus justes contre la triche
+• Améliorations des achats et du mode Boxe
+</fr-FR>
+<it-IT>
+YOL 1.3.29
+• Eventi dell'Arena: giorni a punti doppi e biglietti in regalo per tutti
+• Tornei speciali: sfida gli altri con i match in Arena, i primi vincono biglietti
+• Annunci dell'Arena
+• Classifiche più giuste contro i cheater
+• Miglioramenti agli acquisti e alla modalità Boxe
+</it-IT>
+<id>
+YOL 1.3.29
+• Event Arena: hari poin ganda dan hadiah tiket untuk semua
+• Turnamen spesial: bertanding lewat laga Arena, peringkat teratas dapat tiket
+• Pengumuman Arena
+• Papan peringkat lebih adil dari kecurangan
+• Peningkatan pembelian dan Mode Tinju
+</id>
+<ar>
+YOL 1.3.29
+• فعاليات الساحة: أيام النقاط المضاعفة وتذاكر هدية للجميع
+• بطولات خاصة: نافس بمباريات الساحة واربح التذاكر في المراكز الأولى
+• إعلانات الساحة
+• تصنيفات أكثر عدلًا ضد الغش
+• تحسينات في الشراء ووضع الملاكمة
+</ar>
+<ja-JP>
+YOL 1.3.29
+• アリーナイベント:ポイント2倍デーと全員へのチケットプレゼント
+• 特別トーナメント:アリーナの試合で競い、上位はチケット獲得
+• アリーナのお知らせ
+• 不正対策でより公平なランキング
+• 購入とボクシングモードの改善
+</ja-JP>
