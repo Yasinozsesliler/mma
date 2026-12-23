@@ -26,9 +26,10 @@ import { WEIGHT_CLASSES } from '../engine/data';
 import { slotsFor, type Slot } from '../storage';
 import { ClubCard } from './ClubScreen';
 import { NAKAVTOK_ON, openNakavTok } from '../nakavtok';
-import { PremiumCard, SlotsFullOffer } from './PremiumCard';
+import { BuyPremium, PremiumCard, SlotsFullOffer } from './PremiumCard';
 import { SettingsSheet } from './SettingsSheet';
-import { COACH_STORE, MGR_STORE, REF_STORE, LEGENDS_STORE, maybeStartWelcome, milestoneOffer, openOffer, PURCHASES, usePremium, usePrice } from '../monetization';
+import { COACH_STORE, MGR_STORE, REF_STORE, LEGENDS_STORE, maybeStartWelcome, milestoneOffer, MONETIZATION, openOffer, PURCHASES, usePremium, usePrice } from '../monetization';
+import { track } from '../analytics';
 import { DEAL_SKU } from '../monetization/skus';
 import { careerFights } from '../engine/rewards';
 import { DealPopup, ShopModal } from './ShopSheet';
@@ -777,6 +778,23 @@ const ms = StyleSheet.create({
   lockerNew: { backgroundColor: C.red, color: '#fff', fontFamily: F.display, fontSize: 10, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden' },
 });
 
+/** Boks Modu, yuvalar doluyken: MMA kariyerini silmeden boksör açmak için Şampiyon Paketi (5 kariyer yuvası). */
+function BoxingSlotPitch() {
+  const premium = usePremium();
+  const show = MONETIZATION && PURCHASES && !premium;
+  useEffect(() => {
+    if (show) track('pitch_view', { yer: 'boks_yuva' });
+  }, [show]);
+  if (!show) return null;
+  return (
+    <LinearGradient colors={['#2a1d05', '#0c0d10']} style={{ borderWidth: 1, borderColor: C.gold + '66', borderRadius: 12, padding: 12, gap: 8 }}>
+      <Text style={{ color: C.gold, fontFamily: F.display, fontSize: 15 }}>{L("MMA kariyerini silmeden boksör aç")}</Text>
+      <Text style={{ color: C.dim, fontFamily: F.semi, fontSize: 12 }}>{L("Şampiyon Paketi ile 5 kariyer yuvası: MMA dövüşçün kalır, boks kariyerin yanında başlar. Reklamsız oyun ve anında ödüller de içinde.")}</Text>
+      <BuyPremium />
+    </LinearGradient>
+  );
+}
+
 /** Boks Modu tanıtımı ve yuva seçimi (dolu yuva ancak yeni boksör tamamlanınca değişir). */
 function BoxingStart({ saves, slots, onStart }: { saves: (GameState | null)[]; slots: Slot[]; onStart: (x: Slot) => void }) {
   const SLOTS = slots;
@@ -799,6 +817,7 @@ function BoxingStart({ saves, slots, onStart }: { saves: (GameState | null)[]; s
       ) : (
         <>
           <Text style={{ color: C.gold, fontFamily: F.bold, fontSize: 12 }}>{L("Boş yuva yok. Bir yuva seç: eski kariyer, yeni boksör tamamlanınca değişir.")}</Text>
+          <BoxingSlotPitch />
           {SLOTS.map((x) => (
             <Button key={x} label={L("Yuva {0} · {1}", [x, saves[x - 1] ? `${saves[x - 1]!.fighter.ad} ${saves[x - 1]!.fighter.soyad}` : '—'])} icon="swap-horizontal" tone="ghost" onPress={() => onStart(x)} />
           ))}

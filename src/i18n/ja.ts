@@ -14209,4 +14209,7 @@ export const JA: Record<string, string> = {
   "{0} biletle al": "チケット{0}枚で購入",
   "Bilet bakiyen: {0} · Günlük ücretsiz biletler Arena maçları içindir.": "チケット残高:{0} · 毎日の無料チケットはアリーナの試合用です。",
   "🎁 Hediye geldi! {0}": "🎁 プレゼントが届いた!{0}",
+  "Kulüp üyelerine her gün +{0} Arena bileti, haftalık sandık ve altın rozet": "クラブ会員は毎日アリーナチケット+{0}枚、週替わりの宝箱、金バッジ",
+  "MMA kariyerini silmeden boksör aç": "MMAのキャリアを消さずにボクサーを始めよう",
+  "Şampiyon Paketi ile 5 kariyer yuvası: MMA dövüşçün kalır, boks kariyerin yanında başlar. Reklamsız oyun ve anında ödüller de içinde.": "チャンピオンパックでキャリア枠が5つに:MMAファイターはそのまま、ボクシングのキャリアを並行して始められる。広告なしと即時報酬も付属。",
 };

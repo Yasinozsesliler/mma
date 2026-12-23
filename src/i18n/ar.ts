@@ -14209,4 +14209,7 @@ export const AR: Record<string, string> = {
   "{0} biletle al": "اشترِ مقابل {0} تذكرة",
   "Bilet bakiyen: {0} · Günlük ücretsiz biletler Arena maçları içindir.": "رصيد التذاكر: {0} · التذاكر اليومية المجانية لنزالات الساحة.",
   "🎁 Hediye geldi! {0}": "🎁 وصلتك هدية! {0}",
+  "Kulüp üyelerine her gün +{0} Arena bileti, haftalık sandık ve altın rozet": "يحصل أعضاء النادي على +{0} تذاكر للساحة يوميًا وصندوق أسبوعي وشارة ذهبية",
+  "MMA kariyerini silmeden boksör aç": "ابدأ ملاكمًا دون حذف مسيرتك في MMA",
+  "Şampiyon Paketi ile 5 kariyer yuvası: MMA dövüşçün kalır, boks kariyerin yanında başlar. Reklamsız oyun ve anında ödüller de içinde.": "تمنحك حزمة البطل 5 خانات للمسيرة: يبقى مقاتلك في MMA وتبدأ مسيرتك في الملاكمة بجانبه. اللعب بلا إعلانات والمكافآت الفورية مشمولة.",
 };

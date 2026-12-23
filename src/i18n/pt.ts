@@ -14067,4 +14067,7 @@ export const PT: Record<string, string> = {
   "{0} biletle al": "Comprar por {0} ingressos",
   "Bilet bakiyen: {0} · Günlük ücretsiz biletler Arena maçları içindir.": "Saldo de ingressos: {0} · Os ingressos diários grátis são para lutas da Arena.",
   "🎁 Hediye geldi! {0}": "🎁 Você ganhou um presente! {0}",
+  "Kulüp üyelerine her gün +{0} Arena bileti, haftalık sandık ve altın rozet": "Membros do Clube ganham +{0} ingressos da Arena por dia, um baú semanal e um selo dourado",
+  "MMA kariyerini silmeden boksör aç": "Crie um boxeador sem apagar sua carreira de MMA",
+  "Şampiyon Paketi ile 5 kariyer yuvası: MMA dövüşçün kalır, boks kariyerin yanında başlar. Reklamsız oyun ve anında ödüller de içinde.": "O Pacote Campeão dá 5 espaços de carreira: seu lutador de MMA fica e sua carreira no boxe começa ao lado. Inclui jogo sem anúncios e recompensas na hora.",
 };

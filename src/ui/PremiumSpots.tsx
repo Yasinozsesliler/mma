@@ -1,7 +1,9 @@
 // Oyuncunun en çok vakit geçirdiği ekranlardaki küçük premium noktaları: rakip seçiminde kilitli efsane kartı,
 // kampta Şampiyon kampı kartı, sosyal medyada Şampiyon rozeti. Paket sahibine teklif görünmez; rozet ise sahibinde görünür.
 import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { getPref, setPref } from '../prefs';
 import { track } from '../analytics';
 import { CORE_LEGEND_IDS } from '../engine/legendRun';
 import { L } from '../i18n';
@@ -70,7 +72,13 @@ export function LockedLegendCard() {
 
 /** Kampta: Şampiyon kampı (kamptaki ödüller reklamsız ve anında). */
 export function CampPremiumCard() {
-  if (!useCanPitch()) return null;
+  // Kamp kartı günde bir kez (her kampta değil): teklif yorgunluğunu azaltır
+  const [today] = useState(() => getPref('yol_kamp_kart_gun') !== new Date().toDateString());
+  const can = useCanPitch();
+  useEffect(() => {
+    if (today && can) setPref('yol_kamp_kart_gun', new Date().toDateString());
+  }, [today, can]);
+  if (!can || !today) return null;
   return (
     <Pitch
       yer="kamp"

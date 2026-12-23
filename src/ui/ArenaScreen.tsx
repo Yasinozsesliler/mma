@@ -24,7 +24,7 @@ import { cosmeticById } from '../engine/cosmetics';
 import { endDreamFight, heavierClass, studioGame, type DreamFighter } from '../engine/dreamFight';
 import type { GameState, PlanKey, Stats } from '../engine/types';
 import { L } from '../i18n';
-import { buy, buyErrorText, maybeArenaInterstitial, maybeOfferClub, MONETIZATION, useClub, CLUB_DAILY_TICKETS, noteArenaFight, prepareArenaInterstitial, PURCHASES, usePrice } from '../monetization';
+import { buy, buyErrorText, maybeArenaInterstitial, clubAvailable, maybeOfferClub, MONETIZATION, openClub, useClub, CLUB_DAILY_TICKETS, noteArenaFight, prepareArenaInterstitial, PURCHASES, usePrice } from '../monetization';
 import { TICKET_SKUS } from '../monetization/skus';
 import { myLegendOf, useMyLegends } from '../myLegends';
 import { getPref, setPref } from '../prefs';
@@ -686,6 +686,19 @@ function Tickets({ wall }: { wall?: boolean }) {
         </View>
       </View>
       <Text style={st.tkHint}>{L("Her gün {0} ücretsiz bilet yenilenir.", [FREE_PER_DAY + (club ? CLUB_DAILY_TICKETS : 0)])}</Text>
+      {!club && PURCHASES && clubAvailable() ? (
+        <Pressable
+          onPress={() => {
+            track('spot_tap', { yer: 'arena_kulup' });
+            openClub('arena_kulup');
+          }}
+          style={({ pressed }) => [st.clubRow, pressed && { opacity: 0.75 }]}
+        >
+          <Icon name="crown" size={16} color={C.gold} />
+          <Text style={st.clubT}>{L("Kulüp üyelerine her gün +{0} Arena bileti, haftalık sandık ve altın rozet", [CLUB_DAILY_TICKETS])}</Text>
+          <Icon name="chevron-right" size={16} color={C.gold} />
+        </Pressable>
+      ) : null}
       {MONETIZATION && t.ads > 0 ? (
         <AdOffer
           icon="ticket"
@@ -833,6 +846,8 @@ const st = StyleSheet.create({
   tkDots: { flexDirection: 'row', gap: 4 },
   tkDot: { width: 8, height: 14, borderRadius: 2, backgroundColor: '#ffffff18' },
   tkDotOn: { backgroundColor: C.gold },
+  clubRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: C.gold + '55', backgroundColor: '#1a1508', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10 },
+  clubT: { flex: 1, color: C.gold, fontFamily: F.semi, fontSize: 12 },
   tkHint: { color: C.faint, fontFamily: F.body, fontSize: 11, marginTop: 8 },
   packBest: { borderColor: C.gold, backgroundColor: '#2a2210' },
   packTag: { position: 'absolute', top: -9, backgroundColor: C.gold, color: '#1f1605', fontFamily: F.bold, fontSize: 8.5, letterSpacing: 0.8, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' },

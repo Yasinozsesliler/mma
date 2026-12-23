@@ -157,13 +157,20 @@ export function FullVersionNudge() {
 
 /** Maç sonunda her maç çıkan teklif kartı (2. maçtan itibaren): sonuca göre metin; açık fırsat varsa sayaçlı fırsat kartı.
  *  "Şimdi değil" bir sonraki maçta gizler. Şampiyon Paketi olana Tam Paket şeridi çıkar. Pencere açmaz, devam etmeyi engellemez. */
-export function PostFightPitch({ fights, win }: { fights: number; win: boolean }) {
+export function PostFightPitch({ fights, win, peak = false }: { fights: number; win: boolean; peak?: boolean }) {
   const owned = useOwned();
   const deal = useDeal();
   const dealPrice = usePrice(deal?.sku ?? DEAL_SKU);
-  const [hidden, setHidden] = useState(() => fights < 2 || fights < Number(getPref('yol_mac_sonu_gizle') || 0));
+  // Teklif yalnızca doruk anlarında (ünvan maçı, nakavtla yenilgi) ya da günde bir kez; açık fırsat varsa her zaman
+  const [hidden, setHidden] = useState(() => {
+    if (fights < 2 || fights < Number(getPref('yol_mac_sonu_gizle') || 0)) return true;
+    if (peak || deal) return false;
+    return getPref('yol_mac_sonu_gun') === new Date().toDateString();
+  });
   useEffect(() => {
-    if (!hidden) track('pitch_view', { sonuc: win ? 'G' : 'M', firsat: deal ? 1 : 0 });
+    if (hidden) return;
+    if (!peak && !deal) setPref('yol_mac_sonu_gun', new Date().toDateString());
+    track('pitch_view', { sonuc: win ? 'G' : 'M', firsat: deal ? 1 : 0, doruk: peak ? 1 : 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (!MONETIZATION || !PURCHASES || hidden || owned.has(ULTIMATE_SKU)) return null;
