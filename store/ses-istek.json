@@ -1,10 +1,11 @@
 {"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.42,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"ti1","metin":"Uzatmada frikik. Bu gol, kariyerimi değiştirecek."},
-  {"ad":"ti2","metin":"Sezon sonu... Yılın Futbolcusu benim!"},
-  {"ad":"ti3","metin":"Avrupa'dan teklifler yağdı."},
-  {"ad":"ti4","metin":"Maaşımı ben pazarlık ettim, on numarayı ben seçtim."},
-  {"ad":"ti5","metin":"İlk Avrupa maaşıyla... hayalimdeki araba."},
-  {"ad":"ti6","metin":"Tek Sezon. Kariyerini sen yaz. App Store'da, ücretsiz!"}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.5,"use_speaker_boost":true},"replikler":[
+  {"ad":"gd1","metin":"Bu dövüşçü gerçek değil."},
+  {"ad":"gd2","metin":"Bir yıl önce sayfası bomboştu. Sıfır maç, sıfır galibiyet."},
+  {"ad":"gd3","metin":"Sonra iki kemer geldi."},
+  {"ad":"gd4","metin":"Ve bu gece..."},
+  {"ad":"gd5","metin":"Otuz dördüncü galibiyet!"},
+  {"ad":"gd6","metin":"Senin dövüşçünün sayfası hâlâ boş mu?"},
+  {"ad":"gd7","metin":"YOL. App Store ve Google Play'de ücretsiz."}
  ]}
 ]}
