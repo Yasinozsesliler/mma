@@ -13773,4 +13773,13 @@ export const ID: Record<string, string> = {
   "Günlük Kulüp sandığı · {0}. gün": "Peti harian Klub · hari ke-{0}",
   "7. gün büyük sandık: 15 bilet!": "Peti besar hari ke-7: 15 tiket!",
   "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "Hari ini {0} tiket. Masuk tiap hari agar beruntun bertambah; hari ke-7 dapat 15 tiket. Lewat sehari, ulang dari awal.",
+  "Savunma": "Pertahanan",
+  "Kafa Hareketi": "Gerakan Kepala",
+  "Dövüşte hız +1, çene +1: yumrukların altından sıyrılırsın.": "Dalam pertarungan kecepatan +1, dagu +1: kamu menyelinap di bawah pukulan.",
+  "Ring Kontrolü": "Kontrol Ring",
+  "Dövüşte IQ +2: rakibi iplere ve köşeye sen sürersin.": "Dalam pertarungan IQ +2: kamu yang mendorong lawan ke tali dan sudut.",
+  "Dövüşte vuruş +1, kondisyon +2: yorulmadan bastırırsın.": "Dalam pertarungan pukulan +1, kondisi +2: kamu menekan tanpa lelah.",
+  "(KAFA HAREKETİ)": "(GERAKAN KEPALA)",
+  "Haftanın 6 gününe antrenman koy: vuruş, savunma, güç, sparring, kardiyo ya da toparlanma. Çok sparring hızlı geliştirir ama sakatlık riskini artırır.": "Isi latihan di 6 hari dalam seminggu: pukulan, pertahanan, kekuatan, sparring, kardio atau pemulihan. Banyak sparring cepat meningkatkan kemampuan tapi menaikkan risiko cedera.",
+  "Rakibe göre maçı nasıl kazanacağını seç: baskı, kontra, gövde ya da puan. Simülasyonla planını önceden dene.": "Pilih cara menang sesuai lawan: tekanan, serangan balik, badan atau poin. Uji rencanamu dulu dengan simulasi.",
 };

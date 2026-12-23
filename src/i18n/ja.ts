@@ -14190,4 +14190,13 @@ export const JA: Record<string, string> = {
   "Günlük Kulüp sandığı · {0}. gün": "毎日のクラブ宝箱・{0}日目",
   "7. gün büyük sandık: 15 bilet!": "7日目の大宝箱：チケット15枚！",
   "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "今日はチケット{0}枚。毎日ログインで連続記録アップ、7日目は15枚。1日休むとリセット。",
+  "Savunma": "ディフェンス",
+  "Kafa Hareketi": "ヘッドムーブメント",
+  "Dövüşte hız +1, çene +1: yumrukların altından sıyrılırsın.": "試合中スピード+1、アゴ+1:パンチの下をかわす。",
+  "Ring Kontrolü": "リングコントロール",
+  "Dövüşte IQ +2: rakibi iplere ve köşeye sen sürersin.": "試合中IQ+2:相手をロープとコーナーに追い込む。",
+  "Dövüşte vuruş +1, kondisyon +2: yorulmadan bastırırsın.": "試合中打撃+1、スタミナ+2:疲れずに攻め続ける。",
+  "(KAFA HAREKETİ)": "(ヘッドムーブ)",
+  "Haftanın 6 gününe antrenman koy: vuruş, savunma, güç, sparring, kardiyo ya da toparlanma. Çok sparring hızlı geliştirir ama sakatlık riskini artırır.": "週6日にトレーニングを入れよう:打撃、ディフェンス、筋力、スパーリング、有酸素、回復。スパーリングが多いと早く伸びるがケガのリスクも上がる。",
+  "Rakibe göre maçı nasıl kazanacağını seç: baskı, kontra, gövde ya da puan. Simülasyonla planını önceden dene.": "相手に合わせて勝ち方を選ぼう:プレッシャー、カウンター、ボディ、判定。シミュレーションで先に試せる。",
 };

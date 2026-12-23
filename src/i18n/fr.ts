@@ -14055,4 +14055,13 @@ export const FR: Record<string, string> = {
   "Günlük Kulüp sandığı · {0}. gün": "Coffre quotidien du Club · jour {0}",
   "7. gün büyük sandık: 15 bilet!": "Gros coffre du jour 7 : 15 tickets !",
   "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "{0} tickets aujourd'hui. Reviens chaque jour pour faire grandir la série ; le jour 7 donne 15 tickets. Un jour manqué et elle repart à zéro.",
+  "Savunma": "Défense",
+  "Kafa Hareketi": "Mouvement de tête",
+  "Dövüşte hız +1, çene +1: yumrukların altından sıyrılırsın.": "En combat vitesse +1, menton +1 : tu passes sous les coups.",
+  "Ring Kontrolü": "Contrôle du ring",
+  "Dövüşte IQ +2: rakibi iplere ve köşeye sen sürersin.": "En combat QI +2 : c'est toi qui pousses l'adversaire dans les cordes et le coin.",
+  "Dövüşte vuruş +1, kondisyon +2: yorulmadan bastırırsın.": "En combat frappe +1, cardio +2 : tu mets la pression sans te fatiguer.",
+  "(KAFA HAREKETİ)": "(MOUVEMENT DE TÊTE)",
+  "Haftanın 6 gününe antrenman koy: vuruş, savunma, güç, sparring, kardiyo ya da toparlanma. Çok sparring hızlı geliştirir ama sakatlık riskini artırır.": "Place un entraînement sur 6 jours de la semaine : frappe, défense, force, sparring, cardio ou récupération. Beaucoup de sparring fait progresser vite mais augmente le risque de blessure.",
+  "Rakibe göre maçı nasıl kazanacağını seç: baskı, kontra, gövde ya da puan. Simülasyonla planını önceden dene.": "Choisis comment gagner selon l'adversaire : pression, contres, corps ou points. Teste ton plan avant avec la simulation.",
 };

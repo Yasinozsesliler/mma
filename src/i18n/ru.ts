@@ -14099,4 +14099,13 @@ export const RU: Record<string, string> = {
   "Günlük Kulüp sandığı · {0}. gün": "Ежедневный сундук Клуба · день {0}",
   "7. gün büyük sandık: 15 bilet!": "Большой сундук 7-го дня: 15 билетов!",
   "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "Сегодня {0} билетов. Заходи каждый день, чтобы росла серия; на 7-й день 15 билетов. Пропустишь день — серия сбросится.",
+  "Savunma": "Защита",
+  "Kafa Hareketi": "Работа головой",
+  "Dövüşte hız +1, çene +1: yumrukların altından sıyrılırsın.": "В бою скорость +1, подбородок +1: уходишь из-под ударов.",
+  "Ring Kontrolü": "Контроль ринга",
+  "Dövüşte IQ +2: rakibi iplere ve köşeye sen sürersin.": "В бою IQ +2: ты загоняешь соперника к канатам и в угол.",
+  "Dövüşte vuruş +1, kondisyon +2: yorulmadan bastırırsın.": "В бою ударка +1, кардио +2: давишь без устали.",
+  "(KAFA HAREKETİ)": "(РАБОТА ГОЛОВОЙ)",
+  "Haftanın 6 gününe antrenman koy: vuruş, savunma, güç, sparring, kardiyo ya da toparlanma. Çok sparring hızlı geliştirir ama sakatlık riskini artırır.": "Поставь тренировки на 6 дней недели: ударка, защита, сила, спарринг, кардио или восстановление. Много спаррингов — быстрый рост, но выше риск травмы.",
+  "Rakibe göre maçı nasıl kazanacağını seç: baskı, kontra, gövde ya da puan. Simülasyonla planını önceden dene.": "Выбери, как победить этого соперника: давление, контратаки, работа по корпусу или очки. Проверь план заранее в симуляции.",
 };

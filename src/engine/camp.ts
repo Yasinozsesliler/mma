@@ -137,8 +137,9 @@ const COACH_PLANS: [StatKey, PlanKey][] = [
 export function coachCampPlan(s: GameState) {
   const o = s.pending.rakip!;
   const f = s.fighter.stats;
-  const [stat, plan] = COACH_PLANS.reduce((a, x) => (f[x[0]] - o.stats[x[0]] > f[a[0]] - o.stats[a[0]] ? x : a));
-  const focus: StatKey = s.takim.uzmanlik ?? stat;
+  const [stat, plan] = COACH_PLANS.filter((x) => !isBox(s) || (x[0] !== 'gures' && x[0] !== 'yer')).reduce((a, x) => (f[x[0]] - o.stats[x[0]] > f[a[0]] - o.stats[a[0]] ? x : a));
+  const uz = s.takim.uzmanlik;
+  const focus: StatKey = uz && !(isBox(s) && (uz === 'gures' || uz === 'yer')) ? uz : stat;
   return { hafta: Math.min(4, s.pending.kamp?.macHafta ?? 4), focus, plan, stat };
 }
 

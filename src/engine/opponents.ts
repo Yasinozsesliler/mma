@@ -1,5 +1,5 @@
 import { L } from '../i18n';
-import { isBox } from './boxing';
+import { boxingActive, isBox } from './boxing';
 import { diffOf } from './challenges';
 import { pickStar } from './uccRoster';
 import { evrenPick } from './universe';
@@ -198,12 +198,14 @@ export function generateOpponent(
   };
 }
 
+const oppKeys = () => (boxingActive() ? STAT_KEYS.filter((k) => k !== 'gures' && k !== 'yer') : STAT_KEYS);
+
 export function strongest(o: Opponent): StatKey {
-  return STAT_KEYS.reduce((a, b) => (o.stats[b] > o.stats[a] ? b : a));
+  return oppKeys().reduce((a, b) => (o.stats[b] > o.stats[a] ? b : a));
 }
 
 export function weakest(o: Opponent): StatKey {
-  return STAT_KEYS.reduce((a, b) => (o.stats[b] < o.stats[a] ? b : a));
+  return oppKeys().reduce((a, b) => (o.stats[b] < o.stats[a] ? b : a));
 }
 
 export function oppName(o: Opponent) {

@@ -6,8 +6,9 @@ import { PLANS, type PlanGroup } from '../engine/fight';
 import { describeOpponent, strongest, weakest } from '../engine/opponents';
 import { lookFor } from '../engine/tale';
 import type { GameState, PlanKey } from '../engine/types';
-import { STAT_KEYS, STAT_LABELS } from '../engine/types';
+import { STAT_LABELS } from '../engine/types';
 import { coachNoFit, coachPlanAdvice } from '../engine/coach';
+import { isBox, statKeysFor } from '../engine/boxing';
 import { Icon, OctIcon, Section, SLANT, upName, type IconName } from './components';
 import { FighterAvatar } from './FighterAvatar';
 import { C, F, R } from './theme';
@@ -18,12 +19,15 @@ const GROUPS: { id: PlanGroup; ad: string; renk: string; ikon: IconName }[] = [
   { id: 'strateji', ad: L("STRATEJİ"), renk: C.gold, ikon: 'chess-knight' },
 ];
 
+const BOX_OUT: PlanKey[] = ['bacak', 'gures', 'gnp', 'yer'];
+
 export function PlanPicker({ s, onPick }: { s: GameState; onPick: (p: PlanKey) => void }) {
   const o = s.pending.rakip!;
   const weak = weakest(o);
   const strong = strongest(o);
   const d = describeOpponent(o);
-  const keys = Object.keys(PLANS) as PlanKey[];
+  // Boks Modu: tekme, güreş ve yer planları yok
+  const keys = (Object.keys(PLANS) as PlanKey[]).filter((k) => !isBox(s) || !BOX_OUT.includes(k));
   const fits = keys.filter((k) => PLANS[k].hedef.includes(weak));
   const rec = fits[0];
   return (
@@ -57,7 +61,7 @@ export function PlanPicker({ s, onPick }: { s: GameState; onPick: (p: PlanKey) =
             <Text style={{ color: C.gold, fontStyle: 'normal', fontFamily: F.display }}>{s.takim.antrenor.toLocaleUpperCase(LOC)}: </Text>“
             {rec
               ? coachPlanAdvice(s, o, weak, strong, PLANS[rec].ad, fits[1] ? PLANS[fits[1]].ad : undefined)
-              : coachNoFit(s, o, STAT_KEYS.reduce((a, b) => (s.fighter.stats[b] > s.fighter.stats[a] ? b : a)))}
+              : coachNoFit(s, o, statKeysFor(s).reduce((a, b) => (s.fighter.stats[b] > s.fighter.stats[a] ? b : a)))}
             ”
           </Text>
         </View>
@@ -65,7 +69,7 @@ export function PlanPicker({ s, onPick }: { s: GameState; onPick: (p: PlanKey) =
 
       <Text style={pp.hint}>{L("Zaafa uygun plan dövüşte etkisini ikiye katlar. Her planın bir bedeli var.")}</Text>
 
-      {GROUPS.map((g) => (
+      {GROUPS.filter((g) => keys.some((k) => PLANS[k].grup === g.id)).map((g) => (
         <View key={g.id}>
           <Section>{g.ad}</Section>
           {keys

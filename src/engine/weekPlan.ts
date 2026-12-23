@@ -1,6 +1,7 @@
 // Haftalık antrenman planı: 7 gün × 3 seans (sabah, öğle, akşam). Oyuncu seanslara modül yerleştirir;
 // kamp bitince (runCamp) plan ek gelişim, sağlık, yorgunluk ve sakatlık riski olarak yansır.
 import { L } from '../i18n';
+import { boxingActive } from './boxing';
 import { addStat } from './character';
 import { clamp } from './rng';
 import { STAT_LABELS, type CampState, type GameState, type StatKey } from './types';
@@ -8,7 +9,7 @@ import { STAT_LABELS, type CampState, type GameState, type StatKey } from './typ
 export type ModuleId = 'vurus' | 'gures' | 'guc' | 'sparring' | 'toparlanma' | 'kardiyo';
 export const PLAN_SLOTS = 21;
 
-export const MODULES: Record<ModuleId, { ad: () => string; alt: () => string; icon: string; stat?: StatKey; stat2?: StatKey; yuk: number }> = {
+const MODULES_BASE: Record<ModuleId, { ad: () => string; alt: () => string; icon: string; stat?: StatKey; stat2?: StatKey; yuk: number }> = {
   vurus: { ad: () => L("VURUŞ"), alt: () => L("(HIIT)"), icon: 'boxing-glove', stat: 'vurus', stat2: 'hiz', yuk: 1 },
   gures: { ad: () => L("GÜREŞ"), alt: () => L("(TAKEDOWN)"), icon: 'kabaddi', stat: 'gures', stat2: 'yer', yuk: 1 },
   guc: { ad: () => L("GÜÇ VE"), alt: () => L("KONDİSYON"), icon: 'weight-lifter', stat: 'kondisyon', stat2: 'cene', yuk: 1 },
@@ -16,7 +17,10 @@ export const MODULES: Record<ModuleId, { ad: () => string; alt: () => string; ic
   toparlanma: { ad: () => L("TOPARLANMA"), alt: () => L("SEANSI"), icon: 'spa', yuk: -1 },
   kardiyo: { ad: () => L("KARDİYO"), alt: () => '', icon: 'run-fast', stat: 'kondisyon', stat2: 'hiz', yuk: 0.8 },
 };
-export const MODULE_IDS = Object.keys(MODULES) as ModuleId[];
+/** Boks Modu'nda güreş seansı yerine savunma seansı (kafa hareketi, blok, ayak oyunu) gelir. */
+const BOX_GURES = { ad: () => L("SAVUNMA"), alt: () => L("(KAFA HAREKETİ)"), icon: 'shield-half-full', stat: 'hiz' as StatKey, stat2: 'cene' as StatKey, yuk: 1 };
+export const MODULES = new Proxy(MODULES_BASE, { get: (o, k) => (k === 'gures' && boxingActive() ? BOX_GURES : o[k as ModuleId]) }) as typeof MODULES_BASE;
+export const MODULE_IDS = Object.keys(MODULES_BASE) as ModuleId[];
 
 /** Odak alanına göre hazır plan (oyuncu dokunmazsa bu uygulanır). */
 export function defaultWeekPlan(focus?: StatKey): (ModuleId | null)[] {

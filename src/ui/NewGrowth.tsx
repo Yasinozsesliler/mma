@@ -12,7 +12,7 @@ import { lookFor } from '../engine/tale';
 import { canSpend, spendPoint, statCost } from '../engine/progression';
 import { statKeysFor } from '../engine/boxing';
 import { canSign, SIGNATURE_LEVEL } from '../engine/signature';
-import { canUpgradeTech, MAX_TECH, TECHNIQUES, techById, techCost, techLevel, upgradeTech, xpNeed, type TechDef } from '../engine/techniques';
+import { canUpgradeTech, MAX_TECH, techniquesFor, techById, techCost, techLevel, upgradeTech, xpNeed, type TechDef } from '../engine/techniques';
 import type { GameState, StatKey } from '../engine/types';
 import { STAT_LABELS } from '../engine/types';
 import { L, LOC } from '../i18n';
@@ -63,7 +63,7 @@ export function NewGrowth({ s, act, title }: { s: GameState; act: Act; title?: s
   const keys = statKeysFor(s);
   const rowsOf = (c: Cat): Row[] => [
     ...c.stats.filter((k) => keys.includes(k)).map((k) => ({ key: `s:${k}`, ad: STAT_LABELS[k], tur: L("ÖZELLİK"), n: statStars(s.fighter.stats[k]), up: canSpend(s, k), stat: k })),
-    ...TECHNIQUES.filter((t) => c.tech(t) && (all || techLevel(s, t.id) > 0)).map((t) => ({ key: `t:${t.id}`, ad: t.ad, tur: L("TEKNİK"), n: techLevel(s, t.id), up: canUpgradeTech(s, t.id), tech: t })),
+    ...techniquesFor(s).filter((t) => c.tech(t) && (all || techLevel(s, t.id) > 0)).map((t) => ({ key: `t:${t.id}`, ad: t.ad, tur: L("TEKNİK"), n: techLevel(s, t.id), up: canUpgradeTech(s, t.id), tech: t })),
   ];
   return (
     <View style={{ marginBottom: 8 }}>

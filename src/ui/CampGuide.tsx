@@ -2,6 +2,7 @@
 // bütün bölümlere tek dokunuşla giden ikonlu menü ve yapılmamış işler için işaret + "sıradaki adım" önerisi.
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { boxingActive } from '../engine/boxing';
 import { pressAnsweredThisWeek } from '../engine/campBiz';
 import { STORY_KINDS, storyWatched } from '../engine/rivalStories';
 import type { GameState } from '../engine/types';
@@ -14,8 +15,8 @@ type Act = (fn: (s: GameState) => void) => void;
 
 const GUIDE: { ikon: IconName; baslik: () => string; metin: () => string }[] = [
   { ikon: 'calendar-month', baslik: () => L("Kamp nedir?"), metin: () => L("Maça kadar her hafta bir kamp haftasıdır. Yaptığın seçimler maç gecesi gücünü belirler. Hiçbir şeye dokunmasan da kamp ilerler; ama iyi hazırlanan kazanır.") },
-  { ikon: 'calendar-week', baslik: () => L("1. Haftalık plan"), metin: () => L("Haftanın 6 gününe antrenman koy: vuruş, güreş, güç, sparring, kardiyo ya da toparlanma. Çok sparring hızlı geliştirir ama sakatlık riskini artırır.") },
-  { ikon: 'strategy', baslik: () => L("2. Oyun planı"), metin: () => L("Rakibe göre maçı nerede kazanacağını seç: ayakta, klinçte ya da yerde. Simülasyonla planını önceden dene.") },
+  { ikon: 'calendar-week', baslik: () => L("1. Haftalık plan"), metin: () => boxingActive() ? L("Haftanın 6 gününe antrenman koy: vuruş, savunma, güç, sparring, kardiyo ya da toparlanma. Çok sparring hızlı geliştirir ama sakatlık riskini artırır.") : L("Haftanın 6 gününe antrenman koy: vuruş, güreş, güç, sparring, kardiyo ya da toparlanma. Çok sparring hızlı geliştirir ama sakatlık riskini artırır.") },
+  { ikon: 'strategy', baslik: () => L("2. Oyun planı"), metin: () => boxingActive() ? L("Rakibe göre maçı nasıl kazanacağını seç: baskı, kontra, gövde ya da puan. Simülasyonla planını önceden dene.") : L("Rakibe göre maçı nerede kazanacağını seç: ayakta, klinçte ya da yerde. Simülasyonla planını önceden dene.") },
   { ikon: 'scale-bathroom', baslik: () => L("3. Kilo ve toparlanma"), metin: () => L("Tartıyı kaçırmamak için kilo yöntemini seç. Haftada bir toparlanma seansı (masaj, buz, fizyo) sakatlık riskini düşürür.") },
   { ikon: 'cellphone-message', baslik: () => L("4. Medya ve sosyal"), metin: () => L("Rakibin story'lerini izle, basın sorularına cevap ver, sponsorlu paylaşım yap. Sosyal medyanın tamamı da buradan açılır.") },
   { ikon: 'gesture-tap', baslik: () => L("Kısayol"), metin: () => L("Aşağıdaki menüde kırmızı nokta olan bölümlerde yapılacak bir şey var. Hepsi bitince DEVAM'a basıp haftayı ilerlet.") },

@@ -14190,4 +14190,13 @@ export const AR: Record<string, string> = {
   "Günlük Kulüp sandığı · {0}. gün": "صندوق النادي اليومي · اليوم {0}",
   "7. gün büyük sandık: 15 bilet!": "الصندوق الكبير لليوم 7: 15 تذكرة!",
   "Bugün {0} bilet. Her gün gir, seri büyüsün; 7. gün 15 bilet. Bir gün kaçırırsan seri sıfırlanır.": "اليوم {0} تذاكر. ادخل كل يوم لتكبر السلسلة؛ اليوم السابع يمنح 15 تذكرة. إذا فوّت يومًا تبدأ من جديد.",
+  "Savunma": "الدفاع",
+  "Kafa Hareketi": "حركة الرأس",
+  "Dövüşte hız +1, çene +1: yumrukların altından sıyrılırsın.": "في القتال السرعة +1 والذقن +1: تنزلق من تحت اللكمات.",
+  "Ring Kontrolü": "السيطرة على الحلبة",
+  "Dövüşte IQ +2: rakibi iplere ve köşeye sen sürersin.": "في القتال الذكاء +2: أنت من يدفع الخصم إلى الحبال والزاوية.",
+  "Dövüşte vuruş +1, kondisyon +2: yorulmadan bastırırsın.": "في القتال الضرب +1 واللياقة +2: تضغط دون أن تتعب.",
+  "(KAFA HAREKETİ)": "(حركة الرأس)",
+  "Haftanın 6 gününe antrenman koy: vuruş, savunma, güç, sparring, kardiyo ya da toparlanma. Çok sparring hızlı geliştirir ama sakatlık riskini artırır.": "ضع تدريبًا في 6 أيام من الأسبوع: الضرب أو الدفاع أو القوة أو السبارينغ أو الكارديو أو الاستشفاء. كثرة السبارينغ تطورك بسرعة لكنها ترفع خطر الإصابة.",
+  "Rakibe göre maçı nasıl kazanacağını seç: baskı, kontra, gövde ya da puan. Simülasyonla planını önceden dene.": "اختر كيف ستفوز حسب الخصم: الضغط أو الهجمات المرتدة أو الجسم أو النقاط. جرّب خطتك مسبقًا بالمحاكاة.",
 };
