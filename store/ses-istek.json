@@ -1,9 +1,16 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.42,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"kz1","metin":"Tepegöz karşımda..."},
-  {"ad":"kz2","metin":"Ve... indi!"},
-  {"ad":"kz3","metin":"Destan yüzük düştü!"},
-  {"ad":"kz4","metin":"Hemen kuşandım. Şimdi sıra kılıçta."},
-  {"ad":"kz7","metin":"Khanborn. App Store'da, ücretsiz!"}
+  {"ad":"ka1","metin":"İlk gün Tepegöz beni saniyeler içinde indirdi."},
+  {"ad":"ka2","metin":"Sonra ekibimi kurdum, kılıcımı artı dokuza bastım..."},
+  {"ad":"ka3","metin":"Ve aynı Tepegöz... şimdi böyle eriyor!"},
+  {"ad":"ka4","metin":"Sen kaç saniyede indirirsin?"},
+  {"ad":"kb1","metin":"Ekran doldu, kaçacak yer yok..."},
+  {"ad":"kb2","metin":"Sorun değil. Hepsini biçiyoruz!"},
+  {"ad":"kb3","metin":"Her vuruşta altın, her sürüde eşya."},
+  {"ad":"kc1","metin":"Artı sekizden artı yediye düşen var mı?"},
+  {"ad":"kc2","metin":"O acıyı bilen bilir."},
+  {"ad":"kc3","metin":"Ama artı dokuz tutunca... değer!"},
+  {"ad":"kc4","metin":"Demirci geri döndü. Khanborn."},
+  {"ad":"kz8","metin":"Khanborn. App Store'da, ücretsiz!"}
  ]}
 ]}
