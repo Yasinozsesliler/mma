@@ -1,0 +1,96 @@
+<tr-TR>
+YOL 1.3.28
+• Arena bağlantı sorunları giderildi, online mod daha hızlı
+• Bilet Mağazası: biletle alınan yeni şort, eldiven, çerçeve ve unvanlar
+• Hediyeler: Arena'ya girince seni bekleyen hediyeleri al
+• Kafes artık organizasyona göre değişiyor
+• Boks Modu düzeltmeleri
+</tr-TR>
+<en-US>
+YOL 1.3.28
+• Arena connection issues fixed, online mode is faster
+• Ticket Shop: new shorts, gloves, frames and titles bought with tickets
+• Gifts: collect gifts waiting for you when you enter the Arena
+• The cage now changes with each organization
+• Boxing Mode fixes
+</en-US>
+<es-ES>
+YOL 1.3.28
+• Problemas de conexión de la Arena solucionados, el modo online es más rápido
+• Tienda de boletos: nuevos pantalones, guantes, marcos y títulos con boletos
+• Regalos: recoge los regalos que te esperan al entrar en la Arena
+• La jaula ahora cambia según la organización
+• Correcciones del Modo Boxeo
+</es-ES>
+<pt-BR>
+YOL 1.3.28
+• Problemas de conexão da Arena corrigidos, modo online mais rápido
+• Loja de ingressos: novos calções, luvas, molduras e títulos com ingressos
+• Presentes: pegue os presentes que esperam por você ao entrar na Arena
+• A jaula agora muda conforme a organização
+• Correções do Modo Boxe
+</pt-BR>
+<ru-RU>
+YOL 1.3.28
+• Исправлены проблемы с подключением к Арене, онлайн-режим быстрее
+• Магазин билетов: новые шорты, перчатки, рамки и титулы за билеты
+• Подарки: забирай подарки при входе на Арену
+• Клетка теперь меняется в зависимости от организации
+• Исправления режима бокса
+</ru-RU>
+<pl-PL>
+YOL 1.3.28
+• Naprawiono problemy z połączeniem z Areną, tryb online działa szybciej
+• Sklep z biletami: nowe spodenki, rękawice, ramki i tytuły za bilety
+• Prezenty: odbierz prezenty czekające na ciebie po wejściu na Arenę
+• Klatka zmienia się teraz w zależności od organizacji
+• Poprawki trybu boksu
+</pl-PL>
+<de-DE>
+YOL 1.3.28
+• Arena-Verbindungsprobleme behoben, Online-Modus schneller
+• Ticket-Shop: neue Shorts, Handschuhe, Rahmen und Titel für Tickets
+• Geschenke: Hol dir wartende Geschenke beim Betreten der Arena
+• Der Käfig ändert sich jetzt je nach Organisation
+• Korrekturen im Boxmodus
+</de-DE>
+<fr-FR>
+YOL 1.3.28
+• Problèmes de connexion à l'Arène corrigés, mode en ligne plus rapide
+• Boutique à tickets : nouveaux shorts, gants, cadres et titres contre des tickets
+• Cadeaux : récupère les cadeaux qui t'attendent en entrant dans l'Arène
+• La cage change désormais selon l'organisation
+• Corrections du mode Boxe
+</fr-FR>
+<it-IT>
+YOL 1.3.28
+• Risolti i problemi di connessione all'Arena, modalità online più veloce
+• Negozio biglietti: nuovi pantaloncini, guanti, cornici e titoli con i biglietti
+• Regali: ritira i regali che ti aspettano entrando nell'Arena
+• La gabbia ora cambia in base all'organizzazione
+• Correzioni della modalità Boxe
+</it-IT>
+<id>
+YOL 1.3.28
+• Masalah koneksi Arena diperbaiki, mode online lebih cepat
+• Toko Tiket: celana, sarung tangan, bingkai, dan gelar baru dengan tiket
+• Hadiah: ambil hadiah yang menunggumu saat masuk Arena
+• Kandang kini berubah sesuai organisasi
+• Perbaikan Mode Tinju
+</id>
+<ar>
+YOL 1.3.28
+• إصلاح مشكلات الاتصال بالساحة، والوضع عبر الإنترنت أسرع
+• متجر التذاكر: سراويل وقفازات وإطارات وألقاب جديدة مقابل التذاكر
+• الهدايا: استلم الهدايا التي تنتظرك عند دخول الساحة
+• القفص يتغير الآن حسب المنظمة
+• إصلاحات وضع الملاكمة
+</ar>
+<ja-JP>
+YOL 1.3.28
+• アリーナの接続問題を修正、オンラインモードが高速に
+• チケットショップ:チケットで買える新しいショーツ、グローブ、フレーム、称号
+• プレゼント:アリーナに入ると届いているプレゼントを受け取れる
+• ケージが団体ごとに変わるように
+• ボクシングモードの修正
+</ja-JP>
