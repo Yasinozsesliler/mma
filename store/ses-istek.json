@@ -1,11 +1,11 @@
 {"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.42,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"tj1","metin":"Profesyonel ilk maçım. İkinci dakika... dış ayak!"},
-  {"ad":"tj2","metin":"Bir hafta önce adımı formaya kendim yazdım."},
-  {"ad":"tj3","metin":"Haftalık dört yüz liraya imzayı attım."},
-  {"ad":"tj4","metin":"Sonra bir frikik daha... ve bir tane daha!"},
-  {"ad":"tj5","metin":"Üç gol, üçü de frikikten."},
-  {"ad":"tj6","metin":"Ertesi sabah manşetteydim."},
-  {"ad":"tj7","metin":"Tek Sezon. Kendi futbolcunu yarat. App Store'da ücretsiz!"}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.5,"use_speaker_boost":true},"replikler":[
+  {"ad":"gp1","metin":"Bu dövüşçü de gerçek değil."},
+  {"ad":"gp2","metin":"Edirne'de yağlı güreş başpehlivanıydı. Kispetini çıkarıp kafese girdi."},
+  {"ad":"gp3","metin":"Şimdi UCC şampiyonu."},
+  {"ad":"gp4","metin":"Güreşçiyle kafeste boğuşulmaz!"},
+  {"ad":"gp5","metin":"Beş raunt, oybirliği. Kemer Türkiye'de kalıyor!"},
+  {"ad":"gp6","metin":"Senin dövüşçün nereden geliyor? Yorumlara yaz."},
+  {"ad":"gp7","metin":"YOL. App Store ve Google Play'de ücretsiz."}
  ]}
 ]}
