@@ -26,7 +26,8 @@ import { WEIGHT_CLASSES } from '../engine/data';
 import { slotsFor, type Slot } from '../storage';
 import { ClubCard } from './ClubScreen';
 import { NAKAVTOK_ON, openNakavTok } from '../nakavtok';
-import { BuyPremium, PremiumCard, SlotsFullOffer } from './PremiumCard';
+import { BuyPremium, PremiumCard, SlotsFullOffer, WeeklyChampSummary } from './PremiumCard';
+import { StarterPath } from './StarterPath';
 import { SettingsSheet } from './SettingsSheet';
 import { COACH_STORE, MGR_STORE, REF_STORE, LEGENDS_STORE, maybeStartWelcome, milestoneOffer, MONETIZATION, openOffer, PURCHASES, usePremium, usePrice } from '../monetization';
 import { track } from '../analytics';
@@ -470,6 +471,8 @@ export function MenuScreen({
       {/* Yeni görünümde paket kartı üstte (klasikte sayfanın sonunda kalır) */}
       {/* YOL Kulüp: üye değilse tanıtım, üyeyse haftalık sandık */}
       <ClubCard kaynak="menu" />
+      <StarterPath />
+      <WeeklyChampSummary />
       {yeni ? <PremiumCard /> : null}
 
       {/* Kariyerler */}

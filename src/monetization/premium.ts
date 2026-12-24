@@ -66,6 +66,8 @@ const subscribe = (f: () => void) => {
   return () => void subs.delete(f);
 };
 const snap = () => owned;
+/** Satın almalar değişince haber verir (örn. Arena bilet hakkı yeniden hesaplansın). */
+export const onOwnedChange = subscribe;
 
 export function useOwned(): ReadonlySet<string> {
   return useSyncExternalStore(subscribe, snap, snap);

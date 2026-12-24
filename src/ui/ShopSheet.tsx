@@ -137,6 +137,7 @@ const DEAL_TITLE: Record<Deal['kind'], () => string> = {
   dogumgunu: () => L("DOĞUM GÜNÜ FIRSATI"),
   kemergeri: () => L("KEMERİ GERİ AL"),
   sonsans: () => L("SON ŞANS"),
+  donus: () => L("TEKRAR HOŞ GELDİN"),
 };
 const DEAL_LEAD: Record<Deal['kind'], () => string> = {
   hosgeldin: () => L("Yeni gelenlere özel, yalnızca bir kez: oyunun her şeyi tek pakette, indirimli."),
@@ -146,6 +147,7 @@ const DEAL_LEAD: Record<Deal['kind'], () => string> = {
   dogumgunu: () => L("İyi ki doğdun! 🎂 Hediyemiz: 24 saat boyunca Tam Paket doğum günü fiyatında."),
   kemergeri: () => L("Kemer gitti ama hikâye bitmedi. 24 saat boyunca Tam Paket geri dönüş fiyatında: bütün modlar ve kozmetikler."),
   sonsans: () => L("Fırsatı kaçırdın ama sana bir kez daha soruyoruz: 24 saat boyunca Tam Paket bu fiyatta. Bir daha gelmeyecek."),
+  donus: () => L("Seni özledik! Döndüğün için 24 saat boyunca Tam Paket geri dönüş fiyatında: bütün modlar ve kozmetikler."),
 };
 
 /** Süreli Tam Paket Fırsatı kartı (mağaza, duyuru ve menüde). */

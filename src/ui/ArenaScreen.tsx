@@ -17,14 +17,14 @@ import { claimComeback, claimKing, claimSeasonBelt, markSeasonReportShown, noteB
 import { ExtraBoards, LadderBanner, LastChampion, SeasonReport, SeasonRoadCard } from './ArenaSeasonViews';
 import { starterFighter } from '../arenaBots';
 import { lastSeasonTop, arenaFighterKey, arenaSupported, myCountry, activeTourney, arenaBanned, claimEventBonus, claimGifts, claimInviteRewards, doubleActive, enterArena, liveConfig, liveNotice, tourneyTop, type LiveCfg, type Tourney as SpecialTourney, featureMe, findOpponents, getPlayer, reportFight, seasonEnds, weeklyRank, weeklyTop, type ArenaPlayer, type Defense } from '../arena';
-import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, refundTicket, spendTicket, useTickets } from '../arenaTickets';
+import { addAdTicket, AD_PER_DAY, FREE_PER_DAY, freeDay, PREMIUM_DAILY_TICKETS, refundTicket, spendTicket, useTickets } from '../arenaTickets';
 import { finishFight } from '../engine/career';
 import { isCoach } from '../engine/coachMode';
 import { cosmeticById } from '../engine/cosmetics';
 import { endDreamFight, heavierClass, studioGame, type DreamFighter } from '../engine/dreamFight';
 import type { GameState, PlanKey, Stats } from '../engine/types';
 import { L } from '../i18n';
-import { buy, buyErrorText, maybeArenaInterstitial, clubAvailable, maybeOfferClub, MONETIZATION, openClub, useClub, CLUB_DAILY_TICKETS, noteArenaFight, prepareArenaInterstitial, PURCHASES, usePrice } from '../monetization';
+import { buy, buyErrorText, maybeArenaInterstitial, clubAvailable, maybeOfferClub, MONETIZATION, openClub, useClub, CLUB_DAILY_TICKETS, noteArenaFight, openShop, prepareArenaInterstitial, PURCHASES, usePremium, usePrice } from '../monetization';
 import { TICKET_SKUS } from '../monetization/skus';
 import { myLegendOf, useMyLegends } from '../myLegends';
 import { getPref, setPref } from '../prefs';
@@ -717,13 +717,14 @@ function SpecialTourneyCard({ t, me, onPick }: { t: SpecialTourney; me: ArenaPla
 function Tickets({ wall }: { wall?: boolean }) {
   const t = useTickets();
   const club = useClub();
+  const prem = usePremium();
   const [msg, setMsg] = useState('');
   return (
     <View style={[st.tk, wall && st.tkWall]}>
       {wall ? (
         <>
           <Text style={st.wallT}>{L("Bugünkü maçların bitti")}</Text>
-          <Text style={st.wallS}>{t.ads > 0 ? L("Durma! Reklam izleyerek {0} maç daha yapabilirsin.", [t.ads]) : L("Yarın {0} ücretsiz bilet yenilenir. Beklemek istemezsen bilet paketi ya da Kulüp.", [FREE_PER_DAY + (club ? CLUB_DAILY_TICKETS : 0)])}</Text>
+          <Text style={st.wallS}>{t.ads > 0 ? L("Durma! Reklam izleyerek {0} maç daha yapabilirsin.", [t.ads]) : L("Yarın {0} ücretsiz bilet yenilenir. Beklemek istemezsen bilet paketi ya da Kulüp.", [freeDay()])}</Text>
         </>
       ) : null}
       <View style={st.tkRow}>
@@ -745,7 +746,7 @@ function Tickets({ wall }: { wall?: boolean }) {
           ))}
         </View>
       </View>
-      <Text style={st.tkHint}>{L("Her gün {0} ücretsiz bilet yenilenir.", [FREE_PER_DAY + (club ? CLUB_DAILY_TICKETS : 0)])}</Text>
+      <Text style={st.tkHint}>{L("Her gün {0} ücretsiz bilet yenilenir.", [freeDay()]) + (prem && !club ? ` ${L("👑 Şampiyon bonusu dahil: +{0}", [PREMIUM_DAILY_TICKETS])}` : '')}</Text>
       {!club && PURCHASES && clubAvailable() ? (
         <Pressable
           onPress={() => {
@@ -756,6 +757,19 @@ function Tickets({ wall }: { wall?: boolean }) {
         >
           <Icon name="crown" size={16} color={C.gold} />
           <Text style={st.clubT}>{L("Kulüp üyelerine her gün +{0} Arena bileti, haftalık sandık ve altın rozet", [CLUB_DAILY_TICKETS])}</Text>
+          <Icon name="chevron-right" size={16} color={C.gold} />
+        </Pressable>
+      ) : null}
+      {!prem && !club && PURCHASES ? (
+        <Pressable
+          onPress={() => {
+            track('spot_tap', { yer: 'arena_sampiyon_bilet' });
+            openShop('arena_sampiyon_bilet');
+          }}
+          style={({ pressed }) => [st.clubRow, pressed && { opacity: 0.75 }]}
+        >
+          <Icon name="crown-outline" size={16} color={C.gold} />
+          <Text style={st.clubT}>{L("Şampiyon Paketi sahiplerine her gün +{0} Arena bileti", [PREMIUM_DAILY_TICKETS])}</Text>
           <Icon name="chevron-right" size={16} color={C.gold} />
         </Pressable>
       ) : null}

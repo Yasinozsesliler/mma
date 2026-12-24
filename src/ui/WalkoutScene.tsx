@@ -28,6 +28,7 @@ import { C, F } from './theme';
 import { useLook } from '../lookPref';
 import { Barricades, FrontWalker } from './WalkoutFront';
 import { flagOf } from './NewCareer';
+import { isPremium } from '../monetization/premium';
 import { ArenaBackdrop } from './ArenaBackdrop';
 
 type Card = { kicker: string; lines: string[]; name?: string; nick?: string; side?: 'p' | 'o'; ms: number; say?: string; vs?: boolean; /** Kemeri taşıyan şampiyon girişi */ belt?: boolean; /** Hakem talimatı: iki köşe karşı karşıya, VS yok */ yuzyuze?: boolean };
@@ -372,7 +373,9 @@ export function WalkoutScene({ s, onDone: finish }: { s: GameState; onDone: () =
   const [slam] = useState(() => new Animated.Value(0));
   const [arrived, setArrived] = useState(-1);
   const [pKit] = useState(playerKit);
-  const [fx] = useState(walkoutFxNow);
+  // Şampiyon Paketi: kendi giriş efekti seçili değilse şampiyon girişi (konfeti) ve bantta 👑 ŞAMPİYON etiketi
+  const [prem] = useState(isPremium);
+  const [fx] = useState(() => walkoutFxNow() ?? (isPremium() ? 'konfeti' : null));
   const [tier] = useState(() => walkoutTier(s));
   const [crowd] = useState(() => ({ p: chants(s, 'p'), o: chants(s, 'o') }));
   const card = cards[i];
@@ -481,7 +484,10 @@ export function WalkoutScene({ s, onDone: finish }: { s: GameState; onDone: () =
         {/* Yayın bandı / başlık */}
         {card.side && yeni ? (
           <Animated.View style={[nb.wrap, { opacity: band, transform: [{ translateX: band.interpolate({ inputRange: [0, 1], outputRange: [-W, 0] }) }] }]}>
-            <Text style={[nb.kicker, { color }]}>{card.kicker}</Text>
+            <Text style={[nb.kicker, { color }]}>
+              {card.kicker}
+              {card.side === 'p' && prem ? <Text style={{ color: '#f3c969' }}>{`  👑 ${L("ŞAMPİYON")}`}</Text> : null}
+            </Text>
             <View style={nb.row}>
               <View style={[nb.flag, { borderColor: color }]}>
                 <Text style={nb.flagText}>{flag || '🏳️'}</Text>
@@ -505,7 +511,10 @@ export function WalkoutScene({ s, onDone: finish }: { s: GameState; onDone: () =
           <Animated.View style={[st.band, { opacity: band, transform: [{ translateX: band.interpolate({ inputRange: [0, 1], outputRange: [-W, 0] }) }] }]}>
             <View style={[st.bandAccent, { backgroundColor: color }]} />
             <View style={st.bandBody}>
-              <Text style={[st.kicker, { color }]}>{card.kicker}</Text>
+              <Text style={[st.kicker, { color }]}>
+                {card.kicker}
+                {card.side === 'p' && prem ? <Text style={{ color: '#f3c969' }}>{`  👑 ${L("ŞAMPİYON")}`}</Text> : null}
+              </Text>
               {card.nick ? <Text style={st.nick}>“{card.nick.toLocaleUpperCase(LOC)}”</Text> : null}
               {card.name ? (
                 <Text style={[st.name, { fontSize: card.name.length > 20 ? 26 : card.name.length > 14 ? 32 : 38 }]} numberOfLines={1} adjustsFontSizeToFit>

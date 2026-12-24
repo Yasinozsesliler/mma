@@ -4,11 +4,14 @@
 import { useSyncExternalStore } from 'react';
 import { getPref, setPref } from './prefs';
 import { CLUB_DAILY_TICKETS, clubActive, onClubChange } from './monetization/club';
+import { isPremium, onOwnedChange } from './monetization/premium';
 
 export const FREE_PER_DAY = 5;
 export const AD_PER_DAY = 3;
-/** Bugünkü ücretsiz bilet hakkı (YOL Kulüp üyelerine +5) */
-const freeDay = () => FREE_PER_DAY + (clubActive() ? CLUB_DAILY_TICKETS : 0);
+/** Şampiyon Paketi sahiplerine her gün ek ücretsiz bilet */
+export const PREMIUM_DAILY_TICKETS = 2;
+/** Bugünkü ücretsiz bilet hakkı (YOL Kulüp üyelerine +5, Şampiyon Paketi sahiplerine +2) */
+export const freeDay = () => FREE_PER_DAY + (clubActive() ? CLUB_DAILY_TICKETS : 0) + (isPremium() ? PREMIUM_DAILY_TICKETS : 0);
 const KEY = 'yol_arena_bilet';
 
 type St = { gun: string; harcanan: number; reklam: number; bakiye: number; islemler: string[] };
@@ -41,15 +44,18 @@ function view(s: St): Tickets {
   return { free, ads: AD_PER_DAY - s.reklam, bought: s.bakiye, total: free + s.bakiye };
 }
 let cache: { s: St; v: Tickets } | null = null;
-let cacheClub = false;
-onClubChange(() => {
+let cacheKey = '';
+const hakKey = () => `${clubActive()}|${isPremium()}`;
+const invalidate = () => {
   cache = null;
   subs.forEach((f) => f());
-});
+};
+onClubChange(invalidate);
+onOwnedChange(invalidate);
 export function tickets(): Tickets {
   const s = fresh();
-  if (cache?.s !== s || cacheClub !== clubActive()) {
-    cacheClub = clubActive();
+  if (cache?.s !== s || cacheKey !== hakKey()) {
+    cacheKey = hakKey();
     cache = { s, v: view(s) };
   }
   return cache.v;

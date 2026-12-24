@@ -21,6 +21,8 @@ import { initRevenueCat, rcBuyAndroid, rcLastErr, rcOwnedAndroid, rcRecordPurcha
 import { noteRewardedWatched } from './offers';
 import { noteAdShown } from './upsell';
 import { hourActive } from './hour';
+import { recordAd } from './weekly';
+export { dismissWeekly, useWeeklyDue, weekSummary } from './weekly';
 export { hasAll, isAdFree, isPremium, owns, ownsForever, useAdFree, useOwned, usePremium } from './premium';
 export { chestReady, clubActive, clubAvailable, closeClub, CLUB_CHEST_TICKETS, CLUB_DAILY_TICKETS, maybeOfferClub, openClub, takeChest, useChestReady, takeDaily, useDailyReady, dailyNextStreak, dailyStreak, giftReady, giftOpensAt, takeGift, useGiftReady, useClub, useClubOpen, useClubPlans, type ClubPlan } from './club';
 
@@ -40,7 +42,7 @@ export const REF_STORE = true;
 export const MGR_STORE = true;
 export { dismissUpsell, useUpsellDue } from './upsell';
 export { HOUR_GOAL, hourActive, startHour, takeHourEndOffer, useHour } from './hour';
-export { closeShop, currentDeal, dealSeen, fmtLeft, markDealSeen, maybeStartBeltDeal, maybeStartBeltLossDeal, maybeStartLastChance, noteDealDismissed, maybeStartBirthdayDeal, maybeStartTrialDeal, maybeStartWelcome, startWelcomeAfterPurchase, openShop, useDeal, useNow, useShop, useShopHost, type Deal, type DealKind } from './deals';
+export { closeShop, currentDeal, dealSeen, fmtLeft, markDealSeen, maybeStartBeltDeal, maybeStartBeltLossDeal, maybeStartLastChance, noteDealDismissed, maybeStartBirthdayDeal, maybeStartComebackDeal, maybeStartTrialDeal, maybeStartWelcome, startWelcomeAfterPurchase, openShop, useDeal, useNow, useShop, useShopHost, type Deal, type DealKind } from './deals';
 export { grantMoment, markMomentGranted, markMomentSeen, maybeStartMoment, momentDef, momentOpen, momentsDue, MOMENT_H, MOMENTS, useMomentState } from './momentPacks';
 export { FIRSTBLOOD_CASH, FIRSTBLOOD_LAST, FIRSTBLOOD_TICKETS, firstBloodRetry, firstBloodEnds, firstBloodGrantDue, firstBloodSeen, markFirstBloodGranted, markFirstBloodSeen, markTasteEndSeen, maybeStartFirstBlood, tasteEnds, tasteJustEnded, useFirstBloodState } from './firstBlood';
 export { closeExit, exitEnds, maybeShowExit, noteOfferDismissed, useExitOpen } from './exitOffer';
@@ -228,7 +230,7 @@ export async function showRewarded(yer = 'genel'): Promise<'odul' | 'iptal' | 'y
       rewarded = null; // bir sonraki reklam, teklif yeniden göründüğünde istenir
       track('rewarded_ad', { sonuc: r, yer });
       rwTrack(yer, r);
-      if (r === 'odul') noteRewardedWatched();
+      if (r === 'odul') (noteRewardedWatched(), recordAd('o'));
       resolve(r);
     };
     offs.push(ad.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => (earned = true)));
@@ -303,6 +305,7 @@ export async function maybeArenaInterstitial(): Promise<boolean> {
   fightsSinceAd = 0;
   lastAdAt = Date.now();
   noteAdShown();
+  recordAd('g');
   track('interstitial_shown', { yer: 'arena' });
   interstitial = null;
   interstitialReady = false;
@@ -330,6 +333,7 @@ export async function maybeInterstitial(careerFights: number, afterLoss = false)
   fightsSinceAd = 0;
   lastAdAt = Date.now();
   noteAdShown();
+  recordAd('g');
   track('interstitial_shown', { mac_no: careerFights });
   interstitial = null;
   interstitialReady = false;

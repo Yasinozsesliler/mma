@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { sfx } from '../audio';
 import { track } from '../analytics';
 import { L } from '../i18n';
-import { buy, buyErrorText, buyPremium, closeExit, closeNudge, closeOffer, exitEnds, fmtLeft, maybeShowExit, noteOfferDismissed, useExitOpen, useNow, COACH_STORE, dismissUpsell, LEGENDS_STORE, maybeStartBeltDeal, openOffer, openShop, REF_STORE, rewardedCount, useDeal, useNudge, MONETIZATION, PURCHASES, useOffer, useOwned, usePremium, usePremiumPrice, usePrice, useUpsellDue, type OfferReason } from '../monetization';
+import { buy, buyErrorText, buyPremium, closeExit, closeNudge, closeOffer, exitEnds, fmtLeft, maybeShowExit, noteOfferDismissed, useExitOpen, useNow, COACH_STORE, dismissUpsell, dismissWeekly, useWeeklyDue, weekSummary, LEGENDS_STORE, maybeStartBeltDeal, openOffer, openShop, REF_STORE, rewardedCount, useDeal, useNudge, MONETIZATION, PURCHASES, useOffer, useOwned, usePremium, usePremiumPrice, usePrice, useUpsellDue, type OfferReason } from '../monetization';
 import { adsWatchedToday } from '../monetization/offers';
 import { CORE_LEGEND_IDS } from '../engine/legendRun';
 import { getPref, setPref } from '../prefs';
@@ -78,6 +78,12 @@ export function PremiumCard() {
 }
 
 const st = StyleSheet.create({
+  week: { backgroundColor: '#15120a', borderWidth: 1, borderColor: C.goldDeep, borderRadius: 14, padding: 12, gap: 8, marginBottom: 12 },
+  weekK: { color: C.gold, fontFamily: F.display, fontSize: 11, letterSpacing: 1.5 },
+  weekT: { color: C.text, fontFamily: F.body, fontSize: 14, lineHeight: 20 },
+  weekP: { color: C.gold, fontFamily: F.semi, fontSize: 13, lineHeight: 19 },
+  weekBtn: { backgroundColor: C.gold, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
+  weekBtnT: { color: '#1f1605', fontFamily: F.bold, fontSize: 14 },
   missed: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#2a1214', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 8 },
   missedT: { flex: 1, color: '#ffb3b8', fontFamily: F.semi, fontSize: 12.5, lineHeight: 17 },
   once: { color: C.dim, fontFamily: F.semi, fontSize: 11.5, textAlign: 'center', marginTop: 4 },
@@ -228,6 +234,40 @@ function MissedLine() {
   );
 }
 
+/** Haftalık özet (haftada bir, Şampiyon olmayana): bu hafta izlediği reklamlar ve kaçırdığı Arena biletleri. */
+export function WeeklyChampSummary() {
+  const due = useWeeklyDue();
+  const prem = usePremium();
+  if (!due || prem || !PURCHASES) return null;
+  const w = weekSummary();
+  return (
+    <View style={st.week}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Icon name="calendar-week" size={16} color={C.gold} />
+        <Text style={st.weekK}>{L("BU HAFTANIN ÖZETİ")}</Text>
+        <View style={{ flex: 1 }} />
+        <Pressable hitSlop={10} onPress={() => (track('haftalik_ozet', { sonuc: 'kapat' }), dismissWeekly())}>
+          <Icon name="close" size={16} color={C.faint} />
+        </Pressable>
+      </View>
+      <Text style={st.weekT}>
+        {L("Son 7 günde {0} geçiş reklamı izledin ve {1} ödülü reklamla aldın.", [w.gecis, w.odullu])}
+      </Text>
+      <Text style={st.weekP}>{L("👑 Şampiyon olsaydın: hiç reklam yok, bütün ödüller anında, her gün +{0} Arena bileti (haftada {1}).", [2, 14])}</Text>
+      <Pressable
+        onPress={() => {
+          track('haftalik_ozet', { sonuc: 'ac' });
+          dismissWeekly();
+          openShop('haftalik_ozet');
+        }}
+        style={({ pressed }) => [st.weekBtn, pressed && { opacity: 0.85 }]}
+      >
+        <Text style={st.weekBtnT}>{L("Şampiyon Paketi'ne bak")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 /** Ücretsiz ve Şampiyon karşılaştırması: oyunun tamamı ücretsiz kalır, paket rahatlık ve ekstralar getirir. */
 export function PremiumCompare() {
   const rows: [string, string, string][] = [
@@ -241,6 +281,12 @@ export function PremiumCompare() {
     [L("Efsanelerim"), '1', '10'],
     [L("Tasarım: şort, kemer, saç rengi, dövme, afiş"), '—', '✓'],
     [L("Altın Seri ve Şampiyon çerçevesi"), '—', '✓'],
+    [L("Günlük Arena bileti"), '5', '7'],
+    [L("Oto kamp (kararlar kendiliğinden)"), '—', '✓'],
+    [L("Şampiyon girişi (efekt ve 👑 bant)"), '—', '✓'],
+    [L("Arena'da altın isim ve onay rozeti"), '—', '✓'],
+    [L("Kafesgram onaylı hesap"), '—', '✓'],
+    [L("Kayıptan sonra rövanş"), L("Reklamla"), L("Anında")],
   ];
   return (
     <View style={st.table}>

@@ -162,7 +162,7 @@ export function OpponentCard({ r, me, onPress, onInfo }: { r: ArenaPlayer; me: A
         ) : null}
       </Pressable>
       <View style={{ flex: 1, gap: 3 }}>
-        <Text style={[st.oppName, SLANT]} numberOfLines={1}>
+        <Text style={[st.oppName, SLANT, r.k && st.champName]} numberOfLines={1}>
           {upName(fname(r.f), r.f.uyruk)}
           {r.k ? <Text> <Icon name="check-decagram" size={14} color={C.gold} /></Text> : null}
         </Text>
@@ -295,7 +295,7 @@ function LbRow({ no, p, mine, onPick }: { no: number | null; p: ArenaPlayer; min
       <Text style={st.lbNo}>{no ?? '—'}</Text>
       <FighterAvatar look={p.f.gorunum} size={34} ring={lig.renk} />
       <View style={{ flex: 1 }}>
-        <Text style={[st.lbName, mine && { color: C.gold }]} numberOfLines={1}>
+        <Text style={[st.lbName, p.k && st.champName, mine && { color: C.gold }]} numberOfLines={1}>
           {upName(fname(p.f), p.f.uyruk)}
           {p.k ? <Text> <Icon name="check-decagram" size={14} color={C.gold} /></Text> : null}
           {mine ? ` · ${L("SEN")}` : ''}
@@ -308,6 +308,8 @@ function LbRow({ no, p, mine, onPick }: { no: number | null; p: ArenaPlayer; min
 }
 
 const st = StyleSheet.create({
+  /** Şampiyon Paketi / Kulüp sahiplerinin adı (Arena'da görünür) */
+  champName: { color: '#f3c969' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2, alignSelf: 'flex-start' },
   chipText: { fontFamily: F.bold, fontSize: 9.5, letterSpacing: 0.6 },
   hero: { borderRadius: 18, borderWidth: 1, padding: 16, overflow: 'hidden', marginBottom: 14 },

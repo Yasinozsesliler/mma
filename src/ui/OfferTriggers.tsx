@@ -9,7 +9,7 @@ import { money } from '../engine/career';
 import { L } from '../i18n';
 import { takeComebackGift } from '../comeback';
 import type { GameState } from '../engine/types';
-import { maybeStartBeltLossDeal, maybeStartBirthdayDeal, maybeStartLastChance, openShop, PURCHASES, useOwned, usePrice } from '../monetization';
+import { maybeStartBeltLossDeal, maybeStartBirthdayDeal, maybeStartComebackDeal, maybeStartLastChance, openShop, PURCHASES, useOwned, usePrice } from '../monetization';
 import { DEAL_SKU, LASTCHANCE_SKU, PREMIUM_SKU } from '../monetization/skus';
 import { DealPopup } from './ShopSheet';
 import type { Act } from './GameScreens';
@@ -32,6 +32,10 @@ export function OfferTriggers({ s, act }: { s: GameState; act: Act }) {
   useEffect(() => {
     if (PURCHASES && lost) maybeStartBeltLossDeal(dealReady, lostKey);
   }, [lost, dealReady, lostKey]);
+  // Geri dönen oyuncu (5+ gün ara): 24 saatlik Tam Paket Fırsatı
+  useEffect(() => {
+    if (PURCHASES) maybeStartComebackDeal(dealReady);
+  }, [dealReady]);
   // Son Şans: Tam Paket Fırsatı'nı kapatan oyuncuya bir sonraki oturumda bir kez (deneyin a grubu)
   const lastReady = !!usePrice(LASTCHANCE_SKU);
   useEffect(() => {

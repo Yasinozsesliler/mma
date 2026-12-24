@@ -13,7 +13,7 @@ import { getPref, setPref } from '../prefs';
 import { LASTCHANCE_SKU } from './skus';
 import { hasAll } from './premium';
 
-export type DealKind = 'hosgeldin' | 'karacuma' | 'kemer' | 'deneme' | 'dogumgunu' | 'kemergeri' | 'sonsans';
+export type DealKind = 'hosgeldin' | 'karacuma' | 'kemer' | 'deneme' | 'dogumgunu' | 'kemergeri' | 'sonsans' | 'donus';
 /** sku: satılan ürün (Son Şans'ta LASTCHANCE_SKU, diğerlerinde DEAL_SKU) */
 export type Deal = { kind: DealKind; ends: number; key: string; sku?: string };
 
@@ -22,12 +22,12 @@ const H = 3600 * 1000;
 const WELCOME_H = 72;
 const BELT_H = 24;
 
-type St = { hos?: number; kemer?: number; deneme?: number; dogum?: number; dogumKey?: string; geri?: number; geriKey?: string; kapat?: number; grup?: 'a' | 'b'; son?: number; goruldu: string[] };
+type St = { donus?: number; acilis?: number; hos?: number; kemer?: number; deneme?: number; dogum?: number; dogumKey?: string; geri?: number; geriKey?: string; kapat?: number; grup?: 'a' | 'b'; son?: number; goruldu: string[] };
 
 function load(): St {
   try {
     const r = JSON.parse(getPref(KEY) || '{}') as Partial<St>;
-    return { hos: r.hos, kemer: r.kemer, deneme: r.deneme, dogum: r.dogum, dogumKey: r.dogumKey, geri: r.geri, geriKey: r.geriKey, kapat: r.kapat, grup: r.grup, son: r.son, goruldu: r.goruldu ?? [] };
+    return { donus: r.donus, acilis: r.acilis, hos: r.hos, kemer: r.kemer, deneme: r.deneme, dogum: r.dogum, dogumKey: r.dogumKey, geri: r.geri, geriKey: r.geriKey, kapat: r.kapat, grup: r.grup, son: r.son, goruldu: r.goruldu ?? [] };
   } catch {
     return { goruldu: [] };
   }
@@ -63,6 +63,7 @@ export function currentDeal(now = Date.now()): Deal | null {
   if (st.dogum && now < st.dogum + BELT_H * H) return { kind: 'dogumgunu', ends: st.dogum + BELT_H * H, key: `dogum-${st.dogum}` };
   if (st.geri && now < st.geri + BELT_H * H) return { kind: 'kemergeri', ends: st.geri + BELT_H * H, key: `geri-${st.geri}` };
   if (st.son && now < st.son + BELT_H * H) return { kind: 'sonsans', ends: st.son + BELT_H * H, key: `son-${st.son}`, sku: LASTCHANCE_SKU };
+  if (st.donus && now < st.donus + BELT_H * H) return { kind: 'donus', ends: st.donus + BELT_H * H, key: `donus-${st.donus}` };
   return null;
 }
 
@@ -99,6 +100,25 @@ export function maybeStartTrialDeal(ready: boolean, mod: string) {
   commit({ ...st, deneme: Date.now() });
   track('deal_start', { tur: 'deneme', mod });
   onStart?.();
+}
+
+/**
+ * Geri dönen oyuncu: en az 5 gün ara verip dönene 24 saatlik Tam Paket Fırsatı (en fazla 30 günde bir, başka fırsat açık değilse).
+ * Her açılışta son açılış zamanı güncellenir; ilk açılışta yalnızca kaydedilir.
+ */
+export function maybeStartComebackDeal(ready: boolean) {
+  if (!ready) return; // fiyat gelmeden açılış sayılmaz (aynı oturumda fırsat kaçmasın)
+  const now = Date.now();
+  const last = st.acilis;
+  if (last && now - last < H) return commit({ ...st, acilis: now }); // aynı oturum
+  const away = last ? now - last : 0;
+  if (last && away >= 5 * 24 * H && !hasAll() && !currentDeal() && (!st.donus || now - st.donus > 30 * 24 * H)) {
+    commit({ ...st, acilis: now, donus: now });
+    track('deal_start', { tur: 'donus', gun: Math.round(away / (24 * H)) });
+    onStart?.();
+    return;
+  }
+  commit({ ...st, acilis: now });
 }
 
 /** Dövüşçünün doğum günü: 24 saatlik fırsat. key: aynı doğum günü için bir kez (kariyer + yaş). En fazla 45 günde bir. */

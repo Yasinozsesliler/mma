@@ -21,6 +21,13 @@ import { C, F, R } from './theme';
 import { useLook } from '../lookPref';
 import { CampDecision, CampLiveRow } from './NewCamp';
 import { CampHUD } from './CampHUD';
+import { openShop, usePremium } from '../monetization';
+import { getPref, setPref } from '../prefs';
+import { track } from '../analytics';
+
+/** Şampiyon Paketi: otomatik kamp. Kararlar önerilen seçenekle verilir, kamp seansı ortalamanın üstünde (70 puan) sayılır. */
+const OTO_KEY = 'yol_oto_kamp';
+const OTO_SEANS = 70;
 
 type Choose = (v: string | number) => void;
 
@@ -49,8 +56,34 @@ export function CampRun({ s, header, choose, act }: { s: GameState; header: Reac
   const [dur, setDur] = useState(false);
   const [hizli, setHizli] = useState(false);
   const [oyun, setOyun] = useState(false);
+  const prem = usePremium();
+  const [oto, setOtoState] = useState(() => getPref(OTO_KEY) === '1');
+  const otoOn = prem && oto && !s.efsane;
+  const setOto = (v: boolean) => {
+    setOtoState(v);
+    setPref(OTO_KEY, v ? '1' : '0');
+    track('oto_kamp', { acik: v ? 1 : 0 });
+  };
   const toplam = k.macHafta ?? k.hafta;
   const gecen = (k.takvimIdx ?? 0) + (k.kampIdx ?? 0);
+
+  // Otomatik kamp (Şampiyon Paketi): bekleyen kararı kısa bir bekleyişten sonra önerilen seçenekle verir
+  const kanka = s.pending.kamp?.kankaAn;
+  const haber = s.pending.kamp?.rakipHaber;
+  useEffect(() => {
+    if (!otoOn || dur || oyun || !karar) return;
+    let v: string | undefined;
+    if (ev) v = 'olay:0';
+    else if (seans) v = `idman:${OTO_SEANS}`;
+    else if (an) v = an.sonuc ? 'anKapat' : 'an:0';
+    else if (kanka && !kanka.sonuc) v = 'kanka:0';
+    else if (kanka) v = 'kankaKapat';
+    else if (haber && !haber.kapandi) v = haber.sonuc ? 'rakipKapat' : 'rakip:0';
+    if (!v) return;
+    const t = setTimeout(() => choose(v), hizli ? 600 : 1300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [otoOn, dur, oyun, karar, ev, seans, an, kanka, haber, hizli]);
 
   // Akış: karar yoksa ve duraklatılmadıysa haftalar kendiliğinden ilerler
   useEffect(() => {
@@ -72,8 +105,25 @@ export function CampRun({ s, header, choose, act }: { s: GameState; header: Reac
   return (
     <Screen
       footer={
-        karar ? undefined : (
+        karar && !otoOn ? undefined : (
           <View style={{ flexDirection: 'row', gap: 8 }}>
+            {!s.efsane ? (
+              <View style={{ flex: 1 }}>
+                <Button
+                  label={L("Oto kamp")}
+                  icon="crown"
+                  tone={otoOn ? 'gold' : 'ghost'}
+                  onPress={() => {
+                    if (!prem) {
+                      track('spot_tap', { yer: 'oto_kamp' });
+                      return openShop('oto_kamp');
+                    }
+                    setOto(!oto);
+                    setDur(false);
+                  }}
+                />
+              </View>
+            ) : null}
             <View style={{ flex: 1 }}>
               <Button label={dur ? L("Devam") : L("Duraklat")} icon={dur ? 'play' : 'pause'} tone="ghost" onPress={() => setDur(!dur)} />
             </View>
@@ -87,7 +137,7 @@ export function CampRun({ s, header, choose, act }: { s: GameState; header: Reac
       {header}
 
       {yeni ? (
-        <CampLiveRow s={s} kicker={`${evre} · ${L("{0}/{1} hafta", [gecen, toplam])}`} text={karar ? L("Bir karar seni bekliyor.") : dur ? L("Duraklatıldı.") : son[0]?.t ?? L("Kamp başlıyor…")} state={karar ? 'karar' : dur ? 'dur' : 'canli'} />
+        <CampLiveRow s={s} kicker={`${evre} · ${L("{0}/{1} hafta", [gecen, toplam])}`} text={karar ? (otoOn ? L("👑 Oto kamp karar veriyor…") : L("Bir karar seni bekliyor.")) : dur ? L("Duraklatıldı.") : son[0]?.t ?? L("Kamp başlıyor…")} state={karar ? 'karar' : dur ? 'dur' : 'canli'} />
       ) : (
       <LinearGradient colors={['#17130a', '#0c0d10']} style={st.now}>
         <FighterAvatar look={s.fighter.gorunum} size={52} ring={karar ? C.gold : dur ? C.faint : C.red} />
@@ -96,7 +146,7 @@ export function CampRun({ s, header, choose, act }: { s: GameState; header: Reac
             {evre} · {L("{0}/{1} hafta", [gecen, toplam])}
           </Text>
           <Text style={st.nowT} numberOfLines={3}>
-            {karar ? L("Bir karar seni bekliyor.") : dur ? L("Duraklatıldı.") : son[0]?.t ?? L("Kamp başlıyor…")}
+            {karar ? (otoOn ? L("👑 Oto kamp karar veriyor…") : L("Bir karar seni bekliyor.")) : dur ? L("Duraklatıldı.") : son[0]?.t ?? L("Kamp başlıyor…")}
           </Text>
         </View>
         {!karar && !dur ? <View style={st.live} /> : null}
