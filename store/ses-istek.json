@@ -1,11 +1,17 @@
 {"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.5,"use_speaker_boost":true},"replikler":[
-  {"ad":"gp1","metin":"Bu dövüşçü de gerçek değil."},
-  {"ad":"gp2","metin":"Edirne'de yağlı güreş başpehlivanıydı. Kispetini çıkarıp kafese girdi."},
-  {"ad":"gp3","metin":"Şimdi UCC şampiyonu."},
-  {"ad":"gp4","metin":"Güreşçiyle kafeste boğuşulmaz!"},
-  {"ad":"gp5","metin":"Beş raunt, oybirliği. Kemer Türkiye'de kalıyor!"},
-  {"ad":"gp6","metin":"Senin dövüşçün nereden geliyor? Yorumlara yaz."},
-  {"ad":"gp7","metin":"YOL. App Store ve Google Play'de ücretsiz."}
+ {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
+  {"ad":"nk1","metin":"YOL'da attığım en hızlı dört nakavt."},
+  {"ad":"nk2","metin":"Dördüncü: dört saniye."},
+  {"ad":"nk3","metin":"Üçüncü: üç saniye."},
+  {"ad":"nk4","metin":"İkinci: iki saniye, kafa tekmesi!"},
+  {"ad":"nk5","metin":"Ve birinci... bir saniye bile sürmedi!"},
+  {"ad":"nk6","metin":"Seninki kaç saniye? Yorumlara yaz."},
+  {"ad":"tt1","metin":"Tamam. İlk rauntta biri düşecek."},
+  {"ad":"tt2","metin":"Kafeste konuşan değil, vuran kazanır."},
+  {"ad":"tt3","metin":"Senin rakibin ne diyor? Gir, kafeste cevap ver."}
+ ]},
+ {"rol":"rakip","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.35,"similarity_boost":0.8,"style":0.7,"use_speaker_boost":true},"replikler":[
+  {"ad":"rt1","metin":"Bu çocuk benimle aynı kafese girmeyi hak etmiyor. İlk rauntta düşer!"},
+  {"ad":"rt2","metin":"...Tebrikler."}
  ]}
 ]}
