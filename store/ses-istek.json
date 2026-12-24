@@ -1,16 +1,11 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.42,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"ka1","metin":"İlk gün Tepegöz beni saniyeler içinde indirdi."},
-  {"ad":"ka2","metin":"Sonra ekibimi kurdum, kılıcımı artı dokuza bastım..."},
-  {"ad":"ka3","metin":"Ve aynı Tepegöz... şimdi böyle eriyor!"},
-  {"ad":"ka4","metin":"Sen kaç saniyede indirirsin?"},
-  {"ad":"kb1","metin":"Ekran doldu, kaçacak yer yok..."},
-  {"ad":"kb2","metin":"Sorun değil. Hepsini biçiyoruz!"},
-  {"ad":"kb3","metin":"Her vuruşta altın, her sürüde eşya."},
-  {"ad":"kc1","metin":"Artı sekizden artı yediye düşen var mı?"},
-  {"ad":"kc2","metin":"O acıyı bilen bilir."},
-  {"ad":"kc3","metin":"Ama artı dokuz tutunca... değer!"},
-  {"ad":"kc4","metin":"Demirci geri döndü. Khanborn."},
-  {"ad":"kz8","metin":"Khanborn. App Store'da, ücretsiz!"}
+  {"ad":"tj1","metin":"Profesyonel ilk maçım. İkinci dakika... dış ayak!"},
+  {"ad":"tj2","metin":"Bir hafta önce adımı formaya kendim yazdım."},
+  {"ad":"tj3","metin":"Haftalık dört yüz liraya imzayı attım."},
+  {"ad":"tj4","metin":"Sonra bir frikik daha... ve bir tane daha!"},
+  {"ad":"tj5","metin":"Üç gol, üçü de frikikten."},
+  {"ad":"tj6","metin":"Ertesi sabah manşetteydim."},
+  {"ad":"tj7","metin":"Tek Sezon. Kendi futbolcunu yarat. App Store'da ücretsiz!"}
  ]}
 ]}
