@@ -1,0 +1,84 @@
+<tr-TR>
+YOL 1.3.30
+• 7 günlük başlangıç yolu: her gün Arena bileti hediye
+• Şampiyon Paketi'ne yenilikler: her gün +2 Arena bileti, oto kamp, şampiyon girişi, Arena'da altın isim
+• Uzun aradan dönenlere özel fırsat
+• Hata düzeltmeleri ve iyileştirmeler
+</tr-TR>
+<en-US>
+YOL 1.3.30
+• 7-day starter path: free Arena tickets every day
+• New in the Champion Pack: +2 Arena tickets daily, auto camp, champion walkout, gold name in the Arena
+• Special offer when you come back after a break
+• Bug fixes and improvements
+</en-US>
+<es-ES>
+YOL 1.3.30
+• Camino inicial de 7 días: boletos de Arena gratis cada día
+• Novedades del Pack Campeón: +2 boletos de Arena al día, campo auto, entrada de campeón, nombre dorado en la Arena
+• Oferta especial al volver tras un descanso
+• Correcciones y mejoras
+</es-ES>
+<pt-BR>
+YOL 1.3.30
+• Trilha inicial de 7 dias: ingressos da Arena grátis todo dia
+• Novidades no Pacote Campeão: +2 ingressos da Arena por dia, camp automático, entrada de campeão, nome dourado na Arena
+• Oferta especial ao voltar depois de uma pausa
+• Correções e melhorias
+</pt-BR>
+<ru-RU>
+YOL 1.3.30
+• 7-дневный стартовый путь: бесплатные билеты Арены каждый день
+• Новое в пакете Чемпиона: +2 билета Арены в день, автолагерь, выход чемпиона, золотое имя на Арене
+• Особое предложение при возвращении после перерыва
+• Исправления и улучшения
+</ru-RU>
+<pl-PL>
+YOL 1.3.30
+• 7-dniowa ścieżka startowa: darmowe bilety na Arenę codziennie
+• Nowości w Pakiecie Mistrza: +2 bilety na Arenę dziennie, auto obóz, wejście mistrza, złote imię na Arenie
+• Specjalna oferta po powrocie z przerwy
+• Poprawki i ulepszenia
+</pl-PL>
+<de-DE>
+YOL 1.3.30
+• 7-Tage-Starterpfad: jeden Tag gratis Arena-Tickets
+• Neu im Champion-Paket: +2 Arena-Tickets pro Tag, Auto-Camp, Champion-Einmarsch, goldener Name in der Arena
+• Sonderangebot bei Rückkehr nach einer Pause
+• Fehlerbehebungen und Verbesserungen
+</de-DE>
+<fr-FR>
+YOL 1.3.30
+• Parcours de départ de 7 jours : tickets d'Arène gratuits chaque jour
+• Nouveau dans le Pack Champion : +2 tickets d'Arène par jour, camp auto, entrée de champion, nom doré dans l'Arène
+• Offre spéciale à ton retour après une pause
+• Corrections et améliorations
+</fr-FR>
+<it-IT>
+YOL 1.3.30
+• Percorso iniziale di 7 giorni: biglietti Arena gratis ogni giorno
+• Novità nel Pacchetto Campione: +2 biglietti Arena al giorno, campo auto, ingresso da campione, nome dorato in Arena
+• Offerta speciale quando torni dopo una pausa
+• Correzioni e miglioramenti
+</it-IT>
+<id>
+YOL 1.3.30
+• Jalur awal 7 hari: tiket Arena gratis setiap hari
+• Baru di Paket Juara: +2 tiket Arena per hari, kamp otomatis, walkout juara, nama emas di Arena
+• Penawaran khusus saat kembali setelah rehat
+• Perbaikan dan peningkatan
+</id>
+<ar>
+YOL 1.3.30
+• مسار البداية لـ7 أيام: تذاكر مجانية للساحة كل يوم
+• جديد حزمة البطل: +2 تذكرة للساحة يوميًا، معسكر تلقائي، دخول البطل، اسم ذهبي في الساحة
+• عرض خاص عند العودة بعد انقطاع
+• إصلاحات وتحسينات
+</ar>
+<ja-JP>
+YOL 1.3.30
+• 7日間スタートロード:毎日アリーナチケットを無料でプレゼント
+• チャンピオンパックに新特典:毎日アリーナチケット+2枚、オートキャンプ、チャンピオン入場、アリーナで金色の名前
+• しばらくぶりに戻った人への特別オファー
+• 不具合修正と改善
+</ja-JP>
