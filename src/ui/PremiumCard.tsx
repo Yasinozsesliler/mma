@@ -9,6 +9,7 @@ import { track } from '../analytics';
 import { L } from '../i18n';
 import { buy, buyErrorText, buyPremium, closeExit, closeNudge, closeOffer, exitEnds, fmtLeft, maybeShowExit, noteOfferDismissed, useExitOpen, useNow, COACH_STORE, dismissUpsell, dismissWeekly, useWeeklyDue, weekSummary, LEGENDS_STORE, maybeStartBeltDeal, openOffer, openShop, REF_STORE, rewardedCount, useDeal, useNudge, MONETIZATION, PURCHASES, useOffer, useOwned, usePremium, usePremiumPrice, usePrice, useUpsellDue, type OfferReason } from '../monetization';
 import { adsWatchedToday } from '../monetization/offers';
+import { noteOfferShown, offerAllowed } from '../monetization/offerBudget';
 import { CORE_LEGEND_IDS } from '../engine/legendRun';
 import { getPref, setPref } from '../prefs';
 import { DEAL_SKU, EXIT_SKU, PREMIUM_SKU, ULTIMATE_SKU } from '../monetization/skus';
@@ -163,20 +164,19 @@ export function FullVersionNudge() {
 
 /** Maç sonunda her maç çıkan teklif kartı (2. maçtan itibaren): sonuca göre metin; açık fırsat varsa sayaçlı fırsat kartı.
  *  "Şimdi değil" bir sonraki maçta gizler. Şampiyon Paketi olana Tam Paket şeridi çıkar. Pencere açmaz, devam etmeyi engellemez. */
-export function PostFightPitch({ fights, win, peak = false }: { fights: number; win: boolean; peak?: boolean }) {
+export function PostFightPitch({ fights, win, peak = false, belt = false }: { fights: number; win: boolean; peak?: boolean; belt?: boolean }) {
   const owned = useOwned();
   const deal = useDeal();
   const dealPrice = usePrice(deal?.sku ?? DEAL_SKU);
-  // Teklif yalnızca doruk anlarında (ünvan maçı, nakavtla yenilgi) ya da günde bir kez; açık fırsat varsa her zaman
+  // Günlük teklif bütçesi (offerBudget.ts): günde en fazla 3; doruk anları (ünvan maçı, nakavtla yenilgi) önce gelir
   const [hidden, setHidden] = useState(() => {
     if (fights < 2 || fights < Number(getPref('yol_mac_sonu_gizle') || 0)) return true;
-    if (peak || deal) return false;
-    return getPref('yol_mac_sonu_gun') === new Date().toDateString();
+    return !offerAllowed(fights, peak);
   });
   useEffect(() => {
-    if (hidden) return;
-    if (!peak && !deal) setPref('yol_mac_sonu_gun', new Date().toDateString());
-    track('pitch_view', { sonuc: win ? 'G' : 'M', firsat: deal ? 1 : 0, doruk: peak ? 1 : 0 });
+    if (hidden || !MONETIZATION || !PURCHASES || owned.has(ULTIMATE_SKU)) return;
+    noteOfferShown(fights, peak);
+    track('pitch_view', { sonuc: win ? 'G' : 'M', firsat: deal ? 1 : 0, doruk: peak ? 1 : 0, kemer: belt ? 1 : 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (!MONETIZATION || !PURCHASES || hidden || owned.has(ULTIMATE_SKU)) return null;
@@ -201,7 +201,7 @@ export function PostFightPitch({ fights, win, peak = false }: { fights: number; 
     <LinearGradient colors={['#2a1d05', '#0c0d10']} style={[st.box, { marginTop: 0, marginBottom: 12 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name="crown" size={20} color={C.gold} />
-        <Text style={[st.title, { fontSize: 15, flex: 1 }]}>{win ? L("ZAFERİ ŞAMPİYON GİBİ YAŞA") : L("BİR SONRAKİ MAÇA GÜÇLÜ DÖN")}</Text>
+        <Text style={[st.title, { fontSize: 15, flex: 1 }]}>{belt && win ? L("KEMERİNİ ŞAMPİYON GİBİ TAŞI") : win ? L("ZAFERİ ŞAMPİYON GİBİ YAŞA") : L("BİR SONRAKİ MAÇA GÜÇLÜ DÖN")}</Text>
       </View>
       <MissedLine />
       <Text style={st.lead}>
