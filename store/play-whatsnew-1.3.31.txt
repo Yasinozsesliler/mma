@@ -1,0 +1,84 @@
+<tr-TR>
+YOL 1.3.31
+• Daha az teklif, daha akıcı kariyer
+• Satın almadan önce paketin içinde ne olduğu tek ekranda
+• Kemer kazandığında Şampiyon'a özel an
+• Satın alma bağlantısı daha sağlam, hata düzeltmeleri
+</tr-TR>
+<en-US>
+YOL 1.3.31
+• Fewer offers, smoother career
+• See exactly what a pack includes before you buy
+• A special Champion moment when you win a belt
+• More reliable purchases and bug fixes
+</en-US>
+<es-ES>
+YOL 1.3.31
+• Menos ofertas, carrera más fluida
+• Ve exactamente qué incluye un pack antes de comprar
+• Un momento especial de Campeón al ganar un cinturón
+• Compras más fiables y correcciones
+</es-ES>
+<pt-BR>
+YOL 1.3.31
+• Menos ofertas, carreira mais fluida
+• Veja exatamente o que um pacote inclui antes de comprar
+• Um momento especial de Campeão ao ganhar um cinturão
+• Compras mais confiáveis e correções
+</pt-BR>
+<ru-RU>
+YOL 1.3.31
+• Меньше предложений, карьера плавнее
+• Перед покупкой видно, что входит в набор
+• Особый момент Чемпиона при завоевании пояса
+• Надёжнее покупки, исправления ошибок
+</ru-RU>
+<pl-PL>
+YOL 1.3.31
+• Mniej ofert, płynniejsza kariera
+• Przed zakupem widzisz, co jest w pakiecie
+• Specjalny moment Mistrza po zdobyciu pasa
+• Pewniejsze zakupy i poprawki błędów
+</pl-PL>
+<de-DE>
+YOL 1.3.31
+• Weniger Angebote, flüssigere Karriere
+• Vor dem Kauf siehst du genau, was im Paket ist
+• Ein besonderer Champion-Moment beim Gürtelgewinn
+• Zuverlässigere Käufe und Fehlerbehebungen
+</de-DE>
+<fr-FR>
+YOL 1.3.31
+• Moins d'offres, carrière plus fluide
+• Vois exactement le contenu d'un pack avant d'acheter
+• Un moment Champion spécial quand tu gagnes une ceinture
+• Achats plus fiables et corrections de bugs
+</fr-FR>
+<it-IT>
+YOL 1.3.31
+• Meno offerte, carriera più fluida
+• Vedi esattamente cosa contiene un pacchetto prima di comprare
+• Un momento speciale da Campione quando vinci una cintura
+• Acquisti più affidabili e correzioni
+</it-IT>
+<id>
+YOL 1.3.31
+• Lebih sedikit penawaran, karier lebih lancar
+• Lihat isi paket dengan jelas sebelum membeli
+• Momen Juara spesial saat memenangkan sabuk
+• Pembelian lebih andal dan perbaikan bug
+</id>
+<ar>
+YOL 1.3.31
+• عروض أقل ومسيرة أكثر سلاسة
+• شاهد محتوى الحزمة بوضوح قبل الشراء
+• لحظة بطل خاصة عند الفوز بالحزام
+• شراء أكثر موثوقية وإصلاح أخطاء
+</ar>
+<ja-JP>
+YOL 1.3.31
+• オファーを減らし、キャリアがより快適に
+• 購入前にパックの内容をひと目で確認
+• ベルト獲得時のチャンピオン特別演出
+• 購入の安定性向上と不具合修正
+</ja-JP>
