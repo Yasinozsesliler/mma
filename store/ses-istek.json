@@ -1,17 +1,10 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"nk1","metin":"YOL'da attığım en hızlı dört nakavt."},
-  {"ad":"nk2","metin":"Dördüncü: dört saniye."},
-  {"ad":"nk3","metin":"Üçüncü: üç saniye."},
-  {"ad":"nk4","metin":"İkinci: iki saniye, kafa tekmesi!"},
-  {"ad":"nk5","metin":"Ve birinci... bir saniye bile sürmedi!"},
-  {"ad":"nk6","metin":"Seninki kaç saniye? Yorumlara yaz."},
-  {"ad":"tt1","metin":"Tamam. İlk rauntta biri düşecek."},
-  {"ad":"tt2","metin":"Kafeste konuşan değil, vuran kazanır."},
-  {"ad":"tt3","metin":"Senin rakibin ne diyor? Gir, kafeste cevap ver."}
- ]},
- {"rol":"rakip","ses":"J17lijyP1BHYcM7ld0Rg","ayar":{"stability":0.35,"similarity_boost":0.8,"style":0.7,"use_speaker_boost":true},"replikler":[
-  {"ad":"rt1","metin":"Bu çocuk benimle aynı kafese girmeyi hak etmiyor. İlk rauntta düşer!"},
-  {"ad":"rt2","metin":"...Tebrikler."}
+  {"ad":"sd1","metin":"Doksanıncı dakika. Skor sıfır sıfır. Frikik bende."},
+  {"ad":"sd2","metin":"...Kurtardı."},
+  {"ad":"sd3","metin":"Ertesi gün manşet: Silik gece."},
+  {"ad":"sd4","metin":"Dört hafta sonra... yine doksanıncı dakika. Yine frikik."},
+  {"ad":"sd5","metin":"Bu sefer kaçırmadım!"},
+  {"ad":"sd6","metin":"O gece bir mesaj geldi. Sen olsan ne yapardın?"}
  ]}
 ]}
