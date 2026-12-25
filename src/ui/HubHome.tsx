@@ -1,4 +1,5 @@
 // Ana ekranın sade, premium parçaları: kompakt kariyer kartı, ana eylem ve eylem kutucukları.
+import { BuzzBar } from './BuzzBar';
 import { CHALLENGES, DIFFICULTIES } from '../engine/challenges';
 import { L, LOC } from '../i18n';
 import { useFrame } from '../cosmetics';
@@ -94,6 +95,7 @@ export function HubHero({ s }: { s: GameState }) {
         <Meter label={L("SAĞLIK")} value={`${s.saglik}`} color={health} sub={s.saglik} />
         <Meter label={L("TAKİPÇİ")} value={fmtFollowers(followers(s))} color={C.gold} count={{ n: followers(s), fmt: fmtFollowers, delta: (d) => `${d > 0 ? '+' : '-'}${fmtFollowers(Math.abs(d))}` }} />
       </View>
+      <BuzzBar s={s} />
     </LinearGradient>
   );
 }

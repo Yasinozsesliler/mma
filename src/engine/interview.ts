@@ -1,5 +1,6 @@
 // Kafes içi röportaj: seçenekler dövüşün bağlamına göre üretilir, her birinin sonucu vardır.
 // Her cümlenin birden çok söylenişi ve sonucu vardır; aynı röportaj iki kez aynı çıkmaz.
+import { addBuzz } from './buzz';
 import { mediaLevel } from './extraEvents';
 import { L, LOC } from '../i18n';
 import { COUNTRIES, ORGS } from './data';
@@ -167,6 +168,7 @@ const LINES: Line[] = [
     apply: (c, s) => {
       if (chance(0.5 + s.populerlik / 200)) {
         s.cagri = c.hedefId ?? null;
+        addBuzz(s, 4);
         return pick([L("Salon inledi. {0} kamerasına bakıp başını salladı. Organizasyon bu maçı düşünüyor.", [c.hedef]), L("{0} sosyal medyadan cevap verdi: “Tamam.” Maç konuşuluyor!", [c.hedef])]) + pop(s, 3);
       }
       return pick([L("Salon sessiz kaldı. {0} cevap bile vermedi.", [c.hedef]), L("{0} güldü: “Önce sıranı bekle.”", [c.hedef])]) + pop(s, -1);
@@ -178,6 +180,7 @@ const LINES: Line[] = [
     apply: (c, s) => {
       if (chance(0.35 + s.populerlik / 150)) {
         s.cagri = c.sampiyonId ?? null;
+        addBuzz(s, 7);
         return L("Şampiyon kafese girdi, burun buruna geldiniz! Görüntüler her yerde. Ünvan maçı konuşuluyor.") + pop(s, 6);
       }
       return pick([L("Şampiyon güldü: “Önce sırana gir.” Sosyal medyada alay konusu oldun."), L("Şampiyon röportajını izlemedi bile. Soğuk bir sessizlik.")]) + pop(s, -2);

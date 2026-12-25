@@ -6,6 +6,7 @@ import { ORGS } from './data';
 import { divisionChampion, ensureDivision, freshenRank, rankedOpponent } from './division';
 import { generateOpponent, riskText } from './opponents';
 import { maybeNemesisOffer } from './nemesis';
+import { buzz, buzzBlocksTitle, buzzNeed, noteBuzzBlock, resetBuzzSkips } from './buzz';
 import { maybeBoxRivalOffer } from './boxRivals';
 import { ligAcik, ligChoices } from './amateurLeague';
 import { chance, clamp, randInt } from './rng';
@@ -22,7 +23,21 @@ function ranked(s: GameState, r: number | null, z: -1 | 0 | 1, exclude: Opponent
   return yeni;
 }
 
+/** Kemer maçı sırası geldi ama gündem yetmiyor mu? Yetmiyorsa haber düşülür ve true döner. */
+function buzzGate(s: GameState): boolean {
+  if (!buzzBlocksTitle(s)) return false;
+  noteBuzzBlock(s);
+  return true;
+}
+
+/** Gündem yüzünden kemer maçı yerine gelen maçın etiketi */
+function markBuzz(s: GameState, o: Opponent) {
+  o.etiket = tL("📣 GÜNDEM {0}/{1}", [buzz(s), buzzNeed(s)]);
+  o.riskMetni = tL("Kemer maçı sırası sende ama organizasyon daha çok konuşulan bir isim istiyor. Kazan, paylaş, sesini duyur.");
+}
+
 function titleFight(s: GameState): Opponent {
+  resetBuzzSkips(s);
   const o = divisionChampion(s) ?? generateOpponent(s, { zorluk: 1, champion: true });
   o.zorluk = 1;
   o.etiket = tL("🏆 ŞAMPİYONLUK MAÇI");
@@ -78,7 +93,9 @@ export function opponentChoices(s: GameState): Opponent[] {
     o.riskMetni = riskText(z, s.stage);
     opts.push(o);
   });
-  if (L && !s.sampiyon && r != null && (r === 1 || (r <= 2 && s.seri >= 2) || mmTitleShortcut(s)) && !titleBlocked(s)) opts[2] = titleFight(s);
+  const titleDue = L && !s.sampiyon && r != null && (r === 1 || (r <= 2 && s.seri >= 2) || mmTitleShortcut(s)) && !titleBlocked(s);
+  if (titleDue && buzzGate(s)) markBuzz(s, opts[2]);
+  else if (titleDue) opts[2] = titleFight(s);
   else {
     const special = calledOut(s);
     if (special) opts[2] = special;
@@ -129,7 +146,13 @@ export function imposedOpponent(s: GameState): Opponent {
     return o;
   }
   // UCC: kemer maçı için önce eleme maçı (çok popüler yıldızlar hariç)
-  if (s.rank != null && (s.rank === 1 || (s.rank <= 2 && s.seri >= 3) || mmTitleShortcut(s)) && !titleBlocked(s) && (!strict || s.eleme || s.populerlik >= 85)) return titleFight(s);
+  const titleDue = s.rank != null && (s.rank === 1 || (s.rank <= 2 && s.seri >= 3) || mmTitleShortcut(s)) && !titleBlocked(s) && (!strict || s.eleme || s.populerlik >= 85);
+  if (titleDue && !buzzGate(s)) return titleFight(s);
+  if (titleDue) {
+    const o = ranked(s, avoid(s, randInt(1, 3)), 1);
+    markBuzz(s, o);
+    return o;
+  }
   if (strict && s.rank != null && s.rank <= 3 && !s.eleme && !titleBlocked(s)) {
     const o = ranked(s, avoid(s, randInt(1, 3)), 1);
     o.eleme = true;

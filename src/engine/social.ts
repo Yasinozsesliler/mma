@@ -1,4 +1,5 @@
 // Sosyal medya: dövüşçüler atışır, taraftarlar yorum yapar, maçların hikâyesi yazılır.
+import { addBuzz, buzzText } from './buzz';
 import { familyTick } from './family';
 import { crisisTick, maybeCrisis } from './crisis';
 import { L, LOC } from '../i18n';
@@ -291,6 +292,7 @@ export function playerPost(s: GameState, text: string): string {
     sonuc = L("Takipçilerin paylaşımını beğendi.");
   }
   s.populerlik = clamp(s.populerlik + pop, 0, 100);
+  const sesD = recent >= 3 ? addBuzz(s, -2) : addBuzz(s, pop > 0 ? 2 + pop : pop < 0 ? -2 : 1);
 
   const yanitlar: { yazar: string; metin: string }[] = [];
   if (target) {
@@ -305,7 +307,7 @@ export function playerPost(s: GameState, text: string): string {
   yanitlar.push({ yazar: pick([L("Kafes Aşığı"), L("MMA Ultras"), L("Tribün Kaplanı")]), metin: fill(pick(trash ? (pop > 0 ? FAN_TRASH_OK : FAN_TRASH_BAD) : respect ? FAN_RESPECT : FAN_NEUTRAL), vars) });
 
   addPost(s, { yazar: fullName(s.fighter), kullanici: playerHandle(s), tur: 'oyuncu', metin, begeni: likes(s, pop > 0 ? 1 : 0.4), yanitlar, renk: '#e63946' });
-  return `${sonuc}${pop ? L(" (Popülerlik {0}{1})", [pop > 0 ? '+' : '', pop]) : ''}`;
+  return `${sonuc}${pop ? L(" (Popülerlik {0}{1})", [pop > 0 ? '+' : '', pop]) : ''}${sesD ? ` · ${buzzText(sesD)}` : ''}`;
 }
 
 export const REPLY_TONES = [

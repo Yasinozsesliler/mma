@@ -1,6 +1,7 @@
 // Basın toplantısı sahnesi: kamp bitince masada rakibinle yan yana oturursun, gazeteciler iki soru sorar.
 // Alçakgönüllü, iddialı ya da esprili cevap; hype, popülerlik ve hocanla bağ değişir. İddialı konuşursan sözün
 // maç gecesi seni takip eder: kazanırsan alkış, kaybedersen "sözünü yedi" manşetleri.
+import { addBuzz } from './buzz';
 import { L, LOC } from '../i18n';
 import { addHype } from './hype';
 import { addDouble, mediaLevel } from './extraEvents';
@@ -409,13 +410,16 @@ export function answerPress(s: GameState, st: PressStyle) {
     s.populerlik = clamp(s.populerlik + 1, 0, 100);
     if (s.hoca) s.hoca.bag = clamp(s.hoca.bag + 2, 0, 100);
     addHype(s, 2 + mediaLevel(s), L("Saygılı basın"));
+    addBuzz(s, 2);
   } else if (st === 'iddiali') {
     s.populerlik = clamp(s.populerlik + 2, 0, 100);
     k.iddia = (k.iddia ?? 0) + 1;
     addHype(s, 7 + mediaLevel(s) * 2, L("İddialı sözler"));
+    addBuzz(s, 5);
   } else {
     addFollowers(s, Math.max(200, followers(s) * 0.01));
     addHype(s, 4 + mediaLevel(s), L("Basında espri"));
+    addBuzz(s, 3);
   }
 }
 
@@ -429,6 +433,7 @@ export function claimViral(s: GameState) {
   s.para += n;
   addFollowers(s, Math.max(500, followers(s) * 0.03));
   addHype(s, 5, L("Viral klip"));
+  addBuzz(s, 8);
   k.basinSahne.tepki = L("📈 Klip patladı: milyonlarca izlenme. Bilet satışları arttı (+{0}).", [`$${n.toLocaleString(LOC)}`]);
 }
 
