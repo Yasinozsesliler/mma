@@ -1,10 +1,9 @@
 {"islem":"karakter","roller":[
  {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"sd1","metin":"Doksanıncı dakika. Skor sıfır sıfır. Frikik bende."},
-  {"ad":"sd2","metin":"...Kurtardı."},
-  {"ad":"sd3","metin":"Ertesi gün manşet: Silik gece."},
-  {"ad":"sd4","metin":"Dört hafta sonra... yine doksanıncı dakika. Yine frikik."},
-  {"ad":"sd5","metin":"Bu sefer kaçırmadım!"},
-  {"ad":"sd6","metin":"O gece bir mesaj geldi. Sen olsan ne yapardın?"}
+  {"ad":"bq1","metin":"Bu eski plak... değeri sekiz katıymış!"},
+  {"ad":"bq2","metin":"Amcaya iki yüz yetmiş verdim."},
+  {"ad":"bq3","metin":"Koleksiyoncuya bin üç yüz kırka sattım!"},
+  {"ad":"bq4","metin":"Sonra canlı yayında mezat açtım..."},
+  {"ad":"bq5","metin":"Beş bin yetmiş!"}
  ]}
 ]}
