@@ -98,6 +98,7 @@ import { initMonetization, PremiumManager } from './src/monetization';
 import { ExitOfferModal, PremiumNudge, PremiumOfferModal } from './src/ui/PremiumCard';
 import { ShopModal } from './src/ui/ShopSheet';
 import { BuyHelpModal } from './src/ui/BuyHelp';
+import { BuyConfirmModal } from './src/ui/BuyConfirm';
 import { ClubModal } from './src/ui/ClubScreen';
 import { NakavTokModal } from './src/ui/NakavTok';
 import { Announce3D } from './src/ui/Announce3D';
@@ -734,6 +735,7 @@ export default function App() {
       <ExitOfferModal />
       <ShopModal />
       <BuyHelpModal />
+      <BuyConfirmModal />
       <ClubModal />
       <NakavTokModal />
       <Announce3D />

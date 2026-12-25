@@ -396,7 +396,7 @@ export function PostFightScreen({ s, act }: { s: GameState; act: Act }) {
           <Text style={pf.tarihText}>{l}</Text>
         </LinearGradient>
       ))}
-      {ps.roportajSonucu && key !== 'nc' ? <PostFightPitch fights={careerFights(s)} win={key === 'win'} peak={!!o?.unvan || (key === 'loss' && (ps.ozet?.kod === 'KO' || ps.ozet?.kod === 'TKO'))} /> : null}
+      {ps.roportajSonucu && key !== 'nc' ? <PostFightPitch fights={careerFights(s)} win={key === 'win'} belt={!!o?.unvan} peak={!!o?.unvan || (key === 'loss' && (ps.ozet?.kod === 'KO' || ps.ozet?.kod === 'TKO'))} /> : null}
       {ps.roportajSonucu ? <WelcomeDeal fights={careerFights(s)} /> : null}
       {/* İlk Kan ilk maçtan sonra açılır (kazansa da kaybetse de): ödeyenlerin çoğu ilk gün ödüyor */}
       {ps.roportajSonucu ? <FirstBloodPopup s={s} act={act} win={key === 'win'} /> : null}

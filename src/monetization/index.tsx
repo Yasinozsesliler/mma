@@ -11,6 +11,7 @@ import { pushScene } from '../audio/engine';
 import { L } from '../i18n';
 import { AD_IDS } from './ids';
 import { grant, isAdFree, isPremium, owns, ownsForever } from './premium';
+import { DEAL_SKU, EXIT_SKU, FIRSTBLOOD_SKU, LASTCHANCE_SKU, UPGRADE_SKU } from './skus';
 import { ALL_SKUS, CLUB_IOS, CLUB_IOS_SKUS, CLUB_PLANS, CLUB_SUB, clubPlanOfIos, isClubSku, CLUB_LOYAL_OFFER, CLUB_INTRO_OFFER, CLUB_TRIAL_OFFER, isTicketSku, PREMIUM_SKU, TICKET_SKUS, ULTIMATE_SKU, type ClubPlanId } from './skus';
 import { clubPlan, setClubFromStore, setClubPlans, type ClubPlan } from './club';
 import { grantTickets } from '../arenaTickets';
@@ -372,7 +373,7 @@ let pending: { sku: string; resolve: (r: BuyResult) => void; tries?: number; rc?
 
 /** Android'de mağaza bağlantısı/ürün sorgusu hatasında yeniden deneme beklemeleri (Google: NETWORK_ERROR ve SERVICE_UNAVAILABLE
  *  artan aralıklarla yeniden denenmeli). iOS'ta tek yeniden deneme yeter. */
-const RETRY_WAIT = Platform.OS === 'android' ? [1_500, 4_000] : [1_500];
+const RETRY_WAIT = Platform.OS === 'android' ? [1_500, 4_000, 8_000] : [1_500, 4_000];
 
 // ---------- Play'e ulaşılamadı penceresi (Android) ----------
 /** Bütün denemelerden sonra hâlâ Google Play'e ulaşılamadıysa oyuncuya ne yapacağını gösteren pencere. */
@@ -582,7 +583,50 @@ export function useAmounts(skus: string[]): ({ n: number; cur: string } | null)[
   return key.split('|').map((_, i) => amounts[skus[i]] ?? null);
 }
 
-export function buy(sku: string): Promise<BuyResult> {
+/** Ödeme öncesi özet: ana paketlerde mağazanın ödeme penceresinden önce oyuncuya ne alacağı tek ekranda gösterilir
+ *  (dünkü veride ödeme penceresine gelenlerin çoğu orada vazgeçiyordu). Onaylarsa satın alma başlar. */
+const CONFIRM_SKUS = new Set([PREMIUM_SKU, ULTIMATE_SKU, DEAL_SKU, EXIT_SKU, UPGRADE_SKU, LASTCHANCE_SKU, FIRSTBLOOD_SKU]);
+let confirmState: { sku: string; resolve: (r: BuyResult) => void } | null = null;
+const confirmSubs = new Set<() => void>();
+const setConfirm = (v: typeof confirmState) => {
+  confirmState = v;
+  confirmSubs.forEach((f) => f());
+};
+export const useBuyConfirm = () =>
+  useSyncExternalStore(
+    (f) => {
+      confirmSubs.add(f);
+      return () => void confirmSubs.delete(f);
+    },
+    () => confirmState?.sku ?? null,
+    () => null,
+  );
+/** Özet ekranında "Satın al": pencere kapanır, mağazanın ödeme penceresi açılır */
+export function confirmBuy() {
+  const c = confirmState;
+  if (!c) return;
+  setConfirm(null);
+  track('iap_ozet_onay', { sku: c.sku });
+  void startBuy(c.sku).then(c.resolve);
+}
+/** Özet ekranında vazgeçti */
+export function cancelBuy() {
+  const c = confirmState;
+  if (!c) return;
+  setConfirm(null);
+  track('iap_ozet_vazgec', { sku: c.sku });
+  track(`iap_ozet_vazgec_${c.sku}`.slice(0, 40));
+  c.resolve('iptal');
+}
+
+export function buy(sku: string, skipConfirm = false): Promise<BuyResult> {
+  if (skipConfirm || !CONFIRM_SKUS.has(sku) || (!buyFn && Platform.OS !== 'android')) return startBuy(sku);
+  confirmState?.resolve('iptal');
+  track('iap_ozet', { sku });
+  return new Promise((resolve) => setConfirm({ sku, resolve }));
+}
+
+function startBuy(sku: string): Promise<BuyResult> {
   // Android'de mağaza bağlantısı yoksa da RevenueCat yedek yolu denenir
   if (!buyFn && Platform.OS !== 'android') return Promise.resolve('hata');
   settle('iptal');
@@ -627,7 +671,7 @@ export async function retryBuyHelp(): Promise<BuyResult> {
   if (!h) return 'iptal';
   setBuyHelp(null);
   track('iap_help_retry', { kod: h.code });
-  const r = await buy(h.sku);
+  const r = await buy(h.sku, true);
   if (r === 'ok') track('iap_help_ok', { kod: h.code });
   return r;
 }

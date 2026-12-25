@@ -47,7 +47,10 @@ export const usePremiumPrice = () => null;
 export function useAmounts(skus: string[]): ({ n: number; cur: string } | null)[] {
   return skus.map(() => null);
 }
-export function buy(_sku: string): Promise<'ok' | 'iptal' | 'hata'> {
+export const useBuyConfirm = (): string | null => null;
+export const confirmBuy = () => undefined;
+export const cancelBuy = () => undefined;
+export function buy(_sku: string, _skip = false): Promise<'ok' | 'iptal' | 'hata'> {
   return Promise.resolve('hata');
 }
 export const buyPremium = () => buy('');

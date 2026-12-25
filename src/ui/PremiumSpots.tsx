@@ -85,8 +85,8 @@ export function CampPremiumCard() {
       reason="reklamsiz"
       icon="weight-lifter"
       kicker={L("ŞAMPİYON KAMPI")}
-      title={L("Kamp ödülleri reklamsız, anında")}
-      desc={L("Şampiyon Paketi ile kamptaki bütün ödüller reklam izlemeden gelir; geçiş reklamı da kalkar.")}
+      title={L("Kampı oto kampla geç")}
+      desc={L("Şampiyon Paketi ile kamp kararları kendiliğinden verilir, ödüller reklam izlemeden gelir, her gün +2 Arena bileti alırsın.")}
     />
   );
 }
