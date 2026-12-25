@@ -1,9 +1,21 @@
-{"islem":"karakter","roller":[
- {"rol":"oyuncu","ses":"mEf7WY0hvNO6KqdAkUeA","ayar":{"stability":0.45,"similarity_boost":0.8,"style":0.55,"use_speaker_boost":true},"replikler":[
-  {"ad":"bq1","metin":"Bu eski plak... değeri sekiz katıymış!"},
-  {"ad":"bq2","metin":"Amcaya iki yüz yetmiş verdim."},
-  {"ad":"bq3","metin":"Koleksiyoncuya bin üç yüz kırka sattım!"},
-  {"ad":"bq4","metin":"Sonra canlı yayında mezat açtım..."},
-  {"ad":"bq5","metin":"Beş bin yetmiş!"}
- ]}
-]}
+{
+ "islem": "karakter",
+ "roller": [
+  {
+   "rol": "oyuncu",
+   "ses": "mEf7WY0hvNO6KqdAkUeA",
+   "ayar": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.55,
+    "use_speaker_boost": true
+   },
+   "replikler": [
+    {
+     "ad": "bq6",
+     "metin": "Bu eski taş plak... değeri tam beş katıymış!"
+    }
+   ]
+  }
+ ]
+}
