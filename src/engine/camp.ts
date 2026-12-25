@@ -1,4 +1,6 @@
 import { fizikFor } from './tape';
+import { applyTwist, rollTwist } from './fightTwist';
+import { addBuzz } from './buzz';
 import { boxCutman, boxRounds, isBox } from './boxing';
 import { analysisMod, depthCampMods } from './depth';
 import { cardFeeMult } from './modifiers';
@@ -487,6 +489,7 @@ function runCamp(s: GameState) {
   // Basın toplantısı
   if (k.basin === 'trash') {
     s.trashTalk = true;
+    addBuzz(s, 6);
     opp.rivalry = Math.max(opp.rivalry, 1);
     k.oppMods = { vurus: 2, kondisyon: 2 };
     const duel = k.duello ? duelOutcome(k.duello) : chance(0.45 + f.stats.iq / 250 + s.populerlik / 300) ? 'kazandi' : 'kaybetti';
@@ -634,10 +637,12 @@ function applyWalkout(s: GameState, mods: Partial<Stats>, oppMods: Partial<Stats
   if (s.kriz && !s.kriz.sonuc) addHype(s, 8, L("Gündemdeki kriz"));
   let line: string;
   if (g === 'bayrak') {
+    addBuzz(s, 2);
     s.populerlik = clamp(s.populerlik + 1, 0, 100);
     add(mods, 'kondisyon', 1);
     line = L("🚩 Bayrağınla kafese yürüdün, salon ayağa kalktı.");
   } else if (g === 'dans') {
+    addBuzz(s, 5);
     s.populerlik = clamp(s.populerlik + 2, 0, 100);
     const d = addFollowers(s, followers(s) * (0.02 + rand() * 0.02));
     if (chance(0.35)) {
@@ -691,6 +696,12 @@ function beginFight(s: GameState) {
   s.sakatliklar.forEach((i) => (mods[i.stat] = (mods[i.stat] ?? 0) - i.ceza));
   Object.entries(strategyRiskMods(s)).forEach(([st, v]) => (mods[st as StatKey] = (mods[st as StatKey] ?? 0) + (v ?? 0)));
   if (s.saglik < 60) STAT_KEYS.forEach((st) => (mods[st] = (mods[st] ?? 0) - Math.round((60 - s.saglik) / 10)));
+  // Maç gecesi sürprizi: rakibin bu maçlık kopyası ve oyuncu etkisi (3D maç dahil geçerli)
+  const olay = isBox(s) ? null : rollTwist(s, opp);
+  const fOpp = olay ? applyTwist(olay, opp, mods) : opp;
+  if (olay) s.haberler.unshift(`⚡ ${olay.baslik}. ${olay.metin}`);
+  const notlar = fightNotes(s);
+  if (olay) notlar.unshift({ ikon: olay.ikon, metin: olay.baslik, yon: olay.yon });
   const unvan = opp.champion || s.sampiyon;
   // Veda maçı her organizasyonda gecenin ana maçıdır (5 raunt).
   const anaMac = (currentOrg(s) === 'ufc' && s.rank != null && s.rank <= 5) || isFarewellFight(s);
@@ -698,8 +709,8 @@ function beginFight(s: GameState) {
     pStats: s.fighter.stats,
     pAd: s.fighter.lakap || s.fighter.soyad,
     koseAdi: s.takim.antrenor,
-    opp,
-    mods: { ...(isBox(s) ? { kural: 'boks' as const, boksKariyer: true } : {}), stats: mods, fizik: fizikFor(s, opp), notlar: fightNotes(s), hakem: fightReferee(s)?.stil, kesikRisk: (k.anEtki?.kesik ?? 0) + (k.kesikEk ?? 0), plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: Math.max(staffCutman(s), boxCutman(s)), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
+    opp: fOpp,
+    mods: { ...(isBox(s) ? { kural: 'boks' as const, boksKariyer: true } : {}), stats: mods, olay: olay ?? undefined, fizik: fizikFor(s, opp), notlar, hakem: fightReferee(s)?.stil, kesikRisk: (k.anEtki?.kesik ?? 0) + (k.kesikEk ?? 0), plan: k.plan ?? 'ayakta', planUyum: !!k.planUyum, plan2: k.strateji ? supportPlans(s) : undefined, oppStats: k.oppMods, kimlik: s.kimlik?.id, cutman: Math.max(staffCutman(s), boxCutman(s)), teknik: techLevels(s), imza: s.imza ? { id: s.imza.teknik, ad: s.imza.ad } : undefined, okunma: (diffOf(s).okunma ?? 1) * (s.sampiyon && s.zorluk !== 'kolay' ? 1.35 : 1) },
     maxRaunt: isBox(s) ? boxRounds(s, unvan, anaMac) : unvan || anaMac ? 5 : 3,
     unvanMaci: unvan,
     anaMac,

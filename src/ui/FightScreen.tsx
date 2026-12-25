@@ -391,6 +391,8 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
   // 3D görünüm (ayarlardan): yalnızca MMA maçı, kafes yürüyüşünden sonra 3D sahnede oynanır
   const [mode3d, setMode3d] = useState(() => fresh && is3D() && !ligKural && fs.durum !== 'bitti');
   const [atmo, setAtmo] = useState(false);
+  // Maç gecesi sürprizi 3D maçtan önce okunur (3D sahne açılınca ekranı kaplıyor)
+  const [olayOk, setOlayOk] = useState(() => !fs.mods.olay);
   const lig = ligKural ? SPORTS[ligKural] : null;
   const org = (lig ? lig.kisa : ORGS[currentOrg(s)].kisa) + (fs.unvanMaci ? L(" · ÜNVAN") : fs.anaMac ? L(" · ANA MAÇ") : '');
   /** Yeni görünüm yayın bandı (canlı dövüş ve taktik izleme aynı) */
@@ -472,7 +474,7 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
       )}
       {intro && kulis ? <FightNightIntro s={s} onDone={() => setKulis(false)} onPredict={(p) => act((x) => x.pending.gece && (x.pending.gece.tahmin = p))} /> : null}
       {intro && !kulis ? <WalkoutScene s={s} onDone={() => setIntro(false)} /> : null}
-      {mode3d && !intro ? (
+      {mode3d && !intro && olayOk ? (
         <Fight3D
           cfg={{
             mod: fs.mods.boksKariyer ? 'boks' : 'mma',
@@ -492,6 +494,8 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
         />
       ) : null}
       {fresh ? <CoachTip s={s} act={act} id="dovus" /> : null}
+      {fresh && fs.mods.olay ? <FightPrompt kicker={L("MAÇ GECESİ SÜRPRİZİ")} text={`${fs.mods.olay.baslik}. ${fs.mods.olay.metin}`} color={fs.mods.olay.yon > 0 ? C.green : C.orange} icon={fs.mods.olay.ikon as IconName} /> : null}
+      {mode3d && !intro && !olayOk && fs.mods.olay ? <Button label={L("Kafese çık")} icon="arrow-right" tone="gold" onPress={() => setOlayOk(true)} /> : null}
       {!fresh && view.salon != null ? <CrowdMeter v={view.salon} /> : null}
       {!fresh ? <Momentum fs={view} shown={shown} logLen={fs.log.length} /> : null}
 
@@ -536,7 +540,7 @@ export function FightScreen({ s, act }: { s: GameState; act: Act }) {
 
       {flowing ? <Flowing speed={speed} setSpeed={setSpeed} onSkip={() => setShown(fs.log.length)} /> : null}
 
-      {!flowing && fs.durum === 'taktik' && <TacticList fs={fs} title={L("OYUN PLANIN: MAÇA NASIL BAŞLAYACAKSIN?")} onPick={(t) => setFs((f) => begin(f, t))} />}
+      {!flowing && fs.durum === 'taktik' && !(mode3d && !olayOk) && <TacticList fs={fs} title={L("OYUN PLANIN: MAÇA NASIL BAŞLAYACAKSIN?")} onPick={(t) => setFs((f) => begin(f, t))} />}
       {fs.durum === 'canli' && !intro ? <LiveFight
           key={fs.raunt}
           fs={fs}

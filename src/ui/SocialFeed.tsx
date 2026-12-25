@@ -1,4 +1,5 @@
 // Sosyal medya ana sayfası (Instagram akışı): hikâye şeridi, dövüşçülerin fotoğrafları, medya ve taraftar paylaşımları.
+import { BuzzBar } from './BuzzBar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -294,6 +295,9 @@ export function FeedHome({ s, act, onMsg, onNew, onDm, unread }: { s: GameState;
         </Pressable>
       </View>
       {yeni ? <ProfileStrip s={s} /> : null}
+      <View style={{ paddingHorizontal: 4, marginBottom: 8 }}>
+        <BuzzBar s={s} hint />
+      </View>
       <StoriesRow s={s} list={list} onOpen={setStory} onNew={onNew} />
       <View style={st.divider} />
       {posts.length === 0 ? <Text style={st.empty}>{L("Akış henüz sessiz. İlk maçından sonra herkes seni konuşacak.")}</Text> : null}

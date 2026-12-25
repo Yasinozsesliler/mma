@@ -430,6 +430,8 @@ export type Method = 'KO' | 'TKO' | 'SUB' | 'UD' | 'SD' | 'MD' | 'DRAW';
 
 export interface FightMods {
   stats: Partial<Stats>;
+  /** Maç gecesi sürprizi (fightTwist.ts) */
+  olay?: import('./fightTwist').Twist;
   /** Maça etki eden kararların özeti (fightNotes.ts) */
   notlar?: import('./fightNotes').FightNote[];
   /** Maçın hakem profili (refProfile.ts) */
@@ -795,6 +797,10 @@ export interface GameState {
   foto?: import('./gram').PhotoState;
   /** Son maçın haftası */
   sonMacHafta?: number;
+  /** Gündem / ses getirme 0-100 (buzz.ts): kemer maçı için organizasyonun beklediği konuşulma düzeyi */
+  ses?: number;
+  /** Gündem yetmediği için kemer maçı kaç kez verilmedi (buzz.ts) */
+  sesRet?: number;
   /** Haftalık MMA gündemi (worldNews.ts) */
   gundem?: { hafta: number; satirlar: import('./worldNews').Headline[] };
   /** Kamp rehberi görüldü (CampGuide.tsx) */

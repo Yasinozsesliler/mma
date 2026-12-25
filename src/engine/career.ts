@@ -1,4 +1,5 @@
 import { nationsAfterFight, nationsOpponent } from './nations';
+import { buzz, buzzAfterFight } from './buzz';
 import { clausedPay, depthAfterFight, depthOnSign, depthPurse, hasClause, offerMultiplier, superFightOpponent } from './depth';
 import { cardsAfterFight } from './modifiers';
 import { extraAfterFight } from './extraEvents';
@@ -424,6 +425,10 @@ export function finishFight(s: GameState) {
     ? addFollowers(s, -followers(s) * 0.08)
     : fightFollowers(s, { won, draw, finish: finishMethod, bonus: bonusSay, title: won && opp.champion, koLoss: !won && !draw && (r.yontem === 'KO' || r.yontem === 'TKO'), trash: s.trashTalk });
   lines.push(tL("📲 Takipçi {0} → {1}", [fmtDelta(tDelta), fmtFollowers(followers(s))]));
+  if (s.stage !== 'amator' && !s.efsane) {
+    const sesD = buzzAfterFight(s, { won, draw, finish: finishMethod, title: won && opp.champion, koLoss: !won && !draw && (r.yontem === 'KO' || r.yontem === 'TKO') });
+    lines.push(tL("📣 Gündem {0}{1} → {2}/100", [sesD >= 0 ? '+' : '', sesD, buzz(s)]));
+  }
   if (!won && s.trashTalk) lines.push(tL("Trash talk yaptıktan sonra kaybetmek… sosyal medya acımasız."));
   const trashOnce = s.trashTalk;
   s.trashTalk = false;

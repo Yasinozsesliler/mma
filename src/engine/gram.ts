@@ -1,6 +1,7 @@
 // Fotoğraf paylaşımı (sosyal medyanın Instagram tarafı): antrenman, zafer, kemer, afiş, lüks, aile, evcil hayvan…
 // Her fotoğrafın çekiciliği kariyer anına göre değişir; takipçi bu çekiciliğe göre artar. Haftada bir fotoğraf
 // (afiş hariç), aynı türü üst üste paylaşmak ilgiyi düşürür, profesyonel çekim parayla etkiyi büyütür.
+import { addBuzz, buzzText } from './buzz';
 import { L } from '../i18n';
 import { fullName } from './character';
 import { addFollowers, fmtDelta, fmtFollowers, followers, photoFollowers } from './fame';
@@ -263,6 +264,7 @@ export function sharePhoto(s: GameState, k: PhotoKind, opts: { caption?: string;
   if (viral) mult *= 2.5;
 
   const delta = photoFollowers(s, mult);
+  const sesD = addBuzz(s, mult < 0 ? -6 : viral ? 20 : Math.round(3 + mult * 4));
   if (mult >= 1.5) s.populerlik = Math.min(100, s.populerlik + 1);
   if (mult < 0) s.populerlik = Math.max(0, s.populerlik - 1);
   const F = followers(s);
@@ -293,6 +295,7 @@ export function sharePhoto(s: GameState, k: PhotoKind, opts: { caption?: string;
     extra.push(L("Sponsor ödemesi: ${0}", [SPONSOR_PAY[s.stage].toLocaleString()]));
   }
   if (cost) extra.push(L("Çekim: -${0}", [cost.toLocaleString()]));
+  if (sesD) extra.push(buzzText(sesD));
   const head = mult < 0 ? L("📸 Paylaşım tepki çekti.") : viral ? L("🚀 Keşfet'e düştün! Fotoğrafın patladı.") : L("📸 Fotoğrafın paylaşıldı.");
   return [head, L("{0} takipçi · {1} beğeni", [fmtDelta(delta), fmtFollowers(begeni)]), ...extra].join(' ');
 }

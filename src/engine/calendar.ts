@@ -1,4 +1,5 @@
 // Takvim: maç tarihi, kamp süresi, kamp öncesi serbest haftalar (etkinlikler) ve kampın hafta hafta akışı.
+import { addBuzz } from './buzz';
 import { maybePartnerMoment, partnerSparName } from './partner';
 import { maybeRivalNews } from './rivalCamp';
 import { maybeCampMoment } from './campMoments';
@@ -184,6 +185,7 @@ function resolveEvent(s: GameState, e: CalEvent, i: number): string {
       if (i === 0) return L("Profesyonel ve kendinden emin göründün. (Popülerlik +{0})", [pop(s, 2)]);
       if (i === 1) {
         s.trashTalk = true;
+        addBuzz(s, 5);
         if (chance(0.5 + f.stats.iq / 300)) {
           pop(s, 5);
           return L("Salon yıkıldı! Sözlerin her yerde paylaşılıyor. ({0})", [trashTalkFollowers(s, true).metin]);
