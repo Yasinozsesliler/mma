@@ -1,0 +1,84 @@
+<tr-TR>
+YOL 1.3.32
+• Gündem: kemer maçı için sesini duyur; paylaşım, basın ve bitirişler gündemi yükseltir
+• Maç gecesi sürprizleri: sakat rakip, tarz değiştiren rakip, deplasman ve daha fazlası
+• Daha az teklif, satın almadan önce paket içeriği tek ekranda
+• Hata düzeltmeleri
+</tr-TR>
+<en-US>
+YOL 1.3.32
+• Buzz: make noise to earn your title shot; posts, press and finishes raise it
+• Fight night twists: injured opponents, style switches, hostile crowds and more
+• Fewer offers, and see what a pack includes before you buy
+• Bug fixes
+</en-US>
+<es-ES>
+YOL 1.3.32
+• Repercusión: hazte oír para ganarte la pelea por el título
+• Sorpresas en la noche de pelea: rivales lesionados, cambios de estilo, público hostil y más
+• Menos ofertas y el contenido del pack antes de comprar
+• Correcciones
+</es-ES>
+<pt-BR>
+YOL 1.3.32
+• Repercussão: faça barulho para ganhar a disputa de cinturão
+• Surpresas na noite de luta: rivais machucados, mudança de estilo, torcida contra e mais
+• Menos ofertas e o conteúdo do pacote antes da compra
+• Correções
+</pt-BR>
+<ru-RU>
+YOL 1.3.32
+• Хайп: шуми, чтобы получить титульный бой
+• Сюрпризы вечера боёв: травмы соперников, смена стиля, враждебный зал и другое
+• Меньше предложений, содержимое набора видно до покупки
+• Исправления ошибок
+</ru-RU>
+<pl-PL>
+YOL 1.3.32
+• Szum: rób hałas, by zasłużyć na walkę o pas
+• Niespodzianki gali: kontuzjowani rywale, zmiana stylu, wroga hala i więcej
+• Mniej ofert i zawartość pakietu przed zakupem
+• Poprawki błędów
+</pl-PL>
+<de-DE>
+YOL 1.3.32
+• Buzz: mach Lärm, um dir den Titelkampf zu verdienen
+• Überraschungen am Kampfabend: verletzte Gegner, Stilwechsel, feindliche Halle und mehr
+• Weniger Angebote und Paketinhalt vor dem Kauf
+• Fehlerbehebungen
+</de-DE>
+<fr-FR>
+YOL 1.3.32
+• Buzz : fais du bruit pour décrocher ton combat pour le titre
+• Surprises du soir de combat : adversaires blessés, changements de style, salle hostile et plus
+• Moins d'offres et contenu du pack avant l'achat
+• Corrections de bugs
+</fr-FR>
+<it-IT>
+YOL 1.3.32
+• Risonanza: fatti sentire per guadagnarti il match titolato
+• Sorprese della serata: avversari infortunati, cambi di stile, pubblico ostile e altro
+• Meno offerte e contenuto del pacchetto prima dell'acquisto
+• Correzioni
+</it-IT>
+<id>
+YOL 1.3.32
+• Sorotan: bikin heboh untuk mendapat laga sabuk
+• Kejutan malam laga: lawan cedera, ganti gaya, penonton memusuhi dan lainnya
+• Lebih sedikit penawaran dan isi paket sebelum membeli
+• Perbaikan bug
+</id>
+<ar>
+YOL 1.3.32
+• الصدى: أحدث ضجة لتستحق نزال اللقب
+• مفاجآت ليلة النزال: منافسون مصابون، تغيير الأسلوب، جمهور معادٍ والمزيد
+• عروض أقل ومحتوى الحزمة قبل الشراء
+• إصلاح أخطاء
+</ar>
+<ja-JP>
+YOL 1.3.32
+• 話題度：存在感を示してタイトル戦を勝ち取れ
+• ファイトナイトの波乱：負傷した相手、スタイル変更、アウェーの会場など
+• オファーを減らし、購入前にパック内容を確認
+• 不具合修正
+</ja-JP>
